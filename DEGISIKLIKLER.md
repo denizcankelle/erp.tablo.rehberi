@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 1.3.0 (2026-12-23)
+
+- İngilizce arama ve karşılaştırma sayfaları (`/en/`); Nebim V3 rehberinin İngilizcesi henüz olmadığından bu sayfalarda yok
+
 ## 1.2.0 (2026-12-23)
 
 - Karşılıklar genişleyen rehberlere göre yenilendi

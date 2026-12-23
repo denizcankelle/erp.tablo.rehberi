@@ -3,6 +3,7 @@
 Kullanım: python arac/uret.py              rehberlerin yayımdaki verisini okur
           python arac/uret.py --yerel ..   yan klasörlerdeki depoları okur
           python arac/uret.py --denetle    dosya yazmaz, yalnızca denetler
+          python arac/uret.py --ingilizce  İngilizce sayfaları da (docs/en) üretir
 """
 import argparse
 import html
@@ -12,6 +13,7 @@ import sys
 import urllib.request
 from pathlib import Path
 
+import ingilizce as en
 from karsilastirma import BOLUMLER, PROGRAMLAR
 
 KOK = Path(__file__).resolve().parent.parent
@@ -55,32 +57,78 @@ def capa(s):
     return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
 
 
-def govde(bilgi):
+TR = dict(baslik="Programlar arası tablo karşılıkları", giris="Aynı bilgi hangi programda hangi tabloda? {} kavram için tablo adları ve önemli alanlar. Tablo adına dokununca bütün alanları açılır.",
+          ara="Kavram, tablo veya alan ara", etiket="Ara", grup="Görülecek programlar", yok="Rehberde ayrı bir tablo yok")
+
+
+def programlar(dil):
+    return [p for p in PROGRAMLAR if dil != "en" or p.get("en", True)]
+
+
+def govde(bilgi, dil):
+    P = programlar(dil)
+    m = en.GOVDE if dil == "en" else TR
     n = sum(len(k) for _, k in BOLUMLER)
-    g = ["<h1>Programlar arası tablo karşılıkları</h1>",
-         f"<p>Aynı bilgi hangi programda hangi tabloda? {n} kavram için tablo adları ve önemli alanlar. Tablo adına dokununca bütün alanları açılır.</p>",
-         '<form role="search" onsubmit="return false"><input id="q" type="search" placeholder="Kavram, tablo veya alan ara" aria-label="Ara" autocomplete="off" autocapitalize="off" spellcheck="false"></form>',
-         '<div class="pr" role="group" aria-label="Görülecek programlar">' + "".join(
-             f'<label class="{p["id"]}"><input type="checkbox" value="{p["id"]}" checked>{e(p["ad"])}</label>' for p in PROGRAMLAR) + "</div>",
+    g = [f"<h1>{m['baslik']}</h1>", f"<p>{m['giris'].format(n)}</p>",
+         f'<form role="search" onsubmit="return false"><input id="q" type="search" placeholder="{m["ara"]}" aria-label="{m["etiket"]}" autocomplete="off" autocapitalize="off" spellcheck="false"></form>',
+         f'<div class="pr" role="group" aria-label="{m["grup"]}">' + "".join(
+             f'<label class="{p["id"]}"><input type="checkbox" value="{p["id"]}" checked>{e(p["ad"])}</label>' for p in P) + "</div>",
          '<p id="d" role="status"></p>']
     for ad, kavramlar in BOLUMLER:
+        ad = en.BOLUM[ad] if dil == "en" else ad
         g.append(f'<section><h2 id="{capa(ad)}">{e(ad)}</h2>')
         for kavram, es, karsilik, aciklama in kavramlar:
+            if dil == "en":
+                kavram, es, aciklama = en.KAVRAM[kavram]
             g.append(f'<article id="{capa(kavram)}" data-es="{e(es)}"><h3>{e(kavram)}</h3><dl>')
-            for p in PROGRAMLAR:
+            for p in P:
+                baslik = bilgi[p["id"]]
                 satir = "".join(
-                    f'<dd><a href="{KOKEN}{p["depo"]}/tablo/{dosya_adi(t)}" title="{e(bilgi[p["id"]][t])}"><code>{e(t)}</code></a> <span>{e(a)}</span></dd>'
-                    for t, a in karsilik.get(p["id"], []))
-                g.append(f'<div class="{p["id"]}"><dt>{e(p["ad"])}</dt>{satir or "<dd class=yok>Rehberde ayrı bir tablo yok</dd>"}</div>')
+                    f'<dd><a href="{KOKEN}{p["depo"]}/{"en/" if dil == "en" else ""}tablo/{dosya_adi(t)}"' + (f' title="{e(baslik[t])}"' if t in baslik else "")
+                    + f"><code>{e(t)}</code></a> <span>{e(a)}</span></dd>" for t, a in karsilik.get(p["id"], []))
+                g.append(f'<div class="{p["id"]}"><dt>{e(p["ad"])}</dt>{satir or f"<dd class=yok>{m['yok']}</dd>"}</div>')
             g.append("</dl>" + (f"<p>{e(aciklama)}</p>" if aciklama else "") + "</article>")
         g.append("</section>")
     return "\n".join(g)
+
+
+def yaz(dil, bilgi, sayi):
+    P = programlar(dil)
+    hedef = DOCS / "en" if dil == "en" else DOCS
+    hedef.mkdir(exist_ok=True)
+    son = " and " if dil == "en" else " ve "
+    adlar = ", ".join(p["ad"] for p in P[:-1]) + son + P[-1]["ad"]
+    renk = "".join(f".{p['id']}{{--r:{p['renk'][0]}}}" for p in P)
+    koyu = "".join(f".{p['id']}{{--r:{p['renk'][1]}}}" for p in P)
+    ek = "en/" if dil == "en" else ""
+    giris = "\n".join(f'<section style="--r:{p["renk"][0]}"><h2><a href="{KOKEN}{p["depo"]}/{ek}">{e(p["ad"])}</a></h2></section>' for p in P)
+    for sablon, dosya in (("index-sablon.html", "index.html"), ("karsilastirma-sablon.html", "karsilastirma.html")):
+        s = (KOK / "arac" / sablon).read_text(encoding="utf-8")
+        if dil == "en":
+            for a, b in en.SABLON:
+                s = s.replace(a, b)
+            s = re.sub(r"const ES=\[\[.*?\]\];", lambda _: "const ES=" + en.ES + ";", s)
+        yol = "" if dosya == "index.html" else dosya
+        dilbag = "".join(f'<link rel="alternate" hreflang="{x}" href="{SITE}{"en/" if x == "en" else ""}{yol}">\n' for x in ("tr", "en"))
+        diger = f'<p><a href="../{yol}" hreflang="tr" lang="tr">Türkçe</a></p>' if dil == "en" else f'<p><a href="en/{yol}" hreflang="en" lang="en">English</a></p>'
+        s = (s.replace('<link rel="icon"', dilbag + '<link rel="icon"', 1).replace("<footer>\n", "<footer>\n" + diger + "\n", 1)
+             .replace("{{RENK}}", f"{renk}@media(prefers-color-scheme:dark){{{koyu}}}").replace("{{ADLAR}}", adlar)
+             .replace("{{PROGRAMLAR}}", giris).replace("{{GOVDE}}", govde(bilgi, dil) if "karsi" in dosya else ""))
+        (hedef / dosya).write_text(s, encoding="utf-8", newline="\n")
+    kavram = []
+    for _, ks in BOLUMLER:
+        for k, es, kar, _ in ks:
+            if dil == "en":
+                k, es, _ = en.KAVRAM[k]
+            kavram.append([k, es, {i: [t for t, _ in l] for i, l in kar.items() if l and any(p["id"] == i for p in P)}])
+    (hedef / "veri.json").write_text(json.dumps({"p": [dict(p, n=sayi[p["id"]]) for p in P], "k": kavram}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8", newline="\n")
 
 
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("--yerel")
     a.add_argument("--denetle", action="store_true")
+    a.add_argument("--ingilizce", action="store_true")
     a = a.parse_args()
     hatalar, bilgi, sayi = [], {}, {}
     alan = {}
@@ -95,6 +143,8 @@ def main():
             if capa(kavram) in gorulen:
                 hatalar.append(f"{kavram}: iki kez yazılmış")
             gorulen.add(capa(kavram))
+            if kavram not in en.KAVRAM:
+                hatalar.append(f"{kavram}: arac/ingilizce.py içinde İngilizcesi yok")
             for pid, liste in karsilik.items():
                 for t, f in liste:
                     if t not in alan[pid]:
@@ -107,22 +157,13 @@ def main():
     if a.denetle:
         print(f"{len(gorulen)} kavram rehberlerle uyumlu.")
         return
-    sablon = (KOK / "arac" / "karsilastirma-sablon.html").read_text(encoding="utf-8")
-    renk = "".join(f".{p['id']}{{--r:{p['renk'][0]}}}" for p in PROGRAMLAR)
-    koyu = "".join(f".{p['id']}{{--r:{p['renk'][1]}}}" for p in PROGRAMLAR)
-    adlar = ", ".join(p["ad"] for p in PROGRAMLAR[:-1]) + " ve " + PROGRAMLAR[-1]["ad"]
-    cikti = (sablon.replace("{{RENK}}", f"{renk}@media(prefers-color-scheme:dark){{{koyu}}}")
-             .replace("{{ADLAR}}", adlar).replace("{{GOVDE}}", govde(bilgi)))
-    (DOCS / "karsilastirma.html").write_text(cikti, encoding="utf-8", newline="\n")
-    giris = "\n".join(f'<section style="--r:{p["renk"][0]}"><h2><a href="{KOKEN}{p["depo"]}/">{e(p["ad"])}</a></h2></section>' for p in PROGRAMLAR)
-    (DOCS / "index.html").write_text((KOK / "arac" / "index-sablon.html").read_text(encoding="utf-8")
-                                     .replace("{{ADLAR}}", adlar).replace("{{PROGRAMLAR}}", giris), encoding="utf-8", newline="\n")
-    kavram = [[k, es, {i: [t for t, _ in l] for i, l in kar.items() if l}] for _, ks in BOLUMLER for k, es, kar, _ in ks]
-    (DOCS / "veri.json").write_text(json.dumps({"p": [dict(p, n=sayi[p["id"]]) for p in PROGRAMLAR], "k": kavram},
-                                               ensure_ascii=False, separators=(",", ":")), encoding="utf-8", newline="\n")
+    yaz("tr", bilgi, sayi)
+    if a.ingilizce or (DOCS / "en").exists():
+        yaz("en", {p["id"]: {} for p in PROGRAMLAR}, sayi)
+    adres = ["", "karsilastirma.html"] + (["en/", "en/karsilastirma.html"] if (DOCS / "en").exists() else [])
     (DOCS / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        f"<url><loc>{SITE}</loc></url>\n<url><loc>{SITE}karsilastirma.html</loc></url>\n</urlset>\n", encoding="utf-8", newline="\n")
+        + "".join(f"<url><loc>{SITE}{x}</loc></url>\n" for x in adres) + "</urlset>\n", encoding="utf-8", newline="\n")
     print(f"{len(gorulen)} kavram, {len(PROGRAMLAR)} program yazıldı.")
 
 

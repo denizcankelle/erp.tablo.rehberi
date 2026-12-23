@@ -84,7 +84,7 @@ function ara(){
    const tam=k.length>1&&(k.includes(t.ad)||k.includes(t.kisa)),x=tam?k.map((w,i)=>i).filter(i=>k[i]!==t.ad&&k[i]!==t.kisa):k.map((w,i)=>i);
    const kx=x.map(i=>k[i]),wx=x.map(i=>w2[i]),a=t.a.filter(y=>var_(wx,y[1])).map(y=>y[0]);
    let n=t.ad===k.join('')||t.kisa===k.join('')?0:tam?(a.length?.5:1.2):kx.every(w=>t.ad.includes(w))?1:kx.every(w=>t.s.includes(w))?1.5:var_(wx,t.s)?2:a.length?3:-1;
-   if((n<0||n>.8)&&kt.includes(t.t))n=.8;
+   if((n<0||n>.8)&&kt.includes(t.t))n=.8+kt.indexOf(t.t)/1e3;
    if(n<0)continue;
    if(n>.9&&p.ana.has(t.t)&&var_(wx,t.s))n=.9;
    if(!t.a.length)n+=2.5;

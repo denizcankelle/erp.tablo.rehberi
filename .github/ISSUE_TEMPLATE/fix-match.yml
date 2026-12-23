@@ -1,0 +1,25 @@
+name: Fix a match (English)
+description: Report a wrong or missing table match.
+title: "Fix: "
+body:
+  - type: input
+    id: concept
+    attributes:
+      label: Concept
+      placeholder: Customer
+    validations:
+      required: true
+  - type: input
+    id: program
+    attributes:
+      label: Program and table
+      placeholder: Netsis, TBLCASABIT
+    validations:
+      required: true
+  - type: textarea
+    id: correct
+    attributes:
+      label: What is correct?
+      description: Do not share real customer data, passwords or connection details.
+    validations:
+      required: true

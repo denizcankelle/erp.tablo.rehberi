@@ -1,0 +1,38 @@
+# ERP Table Guide
+
+[Türkçe](../README.md)
+
+Search and compare the database tables of nine ERP programs in one place: Logo Tiger, Logo GO, Logo Netsis, Mikro, SAP S/4HANA, SAP R/3 (ECC), SAP Business One, Business Central and Odoo.
+
+- **[Search all programs at once](https://denizcankelle.github.io/erp.tablo.rehberi/en/)**: type a table, field or concept
+- **[Table equivalents](https://denizcankelle.github.io/erp.tablo.rehberi/en/karsilastirma.html)**: the customer record is `CLCARD` in Tiger, `TBLCASABIT` in Netsis and `KNA1` in SAP
+
+## Guides
+
+| Program | Site | Repository |
+|---|---|---|
+| Logo Tiger | [search](https://denizcankelle.github.io/tiger.tablo.rehberi/en/) | [tiger.tablo.rehberi](https://github.com/denizcankelle/tiger.tablo.rehberi/tree/main/en) |
+| Logo GO | [search](https://denizcankelle.github.io/logo.go.tablo.rehberi/en/) | [logo.go.tablo.rehberi](https://github.com/denizcankelle/logo.go.tablo.rehberi/tree/main/en) |
+| Logo Netsis | [search](https://denizcankelle.github.io/netsis.tablo.rehberi/en/) | [netsis.tablo.rehberi](https://github.com/denizcankelle/netsis.tablo.rehberi/tree/main/en) |
+| Mikro | [search](https://denizcankelle.github.io/mikro.tablo.rehberi/en/) | [mikro.tablo.rehberi](https://github.com/denizcankelle/mikro.tablo.rehberi/tree/main/en) |
+| SAP S/4HANA | [search](https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/) | [sap.hana.tablo.rehberi](https://github.com/denizcankelle/sap.hana.tablo.rehberi/tree/main/en) |
+| SAP R/3 (ECC) | [search](https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/) | [sap.r3.tablo.rehberi](https://github.com/denizcankelle/sap.r3.tablo.rehberi/tree/main/en) |
+| SAP Business One | [search](https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/) | [sap.b1.tablo.rehberi](https://github.com/denizcankelle/sap.b1.tablo.rehberi/tree/main/en) |
+| Business Central | [search](https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/) | [dynamics.bc.tablo.rehberi](https://github.com/denizcankelle/dynamics.bc.tablo.rehberi/tree/main/en) |
+| Odoo | [search](https://denizcankelle.github.io/odoo.tablo.rehberi/en/) | [odoo.tablo.rehberi](https://github.com/denizcankelle/odoo.tablo.rehberi/tree/main/en) |
+
+The guide for a tenth program, Nebim V3, is [in Turkish only](https://denizcankelle.github.io/nebim.tablo.rehberi/).
+
+> **Note:** Tables are matched by concept; their structures are not identical. The content was prepared with the help of AI and is not official vendor documentation. Check it against your own database before you use it.
+
+## How it works
+
+The search page reads its data from the guides themselves, so it stays up to date with them. The matches are in [`arac/karsilastirma.py`](../arac/karsilastirma.py) and [`arac/karsilik`](../arac/karsilik), the English texts in [`arac/ingilizce.py`](../arac/ingilizce.py). After a change, run `python arac/uret.py`: it checks the names against the guides, stops if one is wrong, and otherwise builds the pages.
+
+## Contributing
+
+To report a wrong or missing match, fill in [the form](https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=fix-match.yml). For the description of a single table, use that program's repository.
+
+## License
+
+[Apache 2.0](../LICENSE). Program names are trademarks of their owners.
