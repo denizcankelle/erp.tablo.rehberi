@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 1.2.0 (2026-12-23)
+
+- Karşılıklar genişleyen rehberlere göre yenilendi
+
 ## 1.1.0 (2026-12-23)
 
 - Yedi program eklendi: Logo GO, Mikro, Nebim V3, SAP R/3 (ECC), SAP Business One, Business Central ve Odoo

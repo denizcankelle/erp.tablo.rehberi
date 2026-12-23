@@ -4,10 +4,10 @@
  "Vade ve borç kapama": [["LG_XXX_XX_PAYTRANS", "CARDREF, DATE_, TOTAL, PAID, CROSSREF"]],
  "Sevkiyat adresi": [["LG_XXX_SHIPINFO", "CLIENTREF, CODE, ADDR1"]],
  "Ödeme planı": [["LG_XXX_PAYPLANS", "CODE, DEFINITION_"], ["LG_XXX_PAYLINES", "PAYPLANREF, AFTERDAYS"]],
- "Satış elemanı": [["LG_XXX_SLSMAN", "CODE, DEFINITION_"], ["LG_SLSMAN", "CODE, DEFINITION_, FIRMNR"]],
+ "Satış elemanı": [["LG_SLSMAN", "CODE, DEFINITION_, FIRMNR"], ["LG_XXX_SLSMAN", "CODE, DEFINITION_"]],
  "Stok kartı": [["LG_XXX_ITEMS", "CODE, NAME, CARDTYPE"]],
  "Stok hareketi": [["LG_XXX_XX_STLINE", "STOCKREF, TRCODE, IOCODE, AMOUNT"]],
- "Depo bakiyesi": [["LG_XXX_XX_GNTOTST", "STOCKREF, INVENNO, ONHAND"]],
+ "Depo bakiyesi": [["LV_XXX_XX_GNTOTST", "STOCKREF, INVENNO, ONHAND"]],
  "Depo tanımı": [["L_CAPIWHOUSE", "FIRMNR, NR, NAME"]],
  "Depo içi yer": [["LG_XXX_LOCATION", "INVENNR, CODE, NAME"]],
  "Birim": [["LG_XXX_UNITSETL", "UNITSETREF, CODE, CONVFACT1, CONVFACT2"], ["LG_XXX_ITMUNITA", "ITEMREF, UNITLINEREF"]],
@@ -24,7 +24,7 @@
  "Hesap planı": [["LG_XXX_EMUHACC", "CODE, DEFINITION_"]],
  "Muhasebe fişi başlığı": [["LG_XXX_XX_EMFICHE", "FICHENO, TRCODE, DATE_"]],
  "Muhasebe fişi satırı": [["LG_XXX_XX_EMFLINE", "ACCFICHEREF, ACCOUNTREF, DEBIT, CREDIT"]],
- "Mizan": [["LG_XXX_XX_EMUHTOT", "ACCOUNTREF, MONTH_, DEBIT, CREDIT"]],
+ "Mizan": [["LV_XXX_XX_EMUHTOT", "ACCOUNTREF, MONTH_, DEBIT, CREDIT"]],
  "Banka hesabı": [["LG_XXX_BNCARD", "CODE, DEFINITION_"], ["LG_XXX_BANKACC", "BANKREF, CODE"]],
  "Banka hareketi": [["LG_XXX_XX_BNFLINE", "BNACCREF, DATE_, SIGN, AMOUNT"]],
  "Kasa": [["LG_XXX_KSCARD", "CODE, NAME"], ["LG_XXX_XX_KSLINES", "CARDREF, DATE_, SIGN, AMOUNT"]],
@@ -36,5 +36,6 @@
  "Şube veya işyeri": [["L_CAPIDIV", "FIRMNR, NR, NAME"]],
  "Proje": [["LG_XXX_PROJECT", "CODE, NAME"]],
  "Kullanıcı": [["L_CAPIUSER", "NR, NAME"]],
- "Kaydı kim oluşturdu": [["LG_XXX_CLCARD", "CAPIBLOCK_CREATEDBY, CAPIBLOCK_MODIFIEDBY"]]
+ "Kaydı kim oluşturdu": [["LG_XXX_CLCARD", "CAPIBLOCK_CREATEDBY, CAPIBLOCK_MODIFIEDBY"]],
+ "Teklif": [["LG_XXX_PURCHOFFER", "FICHENO, TRCODE, CLIENTREF"]]
 }

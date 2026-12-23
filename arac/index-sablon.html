@@ -67,7 +67,7 @@ function vurgu(s,k){const n=[...s].map(sade);if(n.some(x=>x.length!==1)||!k.leng
  k.forEach(w=>{let p=-1;while((p=d.indexOf(w,p+1))>-1)for(let j=0;j<w.length;j++)i.add(p+j)});
  return a.map((c,j)=>i.has(j)?`<mark>${kac(c)}</mark>`:kac(c)).join('').replace(/<\/mark><mark>/g,'')}
 const adres=(p,t,bos)=>'../'+p.depo+(bos?'/?q='+encodeURIComponent(t):'/tablo/'+t.replace(/^\/|\/$/g,'').replace(/\W+/g,'_')+'.html');
-const kisa=t=>sade(t).replace(/^(lg_xxx_xx_|lg_xxx_|lg_|l_|tbl)/,'');
+const kisa=t=>sade(t).replace(/^(lg_xxx_xx_|lg_xxx_|lv_xxx_xx_|lv_xxx_|lg_|l_|tbl)/,'');
 const renk=p=>`--r:${p.renk[matchMedia('(prefers-color-scheme:dark)').matches?1:0]}`;
 const kaynak=p=>`../${p.depo}/`;
 function ara(){
