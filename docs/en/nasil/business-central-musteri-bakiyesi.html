@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Business Central: customer balance SQL query</title>
+<meta name="description" content="The Balance field on the customer card does not exist in SQL; it is calculated on screen (a FlowField). The balance is the sum of Amount (LCY) in Detailed Cust. Ledg. Entry by customer.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/business-central-musteri-bakiyesi.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/business-central-musteri-bakiyesi.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/business-central-musteri-bakiyesi.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#0b5c8a}@media(prefers-color-scheme:dark){:root{--a:#7cc4ea}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Business Central: customer balance SQL query", "description": "The Balance field on the customer card does not exist in SQL; it is calculated on screen (a FlowField). The balance is the sum of Amount (LCY) in Detailed Cust. Ledg. Entry by customer.", "inLanguage": "en", "about": "Business Central", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/business-central-musteri-bakiyesi.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Table Guide</a>, <a href="./">How to</a></p>
+<h1>Business Central: customer balance SQL query</h1>
+<p class="c">The <code>Balance</code> field on the customer card does not exist in SQL; it is calculated on screen (a FlowField). The balance is the sum of <code>Amount (LCY)</code> in <code>Detailed Cust. Ledg. Entry</code> by customer.</p>
+<h2>Ready query</h2>
+<div class="s"><button type="button" id="k">Copy the query</button><pre tabindex="0"><code id="q">SELECT c.[No_] AS CUSTOMER_NO, c.[Name] AS CUSTOMER_NAME,
+       SUM(d.[Amount (LCY)]) AS BALANCE_LCY, c.[Credit Limit (LCY)] AS CREDIT_LIMIT
+FROM [CRONUS$Detailed Cust_ Ledg_ Entry$437dbf0e-84ff-417a-965d-ed2bb9650972] d
+JOIN [CRONUS$Customer$437dbf0e-84ff-417a-965d-ed2bb9650972] c ON c.[No_] = d.[Customer No_]
+GROUP BY c.[No_], c.[Name], c.[Credit Limit (LCY)]
+HAVING SUM(d.[Amount (LCY)]) &lt;&gt; 0
+ORDER BY BALANCE_LCY DESC;
+</code></pre></div>
+<h2>Things to watch</h2><ul><li>Replace <code>CRONUS</code> with your company name. Characters such as the dot become <code>_</code> in SQL.</li><li>Use <code>Detailed Vendor Ledg. Entry</code> for vendors; what you owe is negative there.</li><li>For the balance at a date add <code>AND d.[Posting Date] &lt;= &#x27;20261231&#x27;</code>.</li><li>The cloud version gives no direct SQL access. The query is for on-premises installations or a copy in a data warehouse.</li></ul>
+<h2>Tables and fields used</h2>
+<h3><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Detailed_Cust_Ledg_Entry.html"><code>Detailed Cust. Ledg. Entry</code></a> <span>Details of customer ledger entries: initial amount, application, exchange difference, discount</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>Customer No.</code></td><td>Number of the customer card</td></tr><tr><td><code>Posting Date</code></td><td>Date the entry is posted on</td></tr><tr><td><code>Entry Type</code></td><td>Detail type (code list: Entry Type)</td></tr><tr><td><code>Amount (LCY)</code></td><td>Amount, in local currency</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Customer.html"><code>Customer</code></a> <span>Customer card</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>No.</code></td><td>Number of the customer card</td></tr><tr><td><code>Name</code></td><td>Name shown for the record</td></tr><tr><td><code>Credit Limit (LCY)</code></td><td>Credit limit, in local currency</td></tr></tbody></table>
+<h2>Related pages</h2><ul><li><a href="business-central-satis-faturalari.html">Business Central: posted sales invoices query</a></li><li><a href="business-central-stok-miktari.html">Business Central: which table holds the inventory quantity?</a></li><li><a href="../sorgu.html?p=bc&amp;t=Detailed%20Cust.%20Ledg.%20Entry%3BCustomer">Build a new query with these tables</a></li><li><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/?g=sorgular">Other ready queries for Business Central</a></li><li><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/">Search Business Central tables</a></li><li><a href="../karsilastirma.html#customer-and-vendor-transactions">Where is this in other programs?</a></li></ul>
+<footer>
+<p><a href="../../nasil/business-central-musteri-bakiyesi.html" hreflang="tr" lang="tr">Türkçe</a></p>
+<p>This is not official vendor documentation. The queries were tested with made-up data; compare the result with the program's own report on your database. Product names belong to their owners.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=fix-match.yml">Report an error</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+const k=document.getElementById("k");
+if(k)k.onclick=async()=>{const q=document.getElementById("q"),y=k.textContent;try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Copied";setTimeout(()=>k.textContent=y,1500)};
+</script>
+</body>
+</html>

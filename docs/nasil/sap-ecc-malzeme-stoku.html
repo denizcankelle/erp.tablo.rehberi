@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAP ECC&#x27;de malzeme stoku hangi tabloda? (MARD)</title>
+<meta name="description" content="Depo yeri bazında stok MARD tablosundadır: LABST serbest kullanılabilir, INSME kalite kontrolde, SPEME bloke miktardır. Üretim yeri bazında değer ve toplam miktar MBEW tablosundadır.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/sap-ecc-malzeme-stoku.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/sap-ecc-malzeme-stoku.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/sap-ecc-malzeme-stoku.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#9b1c3a}@media(prefers-color-scheme:dark){:root{--a:#f29bb0}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SAP ECC'de malzeme stoku hangi tabloda? (MARD)", "description": "Depo yeri bazında stok MARD tablosundadır: LABST serbest kullanılabilir, INSME kalite kontrolde, SPEME bloke miktardır. Üretim yeri bazında değer ve toplam miktar MBEW tablosundadır.", "inLanguage": "tr", "about": "SAP R/3 (ECC)", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/nasil/sap-ecc-malzeme-stoku.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">Nasıl yapılır?</a></p>
+<h1>SAP ECC&#x27;de malzeme stoku hangi tabloda? (MARD)</h1>
+<p class="c">Depo yeri bazında stok <code>MARD</code> tablosundadır: <code>LABST</code> serbest kullanılabilir, <code>INSME</code> kalite kontrolde, <code>SPEME</code> bloke miktardır. Üretim yeri bazında değer ve toplam miktar <code>MBEW</code> tablosundadır.</p>
+<h2>Hazır sorgu</h2>
+<div class="s"><button type="button" id="k">Sorguyu kopyala</button><pre tabindex="0"><code id="q">SELECT d.MATNR AS MALZEME, m.MAKTX AS TANIM, d.WERKS AS URETIM_YERI, d.LGORT AS DEPO_YERI,
+       d.LABST AS SERBEST, d.INSME AS KALITE, d.SPEME AS BLOKE
+FROM MARD d
+LEFT JOIN MAKT m ON m.MANDT = d.MANDT AND m.MATNR = d.MATNR AND m.SPRAS = &#x27;T&#x27;
+WHERE d.MANDT = &#x27;100&#x27; AND d.WERKS = &#x27;1000&#x27;
+  AND (d.LABST &lt;&gt; 0 OR d.INSME &lt;&gt; 0 OR d.SPEME &lt;&gt; 0)
+ORDER BY d.MATNR, d.LGORT;
+</code></pre></div>
+<h2>Dikkat edilecekler</h2><ul><li>Partili malzemede parti bazında miktar <code>MCHB</code> tablosundadır.</li><li>Müşteri siparişi stoku <code>MSKA</code>, proje stoku <code>MSPR</code>, satıcı konsinyesi <code>MKOL</code> tablosundadır; <code>MARD</code> bunları içermez.</li><li>Önceki dönem sonu stokları için <code>MARDH</code> kullanılır.</li><li>S/4HANA&#x27;da bu alanlar tabloda tutulmaz; orada <code>MATDOC</code> toplanır.</li></ul>
+<h2>Kullanılan tablo ve alanlar</h2>
+<h3><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/MARD.html"><code>MARD</code></a> <span>Malzemenin depo yeri stoku</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>MATNR</code></td><td>Malzeme numarası</td></tr><tr><td><code>WERKS</code></td><td>Üretim yeri</td></tr><tr><td><code>LGORT</code></td><td>Depo yeri</td></tr><tr><td><code>LABST</code></td><td>Serbest kullanılabilir stok</td></tr><tr><td><code>INSME</code></td><td>Kalite kontrol stoku</td></tr><tr><td><code>SPEME</code></td><td>Bloke stok</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/MAKT.html"><code>MAKT</code></a> <span>Malzeme tanımları</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>MATNR</code></td><td>Malzeme numarası</td></tr><tr><td><code>SPRAS</code></td><td>Dil anahtarı (Türkçe: T)</td></tr><tr><td><code>MAKTX</code></td><td>Malzeme tanımı</td></tr></tbody></table>
+<h2>İlgili sayfalar</h2><ul><li><a href="sap-ecc-acik-satinalma-siparisleri.html">SAP ECC açık satınalma siparişleri sorgusu (EKKO, EKPO, EKET)</a></li><li><a href="sap-ecc-musteri-acik-kalemler.html">SAP ECC müşteri açık kalemleri sorgusu (BSID)</a></li><li><a href="../sorgu.html?p=r3&amp;t=MARD%3BMAKT">Bu tablolarla yeni sorgu oluştur</a></li><li><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/?g=sorgular">SAP R/3 (ECC) için diğer hazır sorgular</a></li><li><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/">SAP R/3 (ECC) tablolarında ara</a></li><li><a href="../karsilastirma.html#depo-bakiyesi">Aynı bilgi diğer programlarda nerede?</a></li></ul>
+<footer>
+<p><a href="../en/nasil/sap-ecc-malzeme-stoku.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Sorgular uydurma veriyle denendi; kendi veritabanınızda sonucu programın raporuyla karşılaştırın. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Hata bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+const k=document.getElementById("k");
+if(k)k.onclick=async()=>{const q=document.getElementById("q"),y=k.textContent;try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Kopyalandı";setTimeout(()=>k.textContent=y,1500)};
+</script>
+</body>
+</html>

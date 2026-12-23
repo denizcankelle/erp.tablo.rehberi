@@ -1,0 +1,21 @@
+@program fo
+@kars Depo bakiyesi
+@soru Dynamics 365 F&O (AX) eldeki stok hangi tabloda? | Dynamics 365 F&O (AX): which table holds on-hand inventory?
+@cevap Eldeki stok `InventSum` tablosundadır: `PhysicalInvent` fiziksel miktar, `AvailPhysical` kullanılabilir miktardır. Depo, parti ve seri bilgisi `InventDim` tablosunda durur, ikisi `InventDimId` ile bağlanır. | On-hand inventory is in `InventSum`: `PhysicalInvent` is the physical quantity and `AvailPhysical` the available one. Site, warehouse, batch and serial number are in `InventDim`; join the two with `InventDimId`.
+@alan InventSum: ItemId, InventDimId, PhysicalInvent, ReservPhysical, AvailPhysical, Closed, DataAreaId
+@alan InventDim: inventDimId, InventSiteId, InventLocationId, DataAreaId
+@alan InventTable: ItemId, NameAlias, DataAreaId
+@not Aynı madde ve depo için her boyut birleşiminde ayrı satır vardır; bu yüzden miktarları toplayın. | There is a separate row for each combination of dimensions, so sum the quantities.
+@not `Closed = 0` artık hareket görmeyen boş satırları dışarıda bırakır. | `Closed = 0` leaves out empty rows that no longer move.
+@not Üç tabloyu bağlarken `DataAreaId` eşitliğini de yazın, yoksa şirketler karışır. | Join on `DataAreaId` too, otherwise companies get mixed.
+@not Bulut sürümünde canlı veritabanına SQL ile bağlanılamaz; sorgu sandbox veya Synapse Link, Fabric gibi aktarılmış kopya içindir. | The cloud production database gives no SQL access; use the query on a sandbox or an exported copy such as Synapse Link or Fabric.
+@sql
+SELECT s.ItemId AS {{MADDE_NO|ITEM_NO}}, i.NameAlias AS {{ARAMA_ADI|SEARCH_NAME}}, d.InventSiteId AS {{SITE_KODU|SITE_CODE}}, d.InventLocationId AS {{DEPO|WAREHOUSE_CODE}},
+       SUM(s.PhysicalInvent) AS {{FIZIKSEL|PHYSICAL_QTY}}, SUM(s.ReservPhysical) AS {{REZERVE|RESERVED_QTY}}, SUM(s.AvailPhysical) AS {{KULLANILABILIR|AVAILABLE_QTY}}
+FROM InventSum s
+JOIN InventDim d ON d.InventDimId = s.InventDimId AND d.DataAreaId = s.DataAreaId
+JOIN InventTable i ON i.ItemId = s.ItemId AND i.DataAreaId = s.DataAreaId
+WHERE s.DataAreaId = 'usmf' AND s.Closed = 0
+GROUP BY s.ItemId, i.NameAlias, d.InventSiteId, d.InventLocationId
+HAVING SUM(s.PhysicalInvent) <> 0
+ORDER BY s.ItemId, d.InventLocationId;

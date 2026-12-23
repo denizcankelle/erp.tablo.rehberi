@@ -1,0 +1,20 @@
+@program fo
+@kars Cari hareket
+@soru Dynamics 365 F&O (AX) müşteri bakiyesi sorgusu | Dynamics 365 F&O (AX): customer balance query
+@cevap Müşterinin güncel bakiyesi, `CustTransOpen` tablosundaki açık kalemlerin `AmountMST` toplamıdır. Bütün hareketler `CustTrans` tablosundadır. Müşterinin adı `CustTable` içinde değil, `DirPartyTable` tablosundadır. | The current balance is the sum of `AmountMST` over the open items in `CustTransOpen`. All transactions are in `CustTrans`. The customer's name is not in `CustTable` but in `DirPartyTable`.
+@alan CustTransOpen: AccountNum, DueDate, AmountMST, DataAreaId
+@alan CustTable: AccountNum, Party, CustGroup, DataAreaId
+@alan DirPartyTable: RecId, Name
+@not `AmountMST` şirket para birimindedir; faturanın kendi para birimi `AmountCur` alanındadır. | `AmountMST` is in the company currency; `AmountCur` has the transaction currency.
+@not Satıcılarda aynı yapı `VendTransOpen` ve `VendTable` ile kurulur; borcunuz eksi görünür. | Vendors have the same structure with `VendTransOpen` and `VendTable`; what you owe is negative.
+@not Geçmiş bir günün bakiyesi için `CustTransOpen` yetmez, çünkü kapanan kalem silinir. `CustTrans` hareketlerini `TransDate` ile süzüp toplayın. | `CustTransOpen` does not work for a past date because settled items are removed. Sum `CustTrans` filtered by `TransDate` instead.
+@sql
+SELECT c.AccountNum AS {{MUSTERI_NO|CUSTOMER_NO}}, p.Name AS {{MUSTERI_ADI|CUSTOMER_NAME}}, c.CustGroup AS {{GRUP|CUSTOMER_GROUP}},
+       SUM(o.AmountMST) AS {{BAKIYE|BALANCE}}
+FROM CustTransOpen o
+JOIN CustTable c ON c.AccountNum = o.AccountNum AND c.DataAreaId = o.DataAreaId
+LEFT JOIN DirPartyTable p ON p.RecId = c.Party
+WHERE o.DataAreaId = 'usmf'
+GROUP BY c.AccountNum, p.Name, c.CustGroup
+HAVING SUM(o.AmountMST) <> 0
+ORDER BY {{BAKIYE|BALANCE}} DESC;

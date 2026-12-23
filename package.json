@@ -1,0 +1,10 @@
+{
+  "name": "erp-tablo-rehberi",
+  "version": "1.8.0",
+  "description": "ERP Tablo Rehberi MCP sunucusu: 13 ERP programının tablo, alan, kod ve bağlantı bilgisi",
+  "license": "Apache-2.0",
+  "repository": "github:denizcankelle/erp.tablo.rehberi",
+  "bin": { "erp-tablo-rehberi": "mcp/sunucu.js" },
+  "files": ["mcp", "docs/sorgu.js", "docs/kodlar.js"],
+  "engines": { "node": ">=18" }
+}

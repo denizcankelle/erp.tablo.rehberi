@@ -1,0 +1,23 @@
+@program ebs
+@kars Sipariş satırı
+@soru Oracle EBS açık satınalma siparişleri sorgusu | Oracle EBS: open purchase orders query
+@cevap Sipariş başlığı `PO_HEADERS_ALL`, satırı `PO_LINES_ALL`, teslimat satırı `PO_LINE_LOCATIONS_ALL` tablosundadır. Açık miktar teslimat satırından hesaplanır: `QUANTITY` eksi `QUANTITY_RECEIVED` eksi `QUANTITY_CANCELLED`. | The order header is in `PO_HEADERS_ALL`, the line in `PO_LINES_ALL` and the shipment in `PO_LINE_LOCATIONS_ALL`. The open quantity comes from the shipment: `QUANTITY` minus `QUANTITY_RECEIVED` minus `QUANTITY_CANCELLED`.
+@alan PO_HEADERS_ALL: PO_HEADER_ID, SEGMENT1, VENDOR_ID, TYPE_LOOKUP_CODE, AUTHORIZATION_STATUS, ORG_ID
+@alan PO_LINES_ALL: PO_LINE_ID, PO_HEADER_ID, LINE_NUM, ITEM_DESCRIPTION
+@alan PO_LINE_LOCATIONS_ALL: PO_LINE_ID, NEED_BY_DATE, QUANTITY, QUANTITY_RECEIVED, QUANTITY_CANCELLED, CLOSED_CODE
+@alan AP_SUPPLIERS: VENDOR_ID, VENDOR_NAME
+@not Sipariş numarası `SEGMENT1` alanıdır ve metindir. | The order number is `SEGMENT1`, stored as text.
+@not `CLOSED_CODE` boş veya OPEN ise satır açıktır; CLOSED ve FINALLY CLOSED kapanmış demektir. | A line is open when `CLOSED_CODE` is empty or OPEN; CLOSED and FINALLY CLOSED mean it is finished.
+@not Sürüm 11i'de satıcı adı `PO_VENDORS` tablosundadır. | In release 11i the vendor name is in `PO_VENDORS`.
+@sql
+SELECT h.SEGMENT1 AS {{SIPARIS_NO|ORDER_NO}}, l.LINE_NUM AS {{SATIR|LINE_NO}}, v.VENDOR_NAME AS {{SATICI|VENDOR}}, l.ITEM_DESCRIPTION AS {{ACIKLAMA|ITEM_NAME}}, t.NEED_BY_DATE AS {{IHTIYAC_TARIHI|NEEDED_ON}},
+       t.QUANTITY AS {{SIPARIS|ORDERED}}, NVL(t.QUANTITY_RECEIVED, 0) AS {{GELEN|RECEIVED}},
+       t.QUANTITY - NVL(t.QUANTITY_RECEIVED, 0) - NVL(t.QUANTITY_CANCELLED, 0) AS {{ACIK_MIKTAR|OPEN_QTY}}
+FROM PO_HEADERS_ALL h
+JOIN PO_LINES_ALL l ON l.PO_HEADER_ID = h.PO_HEADER_ID
+JOIN PO_LINE_LOCATIONS_ALL t ON t.PO_LINE_ID = l.PO_LINE_ID
+JOIN AP_SUPPLIERS v ON v.VENDOR_ID = h.VENDOR_ID
+WHERE h.TYPE_LOOKUP_CODE = 'STANDARD' AND h.AUTHORIZATION_STATUS = 'APPROVED' AND h.ORG_ID = 204
+  AND NVL(t.CLOSED_CODE, 'OPEN') = 'OPEN'
+  AND t.QUANTITY - NVL(t.QUANTITY_RECEIVED, 0) - NVL(t.QUANTITY_CANCELLED, 0) > 0
+ORDER BY t.NEED_BY_DATE, h.SEGMENT1, l.LINE_NUM;

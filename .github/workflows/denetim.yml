@@ -21,3 +21,9 @@ jobs:
           python-version: "3.12"
       - name: Karşılıklar rehberlerdeki tablo ve alanlarla uyumlu mu?
         run: python arac/uret.py --denetle
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: MCP sunucusu açılıyor ve araçlarını sayıyor mu?
+        run: |
+          printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' | node mcp/sunucu.js | grep -c sorgu_yaz

@@ -13,8 +13,11 @@ import sys
 import urllib.request
 from pathlib import Path
 
+import araclar as arac_sayfa
 import gecis
+import iliski
 import ingilizce as en
+import kodlar
 import nasil
 from karsilastirma import BOLUMLER, PROGRAMLAR
 
@@ -126,6 +129,43 @@ def yaz(dil, bilgi, sayi):
     (hedef / "veri.json").write_text(json.dumps({"p": [dict(p, n=sayi[p["id"]]) for p in P], "k": kavram}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8", newline="\n")
 
 
+def sayfa_metni(p, yol, yerel):
+    if yerel:
+        for ad in (p["depo"], p["depo"].replace(".", "-")):
+            if (Path(yerel) / ad / yol).exists():
+                return (Path(yerel) / ad / yol).read_text(encoding="utf-8")
+    with urllib.request.urlopen(f"https://raw.githubusercontent.com/denizcankelle/{p['depo']}/main/{yol}", timeout=60) as y:
+        return y.read().decode("utf-8")
+
+
+def araclar(veriler, ing, alan, yerel):
+    """Sorgu oluşturucunun ve kod aramasının verisi: docs/iliski/*.json, docs[/en]/kodlar.json"""
+    yaz_ = lambda yol, v: (yol.parent.mkdir(parents=True, exist_ok=True), yol.write_text(json.dumps(v, ensure_ascii=False, separators=(",", ":")), encoding="utf-8", newline="\n"))
+    one = {p["id"]: {} for p in PROGRAMLAR}   # karşılaştırma ve soru sayfalarında geçen alanlar
+    for _, ks in BOLUMLER:
+        for _, _, kar, _ in ks:
+            for pid, l in kar.items():
+                for t, f in l:
+                    x = one[pid].setdefault(t, [])
+                    x += [y for y in f.split(", ") if y not in x]
+    for p in PROGRAMLAR:
+        i, _ = iliski.cikar(p["id"], veriler[p["id"]], alan[p["id"]])
+        if p["id"] == "bc":   # koşuldaki seçenek adı (Item) → veritabanındaki sayı (2)
+            sec = {(t[0], f[0]): {a.lower(): int(k) for k, a in kodlar.ayir(f[3])[1] if k.isdigit()} for t in ing["bc"]["t"] for f in t[3]}
+            for s, h, _, sabit in i:
+                for x in sabit:
+                    k = sec.get((s if x[0] == 0 else h, x[1]), {})
+                    if isinstance(x[3], str) and k:
+                        x[3] = k.get(x[3].lower() or "blank", 0 if x[3] == "" else x[3])
+                    if isinstance(x[3], str):
+                        x[3] = {"true": 1, "false": 0}.get(x[3], int(x[3]) if x[3].isdigit() else x[3])
+                sabit[:] = [x for x in sabit if not (isinstance(x[3], str) and re.search(r"[&<>|]|\.\.", x[3]))]
+        yaz_(DOCS / "iliski" / f"{p['id']}.json", iliski.json_veri(i, one[p["id"]]))
+    for dil, n in (("tr", 0), ("en", 1)):
+        metin = {p["id"]: sayfa_metni(p, kodlar.SAYFA[p["id"]][n], yerel) for p in PROGRAMLAR if p["id"] in kodlar.SAYFA}
+        yaz_(DOCS / ("en" if n else "") / "kodlar.json", kodlar.topla(dil, PROGRAMLAR, {k: (v, ing[k] if n else v) for k, v in veriler.items()}, metin, alan, one))
+
+
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("--yerel")
@@ -163,18 +203,22 @@ def main():
     if a.denetle:
         print(f"{len(gorulen)} kavram, {len(sayfalar)} geçiş sayfası ({sum(s['say'] for s in sayfalar)} eşleşme) ve {len(sorular)} soru rehberlerle uyumlu.")
         return
+    veriler = {p["id"]: veri_oku(p, a.yerel) for p in PROGRAMLAR}
+    ing = {p["id"]: veri_oku(p, a.yerel, "en/") for p in PROGRAMLAR}
+    araclar(veriler, ing, alan, a.yerel)
     yaz("tr", bilgi, sayi)
     if a.ingilizce or (DOCS / "en").exists():
         yaz("en", {p["id"]: {} for p in PROGRAMLAR}, sayi)
     for dil in ("tr", "en"):
         gecis.uret(DOCS, dil, sayfalar, PROGRAMLAR, bilgi, SITE, KOKEN, dosya_adi, capa)
+        arac_sayfa.uret(DOCS, dil, programlar(dil), sayi, SITE, KOKEN)
         aciklama = {}
         for p in PROGRAMLAR:
             if any(s["program"] == p["id"] for s in sorular):
                 v = veri_oku(p, a.yerel, "en/" if dil == "en" else "")
-                aciklama[p["id"]] = {t[0]: (t[2], {x[0]: x[-1] for x in (t[4] if p["tur"] == "netsis" else t[3])}) for t in v["t"]}
+                aciklama[p["id"]] = {t[0]: (t[2], {x[0]: x[5 if p["tur"] == "netsis" else 3] for x in (t[4] if p["tur"] == "netsis" else t[3])}) for t in v["t"]}
         nasil.uret(DOCS, dil, sorular, PROGRAMLAR, aciklama, SITE, KOKEN, dosya_adi, {"tr": {k: capa(k) for k in en.KAVRAM}, "en": {k: capa(x[0]) for k, x in en.KAVRAM.items()}})
-    adres = ["", "karsilastirma.html"] + (["en/", "en/karsilastirma.html"] if (DOCS / "en").exists() else [])
+    adres = ["", "karsilastirma.html", "sorgu.html", "kodlar.html", "indir.html"] + (["en/", "en/karsilastirma.html", "en/sorgu.html", "en/kodlar.html", "en/indir.html"] if (DOCS / "en").exists() else [])
     adres += [f"{x}gecis/{y}" for x in ("", "en/") for y in [""] + [s["ad"] + ".html" for s in sayfalar]]
     adres += [f"{x}nasil/{y}" for x in ("", "en/") for y in [""] + [s["ad"] + ".html" for s in sorular]]
     (DOCS / "sitemap.xml").write_text(

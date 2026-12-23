@@ -1,0 +1,19 @@
+@program ebs
+@kars Vade ve borç kapama
+@soru Oracle EBS müşteri açık faturaları sorgusu | Oracle EBS: open customer invoices query
+@cevap Açık alacaklar `AR_PAYMENT_SCHEDULES_ALL` tablosundadır: `STATUS = 'OP'` açık, `'CL'` kapalı demektir; kalan tutar `AMOUNT_DUE_REMAINING` alanındadır. Müşteri adına `HZ_CUST_ACCOUNTS` ve `HZ_PARTIES` üzerinden ulaşılır. | Open receivables are in `AR_PAYMENT_SCHEDULES_ALL`: `STATUS = 'OP'` is open and `'CL'` closed; the remaining amount is in `AMOUNT_DUE_REMAINING`. The customer name comes through `HZ_CUST_ACCOUNTS` and `HZ_PARTIES`.
+@alan AR_PAYMENT_SCHEDULES_ALL: CUSTOMER_ID, TRX_NUMBER, DUE_DATE, CLASS, STATUS, AMOUNT_DUE_REMAINING, INVOICE_CURRENCY_CODE, ORG_ID
+@alan HZ_CUST_ACCOUNTS: CUST_ACCOUNT_ID, PARTY_ID, ACCOUNT_NUMBER
+@alan HZ_PARTIES: PARTY_ID, PARTY_NAME
+@not Taksitli faturada her taksit ayrı satırdır; vade de taksit bazındadır. | An invoice with instalments has one row per instalment, each with its own due date.
+@not `CLASS`: INV fatura, CM alacak dekontu, DM borç dekontu, PMT tahsilat. Eşleşmemiş tahsilatlar (PMT) eksi tutarla gelir. | `CLASS`: INV invoice, CM credit memo, DM debit memo, PMT receipt. Unapplied receipts (PMT) have negative amounts.
+@not Tutarlar faturanın para birimindedir; defter para birimi için `ACCTD_AMOUNT_DUE_REMAINING` kullanın. | Amounts are in the invoice currency; use `ACCTD_AMOUNT_DUE_REMAINING` for the ledger currency.
+@not `_ALL` tabloları bütün faaliyet birimlerini birlikte tutar; `ORG_ID` koşulunu kendi biriminize göre yazın. | `_ALL` tables hold every operating unit; set `ORG_ID` to yours.
+@sql
+SELECT a.ACCOUNT_NUMBER AS {{MUSTERI_NO|CUSTOMER_NO}}, p.PARTY_NAME AS {{MUSTERI_ADI|CUSTOMER_NAME}}, s.TRX_NUMBER AS {{BELGE_NO|DOCUMENT_NO}}, s.CLASS AS {{TUR|KIND}},
+       s.DUE_DATE AS {{VADE|DUE_ON}}, s.AMOUNT_DUE_REMAINING AS {{KALAN|OPEN_AMOUNT}}, s.INVOICE_CURRENCY_CODE AS {{DOVIZ|CURRENCY}}
+FROM AR_PAYMENT_SCHEDULES_ALL s
+JOIN HZ_CUST_ACCOUNTS a ON a.CUST_ACCOUNT_ID = s.CUSTOMER_ID
+JOIN HZ_PARTIES p ON p.PARTY_ID = a.PARTY_ID
+WHERE s.STATUS = 'OP' AND s.ORG_ID = 204
+ORDER BY s.DUE_DATE, a.ACCOUNT_NUMBER;

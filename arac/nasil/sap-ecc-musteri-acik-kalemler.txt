@@ -1,0 +1,18 @@
+@program r3
+@kars Vade ve borç kapama
+@soru SAP ECC müşteri açık kalemleri sorgusu (BSID) | SAP ECC: customer open items query (BSID)
+@cevap Müşterilerin açık kalemleri `BSID`, kapatılmış kalemleri `BSAD` tablosundadır. `DMBTR` tutarı işaretsizdir; yönü `SHKZG` gösterir: `S` borç, `H` alacak. | Open customer items are in `BSID` and cleared ones in `BSAD`. `DMBTR` has no sign; `SHKZG` gives the direction: `S` debit, `H` credit.
+@alan BSID: BUKRS, KUNNR, BELNR, GJAHR, BUDAT, ZFBDT, ZBD1T, SHKZG, DMBTR, UMSKZ, XBLNR
+@alan KNA1: KUNNR, NAME1
+@not Net vade tarihi hazır gelmez: `ZFBDT` başlangıç tarihine ödeme koşulunun gün sayısı eklenir (`ZBD3T`, yoksa `ZBD2T`, yoksa `ZBD1T`). | The net due date is not stored: add the days of the payment term (`ZBD3T`, else `ZBD2T`, else `ZBD1T`) to `ZFBDT`.
+@not `UMSKZ` dolu satırlar avans veya senet gibi özel kayıtlardır; normal alacaklarla karıştırmayın. | Rows with `UMSKZ` filled are special entries such as down payments or bills; do not mix them with normal receivables.
+@not Satıcılar için aynı yapı `BSIK` ve `BSAK` tablolarındadır. | Vendors have the same structure in `BSIK` and `BSAK`.
+@not `BSEG` ECC'de küme tablosudur, SQL ile okunamaz; bu yüzden sorgu `BSID` kullanır. | `BSEG` is a cluster table in ECC and cannot be read with SQL; that is why the query uses `BSID`.
+@sql
+SELECT b.KUNNR AS {{MUSTERI|CUSTOMER}}, k.NAME1 AS {{UNVAN|CUSTOMER_NAME}}, b.BELNR AS {{BELGE_NO|DOCUMENT_NO}}, b.GJAHR AS {{YIL|FISCAL_YEAR}},
+       b.XBLNR AS {{REFERANS|REFERENCE_NO}}, b.BUDAT AS {{KAYIT_TARIHI|POSTING_DATE}}, b.ZFBDT AS {{VADE_BASLANGICI|BASELINE_DATE}}, b.ZBD1T AS {{GUN|TERM_DAYS}},
+       CASE WHEN b.SHKZG = 'S' THEN b.DMBTR ELSE -b.DMBTR END AS {{TUTAR|OPEN_AMOUNT}}
+FROM BSID b
+JOIN KNA1 k ON k.MANDT = b.MANDT AND k.KUNNR = b.KUNNR
+WHERE b.MANDT = '100' AND b.BUKRS = '1000' AND b.UMSKZ = ' '
+ORDER BY b.KUNNR, b.ZFBDT;

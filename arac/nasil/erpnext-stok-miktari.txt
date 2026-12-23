@@ -1,0 +1,17 @@
+@program erpnext
+@kars Depo bakiyesi
+@soru ERPNext stok miktarı hangi tabloda? | ERPNext: which table holds the stock quantity?
+@cevap Güncel stok `tabBin` tablosundadır: her stok ve depo için bir satır vardır, eldeki miktar `actual_qty` alanıdır. Geçmiş bir günün stoku için `tabStock Ledger Entry` hareketleri toplanır. | Current stock is in `tabBin`: one row per item and warehouse, with the quantity on hand in `actual_qty`. For a past date sum the entries in `tabStock Ledger Entry`.
+@alan tabBin: item_code, warehouse, actual_qty, reserved_qty, ordered_qty, projected_qty, stock_value
+@alan tabItem: name, item_name, stock_uom
+@not Tablo adları büyük küçük harfe duyarlıdır ve içinde boşluk vardır; ters tırnak kullanın. | Table names are case-sensitive and contain spaces; use backticks.
+@not `projected_qty` eldeki miktara beklenen girişleri ekler, ayrılan miktarları düşer; satılabilir stok olarak okumayın. | `projected_qty` adds expected receipts and subtracts reserved quantities; do not read it as stock you can sell.
+@not Çok şirketli kurulumda depoyu `tabWarehouse.company` ile süzün. | With several companies filter the warehouse with `tabWarehouse.company`.
+@sql
+SELECT b.item_code AS {{STOK_KODU|ITEM_CODE}}, i.item_name AS {{STOK_ADI|ITEM_NAME}}, b.warehouse AS {{DEPO|WAREHOUSE_NAME}},
+       b.actual_qty AS {{ELDEKI|ON_HAND}}, b.reserved_qty AS {{REZERVE|RESERVED}}, b.ordered_qty AS {{SIPARISTE|ON_ORDER}},
+       i.stock_uom AS {{BIRIM|UNIT}}, b.stock_value AS {{STOK_DEGERI|STOCK_VALUE}}
+FROM `tabBin` b
+JOIN `tabItem` i ON i.name = b.item_code
+WHERE b.actual_qty <> 0
+ORDER BY b.item_code, b.warehouse;
