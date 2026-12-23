@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ADLAR}}: hangi bilgi hangi tabloda?</title>
+<meta name="description" content="Cari kart, stok hareketi, fatura, muhasebe fişi ve diğerleri: {{ADLAR}} tablolarının Türkçe karşılaştırması.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/karsilastirma.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--hl:#ffe9a8;--ac:#1c2126}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21;--hl:#5c4a10;--ac:#e8eaec}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0;text-wrap:balance}
+p{margin:.4rem 0;color:var(--mut);max-width:75ch}
+a{color:inherit}
+input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 12px;width:100%;min-height:48px}
+:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+form{position:sticky;top:0;background:var(--bg);padding:12px 0;z-index:1}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+mark{background:var(--hl);color:inherit}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem}
+h2{font-size:1.2rem;margin:36px 0 4px}
+h3{font-size:1rem;margin:0 0 6px}
+article{border-top:1px solid var(--line);padding:14px 0;scroll-margin-top:80px}
+dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 20px}
+dl div{border-left:3px solid var(--r);padding-left:10px;min-width:0}
+dt{font-size:.85rem;color:var(--mut)}
+dd{margin:2px 0}dd a{color:var(--r);font-weight:600}dd span{display:block;font-size:.85rem;color:var(--mut);overflow-wrap:anywhere}
+.yok{color:var(--mut);font-size:.9rem}
+article p{font-size:.92rem}
+{{RENK}}
+</style>
+</head>
+<body>
+<main>
+<p><a href="./">ERP Tablo Rehberi</a></p>
+{{GOVDE}}
+<footer>
+<p>Karşılıklar kavram düzeyindedir, tablolar birebir aynı yapıda değildir. Logo'nun veya SAP'nin resmî dokümanı değildir. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Yanlış veya eksik karşılık bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub deposu</a></p>
+</footer>
+</main>
+<script>
+const $=i=>document.getElementById(i);
+const sade=s=>s.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i');
+const M=[...document.querySelectorAll('article')].map(e=>({e,s:sade(e.textContent+' '+e.dataset.es)})),B=[...document.querySelectorAll('section')];
+function ara(){const h=$('q').value.trim(),k=sade(h).split(/\s+/).filter(Boolean);let n=0;
+ for(const x of M){const v=k.every(w=>x.s.includes(w));x.e.hidden=!v;n+=v}
+ for(const b of B)b.hidden=!b.querySelector('article:not([hidden])');
+ $('d').textContent=k.length?(n?`${n} kavram bulundu.`:'Sonuç yok. Daha kısa bir kelime deneyin.'):'';
+ history.replaceState(null,'',(h?'?q='+encodeURIComponent(h):location.pathname)+location.hash)}
+$('q').value=new URLSearchParams(location.search).get('q')||'';$('q').addEventListener('input',ara);if($('q').value)ara();
+</script>
+</body>
+</html>

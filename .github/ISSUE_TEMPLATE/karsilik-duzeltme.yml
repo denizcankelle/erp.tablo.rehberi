@@ -1,0 +1,26 @@
+name: Karşılık düzeltme
+description: Yanlış veya eksik bir tablo karşılığını bildirin
+title: "Düzeltme: "
+labels: []
+body:
+  - type: input
+    id: kavram
+    attributes:
+      label: Kavram
+      placeholder: Cari kart
+    validations:
+      required: true
+  - type: input
+    id: program
+    attributes:
+      label: Program ve tablo
+      placeholder: Netsis, TBLCASABIT
+    validations:
+      required: true
+  - type: textarea
+    id: dogru
+    attributes:
+      label: Doğrusu nedir?
+      description: Gerçek müşteri verisi, şifre veya bağlantı bilgisi yazmayın.
+    validations:
+      required: true

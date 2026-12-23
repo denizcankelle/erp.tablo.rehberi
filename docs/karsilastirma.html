@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Logo Tiger, Logo Netsis ve SAP S/4HANA: hangi bilgi hangi tabloda?</title>
+<meta name="description" content="Cari kart, stok hareketi, fatura, muhasebe fişi ve diğerleri: Logo Tiger, Logo Netsis ve SAP S/4HANA tablolarının Türkçe karşılaştırması.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/karsilastirma.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--hl:#ffe9a8;--ac:#1c2126}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21;--hl:#5c4a10;--ac:#e8eaec}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0;text-wrap:balance}
+p{margin:.4rem 0;color:var(--mut);max-width:75ch}
+a{color:inherit}
+input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 12px;width:100%;min-height:48px}
+:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+form{position:sticky;top:0;background:var(--bg);padding:12px 0;z-index:1}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+mark{background:var(--hl);color:inherit}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem}
+h2{font-size:1.2rem;margin:36px 0 4px}
+h3{font-size:1rem;margin:0 0 6px}
+article{border-top:1px solid var(--line);padding:14px 0;scroll-margin-top:80px}
+dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 20px}
+dl div{border-left:3px solid var(--r);padding-left:10px;min-width:0}
+dt{font-size:.85rem;color:var(--mut)}
+dd{margin:2px 0}dd a{color:var(--r);font-weight:600}dd span{display:block;font-size:.85rem;color:var(--mut);overflow-wrap:anywhere}
+.yok{color:var(--mut);font-size:.9rem}
+article p{font-size:.92rem}
+.tiger{--r:#1f4fa3}.netsis{--r:#0b6b4f}.sap{--r:#8a3b12}@media(prefers-color-scheme:dark){.tiger{--r:#8db4f5}.netsis{--r:#5cc9a1}.sap{--r:#f0a878}}
+</style>
+</head>
+<body>
+<main>
+<p><a href="./">ERP Tablo Rehberi</a></p>
+<h1>Logo Tiger, Logo Netsis ve SAP S/4HANA tablo karşılıkları</h1>
+<p>Aynı bilgi hangi programda hangi tabloda? 46 kavram için tablo adları ve önemli alanlar. Tablo adına dokununca bütün alanları açılır.</p>
+<form role="search" onsubmit="return false"><input id="q" type="search" placeholder="Kavram, tablo veya alan ara" aria-label="Ara" autocomplete="off" autocapitalize="off" spellcheck="false"></form>
+<p id="d" role="status"></p>
+<section><h2 id="cari-hesap">Cari hesap</h2>
+<article id="cari-kart" data-es="müşteri satıcı tedarikçi iş ortağı"><h3>Cari kart</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_CLCARD.html" title="Cari hesap kartları (alıcı ve satıcılar)"><code>LG_XXX_CLCARD</code></a> <span>CODE, DEFINITION_, CARDTYPE</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLCASABIT.html" title="Cari kartlar"><code>TBLCASABIT</code></a> <span>CARI_KOD, CARI_ISIM, CARI_TIP</span></dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/BUT000.html" title="İş ortağı genel verileri"><code>BUT000</code></a> <span>PARTNER, NAME_ORG1</span></dd><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/KNA1.html" title="Müşteri ana verileri (genel)"><code>KNA1</code></a> <span>KUNNR, NAME1</span></dd><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/LFA1.html" title="Satıcı ana verileri (genel)"><code>LFA1</code></a> <span>LIFNR, NAME1</span></dd></div>
+</dl><p>SAP&#x27;de müşteri ve satıcı ayrı tablolardadır; ikisi iş ortağı kaydında birleşir.</p></article>
+<article id="cari-hareket" data-es="borç alacak bakiye"><h3>Cari hareket</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_CLFLINE.html" title="Cari hesap hareketleri"><code>LG_XXX_XX_CLFLINE</code></a> <span>CLIENTREF, DATE_, SIGN, AMOUNT</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLCAHAR.html" title="Cari hesap hareketleri"><code>TBLCAHAR</code></a> <span>CARI_KOD, TARIH, BORC, ALACAK</span></dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/ACDOCA.html" title="Evrensel yevmiye (Universal Journal): genel muhasebe, kontrol, duran varlık ve malzeme defteri kalemleri"><code>ACDOCA</code></a> <span>KUNNR, LIFNR, HSL</span></dd><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/BSID.html" title="Müşteri açık kalemleri"><code>BSID</code></a> <span>KUNNR, SHKZG, DMBTR</span></dd><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/BSIK.html" title="Satıcı açık kalemleri"><code>BSIK</code></a> <span>LIFNR, SHKZG, DMBTR</span></dd></div>
+</dl><p>Tiger&#x27;da borç/alacak SIGN alanıyla (0 borç, 1 alacak), SAP&#x27;de SHKZG alanıyla (S borç, H alacak) ayrılır. BSID ve BSIK yalnızca açık kalemlerdir.</p></article>
+<article id="vade-ve-borc-kapama" data-es="ödeme tahsilat kapatma"><h3>Vade ve borç kapama</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_PAYTRANS.html" title="Ödeme/tahsilat hareketleri ve borç kapama bilgileri"><code>LG_XXX_XX_PAYTRANS</code></a> <span>CARDREF, DATE_, TOTAL, PAID, CROSSREF</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLCAHAR.html" title="Cari hesap hareketleri"><code>TBLCAHAR</code></a> <span>VADE_TARIHI, KAPATILMIS_TUTAR</span></dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/BSID.html" title="Müşteri açık kalemleri"><code>BSID</code></a> <span>ZFBDT, ZBD1T</span></dd></div>
+</dl></article>
+<article id="sevkiyat-adresi" data-es="adres teslim"><h3>Sevkiyat adresi</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_SHIPINFO.html" title="Cari hesabın sevkiyat adresleri"><code>LG_XXX_SHIPINFO</code></a> <span>CLIENTREF, CODE, ADDR1</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd class=yok>Rehberde ayrı bir tablo yok</dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/ADRC.html" title="Merkezi adresler"><code>ADRC</code></a> <span>ADDRNUMBER, STREET, CITY1</span></dd><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/KNVP.html" title="Müşterinin muhatap rolleri"><code>KNVP</code></a> <span>KUNNR, PARVW, KUNN2</span></dd></div>
+</dl></article>
+<article id="odeme-plani" data-es="ödeme koşulu vade"><h3>Ödeme planı</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_PAYPLANS.html" title="Ödeme planları"><code>LG_XXX_PAYPLANS</code></a> <span>CODE, DEFINITION_</span></dd><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_PAYLINES.html" title="Ödeme planı satırları"><code>LG_XXX_PAYLINES</code></a> <span>PAYPLANREF, AFTERDAYS</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLCAODEMAS.html" title="Ödeme planı başlıkları"><code>TBLCAODEMAS</code></a> <span>ODEKOD, ACIKLAMA</span></dd><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLCAODETRA.html" title="Ödeme planı satırları"><code>TBLCAODETRA</code></a> <span>ODEKOD, GUN, ORAN</span></dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/T052.html" title="Ödeme koşulları"><code>T052</code></a> <span>ZTERM, ZTAG1, ZTAG2</span></dd></div>
+</dl></article>
+<article id="satis-elemani" data-es="plasiyer satış temsilcisi"><h3>Satış elemanı</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_SLSMAN.html" title="Satış elemanları (firma bazında)"><code>LG_XXX_SLSMAN</code></a> <span>CODE, DEFINITION_</span></dd><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_SLSMAN.html" title="Satış elemanları (firmalar için ortak)"><code>LG_SLSMAN</code></a> <span>CODE, DEFINITION_, FIRMNR</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLCARIPLASIYER.html" title="Plasiyer (satış temsilcisi) kartları"><code>TBLCARIPLASIYER</code></a> <span>PLASIYER_KODU, PLASIYER_ACIKLAMA</span></dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/KNVP.html" title="Müşterinin muhatap rolleri"><code>KNVP</code></a> <span>PARVW, PERNR</span></dd></div>
+</dl><p>SAP&#x27;de satış elemanı müşterinin muhatap rolüdür.</p></article>
+</section>
+<section><h2 id="stok">Stok</h2>
+<article id="stok-karti" data-es="malzeme ürün"><h3>Stok kartı</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_ITEMS.html" title="Malzeme (stok) kartları"><code>LG_XXX_ITEMS</code></a> <span>CODE, NAME, CARDTYPE</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLSTSABIT.html" title="Stok kartları"><code>TBLSTSABIT</code></a> <span>STOK_KODU, STOK_ADI</span></dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/MARA.html" title="Malzeme ana verileri (genel)"><code>MARA</code></a> <span>MATNR, MTART, MEINS</span></dd><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/MAKT.html" title="Malzeme tanımları"><code>MAKT</code></a> <span>MATNR, SPRAS, MAKTX</span></dd></div>
+</dl><p>SAP&#x27;de malzemenin adı dile göre ayrı tabloda tutulur.</p></article>
+<article id="stok-hareketi" data-es="malzeme hareketi giriş çıkış"><h3>Stok hareketi</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_STLINE.html" title="Malzeme hareketleri; fatura, irsaliye ve malzeme fişi satırları"><code>LG_XXX_XX_STLINE</code></a> <span>STOCKREF, TRCODE, IOCODE, AMOUNT</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLSTHAR.html" title="Stok hareketleri; fatura ve irsaliye kalemleri"><code>TBLSTHAR</code></a> <span>STOK_KODU, STHAR_GCKOD, STHAR_GCMIK</span></dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/MATDOC.html" title="Malzeme belgeleri ve stok hareketleri"><code>MATDOC</code></a> <span>MATNR, BWART, SHKZG, MENGE</span></dd></div>
+</dl><p>Tiger ve Netsis&#x27;te bu tablo aynı zamanda fatura ve irsaliye satırlarını tutar.</p></article>
+<article id="depo-bakiyesi" data-es="ambar toplamı eldeki stok"><h3>Depo bakiyesi</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_GNTOTST.html" title="Malzemelerin ambar bazında genel toplamları"><code>LG_XXX_XX_GNTOTST</code></a> <span>STOCKREF, INVENNO, ONHAND</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLSTOKPH.html" title="Depo bazında stok bakiyeleri (sistem günceller)"><code>TBLSTOKPH</code></a> <span>STOK_KODU, DEPO_KODU, TOP_GIRIS_MIK, TOP_CIKIS_MIK</span></dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/MARD.html" title="Malzemenin depo yeri stoku"><code>MARD</code></a> <span>MATNR, WERKS, LGORT, LABST</span></dd></div>
+</dl><p>Tiger&#x27;da INVENNO = -1 bütün ambarların toplamıdır.</p></article>
+<article id="depo-tanimi" data-es="ambar"><h3>Depo tanımı</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/L_CAPIWHOUSE.html" title="Ambarlar"><code>L_CAPIWHOUSE</code></a> <span>FIRMNR, NR, NAME</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLSTOKDP.html" title="Depo tanımları"><code>TBLSTOKDP</code></a> <span>DEPO_KODU, DEPO_ISMI</span></dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/T001L.html" title="Depo yerleri"><code>T001L</code></a> <span>WERKS, LGORT, LGOBE</span></dd></div>
+</dl></article>
+<article id="depo-ici-yer" data-es="raf hücre stok yeri"><h3>Depo içi yer</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_LOCATION.html" title="Ambar içindeki stok yeri tanımları"><code>LG_XXX_LOCATION</code></a> <span>INVENNR, CODE, NAME</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLDEPMAS.html" title="Depo hücre tanımları"><code>TBLDEPMAS</code></a> <span>DEPO_KODU, HUCREKODU</span></dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/LAGP.html" title="Depo adresleri (WM)"><code>LAGP</code></a> <span>LGNUM, LGTYP, LGPLA</span></dd></div>
+</dl></article>
+<article id="birim" data-es="ölçü birimi çevrim"><h3>Birim</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_UNITSETL.html" title="Birim setindeki birimler"><code>LG_XXX_UNITSETL</code></a> <span>UNITSETREF, CODE, CONVFACT1, CONVFACT2</span></dd><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_ITMUNITA.html" title="Malzemeye atanan birimler, ölçüler ve kullanım yerleri"><code>LG_XXX_ITMUNITA</code></a> <span>ITEMREF, UNITLINEREF</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLSTSABIT.html" title="Stok kartları"><code>TBLSTSABIT</code></a> <span>OLCU_BR1, OLCU_BR2, PAY_1, PAYDA_1</span></dd><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLSTBIRIM.html" title="Ölçü birimleri"><code>TBLSTBIRIM</code></a> <span>OLCUBIRIMI, PAY, PAYDA</span></dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/MARM.html" title="Malzemenin alternatif ölçü birimleri"><code>MARM</code></a> <span>MATNR, MEINH, UMREZ, UMREN</span></dd></div>
+</dl></article>
+<article id="barkod" data-es="ean gtin"><h3>Barkod</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_UNITBARCODE.html" title="Malzeme birimlerinin barkodları *"><code>LG_XXX_UNITBARCODE</code></a> <span>ITEMREF, BARCODE</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLSTOKBAR.html" title="Stok barkodları"><code>TBLSTOKBAR</code></a> <span>STOK_KODU, BARKOD</span></dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/MEAN.html" title="Malzemenin barkodları (EAN/GTIN)"><code>MEAN</code></a> <span>MATNR, MEINH, EAN11</span></dd></div>
+</dl></article>
+<article id="fiyat" data-es="fiyat listesi"><h3>Fiyat</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_PRCLIST.html" title="Alış ve satış fiyatları"><code>LG_XXX_PRCLIST</code></a> <span>CARDREF, PRICE, CURRENCY, BEGDATE</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLSTOKFIAT.html" title="Stok fiyat listesi"><code>TBLSTOKFIAT</code></a> <span>STOKKODU, A_S, FIYAT1, BASTAR</span></dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/KONP.html" title="Koşul (fiyat) ana kaydı kalemi"><code>KONP</code></a> <span>KNUMH, KSCHL, KBETR</span></dd></div>
+</dl><p>SAP&#x27;de fiyat koşul kaydıdır; hangi müşteri ve malzemeye ait olduğu A ile başlayan koşul tablolarındadır.</p></article>
+<article id="seri-ve-lot" data-es="parti seri numarası"><h3>Seri ve lot</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_SERILOTN.html" title="Seri ve lot numarası tanımları"><code>LG_XXX_XX_SERILOTN</code></a> <span>ITEMREF, CODE, SLTYPE</span></dd><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_SLTRANS.html" title="Seri/lot ve stok yeri hareketleri"><code>LG_XXX_XX_SLTRANS</code></a> <span>STTRANSREF, SLREF</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLSERITRA.html" title="Stok hareketlerine bağlı seri hareketleri"><code>TBLSERITRA</code></a> <span>SERI_NO, STOK_KODU, STRA_INC</span></dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/MCH1.html" title="Parti ana kaydı"><code>MCH1</code></a> <span>MATNR, CHARG, VFDAT</span></dd><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/EQUI.html" title="Ekipman ana kaydı"><code>EQUI</code></a> <span>SERNR, MATNR</span></dd></div>
+</dl><p>SAP&#x27;de lot (parti) MCH1&#x27;de, seri numarası EQUI&#x27;dedir.</p></article>
+</section>
+<section><h2 id="satis-ve-satinalma">Satış ve satınalma</h2>
+<article id="siparis-basligi" data-es="satış siparişi satınalma siparişi"><h3>Sipariş başlığı</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_ORFICHE.html" title="Sipariş fişlerinin başlık bilgileri"><code>LG_XXX_XX_ORFICHE</code></a> <span>FICHENO, TRCODE, CLIENTREF</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLSIPAMAS.html" title="Sipariş başlıkları"><code>TBLSIPAMAS</code></a> <span>FATIRS_NO, FTIRSIP, CARI_KODU</span></dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/VBAK.html" title="Satış belgesi başlığı"><code>VBAK</code></a> <span>VBELN, KUNNR</span></dd><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/EKKO.html" title="Satınalma belgesi başlığı"><code>EKKO</code></a> <span>EBELN, LIFNR</span></dd></div>
+</dl><p>Tiger ve Netsis&#x27;te satış ile satınalma aynı tablodadır, türü bir kod ayırır. SAP&#x27;de satış VBAK, satınalma EKKO tablosundadır.</p></article>
+<article id="siparis-satiri" data-es="sipariş kalemi"><h3>Sipariş satırı</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_ORFLINE.html" title="Sipariş fişi satırları"><code>LG_XXX_XX_ORFLINE</code></a> <span>ORDFICHEREF, STOCKREF, AMOUNT, SHIPPEDAMOUNT</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLSIPATRA.html" title="Sipariş kalemleri"><code>TBLSIPATRA</code></a> <span>FISNO, STOK_KODU, STHAR_GCMIK</span></dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/VBAP.html" title="Satış belgesi kalemi"><code>VBAP</code></a> <span>VBELN, POSNR, MATNR, KWMENG</span></dd><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/EKPO.html" title="Satınalma belgesi kalemi"><code>EKPO</code></a> <span>EBELN, EBELP, MATNR, MENGE</span></dd></div>
+</dl></article>
+<article id="irsaliye" data-es="sevk teslimat"><h3>İrsaliye</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_STFICHE.html" title="Malzeme fişleri ve irsaliyelerin başlık bilgileri"><code>LG_XXX_XX_STFICHE</code></a> <span>FICHENO, TRCODE, INVOICEREF</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLFATUIRS.html" title="Fatura ve irsaliye başlıkları"><code>TBLFATUIRS</code></a> <span>FATIRS_NO, FTIRSIP, CARI_KODU</span></dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/LIKP.html" title="Teslimat başlığı"><code>LIKP</code></a> <span>VBELN, KUNNR</span></dd><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/LIPS.html" title="Teslimat kalemi"><code>LIPS</code></a> <span>VBELN, POSNR, MATNR, LFIMG</span></dd></div>
+</dl><p>Netsis&#x27;te irsaliye ile fatura aynı tablodadır; FTIRSIP alanı ayırır (3 satış irsaliyesi, 4 alış irsaliyesi).</p></article>
+<article id="fatura-basligi" data-es="satış faturası alış faturası"><h3>Fatura başlığı</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_INVOICE.html" title="Faturaların başlık bilgileri"><code>LG_XXX_XX_INVOICE</code></a> <span>FICHENO, TRCODE, CLIENTREF, NETTOTAL</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLFATUIRS.html" title="Fatura ve irsaliye başlıkları"><code>TBLFATUIRS</code></a> <span>FATIRS_NO, FTIRSIP, CARI_KODU, GENELTOPLAM</span></dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/VBRK.html" title="Satış faturası başlığı"><code>VBRK</code></a> <span>VBELN, FKART, KUNAG, NETWR</span></dd><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/RBKP.html" title="Satıcı faturası başlığı (lojistik fatura kontrolü)"><code>RBKP</code></a> <span>BELNR, LIFNR, RMWWR</span></dd></div>
+</dl><p>Netsis&#x27;te FTIRSIP 1 satış, 2 alış faturasıdır. SAP&#x27;de satış faturası VBRK, satıcı faturası RBKP tablosundadır.</p></article>
+<article id="fatura-satiri" data-es="fatura kalemi"><h3>Fatura satırı</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_STLINE.html" title="Malzeme hareketleri; fatura, irsaliye ve malzeme fişi satırları"><code>LG_XXX_XX_STLINE</code></a> <span>INVOICEREF, STOCKREF, AMOUNT, LINENET</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLSTHAR.html" title="Stok hareketleri; fatura ve irsaliye kalemleri"><code>TBLSTHAR</code></a> <span>FISNO, STHAR_FTIRSIP, STOK_KODU, STHAR_NF</span></dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/VBRP.html" title="Satış faturası kalemi"><code>VBRP</code></a> <span>VBELN, POSNR, MATNR, FKIMG, NETWR</span></dd><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/RSEG.html" title="Satıcı faturası kalemi"><code>RSEG</code></a> <span>BELNR, BUZEI, EBELN, MENGE</span></dd></div>
+</dl></article>
+<article id="teklif" data-es="satınalma teklifi"><h3>Teklif</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_PURCHOFFER.html" title="Satınalma teklifleri ve sözleşmeleri *"><code>LG_XXX_PURCHOFFER</code></a> <span>FICHENO, TRCODE, CLIENTREF</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLTEKLIFMAS.html" title="Talep/teklif başlıkları"><code>TBLTEKLIFMAS</code></a> <span>FATIRS_NO, FTIRSIP, CARI_KODU</span></dd><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLTEKLIFTRA.html" title="Talep/teklif satırları"><code>TBLTEKLIFTRA</code></a> <span>FISNO, STOK_KODU</span></dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/VBAK.html" title="Satış belgesi başlığı"><code>VBAK</code></a> <span>VBELN, VBTYP, AUART</span></dd></div>
+</dl><p>SAP&#x27;de satış teklifi VBAK içinde VBTYP = &#x27;B&#x27; ile durur.</p></article>
+<article id="talep" data-es="satınalma talebi ihtiyaç"><h3>Talep</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_DEMANDFICHE.html" title="Talep fişleri"><code>LG_XXX_XX_DEMANDFICHE</code></a> <span>FICHENO, DATE_, STATUS</span></dd><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_DEMANDLINE.html" title="Talep fişi satırları"><code>LG_XXX_XX_DEMANDLINE</code></a> <span>DEMANDFICHEREF, ITEMREF</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLTEKLIFMAS.html" title="Talep/teklif başlıkları"><code>TBLTEKLIFMAS</code></a> <span>FATIRS_NO, FTIRSIP</span></dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/EBAN.html" title="Satınalma talebi kalemleri"><code>EBAN</code></a> <span>BANFN, BNFPO, MATNR, MENGE</span></dd></div>
+</dl></article>
+<article id="e-fatura" data-es="e-arşiv e-belge"><h3>e-Fatura</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_EINVOICEDET.html" title="e-Fatura ve e-İrsaliye detayları"><code>LG_XXX_XX_EINVOICEDET</code></a> <span>INVOICEREF, PROFILEID, ESTATUS</span></dd><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_EARCHIVEDET.html" title="e-Arşiv fatura detayları"><code>LG_XXX_XX_EARCHIVEDET</code></a> <span>INVOICEREF, EARCHIVESTATUS</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLEFATURA.html" title="e-Fatura kayıtları"><code>TBLEFATURA</code></a> <span>GIB_FATIRS_NO, FATIRS_NO, DURUM, UUID</span></dd><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLEARSIV.html" title="e-Arşiv faturaları"><code>TBLEARSIV</code></a> <span>GIB_FATIRS_NO, FATIRS_NO, DURUM</span></dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd class=yok>Rehberde ayrı bir tablo yok</dd></div>
+</dl><p>SAP&#x27;de e-belge tabloları kullanılan çözüme göre değişir; SAP rehberindeki Türkiye sayfasına bakın.</p></article>
+</section>
+<section><h2 id="finans-ve-muhasebe">Finans ve muhasebe</h2>
+<article id="hesap-plani" data-es="muhasebe hesabı ana hesap"><h3>Hesap planı</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_EMUHACC.html" title="Muhasebe hesap planı"><code>LG_XXX_EMUHACC</code></a> <span>CODE, DEFINITION_</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLMUPLAN.html" title="Muhasebe hesap planı"><code>TBLMUPLAN</code></a> <span>HESAP_KODU, HS_ADI</span></dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/SKA1.html" title="Ana hesap kartı (hesap planı düzeyi)"><code>SKA1</code></a> <span>KTOPL, SAKNR</span></dd><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/SKAT.html" title="Ana hesap adları"><code>SKAT</code></a> <span>SPRAS, SAKNR, TXT50</span></dd></div>
+</dl></article>
+<article id="muhasebe-fisi-basligi" data-es="yevmiye mahsup"><h3>Muhasebe fişi başlığı</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_EMFICHE.html" title="Muhasebe fişlerinin başlık bilgileri"><code>LG_XXX_XX_EMFICHE</code></a> <span>FICHENO, TRCODE, DATE_</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLMUHMAS.html" title="Muhasebe fiş başlıkları"><code>TBLMUHMAS</code></a> <span>AY_KODU, MAS_FISNO, FISTIP</span></dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/BKPF.html" title="Muhasebe belgesi başlığı"><code>BKPF</code></a> <span>BUKRS, BELNR, GJAHR, BLART</span></dd></div>
+</dl></article>
+<article id="muhasebe-fisi-satiri" data-es="yevmiye kalemi"><h3>Muhasebe fişi satırı</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_EMFLINE.html" title="Muhasebe fişi satırları"><code>LG_XXX_XX_EMFLINE</code></a> <span>ACCFICHEREF, ACCOUNTREF, DEBIT, CREDIT</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLMUHFIS.html" title="Muhasebe fiş satırları"><code>TBLMUHFIS</code></a> <span>AY_KODU, FISNO, HES_KOD, BA, TUTAR</span></dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/ACDOCA.html" title="Evrensel yevmiye (Universal Journal): genel muhasebe, kontrol, duran varlık ve malzeme defteri kalemleri"><code>ACDOCA</code></a> <span>RBUKRS, BELNR, RACCT, HSL</span></dd><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/BSEG.html" title="Muhasebe belgesi kalemi (giriş görünümü)"><code>BSEG</code></a> <span>BUKRS, BELNR, HKONT, SHKZG, DMBTR</span></dd></div>
+</dl></article>
+<article id="mizan" data-es="hesap toplamları aylık"><h3>Mizan</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_EMUHTOT.html" title="Muhasebe hesaplarının aylık toplamları"><code>LG_XXX_XX_EMUHTOT</code></a> <span>ACCOUNTREF, MONTH_, DEBIT, CREDIT</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLMUPLANSUBE.html" title="Aylık mizan verileri"><code>TBLMUPLANSUBE</code></a> <span>HESAP_KODU, BOAY_TUT1, ALAY_TUT1</span></dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/ACDOCA.html" title="Evrensel yevmiye (Universal Journal): genel muhasebe, kontrol, duran varlık ve malzeme defteri kalemleri"><code>ACDOCA</code></a> <span>RACCT, POPER, HSL</span></dd></div>
+</dl><p>S/4HANA&#x27;da toplam tablosu yoktur, mizan ACDOCA satırlarından toplanır.</p></article>
+<article id="banka-hesabi" data-es="banka"><h3>Banka hesabı</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_BNCARD.html" title="Banka kartları"><code>LG_XXX_BNCARD</code></a> <span>CODE, DEFINITION_</span></dd><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_BANKACC.html" title="Banka hesapları"><code>LG_XXX_BANKACC</code></a> <span>BANKREF, CODE</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLBNKSABIT.html" title="Banka ana kartları"><code>TBLBNKSABIT</code></a> <span>NETBANKAKODU, BANKAADI</span></dd><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLBNKHESSABIT.html" title="Banka hesap kartları"><code>TBLBNKHESSABIT</code></a> <span>NETHESKODU, BANKAHESNO</span></dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/T012K.html" title="Kendi banka hesaplarımız"><code>T012K</code></a> <span>BUKRS, HBKID, HKTID, BANKN</span></dd></div>
+</dl></article>
+<article id="banka-hareketi" data-es="banka ekstresi havale"><h3>Banka hareketi</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_BNFLINE.html" title="Banka hareketleri"><code>LG_XXX_XX_BNFLINE</code></a> <span>BNACCREF, DATE_, SIGN, AMOUNT</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLBNKHESTRA.html" title="Banka hesap hareketleri"><code>TBLBNKHESTRA</code></a> <span>NETHESKODU, TARIH, BA, TUTAR</span></dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/FEBKO.html" title="Elektronik banka ekstresi başlığı"><code>FEBKO</code></a> <span>KUKEY, HBKID, AZNUM</span></dd><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/FEBEP.html" title="Elektronik banka ekstresi kalemleri"><code>FEBEP</code></a> <span>KUKEY, KWBTR, BUDAT</span></dd></div>
+</dl><p>SAP satırları içeri alınan elektronik ekstredir.</p></article>
+<article id="kasa" data-es="kasa hareketi nakit"><h3>Kasa</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_KSCARD.html" title="Kasa kartları"><code>LG_XXX_KSCARD</code></a> <span>CODE, NAME</span></dd><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_KSLINES.html" title="Kasa işlemleri"><code>LG_XXX_XX_KSLINES</code></a> <span>CARDREF, DATE_, SIGN, AMOUNT</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLKASAMAS.html" title="Kasa kartları"><code>TBLKASAMAS</code></a> <span>KSMAS_KOD, KSMAS_NAME</span></dd><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLKASA.html" title="Kasa hareketleri"><code>TBLKASA</code></a> <span>KSMAS_KOD, TARIH, IO, TUTAR</span></dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/TCJ_C_JOURNALS.html" title="Kasa defterleri"><code>TCJ_C_JOURNALS</code></a> <span>COMP_CODE, CAJO_NUMBER</span></dd><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/TCJ_DOCUMENTS.html" title="Kasa defteri belgeleri"><code>TCJ_DOCUMENTS</code></a> <span>CAJO_NUMBER, H_RECEIPTS, H_PAYMENTS</span></dd></div>
+</dl></article>
+<article id="cek-ve-senet" data-es="kıymetli evrak bordro"><h3>Çek ve senet</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_CSCARD.html" title="Çek ve senet kartları"><code>LG_XXX_XX_CSCARD</code></a> <span>DOC, CURRSTAT, DUEDATE, AMOUNT</span></dd><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_CSTRANS.html" title="Çek/senet hareketleri"><code>LG_XXX_XX_CSTRANS</code></a> <span>CSREF, STATUS</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLMCEK.html" title="Müşteri çekleri"><code>TBLMCEK</code></a> <span>SC_NO, VADETRH, TUTAR</span></dd><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLBCEK.html" title="Borç çekleri"><code>TBLBCEK</code></a> <span>SC_NO, VADETRH, TUTAR</span></dd><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLMSEN.html" title="Müşteri senetleri"><code>TBLMSEN</code></a> <span>SC_NO, VADETRH, TUTAR</span></dd><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLBSEN.html" title="Borç senetleri"><code>TBLBSEN</code></a> <span>SC_NO, VADETRH, TUTAR</span></dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/PAYR.html" title="Çek kaydı"><code>PAYR</code></a> <span>CHECT, ZALDT, RWBTR</span></dd><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/BSID.html" title="Müşteri açık kalemleri"><code>BSID</code></a> <span>UMSKZ, DMBTR</span></dd></div>
+</dl><p>Netsis&#x27;te müşteri çeki, borç çeki, müşteri senedi ve borç senedi ayrı tablolardadır. SAP&#x27;de alınan çek ve senetler BSID içinde özel defter göstergesiyle (UMSKZ) durur.</p></article>
+<article id="masraf-merkezi" data-es="masraf yeri gider yeri"><h3>Masraf merkezi</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_EMCENTER.html" title="Masraf merkezleri"><code>LG_XXX_EMCENTER</code></a> <span>CODE, DEFINITION_</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLMASRAF.html" title="Masraf merkezleri"><code>TBLMASRAF</code></a> <span>MKOD, ACIKLAMA</span></dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/CSKS.html" title="Masraf yerleri"><code>CSKS</code></a> <span>KOKRS, KOSTL, DATBI</span></dd></div>
+</dl></article>
+<article id="doviz-kuru" data-es="kur döviz"><h3>Döviz kuru</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/L_DAILYEXCHANGES.html" title="Günlük döviz kurları"><code>L_DAILYEXCHANGES</code></a> <span>DATE_, CRTYPE, RATES1</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd class=yok>Rehberde ayrı bir tablo yok</dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/TCURR.html" title="Döviz kurları"><code>TCURR</code></a> <span>KURST, FCURR, TCURR, GDATU, UKURS</span></dd></div>
+</dl><p>TCURR&#x27;da GDATU tarihi ters çevrilmiş saklanır.</p></article>
+<article id="sabit-kiymet" data-es="demirbaş duran varlık amortisman"><h3>Sabit kıymet</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_FAREGIST.html" title="Sabit kıymet kayıtları"><code>LG_XXX_FAREGIST</code></a> <span>REGCODE, DATEIN, INVALUE</span></dd><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_FAYEAR.html" title="Sabit kıymetlerin yıllık amortisman ve değerleme bilgileri"><code>LG_XXX_FAYEAR</code></a> <span>FREGREF, YEAR_</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd class=yok>Rehberde ayrı bir tablo yok</dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/ANLA.html" title="Duran varlık ana kaydı"><code>ANLA</code></a> <span>BUKRS, ANLN1, ANLKL</span></dd><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/ANLB.html" title="Varlığın amortisman koşulları"><code>ANLB</code></a> <span>ANLN1, AFABE, AFASL</span></dd></div>
+</dl></article>
+</section>
+<section><h2 id="uretim-ve-kalite">Üretim ve kalite</h2>
+<article id="recete" data-es="ürün ağacı bom"><h3>Reçete</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_BOMASTER.html" title="Ürün reçeteleri"><code>LG_XXX_BOMASTER</code></a> <span>CODE, MAINPRODREF</span></dd><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_BOMLINE.html" title="Ürün reçetesi satırları"><code>LG_XXX_BOMLINE</code></a> <span>BOMREVREF, ITEMREF, AMOUNT</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLSTOKURM.html" title="Ürün reçeteleri"><code>TBLSTOKURM</code></a> <span>MAMUL_KODU, HAM_KODU, MIKTAR</span></dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/MAST.html" title="Malzeme ile ürün ağacı bağlantısı"><code>MAST</code></a> <span>MATNR, WERKS, STLNR</span></dd><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/STPO.html" title="Ürün ağacı kalemi"><code>STPO</code></a> <span>STLNR, IDNRK, MENGE</span></dd></div>
+</dl></article>
+<article id="uretim-emri" data-es="iş emri üretim siparişi"><h3>Üretim emri</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_PRODORD.html" title="Üretim emirleri"><code>LG_XXX_PRODORD</code></a> <span>FICHENO, DATE_, STATUS</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLISEMRI.html" title="İş emirleri"><code>TBLISEMRI</code></a> <span>ISEMRINO, STOK_KODU, MIKTAR</span></dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/AFKO.html" title="Üretim siparişi başlığı"><code>AFKO</code></a> <span>AUFNR, GAMNG</span></dd><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/AFPO.html" title="Üretim siparişi kalemi"><code>AFPO</code></a> <span>AUFNR, MATNR, PSMNG</span></dd></div>
+</dl></article>
+<article id="rota" data-es="iş planı operasyon"><h3>Rota</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_ROUTING.html" title="Üretim rotaları"><code>LG_XXX_ROUTING</code></a> <span>CODE, NAME</span></dd><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_RTNGLINE.html" title="Üretim rotası satırları"><code>LG_XXX_RTNGLINE</code></a> <span>ROUTINGREF, OPERATIONREF</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLROTAMAS.html" title="Üretim rotaları"><code>TBLROTAMAS</code></a> <span>ROTA_KODU, ACIKLAMA</span></dd><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLROTATRA.html" title="Üretim rotası adımları"><code>TBLROTATRA</code></a> <span>ROTAMAS_ID, OPKODU</span></dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/MAPL.html" title="Malzeme ile iş planı bağlantısı"><code>MAPL</code></a> <span>MATNR, PLNNR</span></dd><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/PLKO.html" title="İş planı başlığı"><code>PLKO</code></a> <span>PLNNR, PLNAL</span></dd></div>
+</dl></article>
+<article id="is-istasyonu" data-es="makine iş yeri"><h3>İş istasyonu</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_WORKSTAT.html" title="İş istasyonları"><code>LG_XXX_WORKSTAT</code></a> <span>CODE, NAME</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLMRPMAKINE.html" title="Üretim makineleri"><code>TBLMRPMAKINE</code></a> <span>DEMIR_KODU, DEMIR_ISMI</span></dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/CRHD.html" title="İş yerleri"><code>CRHD</code></a> <span>ARBPL, WERKS</span></dd></div>
+</dl></article>
+<article id="uretim-girisi" data-es="üretim sonu teyit gerçekleşme"><h3>Üretim girişi</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_STLINE.html" title="Malzeme hareketleri; fatura, irsaliye ve malzeme fişi satırları"><code>LG_XXX_XX_STLINE</code></a> <span>TRCODE, STOCKREF, AMOUNT</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLSTOKURS.html" title="Üretim sonu kayıtları"><code>TBLSTOKURS</code></a> <span>URETSON_FISNO, URETSON_MAMUL, URETSON_MIKTAR</span></dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/AFRU.html" title="Üretim teyitleri"><code>AFRU</code></a> <span>AUFNR, VORNR, LMNGA</span></dd><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/MATDOC.html" title="Malzeme belgeleri ve stok hareketleri"><code>MATDOC</code></a> <span>AUFNR, BWART, MENGE</span></dd></div>
+</dl><p>Tiger&#x27;da üretimden giriş STLINE içinde TRCODE = 13 satırlarıdır.</p></article>
+<article id="kalite-kontrol" data-es="muayene"><h3>Kalite kontrol</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_QCSET.html" title="Kalite kontrol kriter setleri"><code>LG_XXX_QCSET</code></a> <span>CODE, NAME</span></dd><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_SLQCASGN.html" title="Seri/lot kalite kontrol sonuçları"><code>LG_XXX_XX_SLQCASGN</code></a> <span>ITEMREF, QCSETREF</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLKKMAS.html" title="Kalite kontrol başlıkları"><code>TBLKKMAS</code></a> <span>KKNO, STOKKODU</span></dd><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLKKTRA.html" title="Kalite kontrol satırları"><code>TBLKKTRA</code></a> <span>KKNO, KONTROLMIKTAR, KABULRED</span></dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/QALS.html" title="Kontrol partileri"><code>QALS</code></a> <span>PRUEFLOS, MATNR, WERK</span></dd></div>
+</dl></article>
+</section>
+<section><h2 id="genel-tanimlar">Genel tanımlar</h2>
+<article id="firma-veya-sirket" data-es="işletme şirket kodu"><h3>Firma veya şirket</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/L_CAPIFIRM.html" title="Firmalar"><code>L_CAPIFIRM</code></a> <span>NR, NAME</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLISLETMELER.html" title="İşletme tanımları"><code>TBLISLETMELER</code></a> <span>ISLETME_KODU, ADI</span></dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/T001.html" title="Şirket kodları"><code>T001</code></a> <span>BUKRS, BUTXT</span></dd></div>
+</dl><p>Netsis&#x27;te her şirket çoğunlukla ayrı veritabanıdır.</p></article>
+<article id="sube-veya-isyeri" data-es="tesis"><h3>Şube veya işyeri</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/L_CAPIDIV.html" title="İşyerleri"><code>L_CAPIDIV</code></a> <span>FIRMNR, NR, NAME</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLSUBELER.html" title="Şube tanımları"><code>TBLSUBELER</code></a> <span>SUBE_KODU, UNVAN</span></dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/T001W.html" title="Üretim yerleri"><code>T001W</code></a> <span>WERKS, NAME1</span></dd></div>
+</dl><p>SAP&#x27;deki karşılığı üretim yeridir (plant), tam aynı kavram değildir.</p></article>
+<article id="proje" data-es="pyp"><h3>Proje</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_PROJECT.html" title="Proje kartları"><code>LG_XXX_PROJECT</code></a> <span>CODE, NAME</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLPROJE.html" title="Proje kartları"><code>TBLPROJE</code></a> <span>PROJE_KODU, PROJE_ACIKLAMA</span></dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/PROJ.html" title="Proje tanımı"><code>PROJ</code></a> <span>PSPID, POST1</span></dd><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/PRPS.html" title="PYP öğeleri (iş dağılım ağacı)"><code>PRPS</code></a> <span>POSID, POST1</span></dd></div>
+</dl></article>
+<article id="kullanici" data-es="yetki"><h3>Kullanıcı</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/L_CAPIUSER.html" title="Kullanıcılar"><code>L_CAPIUSER</code></a> <span>NR, NAME</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLKULLANP.html" title="Kullanıcılar"><code>TBLKULLANP</code></a> <span>KULLANICI_NO, KULLANICI_ISIM</span></dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/USR02.html" title="Kullanıcı oturum bilgileri"><code>USR02</code></a> <span>BNAME, UFLAG</span></dd><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/USR21.html" title="Kullanıcı ile adres kaydının bağlantısı"><code>USR21</code></a> <span>BNAME, PERSNUMBER</span></dd></div>
+</dl></article>
+<article id="calisan" data-es="personel işçi"><h3>Çalışan</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_EMPLOYEE.html" title="Çalışanlar"><code>LG_XXX_EMPLOYEE</code></a> <span>CODE, NAME</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLMRPISCI.html" title="Üretim personeli"><code>TBLMRPISCI</code></a> <span>SICILNO, ISIM</span></dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/PA0001.html" title="Organizasyonel tayin (bilgi tipi 0001)"><code>PA0001</code></a> <span>PERNR, WERKS</span></dd><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/PA0002.html" title="Kişisel veriler (bilgi tipi 0002)"><code>PA0002</code></a> <span>PERNR, VORNA, NACHN</span></dd></div>
+</dl><p>Tiger ve Netsis&#x27;tekiler üretim çalışanıdır; bordro ayrı programdadır.</p></article>
+<article id="kaydi-kim-olusturdu" data-es="oluşturan değiştiren tarih log"><h3>Kaydı kim oluşturdu</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_CLCARD.html" title="Cari hesap kartları (alıcı ve satıcılar)"><code>LG_XXX_CLCARD</code></a> <span>CAPIBLOCK_CREATEDBY, CAPIBLOCK_MODIFIEDBY</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLCASABITEK.html" title="Cari kartın ek ve kullanıcı tanımlı alanları"><code>TBLCASABITEK</code></a> <span>KAYITYAPANKUL, DUZELTMEYAPANKUL</span></dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/CDHDR.html" title="Değişiklik belgesi başlığı"><code>CDHDR</code></a> <span>OBJECTCLAS, OBJECTID, USERNAME, UDATE</span></dd><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/CDPOS.html" title="Değişiklik belgesi kalemi"><code>CDPOS</code></a> <span>TABNAME, FNAME, VALUE_OLD, VALUE_NEW</span></dd></div>
+</dl><p>Tiger ve Netsis&#x27;te bu alanlar tabloların çoğunda bulunur. SAP değişiklikleri alan alan ayrı tablolarda tutar.</p></article>
+</section>
+<footer>
+<p>Karşılıklar kavram düzeyindedir, tablolar birebir aynı yapıda değildir. Logo'nun veya SAP'nin resmî dokümanı değildir. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Yanlış veya eksik karşılık bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub deposu</a></p>
+</footer>
+</main>
+<script>
+const $=i=>document.getElementById(i);
+const sade=s=>s.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i');
+const M=[...document.querySelectorAll('article')].map(e=>({e,s:sade(e.textContent+' '+e.dataset.es)})),B=[...document.querySelectorAll('section')];
+function ara(){const h=$('q').value.trim(),k=sade(h).split(/\s+/).filter(Boolean);let n=0;
+ for(const x of M){const v=k.every(w=>x.s.includes(w));x.e.hidden=!v;n+=v}
+ for(const b of B)b.hidden=!b.querySelector('article:not([hidden])');
+ $('d').textContent=k.length?(n?`${n} kavram bulundu.`:'Sonuç yok. Daha kısa bir kelime deneyin.'):'';
+ history.replaceState(null,'',(h?'?q='+encodeURIComponent(h):location.pathname)+location.hash)}
+$('q').value=new URLSearchParams(location.search).get('q')||'';$('q').addEventListener('input',ara);if($('q').value)ara();
+</script>
+</body>
+</html>
