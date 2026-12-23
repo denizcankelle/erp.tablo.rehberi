@@ -49,7 +49,7 @@ KAVRAM = {
     "Şube veya işyeri": ("Branch", "plant site division", "The SAP counterpart is the plant, which is not exactly the same concept."),
     "Proje": ("Project", "wbs", ""),
     "Kullanıcı": ("User", "authorization login", ""),
-    "Çalışan": ("Employee", "personnel worker", "The Tiger and Netsis tables hold production workers; payroll is a separate product."),
+    "Çalışan": ("Employee", "personnel worker", "LG_XXX_EMPLOYEE in Tiger and the Netsis table hold production workers. Tables starting with LH_ belong to Logo Bordro Plus, a separate payroll product."),
     "Kaydı kim oluşturdu": ("Who created the record", "created by changed by date log", "In Tiger and Netsis these fields exist in most tables. SAP keeps changes field by field in separate tables."),
 }
 

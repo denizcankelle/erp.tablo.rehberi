@@ -37,5 +37,6 @@
  "Proje": [["LG_XXX_PROJECT", "CODE, NAME"]],
  "Kullanıcı": [["L_CAPIUSER", "NR, NAME"]],
  "Kaydı kim oluşturdu": [["LG_XXX_CLCARD", "CAPIBLOCK_CREATEDBY, CAPIBLOCK_MODIFIEDBY"]],
- "Teklif": [["LG_XXX_PURCHOFFER", "FICHENO, TRCODE, CLIENTREF"]]
+ "Teklif": [["LG_XXX_PURCHOFFER", "FICHENO, TRCODE, CLIENTREF"]],
+ "Çalışan": [["LH_XXX_PERSON", "CODE, NAME, SURNAME"]]
 }
