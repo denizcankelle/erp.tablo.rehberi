@@ -19,6 +19,9 @@ PROGRAMLAR = [
     dict(id="b1", tur="sap", ad="SAP Business One", depo="sap.b1.tablo.rehberi", renk=["#5b3a9c", "#c3a9f5"]),
     dict(id="bc", tur="sap", ad="Business Central", depo="dynamics.bc.tablo.rehberi", renk=["#0b5c8a", "#7cc4ea"]),
     dict(id="odoo", tur="sap", ad="Odoo", depo="odoo.tablo.rehberi", renk=["#714067", "#d9a5cf"]),
+    dict(id="erpnext", tur="sap", ad="ERPNext", depo="erpnext.tablo.rehberi", renk=["#1f5fa8", "#8cbcf2"]),
+    dict(id="fo", tur="sap", ad="Dynamics 365 F&O", depo="dynamics.fo.tablo.rehberi", renk=["#0f6b5c", "#74d3c1"]),
+    dict(id="ebs", tur="sap", ad="Oracle EBS", depo="oracle.ebs.tablo.rehberi", renk=["#a8371f", "#f0a08c"]),
 ]
 
 BOLUMLER = [

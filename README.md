@@ -2,9 +2,9 @@
 
 [English](en/README.md)
 
-On ERP programının veritabanı tablolarını tek yerden arama ve karşılaştırma: Logo Tiger, Logo GO, Logo Netsis, Mikro, Nebim V3, SAP S/4HANA, SAP R/3 (ECC), SAP Business One, Business Central ve Odoo.
+On üç ERP programının veritabanı tablolarını tek yerden arama ve karşılaştırma: Logo Tiger, Logo GO, Logo Netsis, Mikro, Nebim V3, SAP S/4HANA, SAP R/3 (ECC), SAP Business One, Business Central, Odoo, ERPNext, Dynamics 365 F&O ve Oracle EBS.
 
-- **[On programda birden ara](https://denizcankelle.github.io/erp.tablo.rehberi/)**: tablo, alan veya kavram yazın
+- **[On üç programda birden ara](https://denizcankelle.github.io/erp.tablo.rehberi/)**: tablo, alan veya kavram yazın
 - **[Tablo karşılıkları](https://denizcankelle.github.io/erp.tablo.rehberi/karsilastirma.html)**: cari kart Tiger'da `CLCARD`, Netsis'te `TBLCASABIT`, SAP'de `KNA1`
 
 ## Rehberler
@@ -21,6 +21,9 @@ On ERP programının veritabanı tablolarını tek yerden arama ve karşılaşt�
 | SAP Business One | [arama](https://denizcankelle.github.io/sap.b1.tablo.rehberi/) | [sap.b1.tablo.rehberi](https://github.com/denizcankelle/sap.b1.tablo.rehberi) |
 | Business Central | [arama](https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/) | [dynamics.bc.tablo.rehberi](https://github.com/denizcankelle/dynamics.bc.tablo.rehberi) |
 | Odoo | [arama](https://denizcankelle.github.io/odoo.tablo.rehberi/) | [odoo.tablo.rehberi](https://github.com/denizcankelle/odoo.tablo.rehberi) |
+| ERPNext | [arama](https://denizcankelle.github.io/erpnext.tablo.rehberi/) | [erpnext.tablo.rehberi](https://github.com/denizcankelle/erpnext.tablo.rehberi) |
+| Dynamics 365 F&O | [arama](https://denizcankelle.github.io/dynamics.fo.tablo.rehberi/) | [dynamics.fo.tablo.rehberi](https://github.com/denizcankelle/dynamics.fo.tablo.rehberi) |
+| Oracle EBS | [arama](https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/) | [oracle.ebs.tablo.rehberi](https://github.com/denizcankelle/oracle.ebs.tablo.rehberi) |
 
 > **Not:** Karşılıklar kavram düzeyindedir; tablolar birebir aynı yapıda değildir. İçerik yapay zekâ yardımıyla hazırlanmıştır, üretici firmaların resmî dokümanı değildir. Kullanmadan önce kendi veritabanınızda kontrol edin.
 

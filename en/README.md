@@ -2,7 +2,7 @@
 
 [Türkçe](../README.md)
 
-Search and compare the database tables of ten ERP programs in one place: Logo Tiger, Logo GO, Logo Netsis, Mikro, Nebim V3, SAP S/4HANA, SAP R/3 (ECC), SAP Business One, Business Central and Odoo.
+Search and compare the database tables of thirteen ERP programs in one place: Logo Tiger, Logo GO, Logo Netsis, Mikro, Nebim V3, SAP S/4HANA, SAP R/3 (ECC), SAP Business One, Business Central, Odoo, ERPNext, Dynamics 365 F&O and Oracle EBS.
 
 - **[Search all programs at once](https://denizcankelle.github.io/erp.tablo.rehberi/en/)**: type a table, field or concept
 - **[Table equivalents](https://denizcankelle.github.io/erp.tablo.rehberi/en/karsilastirma.html)**: the customer record is `CLCARD` in Tiger, `TBLCASABIT` in Netsis and `KNA1` in SAP
@@ -21,6 +21,9 @@ Search and compare the database tables of ten ERP programs in one place: Logo Ti
 | SAP Business One | [search](https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/) | [sap.b1.tablo.rehberi](https://github.com/denizcankelle/sap.b1.tablo.rehberi/tree/main/en) |
 | Business Central | [search](https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/) | [dynamics.bc.tablo.rehberi](https://github.com/denizcankelle/dynamics.bc.tablo.rehberi/tree/main/en) |
 | Odoo | [search](https://denizcankelle.github.io/odoo.tablo.rehberi/en/) | [odoo.tablo.rehberi](https://github.com/denizcankelle/odoo.tablo.rehberi/tree/main/en) |
+| ERPNext | [search](https://denizcankelle.github.io/erpnext.tablo.rehberi/en/) | [erpnext.tablo.rehberi](https://github.com/denizcankelle/erpnext.tablo.rehberi/tree/main/en) |
+| Dynamics 365 F&O | [search](https://denizcankelle.github.io/dynamics.fo.tablo.rehberi/en/) | [dynamics.fo.tablo.rehberi](https://github.com/denizcankelle/dynamics.fo.tablo.rehberi/tree/main/en) |
+| Oracle EBS | [search](https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/) | [oracle.ebs.tablo.rehberi](https://github.com/denizcankelle/oracle.ebs.tablo.rehberi/tree/main/en) |
 
 > **Note:** Tables are matched by concept; their structures are not identical. The content was prepared with the help of AI and is not official vendor documentation. Check it against your own database before you use it.
 

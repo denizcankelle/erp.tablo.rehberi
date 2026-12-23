@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 1.5.0 (2026-12-23)
+
+- Üç program eklendi: ERPNext, Dynamics 365 Finance & Operations ve Oracle E-Business Suite; her biri için 44 kavramın karşılığı yazıldı
+
 ## 1.4.0 (2026-12-23)
 
 - Nebim V3 İngilizce aramaya ve karşılaştırmaya eklendi; cari hareket, kasa, satış elemanı ve kullanıcı karşılıkları tamamlandı
