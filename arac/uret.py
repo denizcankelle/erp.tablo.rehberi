@@ -97,7 +97,7 @@ def yaz(dil, bilgi, sayi):
     hedef = DOCS / "en" if dil == "en" else DOCS
     hedef.mkdir(exist_ok=True)
     son = " and " if dil == "en" else " ve "
-    adlar = ", ".join(p["ad"] for p in P[:-1]) + son + P[-1]["ad"]
+    adlar = e(", ".join(p["ad"] for p in P[:-1]) + son + P[-1]["ad"])
     renk = "".join(f".{p['id']}{{--r:{p['renk'][0]}}}" for p in P)
     koyu = "".join(f".{p['id']}{{--r:{p['renk'][1]}}}" for p in P)
     ek = "en/" if dil == "en" else ""
