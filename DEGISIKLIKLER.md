@@ -7,6 +7,7 @@
 - Veri sözlüğü indirme: tablo, alan, ilişki ve kod listesi, Excel veya CSV
 - Yapay zekâ bağlantısı (MCP sunucusu)
 - 15 yeni soru: Business Central, SAP ECC, Dynamics 365 F&O, ERPNext ve Oracle EBS; toplam 35
+- Rehberlere eklenen yeni alan listeleri aramaya alındı: Mikro'da 30, Netsis'te 3, Tiger ve GO'da 2'şer tablo
 
 ## 1.7.0 (2026-12-23)
 
