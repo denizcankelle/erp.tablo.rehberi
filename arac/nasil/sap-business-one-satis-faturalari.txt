@@ -1,0 +1,18 @@
+@program b1
+@kars Fatura satırı
+@soru SAP Business One satış faturası ve satırları sorgusu | SAP Business One: sales invoice and lines query
+@cevap Müşteri faturasının başlığı `OINV`, satırları `INV1` tablosundadır; ikisi `DocEntry` ile bağlanır. Ekranda görünen belge numarası `DocNum` alanıdır, bağlantıda kullanılmaz. | The customer invoice header is in `OINV` and the lines are in `INV1`; they are joined with `DocEntry`. `DocNum` is the number on the screen and is not used for the join.
+@alan OINV: DocEntry, DocNum, DocDate, CardCode, CardName, CANCELED, DiscPrcnt, DocTotal
+@alan INV1: DocEntry, LineNum, ItemCode, Dscription, Quantity, Price, LineTotal, VatSum
+@not `CANCELED = 'N'` hem iptal edilen belgeyi (Y) hem de onu iptal eden belgeyi (C) dışarıda bırakır. | `CANCELED = 'N'` leaves out both the cancelled document (Y) and the one that cancels it (C).
+@not `LineTotal` satır indirimi düşülmüş tutardır, belge indirimi (`DiscPrcnt`) düşülmemiştir. | `LineTotal` is after the line discount but before the document discount (`DiscPrcnt`).
+@not İadeler `ORIN` ve `RIN1` tablolarındadır. Aynı yapı alışta da vardır: `OPCH` ve `PCH1`. | Credit memos are in `ORIN` and `RIN1`. Purchasing has the same structure: `OPCH` and `PCH1`.
+@sql
+SELECT f.DocDate AS {{TARIH|INVOICE_DATE}}, f.DocNum AS {{FATURA_NO|INVOICE_NO}}, f.CardCode AS {{MUSTERI_KODU|CUSTOMER_CODE}}, f.CardName AS {{MUSTERI_ADI|CUSTOMER_NAME}},
+       s.ItemCode AS {{KALEM_KODU|ITEM_CODE}}, s.Dscription AS {{KALEM_ADI|ITEM_NAME}}, s.Quantity AS {{MIKTAR|QTY}}, s.Price AS {{FIYAT|UNIT_PRICE}},
+       s.LineTotal * (1 - COALESCE(f.DiscPrcnt, 0) / 100) AS {{NET_TUTAR|NET_AMOUNT}}, s.VatSum AS {{KDV|VAT_AMOUNT}}
+FROM OINV f
+JOIN INV1 s ON s.DocEntry = f.DocEntry
+WHERE f.CANCELED = 'N'
+  AND f.DocDate >= '20260101' AND f.DocDate < '20260201'
+ORDER BY f.DocDate, f.DocNum, s.LineNum;

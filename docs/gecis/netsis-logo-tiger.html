@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Logo Netsis → Logo Tiger geçişi: alan eşleştirme</title>
+<meta name="description" content="Logo Netsis verisini Logo Tiger programına aktarırken hangi tablo ve alan nereye yazılır? 98 alan eşleşmesi, kod dönüşümleri ve aktarım sırası.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/gecis/netsis-logo-tiger.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/gecis/netsis-logo-tiger.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/gecis/netsis-logo-tiger.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;--b:#5b3a9c}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#0b6b4f;--b:#1f4fa3}@media(prefers-color-scheme:dark){:root{--a:#5cc9a1;--b:#8db4f5}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0;text-wrap:balance}
+h2{font-size:1.2rem;margin:36px 0 4px;scroll-margin-top:12px}
+p{margin:.4rem 0;color:var(--mut);max-width:75ch}
+p.u{color:var(--fg);border:1px solid var(--line);background:var(--card);border-radius:6px;padding:10px 12px;margin:14px 0}
+p b{color:var(--fg)}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul{padding-left:1.2em;margin:.6rem 0}li{margin:6px 0}
+nav ul{columns:2;list-style:none;padding:0}nav li{break-inside:avoid;margin:0}nav a{display:block;padding:7px 0}
+table{width:100%;border-collapse:collapse;margin:10px 0;table-layout:fixed}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:nth-child(1){width:29%}th:nth-child(2){width:31%}
+th,td{border-top:1px solid var(--line);padding:8px 12px 8px 0;vertical-align:top}
+td:nth-child(1) code{color:var(--a)}td:nth-child(2) code{color:var(--b)}
+td small{display:block;color:var(--mut);font-size:.82rem;line-height:1.35}td:nth-child(3){font-size:.92rem}
+.t a:first-child{font-weight:600}.a{color:var(--a);font-weight:600}.b{color:var(--b);font-weight:600}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem}
+@media(max-width:640px){nav ul{columns:1}thead{position:absolute;clip-path:inset(50%)}tr{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;border-top:1px solid var(--line);padding:9px 0}td{border:0;padding:0}td:nth-child(3){grid-column:1/-1;margin-top:4px}td:empty{display:none}}
+</style>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">Geçiş sayfaları</a></p>
+<h1>Logo Netsis → Logo Tiger geçişi: alan eşleştirme</h1>
+<p>Logo Netsis&#x27;teki kart ve açık kayıtların Logo Tiger&#x27;da hangi alana yazılacağı. Tiger tarafında LG_XXX_ içindeki XXX firma, ikinci XX dönem numarasıdır.</p>
+<p class="u">Tiger tablolarını elle doldurmak referans ve toplam tablolarını bozar. Aktarımı Logo Objects veya programın veri aktarım (XML) araçlarıyla yapın; bu araçlarda alan adları tablodakilerden biraz farklıdır.</p>
+<p><b>Aktarım sırası:</b> Hesap planı ve masraf merkezi; ödeme planı ve satış elemanı; ambar ve birim seti; cari kart; stok, barkod ve fiyat; reçete; açık sipariş; stok, cari, çek ve muhasebe açılış fişleri.</p>
+<p><b>Aktarımdan sonra kontrol:</b> Cari bakiyeleri, depo bazında stok miktarı, mizan, çek ve senet portföyü ve açık sipariş kalanı iki programda aynı olmalı.</p>
+<nav aria-label="Bölümler"><ul><li><a href="#cari-kart">Cari kart</a></li><li><a href="#odeme-plani">Ödeme planı</a></li><li><a href="#plasiyer">Plasiyer</a></li><li><a href="#stok-karti">Stok kartı</a></li><li><a href="#birim-ve-barkod">Birim ve barkod</a></li><li><a href="#fiyat">Fiyat</a></li><li><a href="#depo">Depo</a></li><li><a href="#acik-siparis">Açık sipariş</a></li><li><a href="#stok-acilisi">Stok açılışı</a></li><li><a href="#cari-acilisi">Cari açılışı</a></li><li><a href="#cek">Çek</a></li><li><a href="#hesap-plani-ve-muhasebe-acilisi">Hesap planı ve muhasebe açılışı</a></li><li><a href="#masraf-merkezi">Masraf merkezi</a></li><li><a href="#recete">Reçete</a></li></ul></nav>
+<h2 id="cari-kart">Cari kart</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLCASABIT.html"><code>TBLCASABIT</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_CLCARD.html"><code>LG_XXX_CLCARD</code></a></span></p>
+<table><thead><tr><th scope="col">Logo Netsis</th><th scope="col">Logo Tiger</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>CARI_KOD</code></td><td><code>CODE</code></td><td></td></tr>
+<tr><td><code>CARI_ISIM</code></td><td><code>DEFINITION_</code></td><td></td></tr>
+<tr><td><code>CARI_TIP</code></td><td><code>CARDTYPE</code></td><td>Tiger&#x27;da 1 alıcı, 2 satıcı, 3 ikisi birden. Netsis harf kodu tutar; kullandığınız harfleri listeleyip eşleyin.</td></tr>
+<tr><td><code>CARI_ADRES</code></td><td><code>ADDR1</code>, <code>ADDR2</code></td><td>Uzun adresi iki alana bölün.</td></tr>
+<tr><td><code>CARI_ILCE</code>, <code>CARI_IL</code></td><td><code>TOWN</code>, <code>CITY</code></td><td></td></tr>
+<tr><td><code>POSTAKODU</code></td><td><code>POSTCODE</code></td><td></td></tr>
+<tr><td><code>ULKE_KODU</code></td><td><code>COUNTRYCODE</code></td><td></td></tr>
+<tr><td><code>CARI_TEL</code></td><td><code>TELNRS1</code></td><td></td></tr>
+<tr><td><code>FAX</code></td><td><code>FAXNR</code></td><td></td></tr>
+<tr><td><code>EMAIL</code></td><td><code>EMAILADDR</code></td><td></td></tr>
+<tr><td><code>WEB</code></td><td><code>WEBADDR</code></td><td></td></tr>
+<tr><td><code>VERGI_DAIRESI</code></td><td><code>TAXOFFICE</code></td><td></td></tr>
+<tr><td><code>VERGI_NUMARASI</code></td><td><code>TAXNR</code>, <code>TCKNO</code></td><td>10 hane TAXNR, 11 hane TCKNO alanına yazılır ve ISPERSCOMP = 1 yapılır.</td></tr>
+<tr><td><code>GRUP_KODU</code>, <code>RAPOR_KODU1</code>, <code>RAPOR_KODU2</code>, <code>RAPOR_KODU3</code>, <code>RAPOR_KODU4</code></td><td><code>SPECODE</code>, <code>SPECODE2</code>, <code>SPECODE3</code>, <code>SPECODE4</code>, <code>SPECODE5</code></td><td>Tiger&#x27;da beş özel kod vardır; beşinci rapor kodunu kullanıyorsanız ayrı bir yer belirleyin.</td></tr>
+<tr><td><code>DOVIZ_TIPI</code></td><td><code>CCURRENCY</code></td><td>Döviz numaraları iki programda aynı olmayabilir; koda göre eşleyin.</td></tr>
+<tr><td><code>ISKONTO_ORANI</code></td><td><code>DISCRATE</code></td><td></td></tr>
+<tr><td><code>VADE_GUNU</code></td><td><code>PAYMENTREF</code></td><td>Gün sayısı için bir ödeme planı açın, kartta o plana bağlayın.</td></tr>
+<tr><td><code>M_KOD</code></td><td><code>ACCOUNTREF</code><small>LG_XXX_CRDACREF</small></td><td>Tiger&#x27;da muhasebe hesabı kartta değil, bağlantı tablosundadır.</td></tr>
+</tbody></table>
+<h2 id="odeme-plani">Ödeme planı</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLCAODEMAS.html"><code>TBLCAODEMAS</code></a>, <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLCAODETRA.html"><code>TBLCAODETRA</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_PAYPLANS.html"><code>LG_XXX_PAYPLANS</code></a>, <a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_PAYLINES.html"><code>LG_XXX_PAYLINES</code></a></span></p>
+<table><thead><tr><th scope="col">Logo Netsis</th><th scope="col">Logo Tiger</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>ODEKOD</code><small>TBLCAODEMAS</small></td><td><code>CODE</code><small>LG_XXX_PAYPLANS</small></td><td></td></tr>
+<tr><td><code>ACIKLAMA</code><small>TBLCAODEMAS</small></td><td><code>DEFINITION_</code><small>LG_XXX_PAYPLANS</small></td><td></td></tr>
+<tr><td><code>SIRANO</code><small>TBLCAODETRA</small></td><td><code>LINENO_</code><small>LG_XXX_PAYLINES</small></td><td></td></tr>
+<tr><td><code>GUN</code><small>TBLCAODETRA</small></td><td><code>AFTERDAYS</code><small>LG_XXX_PAYLINES</small></td><td></td></tr>
+<tr><td><code>ORAN</code><small>TBLCAODETRA</small></td><td><code>FORMULA</code><small>LG_XXX_PAYLINES</small></td><td>Oran Tiger&#x27;da formülle yazılır (örneğin P1/3); taksitlerin toplamı tutarın tamamı olmalı.</td></tr>
+</tbody></table>
+<h2 id="plasiyer">Plasiyer</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLCARIPLASIYER.html"><code>TBLCARIPLASIYER</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_SLSMAN.html"><code>LG_SLSMAN</code></a></span></p>
+<table><thead><tr><th scope="col">Logo Netsis</th><th scope="col">Logo Tiger</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>PLASIYER_KODU</code></td><td><code>CODE</code></td><td></td></tr>
+<tr><td><code>PLASIYER_ACIKLAMA</code></td><td><code>DEFINITION_</code></td><td></td></tr>
+<tr><td><code>GSMNO</code></td><td><code>TELNUMBER</code></td><td></td></tr>
+</tbody></table>
+<h2 id="stok-karti">Stok kartı</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLSTSABIT.html"><code>TBLSTSABIT</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_ITEMS.html"><code>LG_XXX_ITEMS</code></a></span></p>
+<table><thead><tr><th scope="col">Logo Netsis</th><th scope="col">Logo Tiger</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>STOK_KODU</code></td><td><code>CODE</code></td><td></td></tr>
+<tr><td><code>STOK_ADI</code></td><td><code>NAME</code></td><td>Alan boyu Tiger&#x27;da daha kısaysa kalanını NAME2 alanına yazın.</td></tr>
+<tr><td><code>MAMULMU</code></td><td><code>CARDTYPE</code></td><td>Tiger&#x27;da 1 ticari mal, 10 hammadde, 11 yarı mamul, 12 mamul, 13 tüketim malı. Mamul olmayanları grup koduna göre ayırın.</td></tr>
+<tr><td><code>GRUP_KODU</code></td><td><code>STGRPCODE</code></td><td></td></tr>
+<tr><td><code>KOD_1</code>, <code>KOD_2</code>, <code>KOD_3</code>, <code>KOD_4</code>, <code>KOD_5</code></td><td><code>SPECODE</code>, <code>SPECODE2</code>, <code>SPECODE3</code>, <code>SPECODE4</code>, <code>SPECODE5</code></td><td></td></tr>
+<tr><td><code>URETICI_KODU</code></td><td><code>PRODUCERCODE</code></td><td></td></tr>
+<tr><td><code>KDV_ORANI</code></td><td><code>SELLVAT</code>, <code>SELLPRVAT</code></td><td>Satış KDV oranı; perakende oranı ayrı alandadır.</td></tr>
+<tr><td><code>ALIS_KDV_KODU</code></td><td><code>VAT</code></td><td>Alış KDV oranı.</td></tr>
+<tr><td><code>GIRIS_SERI</code>, <code>CIKIS_SERI</code></td><td><code>TRACKTYPE</code></td><td>Seri takibi varsa 2 (seri), yoksa 0.</td></tr>
+<tr><td><code>GUMRUKTARIFEKODU</code></td><td><code>GTIPCODE</code></td><td></td></tr>
+<tr><td><code>ASGARI_STOK</code>, <code>AZAMI_STOK</code></td><td><code>MINLEVEL</code>, <code>MAXLEVEL</code><small>LG_XXX_INVDEF</small></td><td>Tiger&#x27;da seviyeler ambar bazındadır.</td></tr>
+<tr><td><code>SATICI_KODU</code></td><td><code>CLIENTREF</code><small>LG_XXX_SUPPASGN</small></td><td></td></tr>
+<tr><td><code>MUH_DETAYKODU</code></td><td><code>ACCOUNTREF</code><small>LG_XXX_CRDACREF</small></td><td>Netsis bir detay kodundan birçok hesaba gider. Tiger&#x27;da alış, satış ve iade hesapları karta ayrı ayrı bağlanır.</td></tr>
+</tbody></table>
+<h2 id="birim-ve-barkod">Birim ve barkod</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLSTSABIT.html"><code>TBLSTSABIT</code></a>, <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLSTOKBAR.html"><code>TBLSTOKBAR</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_UNITSETF.html"><code>LG_XXX_UNITSETF</code></a>, <a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_UNITSETL.html"><code>LG_XXX_UNITSETL</code></a>, <a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_UNITBARCODE.html"><code>LG_XXX_UNITBARCODE</code></a></span></p>
+<p>Netsis&#x27;te birimler stok kartının içindedir, Tiger&#x27;da ortak bir birim setidir. Aynı birim ve katsayıları kullanan stoklar için tek set açın.</p>
+<table><thead><tr><th scope="col">Logo Netsis</th><th scope="col">Logo Tiger</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>OLCU_BR1</code><small>TBLSTSABIT</small></td><td><code>CODE</code><small>LG_XXX_UNITSETL</small></td><td>MAINUNIT = 1.</td></tr>
+<tr><td><code>OLCU_BR2</code><small>TBLSTSABIT</small></td><td><code>CODE</code><small>LG_XXX_UNITSETL</small></td><td></td></tr>
+<tr><td><code>PAY_1</code>, <code>PAYDA_1</code><small>TBLSTSABIT</small></td><td><code>CONVFACT1</code>, <code>CONVFACT2</code><small>LG_XXX_UNITSETL</small></td><td>Tiger&#x27;da CONVFACT1 adet bu birim, CONVFACT2 adet ana birim eder. Pay ve paydanın yönünü bir stokta (1 koli = 12 adet gibi) deneyip kesinleştirin.</td></tr>
+<tr><td><code>BARKOD</code><small>TBLSTOKBAR</small></td><td><code>BARCODE</code><small>LG_XXX_UNITBARCODE</small></td><td></td></tr>
+<tr><td><code>STOK_KODU</code><small>TBLSTOKBAR</small></td><td><code>ITEMREF</code><small>LG_XXX_UNITBARCODE</small></td><td></td></tr>
+<tr><td><code>BARKOD1</code>, <code>BARKOD2</code>, <code>BARKOD3</code><small>TBLSTSABIT</small></td><td><code>BARCODE</code><small>LG_XXX_UNITBARCODE</small></td><td>Karttaki barkodları da aktarın; TBLSTOKBAR&#x27;dakilerle aynı olanları bir kez yazın.</td></tr>
+</tbody></table>
+<h2 id="fiyat">Fiyat</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLSTOKFIAT.html"><code>TBLSTOKFIAT</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_PRCLIST.html"><code>LG_XXX_PRCLIST</code></a></span></p>
+<table><thead><tr><th scope="col">Logo Netsis</th><th scope="col">Logo Tiger</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>STOKKODU</code></td><td><code>CARDREF</code></td><td></td></tr>
+<tr><td><code>A_S</code></td><td><code>PTYPE</code></td><td>A → 1 (alış), S → 2 (satış).</td></tr>
+<tr><td><code>FIYAT1</code></td><td><code>PRICE</code></td><td>FIYAT2, FIYAT3 ve FIYAT4 için ayrı satır açın.</td></tr>
+<tr><td><code>FIYATDOVIZTIPI</code></td><td><code>CURRENCY</code></td><td></td></tr>
+<tr><td><code>FIYATGRUBU</code></td><td><code>GRPCODE</code></td><td></td></tr>
+<tr><td><code>BASTAR</code>, <code>BITTAR</code></td><td><code>BEGDATE</code>, <code>ENDDATE</code></td><td></td></tr>
+</tbody></table>
+<h2 id="depo">Depo</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLSTOKDP.html"><code>TBLSTOKDP</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/L_CAPIWHOUSE.html"><code>L_CAPIWHOUSE</code></a></span></p>
+<table><thead><tr><th scope="col">Logo Netsis</th><th scope="col">Logo Tiger</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>DEPO_KODU</code></td><td><code>NR</code></td><td>Tiger ambar numaraları 0&#x27;dan başlar; numarayı koruyabiliyorsanız koruyun.</td></tr>
+<tr><td><code>DEPO_ISMI</code></td><td><code>NAME</code></td><td></td></tr>
+<tr><td><code>SUBE_KODU</code></td><td><code>DIVISNR</code></td><td>Netsis şubesi Tiger&#x27;da iş yerine karşılık gelir.</td></tr>
+</tbody></table>
+<h2 id="acik-siparis">Açık sipariş</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLSIPAMAS.html"><code>TBLSIPAMAS</code></a>, <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLSIPATRA.html"><code>TBLSIPATRA</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_ORFICHE.html"><code>LG_XXX_XX_ORFICHE</code></a>, <a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_ORFLINE.html"><code>LG_XXX_XX_ORFLINE</code></a></span></p>
+<p>Kapanmış kalemleri (TBLSIPATRA.STHAR_HTUR = K) aktarmayın.</p>
+<table><thead><tr><th scope="col">Logo Netsis</th><th scope="col">Logo Tiger</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>FTIRSIP</code><small>TBLSIPAMAS</small></td><td><code>TRCODE</code><small>LG_XXX_XX_ORFICHE</small></td><td>6 → 1 (alınan sipariş), 7 → 2 (verilen sipariş).</td></tr>
+<tr><td><code>FATIRS_NO</code><small>TBLSIPAMAS</small></td><td><code>FICHENO</code><small>LG_XXX_XX_ORFICHE</small></td><td></td></tr>
+<tr><td><code>TARIH</code><small>TBLSIPAMAS</small></td><td><code>DATE_</code><small>LG_XXX_XX_ORFICHE</small></td><td></td></tr>
+<tr><td><code>CARI_KODU</code><small>TBLSIPAMAS</small></td><td><code>CLIENTREF</code><small>LG_XXX_XX_ORFICHE</small></td><td></td></tr>
+<tr><td><code>PLA_KODU</code><small>TBLSIPAMAS</small></td><td><code>SALESMANREF</code><small>LG_XXX_XX_ORFICHE</small></td><td></td></tr>
+<tr><td><code>ODEKOD</code><small>TBLSIPAMAS</small></td><td><code>PAYDEFREF</code><small>LG_XXX_XX_ORFICHE</small></td><td></td></tr>
+<tr><td><code>STOK_KODU</code><small>TBLSIPATRA</small></td><td><code>STOCKREF</code><small>LG_XXX_XX_ORFLINE</small></td><td></td></tr>
+<tr><td><code>STHAR_GCMIK</code>, <code>FIRMA_DOVTUT</code><small>TBLSIPATRA</small></td><td><code>AMOUNT</code><small>LG_XXX_XX_ORFLINE</small></td><td>Kalan miktar: sipariş miktarı eksi teslim edilen (FIRMA_DOVTUT).</td></tr>
+<tr><td><code>STHAR_BF</code><small>TBLSIPATRA</small></td><td><code>PRICE</code><small>LG_XXX_XX_ORFLINE</small></td><td></td></tr>
+<tr><td><code>STHAR_SATISK</code><small>TBLSIPATRA</small></td><td><code>LINETYPE</code><small>LG_XXX_XX_ORFLINE</small></td><td>Tiger&#x27;da indirim ayrı satırdır (LINETYPE = 2).</td></tr>
+<tr><td><code>STHAR_KDV</code><small>TBLSIPATRA</small></td><td><code>VAT</code><small>LG_XXX_XX_ORFLINE</small></td><td></td></tr>
+<tr><td><code>DEPO_KODU</code><small>TBLSIPATRA</small></td><td><code>SOURCEINDEX</code><small>LG_XXX_XX_ORFLINE</small></td><td></td></tr>
+<tr><td><code>STHAR_TESTAR</code><small>TBLSIPATRA</small></td><td><code>DUEDATE</code><small>LG_XXX_XX_ORFLINE</small></td><td></td></tr>
+</tbody></table>
+<h2 id="stok-acilisi">Stok açılışı</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLSTOKPH.html"><code>TBLSTOKPH</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_STLINE.html"><code>LG_XXX_XX_STLINE</code></a></span></p>
+<p>Tiger&#x27;da devir fişi (TRCODE = 14) olarak girilir.</p>
+<table><thead><tr><th scope="col">Logo Netsis</th><th scope="col">Logo Tiger</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>STOK_KODU</code></td><td><code>STOCKREF</code></td><td></td></tr>
+<tr><td><code>DEPO_KODU</code></td><td><code>SOURCEINDEX</code></td><td></td></tr>
+<tr><td><code>TOP_GIRIS_MIK</code>, <code>TOP_CIKIS_MIK</code></td><td><code>AMOUNT</code></td><td>Giriş eksi çıkış.</td></tr>
+<tr><td><code>MALIYET_TUT</code></td><td><code>PRICE</code></td><td>Birim maliyeti kendi maliyet raporunuzdan alın.</td></tr>
+</tbody></table>
+<h2 id="cari-acilisi">Cari açılışı</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLCAHAR.html"><code>TBLCAHAR</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_CLFLINE.html"><code>LG_XXX_XX_CLFLINE</code></a></span></p>
+<p>Açılış fişi (TRCODE = 14) olarak girilir. Yaşlandırma ilk günden çalışsın diye tek bakiye yerine açık belgeleri vadeleriyle aktarın.</p>
+<table><thead><tr><th scope="col">Logo Netsis</th><th scope="col">Logo Tiger</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>CARI_KOD</code></td><td><code>CLIENTREF</code></td><td></td></tr>
+<tr><td><code>TARIH</code></td><td><code>DATE_</code></td><td></td></tr>
+<tr><td><code>BORC</code>, <code>ALACAK</code></td><td><code>SIGN</code>, <code>AMOUNT</code></td><td>Borç SIGN = 0, alacak SIGN = 1; tutar her zaman artıdır.</td></tr>
+<tr><td><code>KAPATILMIS_TUTAR</code></td><td><code>AMOUNT</code></td><td>Özel kapatma kullanan carilerde kapatılmış kısmı düşün.</td></tr>
+<tr><td><code>VADE_TARIHI</code></td><td><code>DATE_</code><small>LG_XXX_XX_PAYTRANS</small></td><td></td></tr>
+<tr><td><code>BELGE_NO</code></td><td><code>DOCODE</code></td><td></td></tr>
+<tr><td><code>ACIKLAMA</code></td><td><code>LINEEXP</code></td><td></td></tr>
+<tr><td><code>DOVIZ_TURU</code>, <code>DOVIZ_TUTAR</code></td><td><code>TRCURR</code>, <code>TRNET</code></td><td></td></tr>
+</tbody></table>
+<h2 id="cek">Çek</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLMCEK.html"><code>TBLMCEK</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_CSCARD.html"><code>LG_XXX_XX_CSCARD</code></a></span></p>
+<p>Yalnızca sonuçlanmamış çekleri aktarın; devir bordrosu olarak girin. Müşteri senetleri TBLMSEN tablosundadır, alanları aynıdır; Tiger&#x27;da DOC = 2 olur.</p>
+<table><thead><tr><th scope="col">Logo Netsis</th><th scope="col">Logo Tiger</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>SC_NO</code></td><td><code>PORTFOYNO</code></td><td></td></tr>
+<tr><td><code>CEKSERI</code></td><td><code>SERINO</code></td><td>Çekin üzerindeki numara SERINO alanına gider; sizde hangi alanda tutulduğunu bir çekte denetleyin.</td></tr>
+<tr><td><code>VADETRH</code></td><td><code>DUEDATE</code></td><td></td></tr>
+<tr><td><code>TUTAR</code></td><td><code>AMOUNT</code></td><td></td></tr>
+<tr><td><code>SC_ABORCLU</code></td><td><code>OWING</code></td><td></td></tr>
+<tr><td><code>C_NUMARA</code></td><td><code>BNACCOUNTNO</code></td><td></td></tr>
+<tr><td><code>DOVTIP</code></td><td><code>TRCURR</code></td><td></td></tr>
+<tr><td><code>SC_SONDUR</code>, <code>SC_YERI</code></td><td><code>CURRSTAT</code></td><td>Tiger&#x27;da 1 portföyde, 2 ciro edildi, 3 teminatta, 4 tahsilde. Netsis&#x27;te son durum ve bulunduğu yer birlikte okunur.</td></tr>
+</tbody></table>
+<h2 id="hesap-plani-ve-muhasebe-acilisi">Hesap planı ve muhasebe açılışı</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLMUPLAN.html"><code>TBLMUPLAN</code></a>, <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLMUHFIS.html"><code>TBLMUHFIS</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_EMUHACC.html"><code>LG_XXX_EMUHACC</code></a>, <a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_EMFLINE.html"><code>LG_XXX_XX_EMFLINE</code></a></span></p>
+<table><thead><tr><th scope="col">Logo Netsis</th><th scope="col">Logo Tiger</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>HESAP_KODU</code><small>TBLMUPLAN</small></td><td><code>CODE</code><small>LG_XXX_EMUHACC</small></td><td></td></tr>
+<tr><td><code>HS_ADI</code><small>TBLMUPLAN</small></td><td><code>DEFINITION_</code><small>LG_XXX_EMUHACC</small></td><td></td></tr>
+<tr><td><code>AGM</code><small>TBLMUPLAN</small></td><td><code>SUBACCOUNTS</code><small>LG_XXX_EMUHACC</small></td><td>M (muavin) hesapların alt hesabı yoktur; A ve G üst hesaptır.</td></tr>
+<tr><td><code>HES_KOD</code><small>TBLMUHFIS</small></td><td><code>ACCOUNTCODE</code><small>LG_XXX_XX_EMFLINE</small></td><td></td></tr>
+<tr><td><code>BA</code>, <code>TUTAR</code><small>TBLMUHFIS</small></td><td><code>DEBIT</code>, <code>CREDIT</code><small>LG_XXX_XX_EMFLINE</small></td><td>BA = 1 borç, 2 alacak.</td></tr>
+<tr><td><code>ACIKLAMA</code><small>TBLMUHFIS</small></td><td><code>LINEEXP</code><small>LG_XXX_XX_EMFLINE</small></td><td></td></tr>
+</tbody></table>
+<h2 id="masraf-merkezi">Masraf merkezi</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLMASRAF.html"><code>TBLMASRAF</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_EMCENTER.html"><code>LG_XXX_EMCENTER</code></a></span></p>
+<table><thead><tr><th scope="col">Logo Netsis</th><th scope="col">Logo Tiger</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>MKOD</code></td><td><code>CODE</code></td><td></td></tr>
+<tr><td><code>ACIKLAMA</code></td><td><code>DEFINITION_</code></td><td></td></tr>
+</tbody></table>
+<h2 id="recete">Reçete</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLSTOKURM.html"><code>TBLSTOKURM</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_BOMASTER.html"><code>LG_XXX_BOMASTER</code></a>, <a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_BOMLINE.html"><code>LG_XXX_BOMLINE</code></a></span></p>
+<p>OPR_BIL = B olan bileşen satırlarını aktarın; operasyon satırları (O) rotaya aittir.</p>
+<table><thead><tr><th scope="col">Logo Netsis</th><th scope="col">Logo Tiger</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>MAMUL_KODU</code></td><td><code>MAINPRODREF</code><small>LG_XXX_BOMASTER</small></td><td></td></tr>
+<tr><td><code>HAM_KODU</code></td><td><code>ITEMREF</code><small>LG_XXX_BOMLINE</small></td><td></td></tr>
+<tr><td><code>MIKTAR</code></td><td><code>AMOUNT</code><small>LG_XXX_BOMLINE</small></td><td></td></tr>
+</tbody></table>
+<footer>
+<p><a href="../en/gecis/netsis-logo-tiger.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Alanlar rehberlerdeki adlarla denetlenmiştir; aktarımdan önce kendi kurulumunuzda deneyin. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Yanlış veya eksik eşleşme bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mikro: customer and vendor balance query</title>
+<meta name="description" content="Partner transactions are in CARI_HESAP_HAREKETLERI: cha_tip = 0 is a debit and 1 a credit. Both sides of a transaction can be a partner, so the balance uses both cha_kod and cha_kasa_hizkod.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/mikro-cari-bakiye.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/mikro-cari-bakiye.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/mikro-cari-bakiye.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#0f6674}@media(prefers-color-scheme:dark){:root{--a:#6fc7d4}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Mikro: customer and vendor balance query", "description": "Partner transactions are in CARI_HESAP_HAREKETLERI: cha_tip = 0 is a debit and 1 a credit. Both sides of a transaction can be a partner, so the balance uses both cha_kod and cha_kasa_hizkod.", "inLanguage": "en", "about": "Mikro", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/mikro-cari-bakiye.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Table Guide</a>, <a href="./">How to</a></p>
+<h1>Mikro: customer and vendor balance query</h1>
+<p class="c">Partner transactions are in <code>CARI_HESAP_HAREKETLERI</code>: <code>cha_tip = 0</code> is a debit and <code>1</code> a credit. Both sides of a transaction can be a partner, so the balance uses both <code>cha_kod</code> and <code>cha_kasa_hizkod</code>.</p>
+<h2>Ready query</h2>
+<div class="s"><button type="button" id="k">Copy the query</button><pre tabindex="0"><code id="q">WITH TRANS AS (
+    SELECT cha_kod AS ACCOUNT, CASE WHEN cha_tip = 0 THEN 1 ELSE -1 END * cha_meblag * cha_d_kur AS AMOUNT
+    FROM dbo.CARI_HESAP_HAREKETLERI
+    WHERE cha_iptal = 0 AND cha_cari_cins = 0 AND cha_tpoz = 0
+    UNION ALL
+    SELECT cha_kasa_hizkod, CASE WHEN cha_tip = 0 THEN -1 ELSE 1 END * cha_meblag * cha_d_kur
+    FROM dbo.CARI_HESAP_HAREKETLERI
+    WHERE cha_iptal = 0 AND cha_kasa_hizmet = 0 AND cha_kasa_hizkod &lt;&gt; &#x27;&#x27;
+)
+SELECT h.ACCOUNT AS ACCOUNT_CODE, c.cari_unvan1 AS ACCOUNT_NAME,
+       SUM(CASE WHEN h.AMOUNT &gt; 0 THEN h.AMOUNT ELSE 0 END) AS DEBIT,
+       SUM(CASE WHEN h.AMOUNT &lt; 0 THEN -h.AMOUNT ELSE 0 END) AS CREDIT,
+       SUM(h.AMOUNT) AS BALANCE
+FROM TRANS h
+JOIN dbo.CARI_HESAPLAR c ON c.cari_kod = h.ACCOUNT
+GROUP BY h.ACCOUNT, c.cari_unvan1
+HAVING ABS(SUM(h.AMOUNT)) &gt;= 0.01
+ORDER BY BALANCE DESC;
+</code></pre></div>
+<h2>Things to watch</h2><ul><li><code>cha_tpoz = 0</code> is an open transaction that affects the partner; closed (cash) transactions do not change the balance.</li><li><code>cha_cari_cins = 0</code> keeps partners only; the same table also holds bank, cash and service accounts.</li><li>Amounts are converted to TRY with the rate of the transaction day (<code>cha_d_kur</code>). For a currency balance drop the multiplication and group by currency.</li></ul>
+<h2>Tables and fields used</h2>
+<h3><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/tablo/CARI_HESAP_HAREKETLERI.html"><code>CARI_HESAP_HAREKETLERI</code></a> <span>All transactions of customer/vendor, cash, bank, service and expense accounts: invoice headers, receipts, payments, debit/credit memos, checks and promissory notes</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>cha_kod</code></td><td>Code of the account the transaction is posted to; cha_cari_cins determines its kind</td></tr><tr><td><code>cha_cari_cins</code></td><td>What kind of code cha_kod holds: 0 customer/vendor, 2 bank, 3 service, 4 cash, 5 expense, etc.</td></tr><tr><td><code>cha_tpoz</code></td><td>0 open (posted to the customer/vendor account), 1 closed (paid at once, posted to the offset account)</td></tr><tr><td><code>cha_tip</code></td><td>0 debit, 1 credit</td></tr><tr><td><code>cha_meblag</code></td><td>Total amount of the transaction, in the transaction currency</td></tr><tr><td><code>cha_d_kur</code></td><td>Exchange rate from the transaction currency to the main currency</td></tr><tr><td><code>cha_kasa_hizmet</code></td><td>Kind of the offset account; same codes as cha_cari_cins</td></tr><tr><td><code>cha_kasa_hizkod</code></td><td>Code of the offset account (cash, bank, service, expense)</td></tr><tr><td><code>cha_iptal</code></td><td>1 if the record is canceled</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/tablo/CARI_HESAPLAR.html"><code>CARI_HESAPLAR</code></a> <span>Customer/vendor account cards: customers, vendors and other accounts</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>cari_kod</code></td><td>Account code; transaction, order and address tables link through this code</td></tr><tr><td><code>cari_unvan1</code></td><td>First line of the company name</td></tr></tbody></table>
+<h2>Related pages</h2><ul><li><a href="mikro-satis-faturasi-satirlari.html">Mikro: which table holds sales invoice lines?</a></li><li><a href="mikro-stok-miktari.html">Mikro: how is the stock quantity calculated?</a></li><li><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/?g=sorgular">Other ready queries for Mikro</a></li><li><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/">Search Mikro tables</a></li><li><a href="../karsilastirma.html#customer-and-vendor-transactions">Where is this in other programs?</a></li></ul>
+<footer>
+<p><a href="../../nasil/mikro-cari-bakiye.html" hreflang="tr" lang="tr">Türkçe</a></p>
+<p>This is not official vendor documentation. The queries were tested with made-up data; compare the result with the program's own report on your database. Product names belong to their owners.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=fix-match.yml">Report an error</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+const k=document.getElementById("k");
+if(k)k.onclick=async()=>{const q=document.getElementById("q"),y=k.textContent;try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Copied";setTimeout(()=>k.textContent=y,1500)};
+</script>
+</body>
+</html>

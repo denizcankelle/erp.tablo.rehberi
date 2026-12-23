@@ -1,0 +1,22 @@
+@program tiger
+@kars Depo bakiyesi
+@soru Logo Tiger stok bakiyesi hangi tabloda? | Logo Tiger: which table holds the stock balance?
+@cevap Ambar bazında stok `LG_XXX_XX_STINVTOT` tablosundadır; eldeki miktar `ONHAND` alanlarının toplamıdır. `INVENNO = -1` bütün ambarların toplamı olduğu için ambar bazında bakarken dışarıda bırakılır. | Stock by warehouse is in `LG_XXX_XX_STINVTOT`; the quantity on hand is the sum of `ONHAND`. `INVENNO = -1` is the total of all warehouses, so leave it out when you look at single warehouses.
+@alan LG_XXX_XX_STINVTOT: STOCKREF, INVENNO, DATE_, ONHAND
+@alan LG_XXX_ITEMS: LOGICALREF, CODE, NAME
+@alan L_CAPIWHOUSE: NR, NAME, FIRMNR
+@not Tablo gün gün toplam tutar; tek satırı okumak yerine `ONHAND` alanını toplayın. | The table keeps totals per day; sum `ONHAND` instead of reading a single row.
+@not `L_CAPIWHOUSE` bütün firmalar için ortaktır; `FIRMNR` koşuluna kendi firma numaranızı yazın. | `L_CAPIWHOUSE` is shared by all companies; put your own company number in the `FIRMNR` condition.
+@not Yeni sürümlerde toplamlar `LV_001_01_STINVTOT` görünümünden okunabilir. Tablo boş veya eski görünüyorsa sorguda bu adı deneyin. | In recent versions the totals may come from the view `LV_001_01_STINVTOT`. If the table looks empty or outdated, try that name in the query.
+@not Geçmiş bir günün stoku için `AND t.DATE_ <= '20260131'` ekleyin. | For the stock at a past date add `AND t.DATE_ <= '20260131'`.
+@sql
+SELECT i.CODE AS {{MALZEME_KODU|ITEM_CODE}}, i.NAME AS {{MALZEME_ADI|ITEM_NAME}},
+       t.INVENNO AS {{AMBAR_NO|WAREHOUSE_NO}}, a.NAME AS {{AMBAR_ADI|WAREHOUSE_NAME}},
+       SUM(t.ONHAND) AS {{STOK|ON_HAND}}
+FROM LG_001_01_STINVTOT t
+JOIN LG_001_ITEMS i ON i.LOGICALREF = t.STOCKREF
+LEFT JOIN L_CAPIWHOUSE a ON a.NR = t.INVENNO AND a.FIRMNR = 1
+WHERE t.INVENNO <> -1
+GROUP BY i.CODE, i.NAME, t.INVENNO, a.NAME
+HAVING SUM(t.ONHAND) <> 0
+ORDER BY i.CODE, t.INVENNO;

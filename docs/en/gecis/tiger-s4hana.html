@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Logo Tiger to SAP S/4HANA migration: field mapping</title>
+<meta name="description" content="Which table and field goes where when you move Logo Tiger data to SAP S/4HANA? 79 field mappings, code conversions and the loading order.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/gecis/tiger-s4hana.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/gecis/tiger-s4hana.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/gecis/tiger-s4hana.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;--b:#5b3a9c}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#1f4fa3;--b:#8a3b12}@media(prefers-color-scheme:dark){:root{--a:#8db4f5;--b:#f0a878}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0;text-wrap:balance}
+h2{font-size:1.2rem;margin:36px 0 4px;scroll-margin-top:12px}
+p{margin:.4rem 0;color:var(--mut);max-width:75ch}
+p.u{color:var(--fg);border:1px solid var(--line);background:var(--card);border-radius:6px;padding:10px 12px;margin:14px 0}
+p b{color:var(--fg)}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul{padding-left:1.2em;margin:.6rem 0}li{margin:6px 0}
+nav ul{columns:2;list-style:none;padding:0}nav li{break-inside:avoid;margin:0}nav a{display:block;padding:7px 0}
+table{width:100%;border-collapse:collapse;margin:10px 0;table-layout:fixed}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:nth-child(1){width:29%}th:nth-child(2){width:31%}
+th,td{border-top:1px solid var(--line);padding:8px 12px 8px 0;vertical-align:top}
+td:nth-child(1) code{color:var(--a)}td:nth-child(2) code{color:var(--b)}
+td small{display:block;color:var(--mut);font-size:.82rem;line-height:1.35}td:nth-child(3){font-size:.92rem}
+.t a:first-child{font-weight:600}.a{color:var(--a);font-weight:600}.b{color:var(--b);font-weight:600}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem}
+@media(max-width:640px){nav ul{columns:1}thead{position:absolute;clip-path:inset(50%)}tr{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;border-top:1px solid var(--line);padding:9px 0}td{border:0;padding:0}td:nth-child(3){grid-column:1/-1;margin-top:4px}td:empty{display:none}}
+</style>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Table Guide</a>, <a href="./">Migration pages</a></p>
+<h1>Logo Tiger to SAP S/4HANA migration: field mapping</h1>
+<p>Where the master data and open items of Logo Tiger end up in SAP S/4HANA. In LG_XXX_ names, XXX is the company number and the second XX the period number.</p>
+<p class="u">Never write to S/4HANA tables with SQL. Load the data with the SAP S/4HANA Migration Cockpit templates or standard interfaces (BAPI, API). Use this page to fill in the templates and to check the tables after loading.</p>
+<p><b>Loading order:</b> Company code, plants and sales organization; chart of accounts and cost centers; payment terms; business partners; materials and prices; bills of materials; open orders; opening stock; partner and ledger opening balances.</p>
+<p><b>Check after loading:</b> Customer and vendor open items, stock quantity and value by plant and storage location, the trial balance and open order quantities must match in both programs.</p>
+<nav aria-label="Sections"><ul><li><a href="#customer-and-vendor-master">Customer and vendor master</a></li><li><a href="#reconciliation-account">Reconciliation account</a></li><li><a href="#address-and-contact">Address and contact</a></li><li><a href="#payment-terms">Payment terms</a></li><li><a href="#material-master">Material master</a></li><li><a href="#units-and-barcodes">Units and barcodes</a></li><li><a href="#prices">Prices</a></li><li><a href="#warehouse">Warehouse</a></li><li><a href="#open-sales-orders">Open sales orders</a></li><li><a href="#opening-stock">Opening stock</a></li><li><a href="#partner-opening-balances">Partner opening balances</a></li><li><a href="#chart-of-accounts">Chart of accounts</a></li><li><a href="#cost-centers">Cost centers</a></li><li><a href="#ledger-opening-balances">Ledger opening balances</a></li><li><a href="#bill-of-materials">Bill of materials</a></li></ul></nav>
+<h2 id="customer-and-vendor-master">Customer and vendor master</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_CLCARD.html"><code>LG_XXX_CLCARD</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/BUT000.html"><code>BUT000</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/KNA1.html"><code>KNA1</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/KNB1.html"><code>KNB1</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/KNVV.html"><code>KNVV</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/LFB1.html"><code>LFB1</code></a></span></p>
+<p>In S/4HANA every account is a business partner (transaction BP). The customer role creates KNA1, KNB1 and KNVV; the vendor role creates LFA1, LFB1 and LFM1. The business partner fills these tables.</p>
+<table><thead><tr><th scope="col">Logo Tiger</th><th scope="col">SAP S/4HANA</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>CODE</code></td><td><code>PARTNER</code>, <code>KUNNR</code><small>BUT000, KNA1</small></td><td>At most 10 characters. If the Tiger code is longer, let the system assign a number and keep the old code in BUT000.BPEXT.</td></tr>
+<tr><td><code>DEFINITION_</code></td><td><code>NAME_ORG1</code>, <code>NAME_ORG2</code><small>BUT000</small></td><td>At most 40 characters each; split long names.</td></tr>
+<tr><td><code>NAME</code>, <code>SURNAME</code></td><td><code>NAME_FIRST</code>, <code>NAME_LAST</code><small>BUT000</small></td><td>If a sole proprietor (ISPERSCOMP = 1) is created as a person.</td></tr>
+<tr><td><code>CARDTYPE</code></td><td><code>BU_GROUP</code><small>BUT000</small></td><td>The grouping sets the number range; roles are assigned separately: 1 customer, 2 vendor. For 3 give one partner both roles instead of creating two cards.</td></tr>
+<tr><td><code>TAXNR</code>, <code>TCKNO</code></td><td><code>TAXNUM</code><small>DFKKBPTAXNUM</small></td><td>The tax number and the personal ID are stored with different TAXTYPE values.</td></tr>
+<tr><td><code>TAXOFFICE</code></td><td><code>STCD1</code><small>KNA1</small></td><td>Verify in your setup which tax field holds the tax office in the Turkish version.</td></tr>
+<tr><td><code>CCURRENCY</code></td><td><code>WAERS</code><small>KNVV</small></td><td>Tiger stores a number, SAP a code (TRY, USD). Use L_CURRENCYLIST.CURCODE to convert.</td></tr>
+<tr><td><code>PAYMENTREF</code></td><td><code>ZTERM</code>, <code>ZTERM</code>, <code>ZTERM</code><small>KNB1, KNVV, LFB1</small></td><td>The payment term is kept per company code and per sales area; fill both.</td></tr>
+<tr><td><code>SPECODE</code></td><td><code>KDGRP</code><small>KNVV</small></td><td>If the special code is a customer group. For SPECODE2 to SPECODE5 use additional customer groups such as KNVV.KVGR1.</td></tr>
+<tr><td><code>ACTIVE</code></td><td><code>XBLCK</code><small>BUT000</small></td><td>An inactive account (1) gets a central block; leave it out if it has no transactions.</td></tr>
+<tr><td><code>CYPHCODE</code></td><td>no counterpart</td><td>No counterpart; access is set up with authorization objects and groups.</td></tr>
+</tbody></table>
+<h2 id="reconciliation-account">Reconciliation account</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_CRDACREF.html"><code>LG_XXX_CRDACREF</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/KNB1.html"><code>KNB1</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/LFB1.html"><code>LFB1</code></a></span></p>
+<p>In Tiger each account can have its own ledger account (such as 120.01.001). In S/4HANA partners share a reconciliation account and the detail stays with the partner.</p>
+<table><thead><tr><th scope="col">Logo Tiger</th><th scope="col">SAP S/4HANA</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>ACCOUNTREF</code></td><td><code>AKONT</code>, <code>AKONT</code><small>KNB1, LFB1</small></td><td>A few accounts are enough: domestic, foreign, group companies.</td></tr>
+</tbody></table>
+<h2 id="address-and-contact">Address and contact</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_CLCARD.html"><code>LG_XXX_CLCARD</code></a>, <a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_SHIPINFO.html"><code>LG_XXX_SHIPINFO</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/ADRC.html"><code>ADRC</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/ADR6.html"><code>ADR6</code></a></span></p>
+<p>Addresses are in ADRC, linked to the partner with BUT020.ADDRNUMBER. SHIPINFO rows become separate ship-to partners.</p>
+<table><thead><tr><th scope="col">Logo Tiger</th><th scope="col">SAP S/4HANA</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>ADDR1</code>, <code>ADDR2</code><small>LG_XXX_CLCARD</small></td><td><code>STREET</code>, <code>HOUSE_NUM1</code><small>ADRC</small></td><td>In Tiger the house number is part of the address; split it or put everything in STREET.</td></tr>
+<tr><td><code>TOWN</code><small>LG_XXX_CLCARD</small></td><td><code>CITY2</code><small>ADRC</small></td><td></td></tr>
+<tr><td><code>CITY</code><small>LG_XXX_CLCARD</small></td><td><code>CITY1</code>, <code>REGION</code><small>ADRC</small></td><td>REGION is the province code.</td></tr>
+<tr><td><code>POSTCODE</code><small>LG_XXX_CLCARD</small></td><td><code>POST_CODE1</code><small>ADRC</small></td><td></td></tr>
+<tr><td><code>COUNTRYCODE</code><small>LG_XXX_CLCARD</small></td><td><code>COUNTRY</code><small>ADRC</small></td><td></td></tr>
+<tr><td><code>TELNRS1</code><small>LG_XXX_CLCARD</small></td><td><code>TEL_NUMBER</code><small>ADRC</small></td><td></td></tr>
+<tr><td><code>FAXNR</code><small>LG_XXX_CLCARD</small></td><td><code>FAX_NUMBER</code><small>ADRC</small></td><td></td></tr>
+<tr><td><code>EMAILADDR</code><small>LG_XXX_CLCARD</small></td><td><code>SMTP_ADDR</code><small>ADR6</small></td><td></td></tr>
+<tr><td><code>NAME</code><small>LG_XXX_SHIPINFO</small></td><td><code>NAME1</code><small>ADRC</small></td><td></td></tr>
+</tbody></table>
+<h2 id="payment-terms">Payment terms</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_PAYPLANS.html"><code>LG_XXX_PAYPLANS</code></a>, <a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_PAYLINES.html"><code>LG_XXX_PAYLINES</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/T052.html"><code>T052</code></a></span></p>
+<table><thead><tr><th scope="col">Logo Tiger</th><th scope="col">SAP S/4HANA</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>CODE</code><small>LG_XXX_PAYPLANS</small></td><td><code>ZTERM</code></td><td>A code of 4 characters.</td></tr>
+<tr><td><code>AFTERDAYS</code><small>LG_XXX_PAYLINES</small></td><td><code>ZTAG1</code></td><td>The number of days for a single due date. For instalments set XSPLT and link one payment term per instalment.</td></tr>
+</tbody></table>
+<h2 id="material-master">Material master</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_ITEMS.html"><code>LG_XXX_ITEMS</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/MARA.html"><code>MARA</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/MAKT.html"><code>MAKT</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/MARC.html"><code>MARC</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/MVKE.html"><code>MVKE</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/MBEW.html"><code>MBEW</code></a></span></p>
+<p>General data is in MARA, plant data in MARC, sales data in MVKE and valuation in MBEW. One Tiger card is spread over these views.</p>
+<table><thead><tr><th scope="col">Logo Tiger</th><th scope="col">SAP S/4HANA</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>CODE</code></td><td><code>MATNR</code><small>MARA</small></td><td>At most 40 characters. If you renumber, keep the old code in MARA.BISMT.</td></tr>
+<tr><td><code>NAME</code></td><td><code>MAKTX</code><small>MAKT</small></td><td>At most 40 characters; use the basic data text for longer names.</td></tr>
+<tr><td><code>CARDTYPE</code></td><td><code>MTART</code><small>MARA</small></td><td>1 → HAWA (trading goods), 10 → ROH (raw material), 11 → HALB (semi-finished), 12 → FERT (finished). Use HIBE or your own type for consumables.</td></tr>
+<tr><td><code>STGRPCODE</code></td><td><code>MATKL</code><small>MARA</small></td><td>At most 9 characters.</td></tr>
+<tr><td><code>SPECODE</code></td><td><code>PRDHA</code>, <code>MVGR1</code><small>MARA, MVKE</small></td><td>Spread reporting groups over the product hierarchy or the material groups (MVGR1 to MVGR5).</td></tr>
+<tr><td><code>SELLVAT</code></td><td><code>TAXM1</code><small>MLAN</small></td><td>Enter a tax class, not the rate; the rate comes from the condition record.</td></tr>
+<tr><td><code>TRACKTYPE</code></td><td><code>XCHPF</code><small>MARA</small></td><td>1 (lot) → batch management on. For 2 (serial) choose a serial number profile in the plant data.</td></tr>
+<tr><td><code>GTIPCODE</code></td><td><code>STEUC</code><small>MARC</small></td><td></td></tr>
+<tr><td><code>PRODUCERCODE</code></td><td><code>IDNLF</code><small>EINA</small></td><td>The vendor&#x27;s material number is kept in the purchasing info record.</td></tr>
+<tr><td><code>ACTIVE</code></td><td><code>MSTAE</code><small>MARA</small></td><td>Give inactive materials a blocking status.</td></tr>
+<tr><td><code>MINLEVEL</code><small>LG_XXX_INVDEF</small></td><td><code>MINBE</code><small>MARC</small></td><td>Reorder point; if you want safety stock instead, SAFELEVEL → MARC.EISBE.</td></tr>
+<tr><td><code>MAXLEVEL</code><small>LG_XXX_INVDEF</small></td><td><code>MABST</code><small>MARC</small></td><td></td></tr>
+</tbody></table>
+<h2 id="units-and-barcodes">Units and barcodes</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_UNITSETL.html"><code>LG_XXX_UNITSETL</code></a>, <a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_UNITBARCODE.html"><code>LG_XXX_UNITBARCODE</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/MARA.html"><code>MARA</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/MARM.html"><code>MARM</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/MEAN.html"><code>MEAN</code></a></span></p>
+<table><thead><tr><th scope="col">Logo Tiger</th><th scope="col">SAP S/4HANA</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>CODE</code><small>LG_XXX_UNITSETL</small></td><td><code>MEINS</code>, <code>MEINH</code><small>MARA, MARM</small></td><td>The main unit (MAINUNIT = 1) goes to MEINS, the others to MARM rows. The internal code for pieces is ST.</td></tr>
+<tr><td><code>CONVFACT1</code>, <code>CONVFACT2</code><small>LG_XXX_UNITSETL</small></td><td><code>UMREN</code>, <code>UMREZ</code><small>MARM</small></td><td>UMREN of this unit equals UMREZ of the base unit: CONVFACT1 → UMREN, CONVFACT2 → UMREZ.</td></tr>
+<tr><td><code>BARCODE</code><small>LG_XXX_UNITBARCODE</small></td><td><code>EAN11</code><small>MEAN</small></td><td></td></tr>
+</tbody></table>
+<h2 id="prices">Prices</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_PRCLIST.html"><code>LG_XXX_PRCLIST</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/A304.html"><code>A304</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/KONP.html"><code>KONP</code></a></span></p>
+<p>In S/4HANA a price is a condition record: A304 holds the validity, KONP the amount, joined by KNUMH. Use condition PR00 or PPR0 for the material price.</p>
+<table><thead><tr><th scope="col">Logo Tiger</th><th scope="col">SAP S/4HANA</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>CARDREF</code></td><td><code>MATNR</code><small>A304</small></td><td></td></tr>
+<tr><td><code>PRICE</code></td><td><code>KBETR</code><small>KONP</small></td><td></td></tr>
+<tr><td><code>CURRENCY</code></td><td><code>KONWA</code><small>KONP</small></td><td></td></tr>
+<tr><td><code>UOMREF</code></td><td><code>KMEIN</code><small>KONP</small></td><td></td></tr>
+<tr><td><code>BEGDATE</code>, <code>ENDDATE</code></td><td><code>DATAB</code>, <code>DATBI</code><small>A304</small></td><td></td></tr>
+<tr><td><code>INCVAT</code></td><td>no counterpart</td><td>Enter net prices; convert VAT-inclusive lists first.</td></tr>
+</tbody></table>
+<h2 id="warehouse">Warehouse</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/L_CAPIWHOUSE.html"><code>L_CAPIWHOUSE</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/T001L.html"><code>T001L</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/T001W.html"><code>T001W</code></a></span></p>
+<p>A Tiger warehouse usually becomes a storage location, a factory or division a plant.</p>
+<table><thead><tr><th scope="col">Logo Tiger</th><th scope="col">SAP S/4HANA</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>NR</code></td><td><code>LGORT</code><small>T001L</small></td><td>At most 4 characters; choose a meaningful code such as 1000.</td></tr>
+<tr><td><code>NAME</code></td><td><code>LGOBE</code><small>T001L</small></td><td>At most 16 characters.</td></tr>
+<tr><td><code>DIVISNR</code></td><td><code>WERKS</code><small>T001W</small></td><td></td></tr>
+</tbody></table>
+<h2 id="open-sales-orders">Open sales orders</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_XX_ORFICHE.html"><code>LG_XXX_XX_ORFICHE</code></a>, <a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_XX_ORFLINE.html"><code>LG_XXX_XX_ORFLINE</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/VBAK.html"><code>VBAK</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/VBAP.html"><code>VBAP</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/VBEP.html"><code>VBEP</code></a></span></p>
+<p>Open orders with TRCODE = 1. Purchase orders (TRCODE = 2) go to EKKO, EKPO and EKET. Move only item lines (LINETYPE = 0) with CLOSED = 0 and a remaining quantity.</p>
+<table><thead><tr><th scope="col">Logo Tiger</th><th scope="col">SAP S/4HANA</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>FICHENO</code><small>LG_XXX_XX_ORFICHE</small></td><td><code>BSTNK</code><small>VBAK</small></td><td>SAP assigns the number; keep the old one as the customer reference.</td></tr>
+<tr><td><code>DATE_</code><small>LG_XXX_XX_ORFICHE</small></td><td><code>AUDAT</code><small>VBAK</small></td><td></td></tr>
+<tr><td><code>CLIENTREF</code><small>LG_XXX_XX_ORFICHE</small></td><td><code>KUNNR</code><small>VBAK</small></td><td></td></tr>
+<tr><td><code>SALESMANREF</code><small>LG_XXX_XX_ORFICHE</small></td><td><code>PERNR</code><small>VBPA</small></td><td>The salesperson is linked as a partner function.</td></tr>
+<tr><td><code>PAYDEFREF</code><small>LG_XXX_XX_ORFICHE</small></td><td><code>ZTERM</code><small>VBKD</small></td><td></td></tr>
+<tr><td><code>STOCKREF</code><small>LG_XXX_XX_ORFLINE</small></td><td><code>MATNR</code><small>VBAP</small></td><td></td></tr>
+<tr><td><code>AMOUNT</code>, <code>SHIPPEDAMOUNT</code><small>LG_XXX_XX_ORFLINE</small></td><td><code>KWMENG</code><small>VBAP</small></td><td>Enter the remaining quantity: AMOUNT − SHIPPEDAMOUNT.</td></tr>
+<tr><td><code>PRICE</code><small>LG_XXX_XX_ORFLINE</small></td><td><code>NETPR</code><small>VBAP</small></td><td>Price and discount are entered as conditions; NETPR is the result.</td></tr>
+<tr><td><code>DUEDATE</code><small>LG_XXX_XX_ORFLINE</small></td><td><code>EDATU</code><small>VBEP</small></td><td></td></tr>
+<tr><td><code>SOURCEINDEX</code><small>LG_XXX_XX_ORFLINE</small></td><td><code>LGORT</code>, <code>WERKS</code><small>VBAP</small></td><td></td></tr>
+</tbody></table>
+<h2 id="opening-stock">Opening stock</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_XX_GNTOTST.html"><code>LG_XXX_XX_GNTOTST</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/MATDOC.html"><code>MATDOC</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/MBEW.html"><code>MBEW</code></a></span></p>
+<p>Post an opening receipt with movement type 561. Stock is the sum of MATDOC rows; quantities are not written to MARD.</p>
+<table><thead><tr><th scope="col">Logo Tiger</th><th scope="col">SAP S/4HANA</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>STOCKREF</code></td><td><code>MATNR</code><small>MATDOC</small></td><td></td></tr>
+<tr><td><code>INVENNO</code></td><td><code>WERKS</code>, <code>LGORT</code><small>MATDOC</small></td><td>INVENNO = -1 is the total of all warehouses; leave it out.</td></tr>
+<tr><td><code>ONHAND</code></td><td><code>MENGE</code><small>MATDOC</small></td><td></td></tr>
+<tr><td><code>AVGVALUE</code></td><td><code>VERPR</code>, <code>STPRS</code><small>MBEW</small></td><td>VERPR with moving average (VPRSV = V), STPRS with standard price (S). Take the unit cost from the costing run.</td></tr>
+</tbody></table>
+<h2 id="partner-opening-balances">Partner opening balances</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_XX_PAYTRANS.html"><code>LG_XXX_XX_PAYTRANS</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/BSEG.html"><code>BSEG</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/ACDOCA.html"><code>ACDOCA</code></a></span></p>
+<p>Move the open items with their due dates instead of one balance. Use an opening clearing account as the offset.</p>
+<table><thead><tr><th scope="col">Logo Tiger</th><th scope="col">SAP S/4HANA</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>CARDREF</code></td><td><code>KUNNR</code>, <code>LIFNR</code><small>BSEG</small></td><td></td></tr>
+<tr><td><code>DATE_</code></td><td><code>ZFBDT</code><small>BSEG</small></td><td>The baseline date. With ZBD1T = 0 it is the net due date.</td></tr>
+<tr><td><code>SIGN</code></td><td><code>SHKZG</code><small>BSEG</small></td><td>0 → S (debit), 1 → H (credit).</td></tr>
+<tr><td><code>TOTAL</code>, <code>PAID</code></td><td><code>DMBTR</code><small>BSEG</small></td><td>Open amount: TOTAL − PAID.</td></tr>
+<tr><td><code>TRCURR</code></td><td><code>H_WAERS</code><small>BSEG</small></td><td>0 is the local currency (TRY).</td></tr>
+</tbody></table>
+<h2 id="chart-of-accounts">Chart of accounts</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_EMUHACC.html"><code>LG_XXX_EMUHACC</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/SKA1.html"><code>SKA1</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/SKAT.html"><code>SKAT</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/SKB1.html"><code>SKB1</code></a></span></p>
+<p>Create only posting accounts. Do not carry over sub-accounts opened per partner, item or asset; that detail stays on the cards.</p>
+<table><thead><tr><th scope="col">Logo Tiger</th><th scope="col">SAP S/4HANA</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>CODE</code></td><td><code>SAKNR</code><small>SKA1</small></td><td>At most 10 characters without dots; set a rule such as 100.01.001 → 1000100001.</td></tr>
+<tr><td><code>DEFINITION_</code></td><td><code>TXT50</code><small>SKAT</small></td><td></td></tr>
+<tr><td>no counterpart</td><td><code>GLACCOUNT_TYPE</code><small>SKA1</small></td><td>In Tiger this is read from the first digit of the account code. X balance sheet, N non-operating, P primary cost or revenue, S secondary cost.</td></tr>
+</tbody></table>
+<h2 id="cost-centers">Cost centers</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_EMCENTER.html"><code>LG_XXX_EMCENTER</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/CSKS.html"><code>CSKS</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/CSKT.html"><code>CSKT</code></a></span></p>
+<table><thead><tr><th scope="col">Logo Tiger</th><th scope="col">SAP S/4HANA</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>CODE</code></td><td><code>KOSTL</code><small>CSKS</small></td><td>At most 10 characters; assign it to a cost center hierarchy.</td></tr>
+<tr><td><code>DEFINITION_</code></td><td><code>KTEXT</code>, <code>LTEXT</code><small>CSKT</small></td><td></td></tr>
+</tbody></table>
+<h2 id="ledger-opening-balances">Ledger opening balances</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_XX_EMFLINE.html"><code>LG_XXX_XX_EMFLINE</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/ACDOCA.html"><code>ACDOCA</code></a></span></p>
+<table><thead><tr><th scope="col">Logo Tiger</th><th scope="col">SAP S/4HANA</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>ACCOUNTCODE</code></td><td><code>RACCT</code></td><td></td></tr>
+<tr><td><code>DEBIT</code>, <code>CREDIT</code></td><td><code>HSL</code></td><td>One signed field: debit positive, credit negative.</td></tr>
+<tr><td><code>CENTERREF</code></td><td><code>RCNTR</code></td><td></td></tr>
+<tr><td><code>LINEEXP</code></td><td><code>SGTXT</code></td><td></td></tr>
+</tbody></table>
+<h2 id="bill-of-materials">Bill of materials</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_BOMASTER.html"><code>LG_XXX_BOMASTER</code></a>, <a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_BOMLINE.html"><code>LG_XXX_BOMLINE</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/MAST.html"><code>MAST</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/STKO.html"><code>STKO</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/STPO.html"><code>STPO</code></a></span></p>
+<table><thead><tr><th scope="col">Logo Tiger</th><th scope="col">SAP S/4HANA</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>MAINPRODREF</code><small>LG_XXX_BOMASTER</small></td><td><code>MATNR</code><small>MAST</small></td><td>STLAN = 1 is a production BOM.</td></tr>
+<tr><td><code>ITEMREF</code><small>LG_XXX_BOMLINE</small></td><td><code>IDNRK</code><small>STPO</small></td><td></td></tr>
+<tr><td><code>AMOUNT</code><small>LG_XXX_BOMLINE</small></td><td><code>MENGE</code><small>STPO</small></td><td>For the base quantity in STKO.BMENG.</td></tr>
+<tr><td><code>SCRAPFACT</code><small>LG_XXX_BOMLINE</small></td><td><code>AUSCH</code><small>STPO</small></td><td></td></tr>
+</tbody></table>
+<footer>
+<p><a href="../../gecis/tiger-s4hana.html" hreflang="tr" lang="tr">Türkçe</a></p>
+<p>This is not official vendor documentation. Field names are checked against the guides; try the load on your own system first. Product names belong to their owners.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=fix-match.yml">Report a wrong or missing mapping</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+</body>
+</html>

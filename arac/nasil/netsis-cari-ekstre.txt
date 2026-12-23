@@ -1,0 +1,17 @@
+@program netsis
+@kars Cari hareket
+@soru Netsis cari ekstre sorgusu (yürüyen bakiyeli) | Netsis: account statement query with running balance
+@cevap Ekstre, `TBLCAHAR` hareketlerinin tarih sırasıyla listelenip `BORC` eksi `ALACAK` toplamının yürütülmesidir. Aynı gündeki hareketlerin sırası `INC_KEY_NUMBER` ile sabitlenir. | A statement lists the transactions in `TBLCAHAR` by date with a running total of `BORC` (debit) minus `ALACAK` (credit). `INC_KEY_NUMBER` fixes the order within a day.
+@alan TBLCAHAR: CARI_KOD, TARIH, VADE_TARIHI, BELGE_NO, ACIKLAMA, HAREKET_TURU, BORC, ALACAK, INC_KEY_NUMBER
+@not Sorgu bütün hareketleri getirir; ilk satırdan başladığı için bakiye her zaman doğrudur. Belirli bir tarihten sonrasını görmek için sonucu dıştan süzün, içerideki hareketleri kesmeyin. | The query returns all transactions, so the balance is right from the first row. To see only later dates, filter the result from outside instead of cutting the transactions inside.
+@not `HAREKET_TURU` kodları: A devir, B fatura, C iade faturası, D kasa, G müşteri çeki, K dekont. | `HAREKET_TURU` codes: A opening, B invoice, C return invoice, D cash, G customer check, K debit or credit note.
+@not Birden çok şube varsa ekstre bütün şubeleri birlikte gösterir. | With several branches the statement shows all of them together.
+@sql
+DECLARE {{@CARI|@ACCOUNT}} VARCHAR(35) = '{{CARI KODU|ACCOUNT CODE}}';
+
+SELECT TARIH AS {{ISLEM_TARIHI|POSTING_DATE}}, VADE_TARIHI AS {{VADE|DUE_DATE}}, BELGE_NO AS {{BELGE|DOCUMENT_NO}}, ACIKLAMA AS {{NOTU|NOTE}},
+       ISNULL(BORC, 0) AS {{BORC_TUTARI|DEBIT}}, ISNULL(ALACAK, 0) AS {{ALACAK_TUTARI|CREDIT}},
+       SUM(ISNULL(BORC, 0) - ISNULL(ALACAK, 0)) OVER (ORDER BY TARIH, INC_KEY_NUMBER ROWS UNBOUNDED PRECEDING) AS {{YURUYEN_BAKIYE|RUNNING_BALANCE}}
+FROM TBLCAHAR
+WHERE CARI_KOD = {{@CARI|@ACCOUNT}}
+ORDER BY TARIH, INC_KEY_NUMBER;

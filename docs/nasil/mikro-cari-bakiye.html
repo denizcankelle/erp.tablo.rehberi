@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mikro cari bakiye sorgusu</title>
+<meta name="description" content="Cari hareketleri CARI_HESAP_HAREKETLERI tablosundadır: cha_tip = 0 borç, 1 alacaktır. Bir hareketin iki tarafı da cari olabildiği için bakiye, cha_kod ve cha_kasa_hizkod alanlarının ikisi üzerinden hesaplanır.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/mikro-cari-bakiye.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/mikro-cari-bakiye.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/mikro-cari-bakiye.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#0f6674}@media(prefers-color-scheme:dark){:root{--a:#6fc7d4}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Mikro cari bakiye sorgusu", "description": "Cari hareketleri CARI_HESAP_HAREKETLERI tablosundadır: cha_tip = 0 borç, 1 alacaktır. Bir hareketin iki tarafı da cari olabildiği için bakiye, cha_kod ve cha_kasa_hizkod alanlarının ikisi üzerinden hesaplanır.", "inLanguage": "tr", "about": "Mikro", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/nasil/mikro-cari-bakiye.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">Nasıl yapılır?</a></p>
+<h1>Mikro cari bakiye sorgusu</h1>
+<p class="c">Cari hareketleri <code>CARI_HESAP_HAREKETLERI</code> tablosundadır: <code>cha_tip = 0</code> borç, <code>1</code> alacaktır. Bir hareketin iki tarafı da cari olabildiği için bakiye, <code>cha_kod</code> ve <code>cha_kasa_hizkod</code> alanlarının ikisi üzerinden hesaplanır.</p>
+<h2>Hazır sorgu</h2>
+<div class="s"><button type="button" id="k">Sorguyu kopyala</button><pre tabindex="0"><code id="q">WITH HAREKET AS (
+    SELECT cha_kod AS CARI, CASE WHEN cha_tip = 0 THEN 1 ELSE -1 END * cha_meblag * cha_d_kur AS TUTAR
+    FROM dbo.CARI_HESAP_HAREKETLERI
+    WHERE cha_iptal = 0 AND cha_cari_cins = 0 AND cha_tpoz = 0
+    UNION ALL
+    SELECT cha_kasa_hizkod, CASE WHEN cha_tip = 0 THEN -1 ELSE 1 END * cha_meblag * cha_d_kur
+    FROM dbo.CARI_HESAP_HAREKETLERI
+    WHERE cha_iptal = 0 AND cha_kasa_hizmet = 0 AND cha_kasa_hizkod &lt;&gt; &#x27;&#x27;
+)
+SELECT h.CARI AS CARI_KODU, c.cari_unvan1 AS CARI_UNVANI,
+       SUM(CASE WHEN h.TUTAR &gt; 0 THEN h.TUTAR ELSE 0 END) AS BORC,
+       SUM(CASE WHEN h.TUTAR &lt; 0 THEN -h.TUTAR ELSE 0 END) AS ALACAK,
+       SUM(h.TUTAR) AS BAKIYE
+FROM HAREKET h
+JOIN dbo.CARI_HESAPLAR c ON c.cari_kod = h.CARI
+GROUP BY h.CARI, c.cari_unvan1
+HAVING ABS(SUM(h.TUTAR)) &gt;= 0.01
+ORDER BY BAKIYE DESC;
+</code></pre></div>
+<h2>Dikkat edilecekler</h2><ul><li><code>cha_tpoz = 0</code> açık işlemdir ve cariye işlenir; kapalı (peşin) işlemler cari bakiyesini değiştirmez.</li><li><code>cha_cari_cins = 0</code> koşulu yalnızca carileri alır; aynı tabloda banka, kasa ve hizmet hesapları da vardır.</li><li>Tutarlar <code>cha_d_kur</code> ile hareket günündeki kurdan TL&#x27;ye çevrilir. Döviz bakiyesi için bu çarpımı kaldırıp döviz cinsine göre gruplayın.</li></ul>
+<h2>Kullanılan tablo ve alanlar</h2>
+<h3><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/CARI_HESAP_HAREKETLERI.html"><code>CARI_HESAP_HAREKETLERI</code></a> <span>Cari, kasa, banka, hizmet ve masraf hesaplarının bütün hareketleri: fatura başlıkları, tahsilat, tediye, dekont, çek ve senet işlemleri</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>cha_kod</code></td><td>Hareketin işlendiği hesabın kodu; türünü cha_cari_cins belirler</td></tr><tr><td><code>cha_cari_cins</code></td><td>cha_kod alanının neyin kodu olduğu: 0 cari, 2 banka, 3 hizmet, 4 kasa, 5 gider gibi</td></tr><tr><td><code>cha_tpoz</code></td><td>0 açık (carinin hesabına işlenen), 1 kapalı (peşin, karşı hesaba işlenen)</td></tr><tr><td><code>cha_tip</code></td><td>0 borç, 1 alacak</td></tr><tr><td><code>cha_meblag</code></td><td>Hareketin toplam tutarı, hareket dövizi cinsinden</td></tr><tr><td><code>cha_d_kur</code></td><td>Hareket dövizinin ana dövize çevrim kuru</td></tr><tr><td><code>cha_kasa_hizmet</code></td><td>Karşı hesabın cinsi; kodları cha_cari_cins ile aynıdır</td></tr><tr><td><code>cha_kasa_hizkod</code></td><td>Karşı hesabın kodu (kasa, banka, hizmet, masraf)</td></tr><tr><td><code>cha_iptal</code></td><td>Kayıt iptal edildiyse 1</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/CARI_HESAPLAR.html"><code>CARI_HESAPLAR</code></a> <span>Cari hesap kartları: müşteri, satıcı ve diğer cariler</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>cari_kod</code></td><td>Cari kodu; hareket, sipariş ve adres tabloları bu kodla bağlanır</td></tr><tr><td><code>cari_unvan1</code></td><td>Ünvanın ilk satırı</td></tr></tbody></table>
+<h2>İlgili sayfalar</h2><ul><li><a href="mikro-satis-faturasi-satirlari.html">Mikro satış faturası satırları hangi tabloda?</a></li><li><a href="mikro-stok-miktari.html">Mikro stok miktarı nasıl hesaplanır?</a></li><li><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/?g=sorgular">Mikro için diğer hazır sorgular</a></li><li><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/">Mikro tablolarında ara</a></li><li><a href="../karsilastirma.html#cari-hareket">Aynı bilgi diğer programlarda nerede?</a></li></ul>
+<footer>
+<p><a href="../en/nasil/mikro-cari-bakiye.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Sorgular uydurma veriyle denendi; kendi veritabanınızda sonucu programın raporuyla karşılaştırın. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Hata bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+const k=document.getElementById("k");
+if(k)k.onclick=async()=>{const q=document.getElementById("q"),y=k.textContent;try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Kopyalandı";setTimeout(()=>k.textContent=y,1500)};
+</script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+@program tiger
+@kars Sipariş satırı
+@soru Logo Tiger açık siparişler sorgusu | Logo Tiger: open orders query
+@cevap Bekleyen miktar, `LG_XXX_XX_ORFLINE` tablosunda sipariş miktarı (`AMOUNT`) ile sevk edilen miktarın (`SHIPPEDAMOUNT`) farkıdır. Kapatılmamış satırlarda `CLOSED = 0` olur; satış siparişinin `TRCODE` değeri 1'dir. | The open quantity is the order quantity (`AMOUNT`) minus the shipped quantity (`SHIPPEDAMOUNT`) in `LG_XXX_XX_ORFLINE`. Lines that are not closed have `CLOSED = 0`; a sales order has `TRCODE` 1.
+@alan LG_XXX_XX_ORFICHE: LOGICALREF, TRCODE, FICHENO, DATE_, CLIENTREF, STATUS, CANCELLED
+@alan LG_XXX_XX_ORFLINE: ORDFICHEREF, STOCKREF, LINETYPE, AMOUNT, SHIPPEDAMOUNT, DUEDATE, CLOSED, CANCELLED
+@alan LG_XXX_ITEMS: LOGICALREF, CODE, NAME
+@alan LG_XXX_CLCARD: LOGICALREF, CODE, DEFINITION_
+@not Satınalma siparişleri için `o.TRCODE = 2` yazın. | For purchase orders use `o.TRCODE = 2`.
+@not `STATUS = 4` sevk edilebilir siparişlerdir. Öneri durumundakileri (1) de görmek istiyorsanız bu koşulu kaldırın. | `STATUS = 4` means the order can be shipped. Remove the condition to see proposals (1) too.
+@not Miktarlar satırdaki birimdedir. Ana birime çevirmek için `AMOUNT * UINFO2 / NULLIF(UINFO1, 0)` kullanın. | Quantities are in the unit of the line. Use `AMOUNT * UINFO2 / NULLIF(UINFO1, 0)` to convert to the main unit.
+@sql
+SELECT o.DATE_ AS {{SIPARIS_TARIHI|ORDER_DATE}}, o.FICHENO AS {{SIPARIS_NO|ORDER_NO}}, l.DUEDATE AS {{TESLIM_TARIHI|DUE_DATE}},
+       c.CODE AS {{CARI_KODU|ACCOUNT_CODE}}, c.DEFINITION_ AS {{CARI_UNVANI|ACCOUNT_NAME}},
+       i.CODE AS {{MALZEME_KODU|ITEM_CODE}}, i.NAME AS {{MALZEME_ADI|ITEM_NAME}},
+       l.AMOUNT AS {{SIPARIS|ORDERED}}, l.SHIPPEDAMOUNT AS {{SEVK|SHIPPED}}, l.AMOUNT - l.SHIPPEDAMOUNT AS {{BEKLEYEN|OPEN_QTY}}
+FROM LG_001_01_ORFICHE o
+JOIN LG_001_01_ORFLINE l ON l.ORDFICHEREF = o.LOGICALREF
+JOIN LG_001_ITEMS i ON i.LOGICALREF = l.STOCKREF
+JOIN LG_001_CLCARD c ON c.LOGICALREF = o.CLIENTREF
+WHERE o.TRCODE = 1 AND o.STATUS = 4 AND o.CANCELLED = 0
+  AND l.LINETYPE = 0 AND l.CLOSED = 0 AND l.CANCELLED = 0
+  AND l.AMOUNT > l.SHIPPEDAMOUNT
+ORDER BY l.DUEDATE, o.FICHENO;

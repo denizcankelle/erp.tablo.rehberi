@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAP S/4HANA&#x27;da malzeme stoku hangi tabloda?</title>
+<meta name="description" content="S/4HANA&#x27;da stok miktarı MATDOC tablosundaki STOCK_QTY alanlarının toplamıdır. ECC&#x27;deki MARD.LABST alanı artık tabloda tutulmaz; MARD adıyla okunan değer bir uyumluluk görünümünden gelir.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/sap-s4hana-malzeme-stoku.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/sap-s4hana-malzeme-stoku.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/sap-s4hana-malzeme-stoku.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#8a3b12}@media(prefers-color-scheme:dark){:root{--a:#f0a878}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SAP S/4HANA'da malzeme stoku hangi tabloda?", "description": "S/4HANA'da stok miktarı MATDOC tablosundaki STOCK_QTY alanlarının toplamıdır. ECC'deki MARD.LABST alanı artık tabloda tutulmaz; MARD adıyla okunan değer bir uyumluluk görünümünden gelir.", "inLanguage": "tr", "about": "SAP S/4HANA", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/nasil/sap-s4hana-malzeme-stoku.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">Nasıl yapılır?</a></p>
+<h1>SAP S/4HANA&#x27;da malzeme stoku hangi tabloda?</h1>
+<p class="c">S/4HANA&#x27;da stok miktarı <code>MATDOC</code> tablosundaki <code>STOCK_QTY</code> alanlarının toplamıdır. ECC&#x27;deki <code>MARD.LABST</code> alanı artık tabloda tutulmaz; <code>MARD</code> adıyla okunan değer bir uyumluluk görünümünden gelir.</p>
+<h2>Hazır sorgu</h2>
+<div class="s"><button type="button" id="k">Sorguyu kopyala</button><pre tabindex="0"><code id="q">SELECT d.MATBF AS MALZEME, m.MAKTX AS TANIM, d.WERKS AS URETIM_YERI, d.LGORT_SID AS DEPO_YERI,
+       SUM(CASE WHEN d.LBBSA_SID = &#x27;01&#x27; THEN d.STOCK_QTY ELSE 0 END) AS SERBEST,
+       SUM(CASE WHEN d.LBBSA_SID = &#x27;02&#x27; THEN d.STOCK_QTY ELSE 0 END) AS KALITE,
+       SUM(CASE WHEN d.LBBSA_SID = &#x27;07&#x27; THEN d.STOCK_QTY ELSE 0 END) AS BLOKE
+FROM SAPHANADB.MATDOC d
+LEFT JOIN SAPHANADB.MAKT m ON m.MANDT = d.MANDT AND m.MATNR = d.MATBF AND m.SPRAS = &#x27;T&#x27;
+WHERE d.MANDT = &#x27;100&#x27; AND d.SOBKZ = &#x27;&#x27; AND d.LBBSA_SID IN (&#x27;01&#x27;, &#x27;02&#x27;, &#x27;07&#x27;)
+GROUP BY d.MATBF, m.MAKTX, d.WERKS, d.LGORT_SID
+HAVING SUM(d.STOCK_QTY) &lt;&gt; 0
+ORDER BY d.MATBF, d.WERKS, d.LGORT_SID;
+</code></pre></div>
+<h2>Dikkat edilecekler</h2><ul><li><code>LBBSA_SID</code> stok türüdür: 01 serbest, 02 kalite kontrolde, 07 bloke.</li><li><code>RECORD_TYPE</code> koşulu koymayın; özetlenmiş kayıtlar dışarıda kalır ve stok eksik çıkar.</li><li><code>SOBKZ = &#x27;&#x27;</code> yalnızca kendi stokunuzu alır; konsinye, proje ve sipariş stoku dahil değildir.</li><li><code>SAPHANADB</code> şema adıdır, <code>&#x27;100&#x27;</code> üst birimdir; ikisini de sisteminize göre değiştirin.</li></ul>
+<h2>Kullanılan tablo ve alanlar</h2>
+<h3><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/MATDOC.html"><code>MATDOC</code></a> <span>Malzeme belgeleri ve stok hareketleri</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>MATBF</code></td><td>Stokun izlendiği malzeme</td></tr><tr><td><code>WERKS</code></td><td>Üretim yeri</td></tr><tr><td><code>LGORT_SID</code></td><td>Stokun depo yeri</td></tr><tr><td><code>LBBSA_SID</code></td><td>Stok türü (01: Serbest, 02: Kalite, 03: İade, 04: Depo yerleri arası nakil, 05: Üretim yerleri arası nakil, 07: Bloke, 08: Kısıtlı kullanım)</td></tr><tr><td><code>SOBKZ</code></td><td>Özel stok göstergesi (E: Müşteri siparişi, K: Satıcı konsinyesi, O: Fasoncuda, Q: Proje, W: Müşteri konsinyesi) *</td></tr><tr><td><code>STOCK_QTY</code></td><td>Stok miktarı (işaretli)</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/MAKT.html"><code>MAKT</code></a> <span>Malzeme tanımları</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>MATNR</code></td><td>Malzeme numarası</td></tr><tr><td><code>SPRAS</code></td><td>Dil anahtarı (Türkçe: T)</td></tr><tr><td><code>MAKTX</code></td><td>Malzeme tanımı</td></tr></tbody></table>
+<h2>İlgili sayfalar</h2><ul><li><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/?g=sorgular">SAP S/4HANA için diğer hazır sorgular</a></li><li><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/">SAP S/4HANA tablolarında ara</a></li><li><a href="../karsilastirma.html#depo-bakiyesi">Aynı bilgi diğer programlarda nerede?</a></li></ul>
+<footer>
+<p><a href="../en/nasil/sap-s4hana-malzeme-stoku.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Sorgular uydurma veriyle denendi; kendi veritabanınızda sonucu programın raporuyla karşılaştırın. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Hata bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+const k=document.getElementById("k");
+if(k)k.onclick=async()=>{const q=document.getElementById("q"),y=k.textContent;try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Kopyalandı";setTimeout(()=>k.textContent=y,1500)};
+</script>
+</body>
+</html>

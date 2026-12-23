@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Logo GO to Logo Tiger migration: field mapping</title>
+<meta name="description" content="Which table and field goes where when you move Logo GO data to Logo Tiger? 38 field mappings, code conversions and the loading order.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/gecis/logo-go-tiger.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/gecis/logo-go-tiger.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/gecis/logo-go-tiger.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;--b:#5b3a9c}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#3b3fa0;--b:#1f4fa3}@media(prefers-color-scheme:dark){:root{--a:#adb0f7;--b:#8db4f5}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0;text-wrap:balance}
+h2{font-size:1.2rem;margin:36px 0 4px;scroll-margin-top:12px}
+p{margin:.4rem 0;color:var(--mut);max-width:75ch}
+p.u{color:var(--fg);border:1px solid var(--line);background:var(--card);border-radius:6px;padding:10px 12px;margin:14px 0}
+p b{color:var(--fg)}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul{padding-left:1.2em;margin:.6rem 0}li{margin:6px 0}
+nav ul{columns:2;list-style:none;padding:0}nav li{break-inside:avoid;margin:0}nav a{display:block;padding:7px 0}
+table{width:100%;border-collapse:collapse;margin:10px 0;table-layout:fixed}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:nth-child(1){width:29%}th:nth-child(2){width:31%}
+th,td{border-top:1px solid var(--line);padding:8px 12px 8px 0;vertical-align:top}
+td:nth-child(1) code{color:var(--a)}td:nth-child(2) code{color:var(--b)}
+td small{display:block;color:var(--mut);font-size:.82rem;line-height:1.35}td:nth-child(3){font-size:.92rem}
+.t a:first-child{font-weight:600}.a{color:var(--a);font-weight:600}.b{color:var(--b);font-weight:600}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem}
+@media(max-width:640px){nav ul{columns:1}thead{position:absolute;clip-path:inset(50%)}tr{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;border-top:1px solid var(--line);padding:9px 0}td{border:0;padding:0}td:nth-child(3){grid-column:1/-1;margin-top:4px}td:empty{display:none}}
+</style>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Table Guide</a>, <a href="./">Migration pages</a></p>
+<h1>Logo GO to Logo Tiger migration: field mapping</h1>
+<p>GO 3, GO Wings and Tiger share the same database structure; table and field names are the same. This page shows what stays the same, where queries change and what to watch when you move data to a new company.</p>
+<p class="u">In a license upgrade you do not move tables yourself: according to Logo, updating the company database is enough when going from GO 3 to Tiger Wings. Take a backup and try the update on a test system first. The mappings below are for adapting queries and reports or moving selected data to a new company.</p>
+<p><b>Loading order:</b> Backup; version update on a test system; checking queries and reports; live update. If selected data goes to a new company: chart of accounts, payment plans, warehouses and unit sets, partners, items, open orders, opening slips.</p>
+<p><b>Check after loading:</b> The trial balance, partner balances, stock by warehouse and the check portfolio must be the same before and after the update.</p>
+<nav aria-label="Sections"><ul><li><a href="#stock-totals">Stock totals</a></li><li><a href="#partner-and-ledger-totals">Partner and ledger totals</a></li><li><a href="#customer-and-vendor-master">Customer and vendor master</a></li><li><a href="#item-master">Item master</a></li><li><a href="#salespeople">Salespeople</a></li><li><a href="#open-orders">Open orders</a></li><li><a href="#opening-slips">Opening slips</a></li></ul></nav>
+<h2 id="stock-totals">Stock totals</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/en/tablo/LV_XXX_XX_STINVTOT.html"><code>LV_XXX_XX_STINVTOT</code></a>, <a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/en/tablo/LV_XXX_XX_GNTOTST.html"><code>LV_XXX_XX_GNTOTST</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_XX_STINVTOT.html"><code>LG_XXX_XX_STINVTOT</code></a>, <a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_XX_GNTOTST.html"><code>LG_XXX_XX_GNTOTST</code></a></span></p>
+<p>In recent GO versions totals are read from LV_ views; the LG_ table with the same name remains but is no longer written. Compare both for one item in your Tiger version and write the query for the one that is filled.</p>
+<table><thead><tr><th scope="col">Logo GO</th><th scope="col">Logo Tiger</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>STOCKREF</code><small>LV_XXX_XX_STINVTOT</small></td><td><code>STOCKREF</code><small>LG_XXX_XX_STINVTOT</small></td><td></td></tr>
+<tr><td><code>INVENNO</code><small>LV_XXX_XX_STINVTOT</small></td><td><code>INVENNO</code><small>LG_XXX_XX_STINVTOT</small></td><td>-1 is the total of all warehouses.</td></tr>
+<tr><td><code>DATE_</code><small>LV_XXX_XX_STINVTOT</small></td><td><code>DATE_</code><small>LG_XXX_XX_STINVTOT</small></td><td></td></tr>
+<tr><td><code>ONHAND</code><small>LV_XXX_XX_STINVTOT</small></td><td><code>ONHAND</code><small>LG_XXX_XX_STINVTOT</small></td><td></td></tr>
+<tr><td><code>ONHAND</code><small>LV_XXX_XX_GNTOTST</small></td><td><code>ONHAND</code><small>LG_XXX_XX_GNTOTST</small></td><td></td></tr>
+<tr><td><code>RESERVED</code><small>LV_XXX_XX_GNTOTST</small></td><td><code>RESERVED</code><small>LG_XXX_XX_GNTOTST</small></td><td></td></tr>
+</tbody></table>
+<h2 id="partner-and-ledger-totals">Partner and ledger totals</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/en/tablo/LV_XXX_XX_GNTOTCL.html"><code>LV_XXX_XX_GNTOTCL</code></a>, <a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/en/tablo/LV_XXX_XX_CLTOTFIL.html"><code>LV_XXX_XX_CLTOTFIL</code></a>, <a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/en/tablo/LV_XXX_XX_EMUHTOT.html"><code>LV_XXX_XX_EMUHTOT</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_XX_GNTOTCL.html"><code>LG_XXX_XX_GNTOTCL</code></a>, <a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_XX_CLTOTFIL.html"><code>LG_XXX_XX_CLTOTFIL</code></a>, <a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_XX_EMUHTOT.html"><code>LG_XXX_XX_EMUHTOT</code></a></span></p>
+<p>When in doubt, sum the transactions instead of the totals: CLFLINE and EMFLINE are the same in both programs.</p>
+<table><thead><tr><th scope="col">Logo GO</th><th scope="col">Logo Tiger</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>CARDREF</code><small>LV_XXX_XX_GNTOTCL</small></td><td><code>CARDREF</code><small>LG_XXX_XX_GNTOTCL</small></td><td></td></tr>
+<tr><td><code>TOTTYP</code><small>LV_XXX_XX_GNTOTCL</small></td><td><code>TOTTYP</code><small>LG_XXX_XX_GNTOTCL</small></td><td>1 is the local currency total.</td></tr>
+<tr><td><code>DEBIT</code>, <code>CREDIT</code><small>LV_XXX_XX_GNTOTCL</small></td><td><code>DEBIT</code>, <code>CREDIT</code><small>LG_XXX_XX_GNTOTCL</small></td><td></td></tr>
+<tr><td><code>MONTH_</code><small>LV_XXX_XX_CLTOTFIL</small></td><td><code>MONTH_</code><small>LG_XXX_XX_CLTOTFIL</small></td><td></td></tr>
+<tr><td><code>ACCOUNTREF</code><small>LV_XXX_XX_EMUHTOT</small></td><td><code>ACCOUNTREF</code><small>LG_XXX_XX_EMUHTOT</small></td><td></td></tr>
+<tr><td><code>DEBIT</code>, <code>CREDIT</code><small>LV_XXX_XX_EMUHTOT</small></td><td><code>DEBIT</code>, <code>CREDIT</code><small>LG_XXX_XX_EMUHTOT</small></td><td></td></tr>
+<tr><td><code>BRANCH</code>, <code>DEPARTMENT</code><small>LV_XXX_XX_EMUHTOT</small></td><td>no counterpart</td><td>Division and department are not in the table of the Tiger guide; sum EMFLINE rows for that split.</td></tr>
+</tbody></table>
+<h2 id="customer-and-vendor-master">Customer and vendor master</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/en/tablo/LG_XXX_CLCARD.html"><code>LG_XXX_CLCARD</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_CLCARD.html"><code>LG_XXX_CLCARD</code></a></span></p>
+<p>When moving to a new company LOGICALREF is not carried over; links are rebuilt through the codes.</p>
+<table><thead><tr><th scope="col">Logo GO</th><th scope="col">Logo Tiger</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>LOGICALREF</code></td><td>no counterpart</td><td>The program assigns a new reference. Keep a list of old and new references.</td></tr>
+<tr><td><code>CODE</code></td><td><code>CODE</code></td><td>This is the key; other records find the account with this code.</td></tr>
+<tr><td><code>DEFINITION_</code></td><td><code>DEFINITION_</code></td><td></td></tr>
+<tr><td><code>CARDTYPE</code></td><td><code>CARDTYPE</code></td><td>The codes are the same: 1 customer, 2 vendor, 3 both.</td></tr>
+<tr><td><code>TAXNR</code>, <code>TCKNO</code></td><td><code>TAXNR</code>, <code>TCKNO</code></td><td></td></tr>
+<tr><td><code>PAYMENTREF</code></td><td><code>PAYMENTREF</code></td><td>A reference: move the payment plans first, then find the new reference with PAYPLANS.CODE.</td></tr>
+<tr><td><code>CCURRENCY</code></td><td><code>CCURRENCY</code></td><td></td></tr>
+</tbody></table>
+<h2 id="item-master">Item master</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/en/tablo/LG_XXX_ITEMS.html"><code>LG_XXX_ITEMS</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_ITEMS.html"><code>LG_XXX_ITEMS</code></a></span></p>
+<table><thead><tr><th scope="col">Logo GO</th><th scope="col">Logo Tiger</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>CODE</code></td><td><code>CODE</code></td><td></td></tr>
+<tr><td><code>NAME</code></td><td><code>NAME</code></td><td></td></tr>
+<tr><td><code>CARDTYPE</code></td><td><code>CARDTYPE</code></td><td>The same codes. If you will use production in Tiger, plan to recreate finished goods that were opened as trade goods with type 12.</td></tr>
+<tr><td><code>UNITSETREF</code></td><td><code>UNITSETREF</code></td><td>Move the unit sets first and link with UNITSETF.CODE.</td></tr>
+<tr><td><code>VAT</code>, <code>SELLVAT</code></td><td><code>VAT</code>, <code>SELLVAT</code></td><td></td></tr>
+<tr><td><code>TRACKTYPE</code></td><td><code>TRACKTYPE</code></td><td></td></tr>
+</tbody></table>
+<h2 id="salespeople">Salespeople</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/en/tablo/LG_SLSMAN.html"><code>LG_SLSMAN</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_SLSMAN.html"><code>LG_SLSMAN</code></a></span></p>
+<table><thead><tr><th scope="col">Logo GO</th><th scope="col">Logo Tiger</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>CODE</code></td><td><code>CODE</code></td><td></td></tr>
+<tr><td><code>FIRMNR</code></td><td><code>FIRMNR</code></td><td>The table is shared by all companies; create new records with the new company number.</td></tr>
+</tbody></table>
+<h2 id="open-orders">Open orders</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/en/tablo/LG_XXX_XX_ORFICHE.html"><code>LG_XXX_XX_ORFICHE</code></a>, <a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/en/tablo/LG_XXX_XX_ORFLINE.html"><code>LG_XXX_XX_ORFLINE</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_XX_ORFICHE.html"><code>LG_XXX_XX_ORFICHE</code></a>, <a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_XX_ORFLINE.html"><code>LG_XXX_XX_ORFLINE</code></a></span></p>
+<p>In an in-place update the orders stay where they are. For a new company take only lines with CLOSED = 0 and a remaining quantity.</p>
+<table><thead><tr><th scope="col">Logo GO</th><th scope="col">Logo Tiger</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>TRCODE</code><small>LG_XXX_XX_ORFICHE</small></td><td><code>TRCODE</code><small>LG_XXX_XX_ORFICHE</small></td><td>1 sales order, 2 purchase order.</td></tr>
+<tr><td><code>FICHENO</code><small>LG_XXX_XX_ORFICHE</small></td><td><code>FICHENO</code><small>LG_XXX_XX_ORFICHE</small></td><td></td></tr>
+<tr><td><code>CLIENTREF</code><small>LG_XXX_XX_ORFICHE</small></td><td><code>CLIENTREF</code><small>LG_XXX_XX_ORFICHE</small></td><td>The reference of the new account.</td></tr>
+<tr><td><code>STOCKREF</code><small>LG_XXX_XX_ORFLINE</small></td><td><code>STOCKREF</code><small>LG_XXX_XX_ORFLINE</small></td><td>The reference of the new item.</td></tr>
+<tr><td><code>AMOUNT</code>, <code>SHIPPEDAMOUNT</code><small>LG_XXX_XX_ORFLINE</small></td><td><code>AMOUNT</code><small>LG_XXX_XX_ORFLINE</small></td><td>The remaining quantity: AMOUNT − SHIPPEDAMOUNT.</td></tr>
+</tbody></table>
+<h2 id="opening-slips">Opening slips</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/en/tablo/LG_XXX_XX_STLINE.html"><code>LG_XXX_XX_STLINE</code></a>, <a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/en/tablo/LG_XXX_XX_CLFLINE.html"><code>LG_XXX_XX_CLFLINE</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_XX_STLINE.html"><code>LG_XXX_XX_STLINE</code></a>, <a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_XX_CLFLINE.html"><code>LG_XXX_XX_CLFLINE</code></a></span></p>
+<p>In a new company stock and partner openings are entered with opening slips (TRCODE = 14).</p>
+<table><thead><tr><th scope="col">Logo GO</th><th scope="col">Logo Tiger</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>STOCKREF</code><small>LG_XXX_XX_STLINE</small></td><td><code>STOCKREF</code><small>LG_XXX_XX_STLINE</small></td><td></td></tr>
+<tr><td><code>SOURCEINDEX</code><small>LG_XXX_XX_STLINE</small></td><td><code>SOURCEINDEX</code><small>LG_XXX_XX_STLINE</small></td><td></td></tr>
+<tr><td><code>AMOUNT</code><small>LG_XXX_XX_STLINE</small></td><td><code>AMOUNT</code><small>LG_XXX_XX_STLINE</small></td><td>The remaining stock by warehouse.</td></tr>
+<tr><td><code>CLIENTREF</code><small>LG_XXX_XX_CLFLINE</small></td><td><code>CLIENTREF</code><small>LG_XXX_XX_CLFLINE</small></td><td></td></tr>
+<tr><td><code>SIGN</code>, <code>AMOUNT</code><small>LG_XXX_XX_CLFLINE</small></td><td><code>SIGN</code>, <code>AMOUNT</code><small>LG_XXX_XX_CLFLINE</small></td><td>Debit balance SIGN = 0, credit balance SIGN = 1.</td></tr>
+</tbody></table>
+<footer>
+<p><a href="../../gecis/logo-go-tiger.html" hreflang="tr" lang="tr">Türkçe</a></p>
+<p>This is not official vendor documentation. Field names are checked against the guides; try the load on your own system first. Product names belong to their owners.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=fix-match.yml">Report a wrong or missing mapping</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+</body>
+</html>

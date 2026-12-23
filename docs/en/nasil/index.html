@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How to</title>
+<meta name="description" content="Common questions about ERP databases: a short answer, a ready SQL query and a description of the fields it uses. The queries only read data.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+
+</head>
+<body>
+<main>
+<p><a href="../">ERP Table Guide</a></p>
+<h1>How to</h1><p>Common questions about ERP databases: a short answer, a ready SQL query and a description of the fields it uses. The queries only read data.</p>
+<h2>Logo Tiger</h2><ul><li><a href="logo-tiger-acik-siparisler.html">Logo Tiger: open orders query</a></li><li><a href="logo-tiger-cari-bakiye.html">Logo Tiger: customer and vendor balance query</a></li><li><a href="logo-tiger-cari-ekstre.html">Logo Tiger: account statement query with running balance</a></li><li><a href="logo-tiger-satis-faturalari.html">Logo Tiger: sales invoice query</a></li><li><a href="logo-tiger-stok-bakiyesi.html">Logo Tiger: which table holds the stock balance?</a></li><li><a href="logo-tiger-trcode-kodlari.html">Logo Tiger TRCODE list: invoice and material slip types</a></li></ul>
+<h2>Logo GO</h2><ul><li><a href="logo-go-mizan.html">Logo GO: trial balance query</a></li></ul>
+<h2>Logo Netsis</h2><ul><li><a href="netsis-cari-bakiye.html">Netsis: customer and vendor balance query</a></li><li><a href="netsis-cari-ekstre.html">Netsis: account statement query with running balance</a></li><li><a href="netsis-fatura-kalemleri.html">Netsis: which table holds invoice lines?</a></li><li><a href="netsis-ftirsip-kodlari.html">Netsis FTIRSIP codes: document types</a></li><li><a href="netsis-stok-bakiyesi.html">Netsis: which table holds the stock balance?</a></li></ul>
+<h2>Mikro</h2><ul><li><a href="mikro-cari-bakiye.html">Mikro: customer and vendor balance query</a></li><li><a href="mikro-satis-faturasi-satirlari.html">Mikro: which table holds sales invoice lines?</a></li><li><a href="mikro-stok-miktari.html">Mikro: how is the stock quantity calculated?</a></li></ul>
+<h2>Nebim V3</h2><ul><li><a href="nebim-v3-stok-renk-beden.html">Nebim V3: stock by color and size</a></li></ul>
+<h2>SAP Business One</h2><ul><li><a href="sap-business-one-cari-bakiye.html">SAP Business One: business partner balance query</a></li><li><a href="sap-business-one-satis-faturalari.html">SAP Business One: sales invoice and lines query</a></li></ul>
+<h2>SAP S/4HANA</h2><ul><li><a href="sap-s4hana-malzeme-stoku.html">SAP S/4HANA: which table holds material stock?</a></li></ul>
+<h2>Odoo</h2><ul><li><a href="odoo-stok-miktari.html">Odoo: which table holds the stock quantity?</a></li></ul>
+<footer>
+<p><a href="../../nasil/" hreflang="tr" lang="tr">Türkçe</a></p>
+<p>This is not official vendor documentation. The queries were tested with made-up data; compare the result with the program's own report on your database. Product names belong to their owners.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=fix-match.yml">Report an error</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+const k=document.getElementById("k");
+if(k)k.onclick=async()=>{const q=document.getElementById("q"),y=k.textContent;try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Copied";setTimeout(()=>k.textContent=y,1500)};
+</script>
+</body>
+</html>

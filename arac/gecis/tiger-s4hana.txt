@@ -1,0 +1,140 @@
+@kaynak tiger
+@hedef sap
+@giris Logo Tiger'daki kart ve açık kayıtların SAP S/4HANA'da hangi alanda duracağı. Tiger tarafında LG_XXX_ içindeki XXX firma, ikinci XX dönem numarasıdır. | Where the master data and open items of Logo Tiger end up in SAP S/4HANA. In LG_XXX_ names, XXX is the company number and the second XX the period number.
+@uyari S/4HANA tablolarına SQL ile yazılmaz. Aktarımı SAP S/4HANA Migration Cockpit şablonlarıyla veya standart arayüzlerle (BAPI, API) yapın. Bu sayfa şablonları doldururken ve aktarımdan sonra tabloda kontrol ederken kullanılacak eşleştirmedir. | Never write to S/4HANA tables with SQL. Load the data with the SAP S/4HANA Migration Cockpit templates or standard interfaces (BAPI, API). Use this page to fill in the templates and to check the tables after loading.
+@sira Şirket kodu, üretim yeri ve satış organizasyonu; hesap planı ve masraf yeri; ödeme koşulu; iş ortağı; malzeme ve fiyat; ürün ağacı; açık sipariş; stok açılışı; cari ve muhasebe açılışı | Company code, plants and sales organization; chart of accounts and cost centers; payment terms; business partners; materials and prices; bills of materials; open orders; opening stock; partner and ledger opening balances
+@kontrol Müşteri ve satıcı açık kalemleri, üretim yeri ve depo yeri bazında stok miktarı ve değeri, mizan ve açık sipariş kalanı iki programda aynı olmalı. | Customer and vendor open items, stock quantity and value by plant and storage location, the trial balance and open order quantities must match in both programs.
+
+# Cari kart | Customer and vendor master
+LG_XXX_CLCARD => BUT000, KNA1, KNB1, KNVV, LFB1
+> S/4HANA'da her cari bir iş ortağıdır (BP işlemi). Müşteri rolü KNA1, KNB1 ve KNVV; satıcı rolü LFA1, LFB1 ve LFM1 kayıtlarını oluşturur. Bu tabloları iş ortağı kaydı doldurur. | In S/4HANA every account is a business partner (transaction BP). The customer role creates KNA1, KNB1 and KNVV; the vendor role creates LFA1, LFB1 and LFM1. The business partner fills these tables.
+CODE => BUT000.PARTNER, KNA1.KUNNR :: En çok 10 karakter. Tiger kodu daha uzunsa yeni numara verdirin, eski kodu BUT000.BPEXT alanında saklayın. | At most 10 characters. If the Tiger code is longer, let the system assign a number and keep the old code in BUT000.BPEXT.
+DEFINITION_ => BUT000.NAME_ORG1, BUT000.NAME_ORG2 :: Her biri en çok 40 karakter; uzun unvanı bölün. | At most 40 characters each; split long names.
+NAME, SURNAME => BUT000.NAME_FIRST, BUT000.NAME_LAST :: Şahıs şirketinde (ISPERSCOMP = 1) iş ortağı kişi türünde açılıyorsa. | If a sole proprietor (ISPERSCOMP = 1) is created as a person.
+CARDTYPE => BUT000.BU_GROUP :: Gruplama numara aralığını belirler, rol ayrıca verilir: 1 müşteri, 2 satıcı rolü. 3 için tek iş ortağına iki rol verilir, ikinci kart açılmaz. | The grouping sets the number range; roles are assigned separately: 1 customer, 2 vendor. For 3 give one partner both roles instead of creating two cards.
+TAXNR, TCKNO => DFKKBPTAXNUM.TAXNUM :: Vergi numarası ve kimlik numarası ayrı TAXTYPE değerleriyle yazılır. | The tax number and the personal ID are stored with different TAXTYPE values.
+TAXOFFICE => KNA1.STCD1 :: Türkiye sürümünde vergi dairesinin hangi vergi alanına yazıldığını kurulumunuzda doğrulayın. | Verify in your setup which tax field holds the tax office in the Turkish version.
+CCURRENCY => KNVV.WAERS :: Tiger numara, SAP kod tutar (TRY, USD). Çeviri L_CURRENCYLIST.CURCODE ile yapılır. | Tiger stores a number, SAP a code (TRY, USD). Use L_CURRENCYLIST.CURCODE to convert.
+PAYMENTREF => KNB1.ZTERM, KNVV.ZTERM, LFB1.ZTERM :: Ödeme koşulu şirket kodunda ve satış alanında ayrı durur; ikisini de doldurun. | The payment term is kept per company code and per sales area; fill both.
+SPECODE => KNVV.KDGRP :: Özel kod müşteri grubu olarak kullanılıyorsa. SPECODE2-SPECODE5 için KNVV.KVGR1 gibi müşteri grupları kullanılabilir. | If the special code is a customer group. For SPECODE2 to SPECODE5 use additional customer groups such as KNVV.KVGR1.
+ACTIVE => BUT000.XBLCK :: 1 (kullanım dışı) olan cari merkezi blokla açılır; hiç hareketi yoksa aktarmayın. | An inactive account (1) gets a central block; leave it out if it has no transactions.
+CYPHCODE => - :: Karşılığı yok; yetki nesneleri ve yetki gruplarıyla kurulur. | No counterpart; access is set up with authorization objects and groups.
+
+# Mutabakat hesabı | Reconciliation account
+LG_XXX_CRDACREF => KNB1, LFB1
+> Tiger'da her cariye ayrı muhasebe hesabı bağlanabilir (120.01.001 gibi). S/4HANA'da cariler ortak bir mutabakat hesabında toplanır, ayrıntı cari kaydında kalır. | In Tiger each account can have its own ledger account (such as 120.01.001). In S/4HANA partners share a reconciliation account and the detail stays with the partner.
+ACCOUNTREF => KNB1.AKONT, LFB1.AKONT :: Yurt içi, yurt dışı ve grup şirketi gibi birkaç hesap yeterlidir. | A few accounts are enough: domestic, foreign, group companies.
+
+# Adres ve iletişim | Address and contact
+LG_XXX_CLCARD, LG_XXX_SHIPINFO => ADRC, ADR6
+> Adresler ADRC'de durur, iş ortağına BUT020.ADDRNUMBER ile bağlanır. SHIPINFO satırları ayrı bir malı teslim alan iş ortağı olarak açılır. | Addresses are in ADRC, linked to the partner with BUT020.ADDRNUMBER. SHIPINFO rows become separate ship-to partners.
+LG_XXX_CLCARD.ADDR1, LG_XXX_CLCARD.ADDR2 => ADRC.STREET, ADRC.HOUSE_NUM1 :: Tiger'da kapı numarası adresin içindedir; ayrıştırın veya tamamını STREET alanına yazın. | In Tiger the house number is part of the address; split it or put everything in STREET.
+LG_XXX_CLCARD.TOWN => ADRC.CITY2
+LG_XXX_CLCARD.CITY => ADRC.CITY1, ADRC.REGION :: REGION il plaka kodudur. | REGION is the province code.
+LG_XXX_CLCARD.POSTCODE => ADRC.POST_CODE1
+LG_XXX_CLCARD.COUNTRYCODE => ADRC.COUNTRY
+LG_XXX_CLCARD.TELNRS1 => ADRC.TEL_NUMBER
+LG_XXX_CLCARD.FAXNR => ADRC.FAX_NUMBER
+LG_XXX_CLCARD.EMAILADDR => ADR6.SMTP_ADDR
+LG_XXX_SHIPINFO.NAME => ADRC.NAME1
+
+# Ödeme planı | Payment terms
+LG_XXX_PAYPLANS, LG_XXX_PAYLINES => T052
+LG_XXX_PAYPLANS.CODE => ZTERM :: 4 karakterlik kod. | A code of 4 characters.
+LG_XXX_PAYLINES.AFTERDAYS => ZTAG1 :: Tek vadeli planda gün sayısı. Taksitli planda XSPLT işaretlenir ve her taksit için ayrı ödeme koşulu bağlanır. | The number of days for a single due date. For instalments set XSPLT and link one payment term per instalment.
+
+# Stok kartı | Material master
+LG_XXX_ITEMS => MARA, MAKT, MARC, MVKE, MBEW
+> Malzemenin genel verisi MARA'da, üretim yeri verisi MARC'ta, satış verisi MVKE'de, değerlemesi MBEW'dedir. Tiger'daki tek kart bu görünümlere dağılır. | General data is in MARA, plant data in MARC, sales data in MVKE and valuation in MBEW. One Tiger card is spread over these views.
+CODE => MARA.MATNR :: En çok 40 karakter. Yeni numara veriyorsanız eski kodu MARA.BISMT alanında saklayın. | At most 40 characters. If you renumber, keep the old code in MARA.BISMT.
+NAME => MAKT.MAKTX :: En çok 40 karakter; uzun ad için malzemenin temel veri metni kullanılır. | At most 40 characters; use the basic data text for longer names.
+CARDTYPE => MARA.MTART :: 1 → HAWA (ticari mal), 10 → ROH (hammadde), 11 → HALB (yarı mamul), 12 → FERT (mamul). Tüketim malı için HIBE veya kendi türünüz. | 1 → HAWA (trading goods), 10 → ROH (raw material), 11 → HALB (semi-finished), 12 → FERT (finished). Use HIBE or your own type for consumables.
+STGRPCODE => MARA.MATKL :: En çok 9 karakter. | At most 9 characters.
+SPECODE => MARA.PRDHA, MVKE.MVGR1 :: Raporlama grupları ürün hiyerarşisine veya malzeme gruplarına (MVGR1-MVGR5) dağıtılır. | Spread reporting groups over the product hierarchy or the material groups (MVGR1 to MVGR5).
+SELLVAT => MLAN.TAXM1 :: Oran değil vergi sınıfı yazılır; oranı koşul kaydı verir. | Enter a tax class, not the rate; the rate comes from the condition record.
+TRACKTYPE => MARA.XCHPF :: 1 (lot) → parti yönetimi açık. 2 (seri) için seri numarası profili üretim yeri verisinde seçilir. | 1 (lot) → batch management on. For 2 (serial) choose a serial number profile in the plant data.
+GTIPCODE => MARC.STEUC
+PRODUCERCODE => EINA.IDNLF :: Satıcının ürün kodu, satınalma bilgi kaydında tutulur. | The vendor's material number is kept in the purchasing info record.
+ACTIVE => MARA.MSTAE :: Pasif malzemeye blokajlı bir durum verilir. | Give inactive materials a blocking status.
+LG_XXX_INVDEF.MINLEVEL => MARC.MINBE :: Yeniden sipariş noktası; asgari seviye yerine güvenlik stoku isteniyorsa SAFELEVEL → MARC.EISBE. | Reorder point; if you want safety stock instead, SAFELEVEL → MARC.EISBE.
+LG_XXX_INVDEF.MAXLEVEL => MARC.MABST
+
+# Birim ve barkod | Units and barcodes
+LG_XXX_UNITSETL, LG_XXX_UNITBARCODE => MARA, MARM, MEAN
+LG_XXX_UNITSETL.CODE => MARA.MEINS, MARM.MEINH :: Ana birim (MAINUNIT = 1) MEINS alanına, diğerleri MARM satırlarına gider. Adet için iç kod ST'dir. | The main unit (MAINUNIT = 1) goes to MEINS, the others to MARM rows. The internal code for pieces is ST.
+LG_XXX_UNITSETL.CONVFACT1, LG_XXX_UNITSETL.CONVFACT2 => MARM.UMREN, MARM.UMREZ :: UMREN adet bu birim, UMREZ adet ana birim eder: CONVFACT1 → UMREN, CONVFACT2 → UMREZ. | UMREN of this unit equals UMREZ of the base unit: CONVFACT1 → UMREN, CONVFACT2 → UMREZ.
+LG_XXX_UNITBARCODE.BARCODE => MEAN.EAN11
+
+# Fiyat | Prices
+LG_XXX_PRCLIST => A304, KONP
+> S/4HANA'da fiyat bir koşul kaydıdır: A304 geçerliliği, KONP tutarı tutar; KNUMH ile bağlanır. Malzeme fiyatı için PR00 veya PPR0 koşulu kullanılır. | In S/4HANA a price is a condition record: A304 holds the validity, KONP the amount, joined by KNUMH. Use condition PR00 or PPR0 for the material price.
+CARDREF => A304.MATNR
+PRICE => KONP.KBETR
+CURRENCY => KONP.KONWA
+UOMREF => KONP.KMEIN
+BEGDATE, ENDDATE => A304.DATAB, A304.DATBI
+INCVAT => - :: Net fiyat girilir; KDV dahil listeyi önce netleştirin. | Enter net prices; convert VAT-inclusive lists first.
+
+# Ambar | Warehouse
+L_CAPIWHOUSE => T001L, T001W
+> Tiger ambarı çoğunlukla depo yerine, fabrika veya iş yeri üretim yerine karşılık gelir. | A Tiger warehouse usually becomes a storage location, a factory or division a plant.
+NR => T001L.LGORT :: En çok 4 karakter; anlamlı bir kod verin (örneğin 1000). | At most 4 characters; choose a meaningful code such as 1000.
+NAME => T001L.LGOBE :: En çok 16 karakter. | At most 16 characters.
+DIVISNR => T001W.WERKS
+
+# Açık satış siparişi | Open sales orders
+LG_XXX_XX_ORFICHE, LG_XXX_XX_ORFLINE => VBAK, VBAP, VBEP
+> TRCODE = 1 olan açık siparişler. Verilen siparişler (TRCODE = 2) EKKO, EKPO ve EKET tablolarına gider. Yalnızca CLOSED = 0 olan ve kalan miktarı bulunan malzeme satırlarını (LINETYPE = 0) aktarın. | Open orders with TRCODE = 1. Purchase orders (TRCODE = 2) go to EKKO, EKPO and EKET. Move only item lines (LINETYPE = 0) with CLOSED = 0 and a remaining quantity.
+LG_XXX_XX_ORFICHE.FICHENO => VBAK.BSTNK :: Numarayı SAP verir; eski numara müşteri referansında kalır. | SAP assigns the number; keep the old one as the customer reference.
+LG_XXX_XX_ORFICHE.DATE_ => VBAK.AUDAT
+LG_XXX_XX_ORFICHE.CLIENTREF => VBAK.KUNNR
+LG_XXX_XX_ORFICHE.SALESMANREF => VBPA.PERNR :: Satış elemanı muhatap olarak bağlanır. | The salesperson is linked as a partner function.
+LG_XXX_XX_ORFICHE.PAYDEFREF => VBKD.ZTERM
+LG_XXX_XX_ORFLINE.STOCKREF => VBAP.MATNR
+LG_XXX_XX_ORFLINE.AMOUNT, LG_XXX_XX_ORFLINE.SHIPPEDAMOUNT => VBAP.KWMENG :: Kalan miktar yazılır: AMOUNT − SHIPPEDAMOUNT. | Enter the remaining quantity: AMOUNT − SHIPPEDAMOUNT.
+LG_XXX_XX_ORFLINE.PRICE => VBAP.NETPR :: Fiyat ve indirim koşul olarak girilir; NETPR sonuçtur. | Price and discount are entered as conditions; NETPR is the result.
+LG_XXX_XX_ORFLINE.DUEDATE => VBEP.EDATU
+LG_XXX_XX_ORFLINE.SOURCEINDEX => VBAP.LGORT, VBAP.WERKS
+
+# Stok açılışı | Opening stock
+LG_XXX_XX_GNTOTST => MATDOC, MBEW
+> 561 hareket türüyle açılış girişi yapılır. Stok MATDOC satırlarının toplamıdır; MARD'daki miktarlara yazılmaz. | Post an opening receipt with movement type 561. Stock is the sum of MATDOC rows; quantities are not written to MARD.
+STOCKREF => MATDOC.MATNR
+INVENNO => MATDOC.WERKS, MATDOC.LGORT :: INVENNO = -1 bütün ambarların toplamıdır, aktarmayın. | INVENNO = -1 is the total of all warehouses; leave it out.
+ONHAND => MATDOC.MENGE
+AVGVALUE => MBEW.VERPR, MBEW.STPRS :: Hareketli ortalamada (VPRSV = V) VERPR, standart fiyatta (S) STPRS. Birim maliyeti maliyetlendirme sonucundan alın. | VERPR with moving average (VPRSV = V), STPRS with standard price (S). Take the unit cost from the costing run.
+
+# Cari açılışı | Partner opening balances
+LG_XXX_XX_PAYTRANS => BSEG, ACDOCA
+> Tek bakiye yerine açık kalemleri vadeleriyle aktarın. Karşı hesap olarak bir açılış ara hesabı kullanın. | Move the open items with their due dates instead of one balance. Use an opening clearing account as the offset.
+CARDREF => BSEG.KUNNR, BSEG.LIFNR
+DATE_ => BSEG.ZFBDT :: Vade temel tarihi. ZBD1T = 0 verilirse net vade bu tarihtir. | The baseline date. With ZBD1T = 0 it is the net due date.
+SIGN => BSEG.SHKZG :: 0 → S (borç), 1 → H (alacak). | 0 → S (debit), 1 → H (credit).
+TOTAL, PAID => BSEG.DMBTR :: Açık kalan: TOTAL − PAID. | Open amount: TOTAL − PAID.
+TRCURR => BSEG.H_WAERS :: 0 yerel para birimidir (TRY). | 0 is the local currency (TRY).
+
+# Hesap planı | Chart of accounts
+LG_XXX_EMUHACC => SKA1, SKAT, SKB1
+> Yalnızca kayıt yapılan hesapları açın. Cari, stok ve sabit kıymet için açılmış alt hesapları taşımayın; ayrıntı ilgili kartlarda durur. | Create only posting accounts. Do not carry over sub-accounts opened per partner, item or asset; that detail stays on the cards.
+CODE => SKA1.SAKNR :: En çok 10 karakter ve noktasız: 100.01.001 → 1000100001 gibi bir kural belirleyin. | At most 10 characters without dots; set a rule such as 100.01.001 → 1000100001.
+DEFINITION_ => SKAT.TXT50
+- => SKA1.GLACCOUNT_TYPE :: Tiger'da bu ayrım hesap kodunun ilk hanesinden okunur. X bilanço, N faaliyet dışı, P birincil maliyet veya gelir, S ikincil maliyet. | In Tiger this is read from the first digit of the account code. X balance sheet, N non-operating, P primary cost or revenue, S secondary cost.
+
+# Masraf merkezi | Cost centers
+LG_XXX_EMCENTER => CSKS, CSKT
+CODE => CSKS.KOSTL :: En çok 10 karakter; bir masraf yeri hiyerarşisine bağlanır. | At most 10 characters; assign it to a cost center hierarchy.
+DEFINITION_ => CSKT.KTEXT, CSKT.LTEXT
+
+# Muhasebe açılışı | Ledger opening balances
+LG_XXX_XX_EMFLINE => ACDOCA
+ACCOUNTCODE => RACCT
+DEBIT, CREDIT => HSL :: Tek işaretli alan: borç artı, alacak eksi. | One signed field: debit positive, credit negative.
+CENTERREF => RCNTR
+LINEEXP => SGTXT
+
+# Reçete | Bill of materials
+LG_XXX_BOMASTER, LG_XXX_BOMLINE => MAST, STKO, STPO
+LG_XXX_BOMASTER.MAINPRODREF => MAST.MATNR :: STLAN = 1 üretim ürün ağacıdır. | STLAN = 1 is a production BOM.
+LG_XXX_BOMLINE.ITEMREF => STPO.IDNRK
+LG_XXX_BOMLINE.AMOUNT => STPO.MENGE :: STKO.BMENG ile verilen temel miktar içindir. | For the base quantity in STKO.BMENG.
+LG_XXX_BOMLINE.SCRAPFACT => STPO.AUSCH

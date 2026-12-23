@@ -1,0 +1,23 @@
+@program odoo
+@kars Depo bakiyesi
+@soru Odoo stok miktarı hangi tabloda? | Odoo: which table holds the stock quantity?
+@cevap Eldeki miktar `stock_quant` tablosundadır: `quantity` fiziksel miktar, `reserved_quantity` ayrılmış miktardır. Yalnızca kendi deponuzu görmek için konumun türü `internal` olmalıdır. | The quantity on hand is in `stock_quant`: `quantity` is the physical quantity and `reserved_quantity` the reserved one. To see only your own warehouses the location type must be `internal`.
+@alan stock_quant: product_id, location_id, company_id, quantity, reserved_quantity
+@alan stock_location: complete_name, usage
+@alan product_product: default_code, product_tmpl_id
+@alan product_template: name
+@not Ürün adı JSON olarak dillere göre tutulur; `->>` ile dil seçilir. Eski sürümlerde alan düz metindir, o zaman yalnızca `t.name` yazın. | The product name is stored as JSON per language; `->>` picks the language. In older versions it is plain text; use just `t.name` there.
+@not Müşteri ve tedarikçi konumları da `stock_quant` içinde görünür; `usage = 'internal'` koşulunu kaldırırsanız toplam yanlış çıkar. | Customer and vendor locations also appear in `stock_quant`; without `usage = 'internal'` the total is wrong.
+@not Birden çok şirket varsa `q.company_id` koşulu ekleyin. | With several companies add a condition on `q.company_id`.
+@sql
+SELECT k.complete_name AS {{konum|location}}, u.default_code AS {{stok_kodu|item_code}},
+       COALESCE(t.name ->> '{{tr_TR|en_US}}', t.name ->> 'en_US') AS {{urun|product}},
+       SUM(q.quantity) AS {{eldeki|on_hand}}, SUM(q.reserved_quantity) AS {{rezerve|reserved}},
+       SUM(q.quantity - q.reserved_quantity) AS {{kullanilabilir|available}}
+FROM stock_quant q
+JOIN stock_location k ON k.id = q.location_id AND k.usage = 'internal'
+JOIN product_product u ON u.id = q.product_id
+JOIN product_template t ON t.id = u.product_tmpl_id
+GROUP BY k.complete_name, u.id, u.default_code, t.name
+HAVING SUM(q.quantity) <> 0
+ORDER BY k.complete_name, u.default_code;
