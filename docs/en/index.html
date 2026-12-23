@@ -113,12 +113,12 @@ function ara(){
  const bek=PP.some(p=>!p.T&&!p.hata);
  $('d').textContent=bek?'Loading…':k.length?(top?`${top} table${top>1?'s':''} found.`:'No results. Try a shorter word.'):'';
 }
-fetch('veri.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(v=>{
+fetch('veri.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(v=>{
  P=v.p;K=v.k.map(([k,es,p])=>({k,p,s:' '+sade(k+' '+es),t:Object.values(p).flat().map(kisa)}));
  for(const p of P)p.ana=new Set(v.k.flatMap(x=>x[2][p.id]||[]));
  const u=new URLSearchParams(location.search);$('q').value=u.get('q')||'';for(const p of P)$('p').add(new Option(p.ad,p.id));$('p').value=u.get('p')||'';$('p').addEventListener('change',ara);
  let z;$('q').addEventListener('input',()=>{clearTimeout(z);z=setTimeout(ara,120)});ara();
- for(const p of P)fetch(kaynak(p)+'veri.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(v=>{
+ for(const p of P)fetch(kaynak(p)+'veri.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(v=>{
   const n=p.tur==='netsis',i=n?4:3,j=n?5:3;
   p.T=v.t.map(t=>({t:t[0],d:t[2],ad:sade(t[0]),kisa:kisa(t[0]),s:metin(t[0]+' '+t[2]),a:t[i].map(a=>[a[0],metin(a[0]+' '+a[j])])}));ara();
  }).catch(()=>{p.hata=1;ara()});
