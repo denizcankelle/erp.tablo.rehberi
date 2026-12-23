@@ -1,5 +1,10 @@
 # Değişiklikler
 
+## 1.6.0 (2026-12-23)
+
+- Geçiş sayfaları eklendi (Türkçe ve İngilizce): Logo Tiger → SAP Business One, Logo Netsis → Business Central, Mikro → Logo Tiger ve SAP R/3 (ECC) → S/4HANA; toplam 348 alan eşleşmesi, kod dönüşümleri ve aktarım sırası
+- Eşleşmelerdeki tablo ve alan adları her değişiklikte rehberlerle denetleniyor
+
 ## 1.5.0 (2026-12-23)
 
 - Üç program eklendi: ERPNext, Dynamics 365 Finance & Operations ve Oracle E-Business Suite; her biri için 44 kavramın karşılığı yazıldı

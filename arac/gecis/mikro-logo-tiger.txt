@@ -1,0 +1,148 @@
+@kaynak mikro
+@hedef tiger
+@giris Mikro'daki kart ve açık kayıtların Logo Tiger'da hangi alana yazılacağı. Tiger tarafında LG_XXX_ içindeki XXX firma, ikinci XX dönem numarasıdır. | Where the master data and open items of Mikro go in Logo Tiger. In LG_XXX_ names, XXX is the company number and the second XX the period number.
+@uyari Tiger tablolarını elle doldurmak referans ve toplam tablolarını bozar. Aktarımı Logo Objects veya programın veri aktarım (XML) araçlarıyla yapın; bu araçlarda alan adları tablodakilerden biraz farklıdır. | Filling Tiger tables by hand breaks references and totals. Use Logo Objects or the built-in data import (XML); field names there differ slightly from the tables.
+@sira Hesap planı ve masraf merkezi; ödeme planı ve satış elemanı; ambar ve birim seti; cari kart; stok, barkod ve fiyat; açık sipariş; stok, cari ve muhasebe açılış fişleri | Chart of accounts and cost centers; payment plans and salespeople; warehouses and unit sets; customers and vendors; items, barcodes and prices; open orders; stock, partner and ledger opening slips
+@kontrol Cari bakiyeleri, depo bazında stok miktarı, mizan, çek ve senet portföyü ve açık sipariş kalanı iki programda aynı olmalı. | Partner balances, stock by warehouse, the trial balance, the check portfolio and open order quantities must match in both programs.
+
+# Cari kart | Customer and vendor master
+CARI_HESAPLAR => LG_XXX_CLCARD
+cari_kod => CODE
+cari_unvan1, cari_unvan2 => DEFINITION_ :: İki satır birleştirilir. | Join the two lines.
+cari_baglanti_tipi => CARDTYPE :: 0 (müşteri) → 1, 1 (satıcı) → 2; iki yönlü çalışanlara 3 verin. | 0 (customer) → 1, 1 (vendor) → 2; use 3 for accounts used both ways.
+cari_vdaire_adi => TAXOFFICE
+cari_vdaire_no, cari_VergiKimlikNo => TAXNR, TCKNO :: Dolu olanı alın. 10 hane TAXNR, 11 hane TCKNO alanına yazılır ve ISPERSCOMP = 1 yapılır. | Take the one that is filled. Ten digits go to TAXNR; eleven digits go to TCKNO with ISPERSCOMP = 1.
+cari_doviz_cinsi => CCURRENCY :: Döviz numaraları iki programda aynı olmayabilir; koda göre eşleyin. | Currency numbers may differ between the programs; match by code.
+cari_odemeplan_no => PAYMENTREF
+cari_EMail => EMAILADDR
+cari_CepTel => CELLPHONE
+cari_wwwadresi => WEBADDR
+cari_grup_kodu, cari_bolge_kodu, cari_sektor_kodu => SPECODE, SPECODE2, SPECODE3 :: Tiger'da özel kodlara dağıtılır; hangisinin nereye gittiğini yazılı tutun. | Spread over the special codes; write down which goes where.
+cari_efatura_fl => ACCEPTEINV
+cari_muh_kod => LG_XXX_CRDACREF.ACCOUNTREF :: Tiger'da muhasebe hesabı kartta değil, bağlantı tablosundadır. | In Tiger the ledger account is in a link table, not on the card.
+cari_cari_kilitli_flg => ACTIVE :: Kilitli cari 1 (kullanım dışı) yapılır. | A locked account becomes 1 (inactive).
+
+# Adresler | Addresses
+CARI_HESAP_ADRESLERI => LG_XXX_CLCARD, LG_XXX_SHIPINFO
+> cari_fatura_adres_no ile gösterilen adres cari karta, diğerleri sevkiyat adresi olarak SHIPINFO tablosuna gider. | The address in cari_fatura_adres_no goes to the card; the others become shipping addresses in SHIPINFO.
+adr_cari_kod => LG_XXX_SHIPINFO.CLIENTREF
+adr_adres_no => LG_XXX_SHIPINFO.CODE
+adr_cadde, adr_mahalle, adr_sokak => LG_XXX_CLCARD.ADDR1, LG_XXX_CLCARD.ADDR2
+adr_ilce => LG_XXX_CLCARD.TOWN
+adr_il => LG_XXX_CLCARD.CITY
+adr_ulke => LG_XXX_CLCARD.COUNTRY
+adr_posta_kodu => LG_XXX_CLCARD.POSTCODE
+adr_tel_bolge_kodu, adr_tel_no1 => LG_XXX_CLCARD.TELNRS1 :: Alan kodu ile numara birleştirilir. | Join the area code and the number.
+adr_efatura_alias => LG_XXX_SHIPINFO.POSTLABELCODE :: e-Fatura posta kutusu etiketi. | e-Invoice mailbox label.
+
+# Satış elemanı | Salespeople
+CARI_PERSONEL_TANIMLARI => LG_XXX_SLSMAN
+cari_per_kod => CODE
+cari_per_adi, cari_per_soyadi => DEFINITION_
+
+# Stok kartı | Item master
+STOKLAR => LG_XXX_ITEMS
+sto_kod => CODE
+sto_isim => NAME :: Alan boyu Tiger'da daha kısaysa kalanını NAME2 alanına yazın. | If the Tiger field is shorter, put the rest in NAME2.
+sto_yabanci_isim => NAME2 :: NAME2 uzun ad için kullanılmıyorsa. | If NAME2 is not used for long names.
+sto_cins => CARDTYPE :: Kodlar farklıdır: Tiger'da 1 ticari mal, 10 hammadde, 11 yarı mamul, 12 mamul, 13 tüketim malı. | The codes differ: in Tiger 1 is trade goods, 10 raw material, 11 semi-finished, 12 finished, 13 consumable.
+sto_toptan_vergi => SELLVAT, VAT :: Mikro oranı değil sıra numarasını tutar; önce gerçek orana çevirin. | Mikro stores a sequence number, not the rate; convert it to the rate first.
+sto_perakende_vergi => SELLPRVAT
+sto_detay_takip => TRACKTYPE :: 0 → 0, 3 (seri) → 2, 1 ve 2 (parti, lot) → 1. | 0 → 0, 3 (serial) → 2, 1 and 2 (batch, lot) → 1.
+sto_anagrup_kod => STGRPCODE
+sto_altgrup_kod, sto_marka_kodu => SPECODE, SPECODE2 :: Marka için MARKREF de kullanılabilir. | MARKREF can also hold the brand.
+sto_uretici_kodu => PRODUCERCODE
+sto_GtipNo => GTIPCODE
+sto_RafOmru => SHELFLIFE :: SHELFDATE = 0 (gün). | SHELFDATE = 0 (days).
+sto_min_stok, sto_max_stok => LG_XXX_INVDEF.MINLEVEL, LG_XXX_INVDEF.MAXLEVEL :: Tiger'da seviyeler ambar bazındadır. | In Tiger levels are kept per warehouse.
+sto_sat_cari_kod => LG_XXX_SUPPASGN.CLIENTREF
+sto_pasif_fl => ACTIVE
+
+# Birim ve barkod | Units and barcodes
+STOKLAR, BARKOD_TANIMLARI => LG_XXX_UNITSETF, LG_XXX_UNITSETL, LG_XXX_UNITBARCODE
+> Mikro'da birimler stok kartının içindedir, Tiger'da ortak bir birim setidir. Aynı birim ve katsayıları kullanan stoklar için tek set açın. | In Mikro units are on the item; Tiger uses shared unit sets. Create one set for all items with the same units and factors.
+STOKLAR.sto_birim1_ad => LG_XXX_UNITSETL.CODE :: MAINUNIT = 1. | MAINUNIT = 1.
+STOKLAR.sto_birim2_ad => LG_XXX_UNITSETL.CODE
+STOKLAR.sto_birim2_katsayi => LG_XXX_UNITSETL.CONVFACT1, LG_XXX_UNITSETL.CONVFACT2 :: Katsayının işareti çevrimin yönünü verir. Tiger'da CONVFACT1 adet bu birim, CONVFACT2 adet ana birim eder. | The sign of the factor gives the direction. In Tiger CONVFACT1 of this unit equals CONVFACT2 of the main unit.
+BARKOD_TANIMLARI.bar_kodu => LG_XXX_UNITBARCODE.BARCODE
+BARKOD_TANIMLARI.bar_stokkodu => LG_XXX_UNITBARCODE.ITEMREF
+BARKOD_TANIMLARI.bar_birimpntr => LG_XXX_UNITBARCODE.UNITLINEREF
+
+# Fiyat | Prices
+STOK_SATIS_FIYAT_LISTELERI, STOK_SATIS_FIYAT_LISTE_TANIMLARI => LG_XXX_PRCLIST
+STOK_SATIS_FIYAT_LISTELERI.sfiyat_stokkod => CARDREF
+STOK_SATIS_FIYAT_LISTELERI.sfiyat_fiyati => PRICE :: PTYPE = 2 (satış). | PTYPE = 2 (sales).
+STOK_SATIS_FIYAT_LISTELERI.sfiyat_doviz => CURRENCY
+STOK_SATIS_FIYAT_LISTELERI.sfiyat_birim_pntr => UOMREF
+STOK_SATIS_FIYAT_LISTELERI.sfiyat_odemeplan => PAYPLANREF
+STOK_SATIS_FIYAT_LISTELERI.sfiyat_listesirano => GRPCODE :: Liste numarası grup koduna yazılırsa eski listeler ayrı kalır. | Writing the list number to the group code keeps the old lists apart.
+STOK_SATIS_FIYAT_LISTE_TANIMLARI.sfl_kdvdahil => INCVAT
+STOK_SATIS_FIYAT_LISTE_TANIMLARI.sfl_ilktarih, STOK_SATIS_FIYAT_LISTE_TANIMLARI.sfl_sontarih => BEGDATE, ENDDATE
+
+# Depo | Warehouse
+DEPOLAR => L_CAPIWHOUSE
+dep_no => NR
+dep_adi => NAME
+dep_subeno => DIVISNR
+
+# Açık sipariş | Open orders
+SIPARISLER => LG_XXX_XX_ORFICHE, LG_XXX_XX_ORFLINE
+> Mikro'da ayrı başlık tablosu yoktur; tip, cins, seri ve sıra numarası aynı olan satırlar bir fiştir. sip_kapat_fl = 1 olanları aktarmayın. | Mikro has no header table; rows with the same type, kind, series and number are one order. Leave out rows with sip_kapat_fl = 1.
+sip_tip => LG_XXX_XX_ORFICHE.TRCODE :: 0 → 1 (alınan sipariş), 1 → 2 (verilen sipariş). | 0 → 1 (sales order), 1 → 2 (purchase order).
+sip_evrakno_seri, sip_evrakno_sira => LG_XXX_XX_ORFICHE.FICHENO
+sip_tarih => LG_XXX_XX_ORFICHE.DATE_
+sip_musteri_kod => LG_XXX_XX_ORFICHE.CLIENTREF
+sip_satici_kod => LG_XXX_XX_ORFICHE.SALESMANREF
+sip_stok_kod => LG_XXX_XX_ORFLINE.STOCKREF
+sip_miktar, sip_teslim_miktar => LG_XXX_XX_ORFLINE.AMOUNT :: Kalan miktar: sip_miktar − sip_teslim_miktar. | The remaining quantity: sip_miktar − sip_teslim_miktar.
+sip_b_fiyat => LG_XXX_XX_ORFLINE.PRICE
+sip_iskonto_1 => LG_XXX_XX_ORFLINE.LINETYPE :: Tiger'da indirim ayrı satırdır (LINETYPE = 2). Kalan miktara düşen payı aktarın. | In Tiger a discount is a separate row (LINETYPE = 2). Move only the share of the remaining quantity.
+sip_teslim_tarih => LG_XXX_XX_ORFLINE.DUEDATE
+sip_depono => LG_XXX_XX_ORFLINE.SOURCEINDEX
+
+# Stok açılışı | Opening stock
+STOK_HAREKETLERI => LG_XXX_XX_STLINE
+> Mikro'da depo bakiyesi hareketlerden toplanır. Tiger'da devir fişi (TRCODE = 14) olarak girilir. | In Mikro the balance is summed from the movements. In Tiger it is entered as an opening slip (TRCODE = 14).
+sth_stok_kod => STOCKREF
+sth_giris_depo_no, sth_cikis_depo_no => SOURCEINDEX
+sth_miktar => AMOUNT :: Girişler eksi çıkışlar. | Receipts minus issues.
+sth_maliyet_ana => PRICE :: Toplam maliyet miktara bölünür. | Divide the total cost by the quantity.
+
+# Cari açılışı | Partner opening balances
+CARI_HESAP_HAREKETLERI => LG_XXX_XX_CLFLINE
+> Yalnızca cha_cari_cins = 0 ve cha_tpoz = 0 olan satırları toplayın. Tiger'da açılış fişi (TRCODE = 14) olarak girilir. | Use only rows with cha_cari_cins = 0 and cha_tpoz = 0. In Tiger they are entered as an opening slip (TRCODE = 14).
+cha_kod => CLIENTREF
+cha_tarihi => DATE_
+cha_tip => SIGN :: Kodlar aynıdır: 0 borç, 1 alacak. | The codes are the same: 0 debit, 1 credit.
+cha_meblag => AMOUNT
+cha_d_cins => TRCURR
+cha_vade => LG_XXX_XX_PAYTRANS.DATE_ :: Eksi değer gün sayısıdır; tarihe çevirin. | A negative value is a number of days; convert it to a date.
+
+# Çek ve senet | Checks and notes
+ODEME_EMIRLERI => LG_XXX_XX_CSCARD
+> Yalnızca sonuçlanmamış çek ve senetleri aktarın; devir bordrosu olarak girin. | Move only open checks and notes; enter them as an opening batch.
+sck_tip => DOC :: 0 → 1 (müşteri çeki), 1 → 2 (müşteri senedi), 2 → 3 (firma çeki), 3 → 4 (firma senedi). | 0 → 1 (customer check), 1 → 2 (customer note), 2 → 3 (own check), 3 → 4 (own note).
+sck_no => SERINO
+sck_refno => PORTFOYNO
+sck_vade => DUEDATE
+sck_tutar, sck_odenen => AMOUNT :: Kısmi tahsilat varsa kalan tutar. | The remaining amount if partly paid.
+sck_borclu => OWING
+sck_doviz => TRCURR
+sck_sonpoz => CURRSTAT :: 0 → 1 (portföyde), 1 → 2 (ciro edildi), 2 → 4 (tahsilde), 3 → 3 (teminatta). | 0 → 1 (in hand), 1 → 2 (endorsed), 2 → 4 (at the bank), 3 → 3 (pledged).
+
+# Hesap planı ve muhasebe açılışı | Chart of accounts and ledger opening
+MUHASEBE_HESAP_PLANI, MUHASEBE_FISLERI => LG_XXX_EMUHACC, LG_XXX_XX_EMFLINE
+MUHASEBE_HESAP_PLANI.muh_hesap_kod => LG_XXX_EMUHACC.CODE
+MUHASEBE_HESAP_PLANI.muh_hesap_isim1 => LG_XXX_EMUHACC.DEFINITION_
+MUHASEBE_FISLERI.fis_hesap_kod => LG_XXX_XX_EMFLINE.ACCOUNTCODE
+MUHASEBE_FISLERI.fis_meblag0 => LG_XXX_XX_EMFLINE.DEBIT, LG_XXX_XX_EMFLINE.CREDIT :: Artı tutar borç, eksi tutar alacaktır. | A positive amount is a debit, a negative one a credit.
+MUHASEBE_FISLERI.fis_sorumluluk_kodu => LG_XXX_XX_EMFLINE.CENTERREF
+MUHASEBE_FISLERI.fis_aciklama1 => LG_XXX_XX_EMFLINE.LINEEXP
+
+# Reçete | Bill of materials
+URUN_RECETELERI => LG_XXX_BOMASTER, LG_XXX_BOMLINE
+rec_anakod => LG_XXX_BOMASTER.MAINPRODREF
+rec_tuketim_kod => LG_XXX_BOMLINE.ITEMREF
+rec_tuketim_miktar => LG_XXX_BOMLINE.AMOUNT
+rec_fireyuzde => LG_XXX_BOMLINE.SCRAPFACT
+rec_depono => LG_XXX_BOMLINE.INVENNO

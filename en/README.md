@@ -6,6 +6,7 @@ Search and compare the database tables of thirteen ERP programs in one place: Lo
 
 - **[Search all programs at once](https://denizcankelle.github.io/erp.tablo.rehberi/en/)**: type a table, field or concept
 - **[Table equivalents](https://denizcankelle.github.io/erp.tablo.rehberi/en/karsilastirma.html)**: the customer record is `CLCARD` in Tiger, `TBLCASABIT` in Netsis and `KNA1` in SAP
+- **[Migration pages](https://denizcankelle.github.io/erp.tablo.rehberi/en/gecis/)**: which field goes where when you change your ERP? Logo Tiger to SAP Business One, Logo Netsis to Business Central, Mikro to Logo Tiger, SAP ECC to S/4HANA
 
 ## Guides
 
@@ -29,7 +30,7 @@ Search and compare the database tables of thirteen ERP programs in one place: Lo
 
 ## How it works
 
-The search page reads its data from the guides themselves, so it stays up to date with them. The matches are in [`arac/karsilastirma.py`](../arac/karsilastirma.py) and [`arac/karsilik`](../arac/karsilik), the English texts in [`arac/ingilizce.py`](../arac/ingilizce.py). After a change, run `python arac/uret.py`: it checks the names against the guides, stops if one is wrong, and otherwise builds the pages.
+The search page reads its data from the guides themselves, so it stays up to date with them. The matches are in [`arac/karsilastirma.py`](../arac/karsilastirma.py) and [`arac/karsilik`](../arac/karsilik), the English texts in [`arac/ingilizce.py`](../arac/ingilizce.py) and the migration pages in [`arac/gecis`](../arac/gecis). After a change, run `python arac/uret.py`: it checks the names against the guides, stops if one is wrong, and otherwise builds the pages.
 
 ## Contributing
 

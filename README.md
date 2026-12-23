@@ -6,6 +6,7 @@ On üç ERP programının veritabanı tablolarını tek yerden arama ve karşıl
 
 - **[On üç programda birden ara](https://denizcankelle.github.io/erp.tablo.rehberi/)**: tablo, alan veya kavram yazın
 - **[Tablo karşılıkları](https://denizcankelle.github.io/erp.tablo.rehberi/karsilastirma.html)**: cari kart Tiger'da `CLCARD`, Netsis'te `TBLCASABIT`, SAP'de `KNA1`
+- **[Geçiş sayfaları](https://denizcankelle.github.io/erp.tablo.rehberi/gecis/)**: ERP değiştirirken hangi alan nereye yazılır? Logo Tiger → SAP Business One, Logo Netsis → Business Central, Mikro → Logo Tiger, SAP ECC → S/4HANA
 
 ## Rehberler
 
@@ -29,7 +30,7 @@ On üç ERP programının veritabanı tablolarını tek yerden arama ve karşıl
 
 ## Nasıl çalışır?
 
-Arama sayfası verisini rehberlerin kendisinden okur; rehber güncellenince arama da güncellenir. Karşılıklar [`arac/karsilastirma.py`](arac/karsilastirma.py) dosyasında ve [`arac/karsilik`](arac/karsilik) klasöründedir. Değiştirdikten sonra `python arac/uret.py` komutunu çalıştırın: adları rehberlerle karşılaştırır, yanlış ad varsa durur, yoksa sayfayı üretir. Aynı denetim GitHub'da her değişiklikte ve haftada bir kendiliğinden yapılır.
+Arama sayfası verisini rehberlerin kendisinden okur; rehber güncellenince arama da güncellenir. Karşılıklar [`arac/karsilastirma.py`](arac/karsilastirma.py) dosyasında ve [`arac/karsilik`](arac/karsilik) klasöründedir; geçiş sayfalarının metni [`arac/gecis`](arac/gecis) klasöründedir. Değiştirdikten sonra `python arac/uret.py` komutunu çalıştırın: adları rehberlerle karşılaştırır, yanlış ad varsa durur, yoksa sayfayı üretir. Aynı denetim GitHub'da her değişiklikte ve haftada bir kendiliğinden yapılır.
 
 Sürümler: [DEGISIKLIKLER.md](DEGISIKLIKLER.md)
 

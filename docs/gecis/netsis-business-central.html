@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Logo Netsis → Business Central geçişi: alan eşleştirme</title>
+<meta name="description" content="Logo Netsis verisini Business Central programına aktarırken hangi tablo ve alan nereye yazılır? 91 alan eşleşmesi, kod dönüşümleri ve aktarım sırası.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/gecis/netsis-business-central.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/gecis/netsis-business-central.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/gecis/netsis-business-central.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;--b:#5b3a9c}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#0b6b4f;--b:#0b5c8a}@media(prefers-color-scheme:dark){:root{--a:#5cc9a1;--b:#7cc4ea}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0;text-wrap:balance}
+h2{font-size:1.2rem;margin:36px 0 4px;scroll-margin-top:12px}
+p{margin:.4rem 0;color:var(--mut);max-width:75ch}
+p.u{color:var(--fg);border:1px solid var(--line);background:var(--card);border-radius:6px;padding:10px 12px;margin:14px 0}
+p b{color:var(--fg)}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul{padding-left:1.2em;margin:.6rem 0}li{margin:6px 0}
+nav ul{columns:2;list-style:none;padding:0}nav li{break-inside:avoid;margin:0}nav a{display:block;padding:7px 0}
+table{width:100%;border-collapse:collapse;margin:10px 0;table-layout:fixed}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:nth-child(1){width:29%}th:nth-child(2){width:31%}
+th,td{border-top:1px solid var(--line);padding:8px 12px 8px 0;vertical-align:top}
+td:nth-child(1) code{color:var(--a)}td:nth-child(2) code{color:var(--b)}
+td small{display:block;color:var(--mut);font-size:.82rem;line-height:1.35}td:nth-child(3){font-size:.92rem}
+.t a:first-child{font-weight:600}.a{color:var(--a);font-weight:600}.b{color:var(--b);font-weight:600}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem}
+@media(max-width:640px){nav ul{columns:1}thead{position:absolute;clip-path:inset(50%)}tr{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;border-top:1px solid var(--line);padding:9px 0}td{border:0;padding:0}td:nth-child(3){grid-column:1/-1;margin-top:4px}td:empty{display:none}}
+</style>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">Geçiş sayfaları</a></p>
+<h1>Logo Netsis → Business Central geçişi: alan eşleştirme</h1>
+<p>Logo Netsis&#x27;teki kart ve açık kayıtların Dynamics 365 Business Central&#x27;da hangi alana yazılacağı.</p>
+<p class="u">Business Central bulut sürümünde veritabanına SQL ile erişilemez. Kartları yapılandırma paketleri (Configuration Packages) veya API ile, açılışları günlükler (journal) üzerinden kaydederek aktarın; defter kayıtlarına doğrudan yazmayın.</p>
+<p><b>Aktarım sırası:</b> Hesap planı ve kayıt grupları; döviz, KDV ayarı ve ödeme koşulu; depo ve birim; müşteri ve satıcı; madde, birim ve fiyat; açık sipariş; stok, cari ve muhasebe açılışı.</p>
+<p><b>Aktarımdan sonra kontrol:</b> Müşteri ve satıcı bakiyeleri, depo bazında stok miktarı ve değeri, mizan ve açık sipariş kalanı iki programda aynı olmalı.</p>
+<nav aria-label="Bölümler"><ul><li><a href="#cari-kart">Cari kart</a></li><li><a href="#odeme-plani">Ödeme planı</a></li><li><a href="#plasiyer">Plasiyer</a></li><li><a href="#stok-karti">Stok kartı</a></li><li><a href="#birim-ve-barkod">Birim ve barkod</a></li><li><a href="#fiyat">Fiyat</a></li><li><a href="#depo">Depo</a></li><li><a href="#acik-siparis">Açık sipariş</a></li><li><a href="#stok-acilisi">Stok açılışı</a></li><li><a href="#cari-acilisi">Cari açılışı</a></li><li><a href="#hesap-plani">Hesap planı</a></li><li><a href="#muhasebe-acilisi">Muhasebe açılışı</a></li><li><a href="#recete">Reçete</a></li></ul></nav>
+<h2 id="cari-kart">Cari kart</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLCASABIT.html"><code>TBLCASABIT</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Customer.html"><code>Customer</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Vendor.html"><code>Vendor</code></a></span></p>
+<p>Netsis alıcı ve satıcıyı tek tabloda tutar, Business Central ayırır. CARI_TIP değerine göre Customer veya Vendor kaydı açın; iki yönlü çalışan cari için ikisini de açıp aynı kişiye (Contact) bağlayın. Alan adları iki tabloda aynıdır.</p>
+<table><thead><tr><th scope="col">Logo Netsis</th><th scope="col">Business Central</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>CARI_KOD</code></td><td><code>No.</code><small>Customer</small></td><td>En çok 20 karakter.</td></tr>
+<tr><td><code>CARI_ISIM</code></td><td><code>Name</code><small>Customer</small></td><td>En çok 100 karakter.</td></tr>
+<tr><td><code>CARI_ADRES</code></td><td><code>Address</code>, <code>Address 2</code><small>Customer</small></td><td>Uzun adresi iki alana bölün.</td></tr>
+<tr><td><code>CARI_ILCE</code>, <code>CARI_IL</code></td><td><code>City</code>, <code>County</code><small>Customer</small></td><td></td></tr>
+<tr><td><code>POSTAKODU</code></td><td><code>Post Code</code><small>Customer</small></td><td></td></tr>
+<tr><td><code>ULKE_KODU</code></td><td><code>Country/Region Code</code><small>Customer</small></td><td></td></tr>
+<tr><td><code>CARI_TEL</code></td><td><code>Phone No.</code><small>Customer</small></td><td></td></tr>
+<tr><td><code>FAX</code></td><td><code>Fax No.</code><small>Customer</small></td><td></td></tr>
+<tr><td><code>EMAIL</code></td><td><code>E-Mail</code><small>Customer</small></td><td></td></tr>
+<tr><td><code>WEB</code></td><td><code>Home Page</code><small>Customer</small></td><td></td></tr>
+<tr><td><code>VERGI_NUMARASI</code></td><td><code>VAT Registration No.</code><small>Customer</small></td><td>Ülke biçim denetimi açıksa TR için biçim tanımlayın.</td></tr>
+<tr><td><code>VERGI_DAIRESI</code></td><td>karşılığı yok</td><td>Standart sürümde karşılığı yok; Türkiye yerelleştirmesinin alanına yazılır.</td></tr>
+<tr><td><code>GRUP_KODU</code></td><td><code>Customer Posting Group</code><small>Customer</small></td><td>Yalnızca grup muhasebe hesabını belirliyorsa. Raporlama grubu ise boyut (dimension) kullanın.</td></tr>
+<tr><td><code>M_KOD</code></td><td><code>Customer Posting Group</code><small>Customer</small></td><td>Business Central&#x27;da hesap kartta değil, kayıt grubunda tanımlıdır; her hesap için bir grup açın.</td></tr>
+<tr><td><code>DOVIZ_TIPI</code></td><td><code>Currency Code</code><small>Customer</small></td><td>Yerel para biriminde boş bırakılır.</td></tr>
+<tr><td><code>PLASIYER_KODU</code></td><td><code>Salesperson Code</code><small>Customer</small></td><td></td></tr>
+<tr><td><code>VADE_GUNU</code></td><td><code>Payment Terms Code</code><small>Customer</small></td><td>Gün sayısı için bir ödeme koşulu açın (örneğin 30G).</td></tr>
+<tr><td><code>ISKONTO_ORANI</code></td><td><code>Customer Disc. Group</code><small>Customer</small></td><td>Oran yerine indirim grubu kullanılır.</td></tr>
+<tr><td><code>RISK_SINIRI</code></td><td><code>Credit Limit (LCY)</code><small>Customer</small></td><td></td></tr>
+<tr><td><code>LISTE_FIATI</code></td><td><code>Customer Price Group</code><small>Customer</small></td><td></td></tr>
+<tr><td><code>RAPOR_KODU1</code>, <code>RAPOR_KODU2</code></td><td><code>Code</code><small>Dimension Value</small></td><td>Rapor kodlarını boyut değerlerine çevirin.</td></tr>
+</tbody></table>
+<h2 id="odeme-plani">Ödeme planı</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLCAODEMAS.html"><code>TBLCAODEMAS</code></a>, <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLCAODETRA.html"><code>TBLCAODETRA</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Payment_Terms.html"><code>Payment Terms</code></a></span></p>
+<table><thead><tr><th scope="col">Logo Netsis</th><th scope="col">Business Central</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>ODEKOD</code><small>TBLCAODEMAS</small></td><td><code>Code</code></td><td>En çok 10 karakter.</td></tr>
+<tr><td><code>ACIKLAMA</code><small>TBLCAODEMAS</small></td><td><code>Description</code></td><td></td></tr>
+<tr><td><code>GUN</code><small>TBLCAODETRA</small></td><td><code>Due Date Calculation</code></td><td>30 gün için 30D yazılır (Türkçe arayüzde birim harfi değişir).</td></tr>
+<tr><td><code>ORAN</code><small>TBLCAODETRA</small></td><td>karşılığı yok</td><td>Taksitli plan standart sürümde tek ödeme koşuluyla kurulamaz; ek modül gerekir.</td></tr>
+</tbody></table>
+<h2 id="plasiyer">Plasiyer</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLCARIPLASIYER.html"><code>TBLCARIPLASIYER</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Salesperson_Purchaser.html"><code>Salesperson/Purchaser</code></a></span></p>
+<table><thead><tr><th scope="col">Logo Netsis</th><th scope="col">Business Central</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>PLASIYER_KODU</code></td><td><code>Code</code></td><td></td></tr>
+<tr><td><code>PLASIYER_ACIKLAMA</code></td><td><code>Name</code></td><td></td></tr>
+<tr><td><code>GSMNO</code></td><td><code>Phone No.</code></td><td></td></tr>
+</tbody></table>
+<h2 id="stok-karti">Stok kartı</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLSTSABIT.html"><code>TBLSTSABIT</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Item.html"><code>Item</code></a></span></p>
+<table><thead><tr><th scope="col">Logo Netsis</th><th scope="col">Business Central</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>STOK_KODU</code></td><td><code>No.</code></td><td>En çok 20 karakter; daha uzun kodlar için eşleme listesi tutun.</td></tr>
+<tr><td><code>STOK_ADI</code></td><td><code>Description</code></td><td>En çok 100 karakter, kalanı Description 2.</td></tr>
+<tr><td><code>GRUP_KODU</code></td><td><code>Item Category Code</code>, <code>Inventory Posting Group</code></td><td>Ürün ağacı için kategori, muhasebe ayrımı için stok kayıt grubu.</td></tr>
+<tr><td><code>MUH_DETAYKODU</code></td><td><code>Gen. Prod. Posting Group</code>, <code>Inventory Posting Group</code></td><td>Gelir ve maliyet hesapları kayıt gruplarının birleşiminden bulunur.</td></tr>
+<tr><td><code>OLCU_BR1</code></td><td><code>Base Unit of Measure</code></td><td></td></tr>
+<tr><td><code>KDV_ORANI</code></td><td><code>VAT Prod. Posting Group</code></td><td>Oran değil grup yazılır (örneğin KDV20).</td></tr>
+<tr><td><code>SATIS_FIAT1</code></td><td><code>Unit Price</code></td><td></td></tr>
+<tr><td><code>ALIS_FIAT1</code></td><td><code>Last Direct Cost</code></td><td></td></tr>
+<tr><td><code>SATICI_KODU</code></td><td><code>Vendor No.</code></td><td></td></tr>
+<tr><td><code>URETICI_KODU</code></td><td><code>Vendor Item No.</code></td><td></td></tr>
+<tr><td><code>ASGARI_STOK</code></td><td><code>Reorder Point</code></td><td></td></tr>
+<tr><td><code>AZAMI_STOK</code></td><td><code>Maximum Inventory</code></td><td></td></tr>
+<tr><td><code>TEMIN_SURESI</code></td><td><code>Lead Time Calculation</code></td><td>Gün sayısı 7D biçiminde yazılır.</td></tr>
+<tr><td><code>BIRIM_AGIRLIK</code></td><td><code>Net Weight</code></td><td></td></tr>
+<tr><td><code>GUMRUKTARIFEKODU</code></td><td><code>Tariff No.</code></td><td></td></tr>
+<tr><td><code>GIRIS_SERI</code>, <code>CIKIS_SERI</code></td><td><code>Item Tracking Code</code></td><td>Seri takibi varsa seri izleme kodu atanır; stok hareketi başladıktan sonra değiştirilemez.</td></tr>
+<tr><td><code>SATISKILIT</code>, <code>SATINALMAKILIT</code></td><td><code>Sales Blocked</code>, <code>Purchasing Blocked</code></td><td></td></tr>
+</tbody></table>
+<h2 id="birim-ve-barkod">Birim ve barkod</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLSTSABIT.html"><code>TBLSTSABIT</code></a>, <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLSTOKBAR.html"><code>TBLSTOKBAR</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Item_Unit_of_Measure.html"><code>Item Unit of Measure</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Item_Reference.html"><code>Item Reference</code></a></span></p>
+<table><thead><tr><th scope="col">Logo Netsis</th><th scope="col">Business Central</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>OLCU_BR2</code><small>TBLSTSABIT</small></td><td><code>Code</code><small>Item Unit of Measure</small></td><td>Birim önce Unit of Measure tablosunda tanımlanır.</td></tr>
+<tr><td><code>PAY_1</code>, <code>PAYDA_1</code><small>TBLSTSABIT</small></td><td><code>Qty. per Unit of Measure</code><small>Item Unit of Measure</small></td><td>İki alanın oranı yazılır; yönünü bir stokta (örneğin 1 koli = 12 adet → 12) deneyip kesinleştirin.</td></tr>
+<tr><td><code>STOK_KODU</code><small>TBLSTOKBAR</small></td><td><code>Item No.</code><small>Item Reference</small></td><td></td></tr>
+<tr><td><code>BARKOD</code><small>TBLSTOKBAR</small></td><td><code>Reference No.</code><small>Item Reference</small></td><td>Reference Type = Bar Code.</td></tr>
+</tbody></table>
+<h2 id="fiyat">Fiyat</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLSTOKFIAT.html"><code>TBLSTOKFIAT</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Price_List_Line.html"><code>Price List Line</code></a></span></p>
+<table><thead><tr><th scope="col">Logo Netsis</th><th scope="col">Business Central</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>STOKKODU</code></td><td><code>Asset No.</code></td><td>Asset Type = Item.</td></tr>
+<tr><td><code>A_S</code></td><td><code>Price Type</code></td><td>A → Purchase, S → Sale.</td></tr>
+<tr><td><code>FIYAT1</code></td><td><code>Unit Price</code>, <code>Direct Unit Cost</code></td><td>Satışta Unit Price, alışta Direct Unit Cost. FIYAT2-FIYAT4 için ayrı fiyat grubu açın.</td></tr>
+<tr><td><code>FIYATDOVIZTIPI</code></td><td><code>Currency Code</code></td><td></td></tr>
+<tr><td><code>BASTAR</code>, <code>BITTAR</code></td><td><code>Starting Date</code>, <code>Ending Date</code></td><td></td></tr>
+<tr><td><code>FIYATGRUBU</code></td><td><code>Source No.</code></td><td>Source Type = Customer Price Group.</td></tr>
+</tbody></table>
+<h2 id="depo">Depo</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLSTOKDP.html"><code>TBLSTOKDP</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Location.html"><code>Location</code></a></span></p>
+<table><thead><tr><th scope="col">Logo Netsis</th><th scope="col">Business Central</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>DEPO_KODU</code></td><td><code>Code</code></td><td>Netsis&#x27;te sayı, Business Central&#x27;da metin.</td></tr>
+<tr><td><code>DEPO_ISMI</code></td><td><code>Name</code></td><td></td></tr>
+</tbody></table>
+<h2 id="acik-siparis">Açık sipariş</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLSIPAMAS.html"><code>TBLSIPAMAS</code></a>, <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLSIPATRA.html"><code>TBLSIPATRA</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Sales_Header.html"><code>Sales Header</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Sales_Line.html"><code>Sales Line</code></a></span></p>
+<p>FTIRSIP = 6 müşteri siparişidir. FTIRSIP = 7 satıcı siparişleri Purchase Header ve Purchase Line tablolarına gider. Kapanmış siparişleri aktarmayın.</p>
+<table><thead><tr><th scope="col">Logo Netsis</th><th scope="col">Business Central</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>FATIRS_NO</code><small>TBLSIPAMAS</small></td><td><code>External Document No.</code><small>Sales Header</small></td><td>Numarayı Business Central verir; eski numara dış belge numarasında kalır.</td></tr>
+<tr><td><code>TARIH</code><small>TBLSIPAMAS</small></td><td><code>Order Date</code><small>Sales Header</small></td><td></td></tr>
+<tr><td><code>CARI_KODU</code><small>TBLSIPAMAS</small></td><td><code>Sell-to Customer No.</code><small>Sales Header</small></td><td></td></tr>
+<tr><td><code>CARI_KOD2</code><small>TBLSIPAMAS</small></td><td><code>Ship-to Code</code><small>Sales Header</small></td><td>Önce Ship-to Address kaydı açılır.</td></tr>
+<tr><td><code>PLA_KODU</code><small>TBLSIPAMAS</small></td><td><code>Salesperson Code</code><small>Sales Header</small></td><td></td></tr>
+<tr><td><code>KDV_DAHILMI</code><small>TBLSIPAMAS</small></td><td><code>Prices Including VAT</code><small>Sales Header</small></td><td></td></tr>
+<tr><td><code>STOK_KODU</code><small>TBLSIPATRA</small></td><td><code>No.</code><small>Sales Line</small></td><td>Type = Item.</td></tr>
+<tr><td><code>STHAR_GCMIK</code>, <code>FIRMA_DOVTUT</code><small>TBLSIPATRA</small></td><td><code>Quantity</code><small>Sales Line</small></td><td>Kalan miktar: sipariş miktarı eksi teslim edilen (FIRMA_DOVTUT).</td></tr>
+<tr><td><code>STHAR_BF</code><small>TBLSIPATRA</small></td><td><code>Unit Price</code><small>Sales Line</small></td><td></td></tr>
+<tr><td><code>STHAR_SATISK</code><small>TBLSIPATRA</small></td><td><code>Line Discount %</code><small>Sales Line</small></td><td>Netsis altı ayrı iskonto tutabilir; bunları tek yüzdeye çevirin.</td></tr>
+<tr><td><code>DEPO_KODU</code><small>TBLSIPATRA</small></td><td><code>Location Code</code><small>Sales Line</small></td><td></td></tr>
+<tr><td><code>STHAR_TESTAR</code><small>TBLSIPATRA</small></td><td><code>Shipment Date</code><small>Sales Line</small></td><td></td></tr>
+</tbody></table>
+<h2 id="stok-acilisi">Stok açılışı</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLSTOKPH.html"><code>TBLSTOKPH</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Item_Journal_Line.html"><code>Item Journal Line</code></a></span></p>
+<table><thead><tr><th scope="col">Logo Netsis</th><th scope="col">Business Central</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>STOK_KODU</code></td><td><code>Item No.</code></td><td></td></tr>
+<tr><td><code>DEPO_KODU</code></td><td><code>Location Code</code></td><td></td></tr>
+<tr><td><code>TOP_GIRIS_MIK</code>, <code>TOP_CIKIS_MIK</code></td><td><code>Quantity</code></td><td>Giriş eksi çıkış. Entry Type = Positive Adjmt. ile kaydedilir.</td></tr>
+<tr><td><code>MALIYET_TUT</code></td><td><code>Unit Amount</code></td><td>Birim maliyeti kendi maliyet raporunuzdan alın.</td></tr>
+</tbody></table>
+<h2 id="cari-acilisi">Cari açılışı</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLCAHAR.html"><code>TBLCAHAR</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Gen_Journal_Line.html"><code>Gen. Journal Line</code></a></span></p>
+<p>Açık belgeleri tek tek aktarın; vade ve kapatma ilk günden çalışır. Cari kart toplamları (CM_BORCT, CM_ALACT) yalnızca kontrol içindir.</p>
+<table><thead><tr><th scope="col">Logo Netsis</th><th scope="col">Business Central</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>CARI_KOD</code></td><td><code>Account No.</code></td><td>Account Type = Customer veya Vendor.</td></tr>
+<tr><td><code>TARIH</code></td><td><code>Document Date</code></td><td></td></tr>
+<tr><td><code>VADE_TARIHI</code></td><td><code>Due Date</code></td><td></td></tr>
+<tr><td><code>BELGE_NO</code></td><td><code>External Document No.</code></td><td></td></tr>
+<tr><td><code>BORC</code>, <code>ALACAK</code>, <code>KAPATILMIS_TUTAR</code></td><td><code>Amount</code></td><td>Kapatılmamış kısım yazılır; borç artı, alacak eksi.</td></tr>
+<tr><td><code>DOVIZ_TURU</code></td><td><code>Currency Code</code></td><td></td></tr>
+</tbody></table>
+<h2 id="hesap-plani">Hesap planı</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLMUPLAN.html"><code>TBLMUPLAN</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/G_L_Account.html"><code>G/L Account</code></a></span></p>
+<table><thead><tr><th scope="col">Logo Netsis</th><th scope="col">Business Central</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>HESAP_KODU</code></td><td><code>No.</code></td><td></td></tr>
+<tr><td><code>HS_ADI</code></td><td><code>Name</code></td><td></td></tr>
+<tr><td><code>AGM</code></td><td><code>Account Type</code></td><td>Muavin hesap Posting, üst hesaplar Heading veya Begin-Total olur.</td></tr>
+<tr><td><code>HS_BLKZ</code></td><td><code>Income/Balance</code></td><td></td></tr>
+</tbody></table>
+<h2 id="muhasebe-acilisi">Muhasebe açılışı</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLMUHFIS.html"><code>TBLMUHFIS</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Gen_Journal_Line.html"><code>Gen. Journal Line</code></a></span></p>
+<p>Müşteri, satıcı ve stok hesapları kendi açılışlarıyla oluşur; kalan hesapları aktarın ve bir açılış ara hesabıyla karşılayın.</p>
+<table><thead><tr><th scope="col">Logo Netsis</th><th scope="col">Business Central</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>HES_KOD</code></td><td><code>Account No.</code></td><td>Account Type = G/L Account.</td></tr>
+<tr><td><code>BA</code>, <code>TUTAR</code></td><td><code>Debit Amount</code>, <code>Credit Amount</code></td><td></td></tr>
+<tr><td><code>ACIKLAMA</code></td><td><code>Description</code></td><td></td></tr>
+<tr><td><code>PROJE_KODU</code>, <code>REF_KOD</code></td><td><code>Shortcut Dimension 1 Code</code>, <code>Shortcut Dimension 2 Code</code></td><td>Proje ve referans kodlarını boyuta çevirin.</td></tr>
+</tbody></table>
+<h2 id="recete">Reçete</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLSTOKURM.html"><code>TBLSTOKURM</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Production_BOM_Header.html"><code>Production BOM Header</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Production_BOM_Line.html"><code>Production BOM Line</code></a></span></p>
+<p>OPR_BIL = B olan bileşen satırlarını aktarın. Operasyon satırları (O) reçeteye değil rotaya gider.</p>
+<table><thead><tr><th scope="col">Logo Netsis</th><th scope="col">Business Central</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>MAMUL_KODU</code></td><td><code>No.</code><small>Production BOM Header</small></td><td>Item kartındaki Production BOM No. alanına da yazılır.</td></tr>
+<tr><td><code>HAM_KODU</code></td><td><code>No.</code><small>Production BOM Line</small></td><td></td></tr>
+<tr><td><code>MIKTAR</code></td><td><code>Quantity per</code><small>Production BOM Line</small></td><td></td></tr>
+<tr><td><code>BASLANGIC_TARIHI</code></td><td><code>Starting Date</code><small>Production BOM Line</small></td><td></td></tr>
+</tbody></table>
+<footer>
+<p><a href="../en/gecis/netsis-business-central.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Alanlar rehberlerdeki adlarla denetlenmiştir; aktarımdan önce kendi kurulumunuzda deneyin. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Yanlış veya eksik eşleşme bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+</body>
+</html>
