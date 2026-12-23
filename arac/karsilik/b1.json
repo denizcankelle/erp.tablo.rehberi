@@ -42,5 +42,5 @@
  "Proje": [["OPRJ", "PrjCode, PrjName"], ["OPMG", "AbsEntry, NAME, FIPROJECT"]],
  "Kullanıcı": [["OUSR", "USERID, USER_CODE, U_NAME"]],
  "Çalışan": [["OHEM", "empID, firstName, lastName"]],
- "Kaydı kim oluşturdu": [["OINV", "UserSign, UserSign2, CreateDate, UpdateDate"]]
+ "Kaydı kim oluşturdu": [["OINV", "UserSign, UserSign2, CreateDate, UpdateDate"], ["ACRD", "CardCode, LogInstanc, UserSign2, UpdateDate"], ["ADOC", "ObjType, DocEntry, LogInstanc, UserSign2"]]
 }

@@ -1,7 +1,7 @@
 {
  "Cari kart": [["CARI_HESAPLAR", "cari_kod, cari_unvan1, cari_baglanti_tipi"]],
  "Cari hareket": [["CARI_HESAP_HAREKETLERI", "cha_kod, cha_cari_cins, cha_tarihi, cha_tip, cha_meblag"]],
- "Vade ve borç kapama": [["CARI_HESAP_HAREKETLERI", "cha_vade, cha_tpoz"], ["CARI_HAREKET_BORC_ALACAK_ESLEME", "chk_Borc_uid, chk_Alc_uid, chk_Tutar"]],
+ "Vade ve borç kapama": [["CARI_HESAP_HAREKETLERI", "cha_vade, cha_tpoz"], ["CARI_HAREKET_ODEME_VADELERI", "cop_evrakno_seri, cop_evrakno_sira, cop_vade, cop_tutar"], ["CARI_HAREKET_BORC_ALACAK_ESLEME", "chk_Borc_uid, chk_Alc_uid, chk_Tutar"]],
  "Sevkiyat adresi": [["CARI_HESAP_ADRESLERI", "adr_cari_kod, adr_adres_no, adr_cadde, adr_il"]],
  "Ödeme planı": [["ODEME_PLANLARI", "odp_no, odp_adi"]],
  "Satış elemanı": [["CARI_PERSONEL_TANIMLARI", "cari_per_kod, cari_per_adi, cari_per_soyadi"]],
@@ -18,7 +18,7 @@
  "İrsaliye": [["STOK_HAREKETLERI", "sth_evraktip, sth_evrakno_seri, sth_evrakno_sira, sth_cari_kodu"]],
  "Fatura başlığı": [["CARI_HESAP_HAREKETLERI", "cha_evrak_tip, cha_evrakno_seri, cha_evrakno_sira, cha_kod, cha_meblag"]],
  "Fatura satırı": [["STOK_HAREKETLERI", "sth_fat_uid, sth_stok_kod, sth_miktar, sth_tutar"]],
- "Teklif": [["VERILEN_TEKLIFLER", "tkl_evrakno_seri, tkl_evrakno_sira, tkl_cari_kod, tkl_stok_kod"], ["ALINAN_TEKLIFLER", "altkl_teklif_kodu, altkl_cari_kodu"]],
+ "Teklif": [["VERILEN_TEKLIFLER", "tkl_evrakno_seri, tkl_evrakno_sira, tkl_cari_kod, tkl_stok_kod"]],
  "Talep": [["SATINALMA_TALEPLERI", "stl_evrak_seri, stl_evrak_sira, stl_Stok_kodu, stl_miktari"]],
  "e-Fatura": [["E_FATURA_DETAYLARI", "efd_uuid, efd_gib_seri, efd_gib_sira"]],
  "Hesap planı": [["MUHASEBE_HESAP_PLANI", "muh_hesap_kod, muh_hesap_isim1"]],
