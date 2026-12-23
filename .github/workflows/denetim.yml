@@ -1,0 +1,23 @@
+name: Denetim
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 5 * * 1"   # her pazartesi: rehberlerde adı değişen tablo var mı?
+
+permissions:
+  contents: read
+
+jobs:
+  denetle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Karşılıklar rehberlerdeki tablo ve alanlarla uyumlu mu?
+        run: python arac/uret.py --denetle
