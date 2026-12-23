@@ -1,5 +1,10 @@
 # Değişiklikler
 
+## 1.1.0 (2026-12-23)
+
+- Yedi program eklendi: Logo GO, Mikro, Nebim V3, SAP R/3 (ECC), SAP Business One, Business Central ve Odoo
+- Aramada program seçimi, karşılaştırmada görülecek programları seçme
+
 ## 1.0.0 (2026-12-23)
 
 - Logo Tiger, Logo Netsis ve SAP S/4HANA için ortak arama

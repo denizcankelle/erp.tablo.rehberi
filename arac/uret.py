@@ -37,10 +37,10 @@ def alanlar(p, v):
     sonuc = {}
     for t in v["t"]:
         adlar = set()
-        for a in t[4] if p["id"] == "netsis" else t[3]:
+        for a in t[4] if p["tur"] == "netsis" else t[3]:
             m = re.match(r"(.*?)(\d+) … .*?(\d+)$", a[0])
             adlar |= {f"{m[1]}{i}" for i in range(int(m[2]), int(m[3]) + 1)} if m else {a[0]}
-        if p["id"] == "tiger":
+        if p["tur"] == "tiger":
             adlar |= set(re.findall(r"\w+", t[6]))
         sonuc[t[0]] = adlar
     return sonuc
@@ -57,9 +57,11 @@ def capa(s):
 
 def govde(bilgi):
     n = sum(len(k) for _, k in BOLUMLER)
-    g = [f"<h1>{', '.join(p['ad'] for p in PROGRAMLAR[:-1])} ve {PROGRAMLAR[-1]['ad']} tablo karşılıkları</h1>",
+    g = ["<h1>Programlar arası tablo karşılıkları</h1>",
          f"<p>Aynı bilgi hangi programda hangi tabloda? {n} kavram için tablo adları ve önemli alanlar. Tablo adına dokununca bütün alanları açılır.</p>",
          '<form role="search" onsubmit="return false"><input id="q" type="search" placeholder="Kavram, tablo veya alan ara" aria-label="Ara" autocomplete="off" autocapitalize="off" spellcheck="false"></form>',
+         '<div class="pr" role="group" aria-label="Görülecek programlar">' + "".join(
+             f'<label class="{p["id"]}"><input type="checkbox" value="{p["id"]}" checked>{e(p["ad"])}</label>' for p in PROGRAMLAR) + "</div>",
          '<p id="d" role="status"></p>']
     for ad, kavramlar in BOLUMLER:
         g.append(f'<section><h2 id="{capa(ad)}">{e(ad)}</h2>')
@@ -112,6 +114,9 @@ def main():
     cikti = (sablon.replace("{{RENK}}", f"{renk}@media(prefers-color-scheme:dark){{{koyu}}}")
              .replace("{{ADLAR}}", adlar).replace("{{GOVDE}}", govde(bilgi)))
     (DOCS / "karsilastirma.html").write_text(cikti, encoding="utf-8", newline="\n")
+    giris = "\n".join(f'<section style="--r:{p["renk"][0]}"><h2><a href="{KOKEN}{p["depo"]}/">{e(p["ad"])}</a></h2></section>' for p in PROGRAMLAR)
+    (DOCS / "index.html").write_text((KOK / "arac" / "index-sablon.html").read_text(encoding="utf-8")
+                                     .replace("{{ADLAR}}", adlar).replace("{{PROGRAMLAR}}", giris), encoding="utf-8", newline="\n")
     kavram = [[k, es, {i: [t for t, _ in l] for i, l in kar.items() if l}] for _, ks in BOLUMLER for k, es, kar, _ in ks]
     (DOCS / "veri.json").write_text(json.dumps({"p": [dict(p, n=sayi[p["id"]]) for p in PROGRAMLAR], "k": kavram},
                                                ensure_ascii=False, separators=(",", ":")), encoding="utf-8", newline="\n")

@@ -1,0 +1,17 @@
+{
+ "Cari kart": [["cdCurrAcc", "CurrAccTypeCode, CurrAccCode"], ["cdCurrAccDesc", "CurrAccCode, LangCode, CurrAccDescription"]],
+ "Sevkiyat adresi": [["prCurrAccPostalAddress", "PostalAddressID, CurrAccCode, CityCode"]],
+ "Stok kartı": [["cdItem", "ItemTypeCode, ItemCode"], ["cdItemDesc", "ItemCode, LangCode, ItemDescription"], ["prItemVariant", "ItemCode, ColorCode, ItemDim1Code"]],
+ "Stok hareketi": [["trStock", "ItemCode, WarehouseCode, In_Qty1, Out_Qty1"]],
+ "Depo bakiyesi": [["ItemInventory", "WarehouseCode, ItemCode, InventoryQty1"]],
+ "Depo tanımı": [["cdWarehouse", "WarehouseCode, OfficeCode"], ["cdWarehouseDesc", "WarehouseCode, LangCode, WarehouseDescription"]],
+ "Barkod": [["prItemBarcode", "ItemCode, ColorCode, ItemDim1Code, Barcode"]],
+ "Fiyat": [["prItemBasePrice", "ItemCode, BasePriceCode, Price, CurrencyCode"], ["trPriceListLine", "ItemCode, Price"]],
+ "Sipariş başlığı": [["trOrderHeader", "OrderNumber, ProcessCode, CurrAccCode"]],
+ "Sipariş satırı": [["trOrderLine", "OrderHeaderID, ItemCode, Qty1, CancelQty1"]],
+ "İrsaliye": [["trShipmentHeader", "ShippingNumber, ProcessCode, CurrAccCode"], ["trShipmentLine", "ShipmentHeaderID, ItemCode, Qty1"]],
+ "Fatura başlığı": [["trInvoiceHeader", "InvoiceNumber, ProcessCode, IsReturn, CurrAccCode"]],
+ "Fatura satırı": [["trInvoiceLine", "InvoiceHeaderID, ItemCode, Qty1, Price"]],
+ "Şube veya işyeri": [["cdOffice", "OfficeCode, CompanyCode"], ["cdOfficeDesc", "OfficeCode, LangCode, OfficeDescription"]],
+ "Kaydı kim oluşturdu": [["trOrderHeader", "CreatedUserName, LastUpdatedUserName"]]
+}
