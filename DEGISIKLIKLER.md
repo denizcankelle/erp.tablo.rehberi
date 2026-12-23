@@ -1,5 +1,10 @@
 # Değişiklikler
 
+## 1.7.0 (2026-12-23)
+
+- "Nasıl yapılır?" sayfaları eklendi (Türkçe ve İngilizce): Logo Tiger, Logo GO, Netsis, Mikro, Nebim V3, SAP Business One, S/4HANA ve Odoo için 20 soru; kısa cevap, hazır SQL ve alan açıklamaları
+- Dört geçiş sayfası daha: Logo Netsis → Logo Tiger, Logo GO → Logo Tiger, Logo Tiger → S/4HANA ve Mikro → Business Central; toplam 653 alan eşleşmesi
+
 ## 1.6.0 (2026-12-23)
 
 - Geçiş sayfaları eklendi (Türkçe ve İngilizce): Logo Tiger → SAP Business One, Logo Netsis → Business Central, Mikro → Logo Tiger ve SAP R/3 (ECC) → S/4HANA; toplam 348 alan eşleşmesi, kod dönüşümleri ve aktarım sırası

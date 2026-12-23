@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Logo GO → Logo Tiger geçişi: alan eşleştirme</title>
+<meta name="description" content="Logo GO verisini Logo Tiger programına aktarırken hangi tablo ve alan nereye yazılır? 38 alan eşleşmesi, kod dönüşümleri ve aktarım sırası.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/gecis/logo-go-tiger.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/gecis/logo-go-tiger.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/gecis/logo-go-tiger.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;--b:#5b3a9c}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#3b3fa0;--b:#1f4fa3}@media(prefers-color-scheme:dark){:root{--a:#adb0f7;--b:#8db4f5}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0;text-wrap:balance}
+h2{font-size:1.2rem;margin:36px 0 4px;scroll-margin-top:12px}
+p{margin:.4rem 0;color:var(--mut);max-width:75ch}
+p.u{color:var(--fg);border:1px solid var(--line);background:var(--card);border-radius:6px;padding:10px 12px;margin:14px 0}
+p b{color:var(--fg)}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul{padding-left:1.2em;margin:.6rem 0}li{margin:6px 0}
+nav ul{columns:2;list-style:none;padding:0}nav li{break-inside:avoid;margin:0}nav a{display:block;padding:7px 0}
+table{width:100%;border-collapse:collapse;margin:10px 0;table-layout:fixed}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:nth-child(1){width:29%}th:nth-child(2){width:31%}
+th,td{border-top:1px solid var(--line);padding:8px 12px 8px 0;vertical-align:top}
+td:nth-child(1) code{color:var(--a)}td:nth-child(2) code{color:var(--b)}
+td small{display:block;color:var(--mut);font-size:.82rem;line-height:1.35}td:nth-child(3){font-size:.92rem}
+.t a:first-child{font-weight:600}.a{color:var(--a);font-weight:600}.b{color:var(--b);font-weight:600}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem}
+@media(max-width:640px){nav ul{columns:1}thead{position:absolute;clip-path:inset(50%)}tr{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;border-top:1px solid var(--line);padding:9px 0}td{border:0;padding:0}td:nth-child(3){grid-column:1/-1;margin-top:4px}td:empty{display:none}}
+</style>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">Geçiş sayfaları</a></p>
+<h1>Logo GO → Logo Tiger geçişi: alan eşleştirme</h1>
+<p>GO 3 ve GO Wings ile Tiger aynı veritabanı yapısını kullanır; tablo ve alan adları aynıdır. Bu sayfa, geçişte neyin değişmediğini, sorguların nerede değiştiğini ve verileri yeni bir firmaya taşırken nelere bakılacağını gösterir.</p>
+<p class="u">Lisans yükseltmesinde tabloları siz taşımazsınız: Logo&#x27;ya göre GO 3&#x27;ten Tiger Wings&#x27;e geçişte firma veritabanını güncellemek yeterlidir. Önce yedek alın ve deneme ortamında güncelleyin. Aşağıdaki eşleşmeler, sorgu ve raporları uyarlamak veya seçilmiş veriyi yeni firmaya almak içindir.</p>
+<p><b>Aktarım sırası:</b> Yedek; deneme ortamında sürüm güncellemesi; sorgu ve raporların kontrolü; canlı güncelleme. Yeni firmaya seçilmiş veri alınacaksa: hesap planı, ödeme planı, ambar ve birim setleri, cari, malzeme, açık sipariş, açılış fişleri.</p>
+<p><b>Aktarımdan sonra kontrol:</b> Mizan, cari bakiyeleri, ambar bazında stok ve çek portföyü güncellemeden önce ve sonra aynı olmalı.</p>
+<nav aria-label="Bölümler"><ul><li><a href="#stok-toplamlari">Stok toplamları</a></li><li><a href="#cari-ve-muhasebe-toplamlari">Cari ve muhasebe toplamları</a></li><li><a href="#cari-kart">Cari kart</a></li><li><a href="#malzeme-karti">Malzeme kartı</a></li><li><a href="#satis-elemani">Satış elemanı</a></li><li><a href="#acik-siparis">Açık sipariş</a></li><li><a href="#acilis-fisleri">Açılış fişleri</a></li></ul></nav>
+<h2 id="stok-toplamlari">Stok toplamları</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LV_XXX_XX_STINVTOT.html"><code>LV_XXX_XX_STINVTOT</code></a>, <a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LV_XXX_XX_GNTOTST.html"><code>LV_XXX_XX_GNTOTST</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_STINVTOT.html"><code>LG_XXX_XX_STINVTOT</code></a>, <a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_GNTOTST.html"><code>LG_XXX_XX_GNTOTST</code></a></span></p>
+<p>GO&#x27;nun yeni sürümlerinde toplamlar LV_ görünümünden okunur; aynı adlı LG_ tablosu durur ama yazılmaz. Tiger&#x27;ın kendi sürümünüzde hangisinin dolu olduğunu tek bir malzemede karşılaştırıp görün ve sorguyu ona göre yazın.</p>
+<table><thead><tr><th scope="col">Logo GO</th><th scope="col">Logo Tiger</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>STOCKREF</code><small>LV_XXX_XX_STINVTOT</small></td><td><code>STOCKREF</code><small>LG_XXX_XX_STINVTOT</small></td><td></td></tr>
+<tr><td><code>INVENNO</code><small>LV_XXX_XX_STINVTOT</small></td><td><code>INVENNO</code><small>LG_XXX_XX_STINVTOT</small></td><td>-1 bütün ambarların toplamıdır.</td></tr>
+<tr><td><code>DATE_</code><small>LV_XXX_XX_STINVTOT</small></td><td><code>DATE_</code><small>LG_XXX_XX_STINVTOT</small></td><td></td></tr>
+<tr><td><code>ONHAND</code><small>LV_XXX_XX_STINVTOT</small></td><td><code>ONHAND</code><small>LG_XXX_XX_STINVTOT</small></td><td></td></tr>
+<tr><td><code>ONHAND</code><small>LV_XXX_XX_GNTOTST</small></td><td><code>ONHAND</code><small>LG_XXX_XX_GNTOTST</small></td><td></td></tr>
+<tr><td><code>RESERVED</code><small>LV_XXX_XX_GNTOTST</small></td><td><code>RESERVED</code><small>LG_XXX_XX_GNTOTST</small></td><td></td></tr>
+</tbody></table>
+<h2 id="cari-ve-muhasebe-toplamlari">Cari ve muhasebe toplamları</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LV_XXX_XX_GNTOTCL.html"><code>LV_XXX_XX_GNTOTCL</code></a>, <a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LV_XXX_XX_CLTOTFIL.html"><code>LV_XXX_XX_CLTOTFIL</code></a>, <a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LV_XXX_XX_EMUHTOT.html"><code>LV_XXX_XX_EMUHTOT</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_GNTOTCL.html"><code>LG_XXX_XX_GNTOTCL</code></a>, <a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_CLTOTFIL.html"><code>LG_XXX_XX_CLTOTFIL</code></a>, <a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_EMUHTOT.html"><code>LG_XXX_XX_EMUHTOT</code></a></span></p>
+<p>Emin olamadığınızda toplam tablosu yerine hareketleri toplayın: CLFLINE ve EMFLINE iki programda da aynıdır.</p>
+<table><thead><tr><th scope="col">Logo GO</th><th scope="col">Logo Tiger</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>CARDREF</code><small>LV_XXX_XX_GNTOTCL</small></td><td><code>CARDREF</code><small>LG_XXX_XX_GNTOTCL</small></td><td></td></tr>
+<tr><td><code>TOTTYP</code><small>LV_XXX_XX_GNTOTCL</small></td><td><code>TOTTYP</code><small>LG_XXX_XX_GNTOTCL</small></td><td>1 yerel para toplamıdır.</td></tr>
+<tr><td><code>DEBIT</code>, <code>CREDIT</code><small>LV_XXX_XX_GNTOTCL</small></td><td><code>DEBIT</code>, <code>CREDIT</code><small>LG_XXX_XX_GNTOTCL</small></td><td></td></tr>
+<tr><td><code>MONTH_</code><small>LV_XXX_XX_CLTOTFIL</small></td><td><code>MONTH_</code><small>LG_XXX_XX_CLTOTFIL</small></td><td></td></tr>
+<tr><td><code>ACCOUNTREF</code><small>LV_XXX_XX_EMUHTOT</small></td><td><code>ACCOUNTREF</code><small>LG_XXX_XX_EMUHTOT</small></td><td></td></tr>
+<tr><td><code>DEBIT</code>, <code>CREDIT</code><small>LV_XXX_XX_EMUHTOT</small></td><td><code>DEBIT</code>, <code>CREDIT</code><small>LG_XXX_XX_EMUHTOT</small></td><td></td></tr>
+<tr><td><code>BRANCH</code>, <code>DEPARTMENT</code><small>LV_XXX_XX_EMUHTOT</small></td><td>karşılığı yok</td><td>İş yeri ve bölüm Tiger rehberindeki tabloda yok; bu ayrım için EMFLINE satırlarını toplayın.</td></tr>
+</tbody></table>
+<h2 id="cari-kart">Cari kart</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LG_XXX_CLCARD.html"><code>LG_XXX_CLCARD</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_CLCARD.html"><code>LG_XXX_CLCARD</code></a></span></p>
+<p>Yeni firmaya aktarırken LOGICALREF taşınmaz; bağlantılar kod üzerinden yeniden kurulur.</p>
+<table><thead><tr><th scope="col">Logo GO</th><th scope="col">Logo Tiger</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>LOGICALREF</code></td><td>karşılığı yok</td><td>Yeni firmada program yeni referans verir. Eski ve yeni referans için bir eşleme listesi tutun.</td></tr>
+<tr><td><code>CODE</code></td><td><code>CODE</code></td><td>Anahtar budur; diğer kayıtlar cariyi bu kodla bulur.</td></tr>
+<tr><td><code>DEFINITION_</code></td><td><code>DEFINITION_</code></td><td></td></tr>
+<tr><td><code>CARDTYPE</code></td><td><code>CARDTYPE</code></td><td>Kodlar aynıdır: 1 alıcı, 2 satıcı, 3 ikisi birden.</td></tr>
+<tr><td><code>TAXNR</code>, <code>TCKNO</code></td><td><code>TAXNR</code>, <code>TCKNO</code></td><td></td></tr>
+<tr><td><code>PAYMENTREF</code></td><td><code>PAYMENTREF</code></td><td>Referanstır: önce ödeme planını taşıyın, sonra PAYPLANS.CODE ile yeni referansı bulun.</td></tr>
+<tr><td><code>CCURRENCY</code></td><td><code>CCURRENCY</code></td><td></td></tr>
+</tbody></table>
+<h2 id="malzeme-karti">Malzeme kartı</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LG_XXX_ITEMS.html"><code>LG_XXX_ITEMS</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_ITEMS.html"><code>LG_XXX_ITEMS</code></a></span></p>
+<table><thead><tr><th scope="col">Logo GO</th><th scope="col">Logo Tiger</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>CODE</code></td><td><code>CODE</code></td><td></td></tr>
+<tr><td><code>NAME</code></td><td><code>NAME</code></td><td></td></tr>
+<tr><td><code>CARDTYPE</code></td><td><code>CARDTYPE</code></td><td>Aynı kodlar. GO&#x27;da ticari mal olarak açılmış mamuller için Tiger&#x27;da üretim kullanacaksanız türü 12 (mamul) olarak yeniden açmayı planlayın.</td></tr>
+<tr><td><code>UNITSETREF</code></td><td><code>UNITSETREF</code></td><td>Birim seti önce taşınır, UNITSETF.CODE ile bağlanır.</td></tr>
+<tr><td><code>VAT</code>, <code>SELLVAT</code></td><td><code>VAT</code>, <code>SELLVAT</code></td><td></td></tr>
+<tr><td><code>TRACKTYPE</code></td><td><code>TRACKTYPE</code></td><td></td></tr>
+</tbody></table>
+<h2 id="satis-elemani">Satış elemanı</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LG_SLSMAN.html"><code>LG_SLSMAN</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_SLSMAN.html"><code>LG_SLSMAN</code></a></span></p>
+<table><thead><tr><th scope="col">Logo GO</th><th scope="col">Logo Tiger</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>CODE</code></td><td><code>CODE</code></td><td></td></tr>
+<tr><td><code>FIRMNR</code></td><td><code>FIRMNR</code></td><td>Tablo bütün firmalarda ortaktır; yeni firma numarasıyla yeni kayıt açılır.</td></tr>
+</tbody></table>
+<h2 id="acik-siparis">Açık sipariş</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LG_XXX_XX_ORFICHE.html"><code>LG_XXX_XX_ORFICHE</code></a>, <a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LG_XXX_XX_ORFLINE.html"><code>LG_XXX_XX_ORFLINE</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_ORFICHE.html"><code>LG_XXX_XX_ORFICHE</code></a>, <a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_ORFLINE.html"><code>LG_XXX_XX_ORFLINE</code></a></span></p>
+<p>Aynı veritabanında güncelleme yapıyorsanız siparişler yerinde kalır. Yeni firmaya yalnızca CLOSED = 0 olan ve kalan miktarı bulunan satırları alın.</p>
+<table><thead><tr><th scope="col">Logo GO</th><th scope="col">Logo Tiger</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>TRCODE</code><small>LG_XXX_XX_ORFICHE</small></td><td><code>TRCODE</code><small>LG_XXX_XX_ORFICHE</small></td><td>1 alınan, 2 verilen sipariş.</td></tr>
+<tr><td><code>FICHENO</code><small>LG_XXX_XX_ORFICHE</small></td><td><code>FICHENO</code><small>LG_XXX_XX_ORFICHE</small></td><td></td></tr>
+<tr><td><code>CLIENTREF</code><small>LG_XXX_XX_ORFICHE</small></td><td><code>CLIENTREF</code><small>LG_XXX_XX_ORFICHE</small></td><td>Yeni carinin referansı.</td></tr>
+<tr><td><code>STOCKREF</code><small>LG_XXX_XX_ORFLINE</small></td><td><code>STOCKREF</code><small>LG_XXX_XX_ORFLINE</small></td><td>Yeni malzemenin referansı.</td></tr>
+<tr><td><code>AMOUNT</code>, <code>SHIPPEDAMOUNT</code><small>LG_XXX_XX_ORFLINE</small></td><td><code>AMOUNT</code><small>LG_XXX_XX_ORFLINE</small></td><td>Kalan miktar: AMOUNT − SHIPPEDAMOUNT.</td></tr>
+</tbody></table>
+<h2 id="acilis-fisleri">Açılış fişleri</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LG_XXX_XX_STLINE.html"><code>LG_XXX_XX_STLINE</code></a>, <a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LG_XXX_XX_CLFLINE.html"><code>LG_XXX_XX_CLFLINE</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_STLINE.html"><code>LG_XXX_XX_STLINE</code></a>, <a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_CLFLINE.html"><code>LG_XXX_XX_CLFLINE</code></a></span></p>
+<p>Yeni firmada stok ve cari açılışı devir fişiyle (TRCODE = 14) girilir.</p>
+<table><thead><tr><th scope="col">Logo GO</th><th scope="col">Logo Tiger</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>STOCKREF</code><small>LG_XXX_XX_STLINE</small></td><td><code>STOCKREF</code><small>LG_XXX_XX_STLINE</small></td><td></td></tr>
+<tr><td><code>SOURCEINDEX</code><small>LG_XXX_XX_STLINE</small></td><td><code>SOURCEINDEX</code><small>LG_XXX_XX_STLINE</small></td><td></td></tr>
+<tr><td><code>AMOUNT</code><small>LG_XXX_XX_STLINE</small></td><td><code>AMOUNT</code><small>LG_XXX_XX_STLINE</small></td><td>Ambar bazında kalan stok.</td></tr>
+<tr><td><code>CLIENTREF</code><small>LG_XXX_XX_CLFLINE</small></td><td><code>CLIENTREF</code><small>LG_XXX_XX_CLFLINE</small></td><td></td></tr>
+<tr><td><code>SIGN</code>, <code>AMOUNT</code><small>LG_XXX_XX_CLFLINE</small></td><td><code>SIGN</code>, <code>AMOUNT</code><small>LG_XXX_XX_CLFLINE</small></td><td>Borç bakiye SIGN = 0, alacak bakiye SIGN = 1.</td></tr>
+</tbody></table>
+<footer>
+<p><a href="../en/gecis/logo-go-tiger.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Alanlar rehberlerdeki adlarla denetlenmiştir; aktarımdan önce kendi kurulumunuzda deneyin. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Yanlış veya eksik eşleşme bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+</body>
+</html>

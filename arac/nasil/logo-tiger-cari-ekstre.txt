@@ -1,0 +1,34 @@
+@program tiger
+@kars Cari hareket
+@soru Logo Tiger cari ekstre sorgusu (yürüyen bakiyeli) | Logo Tiger: account statement query with running balance
+@cevap Ekstre, `LG_XXX_XX_CLFLINE` hareketlerinin tarih sırasıyla listelenip borç eksi alacağın toplana toplana gösterilmesidir. Aşağıdaki sorgu bir carinin seçilen tarihten önceki devrini de ilk satırda verir. | A statement lists the transactions in `LG_XXX_XX_CLFLINE` by date with a running total of debit minus credit. The query below also shows the balance brought forward in the first row.
+@alan LG_XXX_XX_CLFLINE: LOGICALREF, CLIENTREF, DATE_, TRANNO, MODULENR, TRCODE, LINEEXP, SIGN, AMOUNT, CANCELLED
+@alan LG_XXX_CLCARD: LOGICALREF, CODE
+@not İlk satırdaki `@CARI`, `@BAS` ve `@BIT` değerlerini değiştirin. `@BIT` dahil değildir. | Change `@ACCOUNT`, `@FROM_DATE` and `@TO_DATE` in the first line. `@TO_DATE` is not included.
+@not `TRCODE` tek başına yetmez; hareketin hangi modülden geldiğini `MODULENR` gösterir (4 fatura, 5 cari hesap). | `TRCODE` is not enough on its own; `MODULENR` tells which module the transaction came from (4 invoice, 5 current account).
+@not Dönem devri yapılmışsa önceki yılın bakiyesi bu dönemde devir fişi olarak görünür. | After a period rollover last year's balance appears as an opening slip in this period.
+@sql
+DECLARE {{@CARI|@ACCOUNT}} VARCHAR(17) = '{{CARI KODU|ACCOUNT CODE}}', {{@BAS|@FROM_DATE}} DATE = '20260101', {{@BIT|@TO_DATE}} DATE = '20270101';
+
+WITH H AS (
+    SELECT l.LOGICALREF, l.DATE_, l.TRANNO, l.MODULENR, l.TRCODE, l.LINEEXP,
+           CASE WHEN l.SIGN = 0 THEN l.AMOUNT ELSE 0 END AS {{BORC|DEBIT}},
+           CASE WHEN l.SIGN = 1 THEN l.AMOUNT ELSE 0 END AS {{ALACAK|CREDIT}}
+    FROM LG_001_01_CLFLINE l
+    JOIN LG_001_CLCARD c ON c.LOGICALREF = l.CLIENTREF
+    WHERE c.CODE = {{@CARI|@ACCOUNT}} AND l.CANCELLED = 0 AND l.DATE_ < {{@BIT|@TO_DATE}}
+), E AS (
+    SELECT 0 AS {{SIRA|SEQ}}, 0 AS REF, CAST(NULL AS DATETIME) AS {{TARIH|POSTING_DATE}}, CAST(NULL AS VARCHAR(17)) AS {{ISLEM_NO|TRANS_NO}},
+           CAST(NULL AS INT) AS {{MODUL|MODULE_NO}}, CAST(NULL AS INT) AS {{ISLEM_TURU|TRANS_TYPE}}, '{{Devreden|Brought forward}}' AS {{ACIKLAMA|NOTE}},
+           COALESCE(SUM({{BORC|DEBIT}}), 0) AS {{BORC|DEBIT}}, COALESCE(SUM({{ALACAK|CREDIT}}), 0) AS {{ALACAK|CREDIT}}
+    FROM H
+    WHERE DATE_ < {{@BAS|@FROM_DATE}}
+    UNION ALL
+    SELECT 1, LOGICALREF, DATE_, TRANNO, MODULENR, TRCODE, LINEEXP, {{BORC|DEBIT}}, {{ALACAK|CREDIT}}
+    FROM H
+    WHERE DATE_ >= {{@BAS|@FROM_DATE}}
+)
+SELECT {{TARIH|POSTING_DATE}}, {{ISLEM_NO|TRANS_NO}}, {{MODUL|MODULE_NO}}, {{ISLEM_TURU|TRANS_TYPE}}, {{ACIKLAMA|NOTE}}, {{BORC|DEBIT}}, {{ALACAK|CREDIT}},
+       SUM({{BORC|DEBIT}} - {{ALACAK|CREDIT}}) OVER (ORDER BY {{SIRA|SEQ}}, {{TARIH|POSTING_DATE}}, REF ROWS UNBOUNDED PRECEDING) AS {{BAKIYE|BALANCE}}
+FROM E
+ORDER BY {{SIRA|SEQ}}, {{TARIH|POSTING_DATE}}, REF;

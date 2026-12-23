@@ -1,0 +1,20 @@
+@program netsis
+@kars Depo bakiyesi
+@soru Netsis stok bakiyesi hangi tabloda? | Netsis: which table holds the stock balance?
+@cevap Stok bakiyesi `TBLSTHAR` hareketlerinden hesaplanır: `STHAR_GCKOD = 'G'` giriş, `'C'` çıkıştır; miktar `STHAR_GCMIK` alanındadır. Programın kendi tuttuğu depo toplamları `TBLSTOKPH` tablosundadır. | The balance is calculated from the movements in `TBLSTHAR`: `STHAR_GCKOD = 'G'` is a receipt and `'C'` an issue; the quantity is in `STHAR_GCMIK`. The totals the program keeps per warehouse are in `TBLSTOKPH`.
+@alan TBLSTHAR: STOK_KODU, DEPO_KODU, STHAR_TARIH, STHAR_GCKOD, STHAR_GCMIK
+@alan TBLSTSABIT: STOK_KODU, STOK_ADI, OLCU_BR1
+@alan TBLSTOKDP: DEPO_KODU, DEPO_ISMI
+@not `TBLSTOKPH` daha hızlıdır: bakiye `TOP_GIRIS_MIK` eksi `TOP_CIKIS_MIK` olur. Rakamlar tutmuyorsa hareketlere güvenin. | `TBLSTOKPH` is faster: the balance is `TOP_GIRIS_MIK` minus `TOP_CIKIS_MIK`. If the numbers differ, trust the movements.
+@not Geçmiş bir günün stoku için `WHERE h.STHAR_TARIH < '20260201'` ekleyin. | For the stock at a past date add `WHERE h.STHAR_TARIH < '20260201'`.
+@not Miktar birinci ölçü birimindedir (`OLCU_BR1`). | The quantity is in the first unit of measure (`OLCU_BR1`).
+@sql
+SELECT h.STOK_KODU AS {{STOK_KOD|ITEM_CODE}}, s.STOK_ADI AS {{STOK_ISMI|ITEM_NAME}}, h.DEPO_KODU AS {{DEPO_NO|WAREHOUSE_NO}}, d.DEPO_ISMI AS {{DEPO_ADI|WAREHOUSE_NAME}},
+       SUM(CASE h.STHAR_GCKOD WHEN 'G' THEN h.STHAR_GCMIK ELSE -h.STHAR_GCMIK END) AS {{BAKIYE|ON_HAND}},
+       s.OLCU_BR1 AS {{BIRIM|UNIT}}
+FROM TBLSTHAR h
+JOIN TBLSTSABIT s ON s.STOK_KODU = h.STOK_KODU
+LEFT JOIN TBLSTOKDP d ON d.DEPO_KODU = h.DEPO_KODU
+GROUP BY h.STOK_KODU, s.STOK_ADI, h.DEPO_KODU, d.DEPO_ISMI, s.OLCU_BR1
+HAVING ABS(SUM(CASE h.STHAR_GCKOD WHEN 'G' THEN h.STHAR_GCMIK ELSE -h.STHAR_GCMIK END)) > 0.0001
+ORDER BY h.STOK_KODU, h.DEPO_KODU;

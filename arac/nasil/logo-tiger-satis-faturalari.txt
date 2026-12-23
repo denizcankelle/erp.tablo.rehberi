@@ -1,0 +1,20 @@
+@program tiger
+@kars Fatura başlığı
+@soru Logo Tiger satış faturaları sorgusu | Logo Tiger: sales invoice query
+@cevap Fatura başlıkları `LG_XXX_XX_INVOICE` tablosundadır. Satış faturaları `TRCODE` 7 (perakende), 8 (toptan) ve 9 (verilen hizmet) olan kayıtlardır; KDV dahil tutar `NETTOTAL` alanındadır. | Invoice headers are in `LG_XXX_XX_INVOICE`. Sales invoices have `TRCODE` 7 (retail), 8 (wholesale) and 9 (service issued); the amount including VAT is in `NETTOTAL`.
+@alan LG_XXX_XX_INVOICE: DATE_, FICHENO, TRCODE, CLIENTREF, TOTALVAT, NETTOTAL, CANCELLED
+@alan LG_XXX_CLCARD: LOGICALREF, CODE, DEFINITION_
+@not Satıştan iadeler ayrı kayıttır (`TRCODE` 2 ve 3) ve tutarları artıdır. Net ciro için bunları ayrıca çıkarın. | Sales returns are separate records (`TRCODE` 2 and 3) with positive amounts. Subtract them to get net revenue.
+@not Fatura satırları `LG_XXX_XX_STLINE` tablosundadır ve `INVOICEREF` ile bağlanır. Satırla birleştirip `NETTOTAL` toplamayın; tutar her satırda tekrar eder. | Invoice lines are in `LG_XXX_XX_STLINE`, joined with `INVOICEREF`. Do not sum `NETTOTAL` after that join; it repeats on every line.
+@not Bitiş tarihi dahil değildir: `'20260201'` ocak ayının tamamını alır. | The end date is not included: `'20260201'` covers all of January.
+@sql
+SELECT f.DATE_ AS {{TARIH|INVOICE_DATE}}, f.FICHENO AS {{FATURA_NO|INVOICE_NO}},
+       CASE f.TRCODE WHEN 7 THEN '{{Perakende satış|Retail}}' WHEN 8 THEN '{{Toptan satış|Wholesale}}' ELSE '{{Verilen hizmet|Service}}' END AS {{TUR|KIND}},
+       c.CODE AS {{CARI_KODU|ACCOUNT_CODE}}, c.DEFINITION_ AS {{CARI_UNVANI|ACCOUNT_NAME}},
+       f.NETTOTAL - f.TOTALVAT AS {{KDV_HARIC|EXCL_VAT}}, f.TOTALVAT AS {{KDV|VAT_AMOUNT}}, f.NETTOTAL AS {{KDV_DAHIL|INCL_VAT}}
+FROM LG_001_01_INVOICE f
+JOIN LG_001_CLCARD c ON c.LOGICALREF = f.CLIENTREF
+WHERE f.TRCODE IN (7, 8, 9)
+  AND f.CANCELLED = 0
+  AND f.DATE_ >= '20260101' AND f.DATE_ < '20260201'
+ORDER BY f.DATE_, f.FICHENO;

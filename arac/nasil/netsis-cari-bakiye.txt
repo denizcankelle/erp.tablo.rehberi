@@ -1,0 +1,18 @@
+@program netsis
+@kars Cari hareket
+@soru Netsis cari bakiye sorgusu | Netsis: customer and vendor balance query
+@cevap Cari hareketleri `TBLCAHAR` tablosundadır; bakiye `BORC` toplamı eksi `ALACAK` toplamıdır. Cari adı `TBLCASABIT` tablosundaki `CARI_ISIM` alanıdır. | Partner transactions are in `TBLCAHAR`; the balance is the sum of `BORC` (debit) minus the sum of `ALACAK` (credit). The name is `CARI_ISIM` in `TBLCASABIT`.
+@alan TBLCAHAR: CARI_KOD, TARIH, BORC, ALACAK, SUBE_KODU
+@alan TBLCASABIT: CARI_KOD, CARI_ISIM, CM_BORCT, CM_ALACT
+@not Karttaki `CM_BORCT` ve `CM_ALACT` hazır toplamlardır; hareketlerle tutmuyorsa hareketlere güvenin. | `CM_BORCT` and `CM_ALACT` on the card are stored totals; if they do not match, trust the transactions.
+@not Birden çok şube varsa `h.SUBE_KODU` koşulu ekleyerek şube bazında bakabilirsiniz. | With several branches, add a condition on `h.SUBE_KODU` to look at one branch.
+@not Boş tutarlar toplamı bozmasın diye `ISNULL` kullanıldı. | `ISNULL` keeps empty amounts from breaking the total.
+@sql
+SELECT h.CARI_KOD AS {{CARI_KODU|ACCOUNT_CODE}}, c.CARI_ISIM AS {{CARI_ADI|ACCOUNT_NAME}},
+       SUM(ISNULL(h.BORC, 0)) AS {{TOPLAM_BORC|TOTAL_DEBIT}}, SUM(ISNULL(h.ALACAK, 0)) AS {{TOPLAM_ALACAK|TOTAL_CREDIT}},
+       SUM(ISNULL(h.BORC, 0) - ISNULL(h.ALACAK, 0)) AS {{CARI_BAKIYE|BALANCE}}
+FROM TBLCAHAR h
+JOIN TBLCASABIT c ON c.CARI_KOD = h.CARI_KOD
+GROUP BY h.CARI_KOD, c.CARI_ISIM
+HAVING ABS(SUM(ISNULL(h.BORC, 0) - ISNULL(h.ALACAK, 0))) > 0.01
+ORDER BY {{CARI_BAKIYE|BALANCE}} DESC;

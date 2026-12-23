@@ -1,0 +1,152 @@
+@kaynak netsis
+@hedef tiger
+@giris Logo Netsis'teki kart ve açık kayıtların Logo Tiger'da hangi alana yazılacağı. Tiger tarafında LG_XXX_ içindeki XXX firma, ikinci XX dönem numarasıdır. | Where the master data and open items of Logo Netsis go in Logo Tiger. In LG_XXX_ names, XXX is the company number and the second XX the period number.
+@uyari Tiger tablolarını elle doldurmak referans ve toplam tablolarını bozar. Aktarımı Logo Objects veya programın veri aktarım (XML) araçlarıyla yapın; bu araçlarda alan adları tablodakilerden biraz farklıdır. | Filling Tiger tables by hand breaks references and totals. Use Logo Objects or the built-in data import (XML); field names there differ slightly from the tables.
+@sira Hesap planı ve masraf merkezi; ödeme planı ve satış elemanı; ambar ve birim seti; cari kart; stok, barkod ve fiyat; reçete; açık sipariş; stok, cari, çek ve muhasebe açılış fişleri | Chart of accounts and cost centers; payment plans and salespeople; warehouses and unit sets; customers and vendors; items, barcodes and prices; bills of materials; open orders; stock, partner, check and ledger opening slips
+@kontrol Cari bakiyeleri, depo bazında stok miktarı, mizan, çek ve senet portföyü ve açık sipariş kalanı iki programda aynı olmalı. | Partner balances, stock by warehouse, the trial balance, the check portfolio and open order quantities must match in both programs.
+
+# Cari kart | Customer and vendor master
+TBLCASABIT => LG_XXX_CLCARD
+CARI_KOD => CODE
+CARI_ISIM => DEFINITION_
+CARI_TIP => CARDTYPE :: Tiger'da 1 alıcı, 2 satıcı, 3 ikisi birden. Netsis harf kodu tutar; kullandığınız harfleri listeleyip eşleyin. | In Tiger 1 is a customer, 2 a vendor and 3 both. Netsis stores a letter; list the letters you use and map them.
+CARI_ADRES => ADDR1, ADDR2 :: Uzun adresi iki alana bölün. | Split long addresses into two fields.
+CARI_ILCE, CARI_IL => TOWN, CITY
+POSTAKODU => POSTCODE
+ULKE_KODU => COUNTRYCODE
+CARI_TEL => TELNRS1
+FAX => FAXNR
+EMAIL => EMAILADDR
+WEB => WEBADDR
+VERGI_DAIRESI => TAXOFFICE
+VERGI_NUMARASI => TAXNR, TCKNO :: 10 hane TAXNR, 11 hane TCKNO alanına yazılır ve ISPERSCOMP = 1 yapılır. | Ten digits go to TAXNR; eleven digits go to TCKNO with ISPERSCOMP = 1.
+GRUP_KODU, RAPOR_KODU1, RAPOR_KODU2, RAPOR_KODU3, RAPOR_KODU4 => SPECODE, SPECODE2, SPECODE3, SPECODE4, SPECODE5 :: Tiger'da beş özel kod vardır; beşinci rapor kodunu kullanıyorsanız ayrı bir yer belirleyin. | Tiger has five special codes; decide on another place if you use the fifth report code.
+DOVIZ_TIPI => CCURRENCY :: Döviz numaraları iki programda aynı olmayabilir; koda göre eşleyin. | Currency numbers may differ between the programs; match by code.
+ISKONTO_ORANI => DISCRATE
+VADE_GUNU => PAYMENTREF :: Gün sayısı için bir ödeme planı açın, kartta o plana bağlayın. | Create a payment plan for the number of days and link the card to it.
+M_KOD => LG_XXX_CRDACREF.ACCOUNTREF :: Tiger'da muhasebe hesabı kartta değil, bağlantı tablosundadır. | In Tiger the ledger account is in a link table, not on the card.
+
+# Ödeme planı | Payment plans
+TBLCAODEMAS, TBLCAODETRA => LG_XXX_PAYPLANS, LG_XXX_PAYLINES
+TBLCAODEMAS.ODEKOD => LG_XXX_PAYPLANS.CODE
+TBLCAODEMAS.ACIKLAMA => LG_XXX_PAYPLANS.DEFINITION_
+TBLCAODETRA.SIRANO => LG_XXX_PAYLINES.LINENO_
+TBLCAODETRA.GUN => LG_XXX_PAYLINES.AFTERDAYS
+TBLCAODETRA.ORAN => LG_XXX_PAYLINES.FORMULA :: Oran Tiger'da formülle yazılır (örneğin P1/3); taksitlerin toplamı tutarın tamamı olmalı. | Tiger uses a formula (such as P1/3); the instalments must add up to the full amount.
+
+# Plasiyer | Salespeople
+TBLCARIPLASIYER => LG_SLSMAN
+PLASIYER_KODU => CODE
+PLASIYER_ACIKLAMA => DEFINITION_
+GSMNO => TELNUMBER
+
+# Stok kartı | Item master
+TBLSTSABIT => LG_XXX_ITEMS
+STOK_KODU => CODE
+STOK_ADI => NAME :: Alan boyu Tiger'da daha kısaysa kalanını NAME2 alanına yazın. | If the Tiger field is shorter, put the rest in NAME2.
+MAMULMU => CARDTYPE :: Tiger'da 1 ticari mal, 10 hammadde, 11 yarı mamul, 12 mamul, 13 tüketim malı. Mamul olmayanları grup koduna göre ayırın. | In Tiger 1 is trade goods, 10 raw material, 11 semi-finished, 12 finished, 13 consumable. Use the group code to split the items that are not finished goods.
+GRUP_KODU => STGRPCODE
+KOD_1, KOD_2, KOD_3, KOD_4, KOD_5 => SPECODE, SPECODE2, SPECODE3, SPECODE4, SPECODE5
+URETICI_KODU => PRODUCERCODE
+KDV_ORANI => SELLVAT, SELLPRVAT :: Satış KDV oranı; perakende oranı ayrı alandadır. | Sales VAT rate; the retail rate has its own field.
+ALIS_KDV_KODU => VAT :: Alış KDV oranı. | Purchase VAT rate.
+GIRIS_SERI, CIKIS_SERI => TRACKTYPE :: Seri takibi varsa 2 (seri), yoksa 0. | 2 (serial) if serial numbers are tracked, otherwise 0.
+GUMRUKTARIFEKODU => GTIPCODE
+ASGARI_STOK, AZAMI_STOK => LG_XXX_INVDEF.MINLEVEL, LG_XXX_INVDEF.MAXLEVEL :: Tiger'da seviyeler ambar bazındadır. | In Tiger levels are kept per warehouse.
+SATICI_KODU => LG_XXX_SUPPASGN.CLIENTREF
+MUH_DETAYKODU => LG_XXX_CRDACREF.ACCOUNTREF :: Netsis bir detay kodundan birçok hesaba gider. Tiger'da alış, satış ve iade hesapları karta ayrı ayrı bağlanır. | One detail code leads to many accounts in Netsis. In Tiger the purchase, sales and return accounts are linked to the card one by one.
+
+# Birim ve barkod | Units and barcodes
+TBLSTSABIT, TBLSTOKBAR => LG_XXX_UNITSETF, LG_XXX_UNITSETL, LG_XXX_UNITBARCODE
+> Netsis'te birimler stok kartının içindedir, Tiger'da ortak bir birim setidir. Aynı birim ve katsayıları kullanan stoklar için tek set açın. | In Netsis units are on the item; Tiger uses shared unit sets. Create one set for all items with the same units and factors.
+TBLSTSABIT.OLCU_BR1 => LG_XXX_UNITSETL.CODE :: MAINUNIT = 1. | MAINUNIT = 1.
+TBLSTSABIT.OLCU_BR2 => LG_XXX_UNITSETL.CODE
+TBLSTSABIT.PAY_1, TBLSTSABIT.PAYDA_1 => LG_XXX_UNITSETL.CONVFACT1, LG_XXX_UNITSETL.CONVFACT2 :: Tiger'da CONVFACT1 adet bu birim, CONVFACT2 adet ana birim eder. Pay ve paydanın yönünü bir stokta (1 koli = 12 adet gibi) deneyip kesinleştirin. | In Tiger CONVFACT1 of this unit equals CONVFACT2 of the main unit. Confirm the direction of the Netsis fraction on one item (such as 1 box = 12 pieces).
+TBLSTOKBAR.BARKOD => LG_XXX_UNITBARCODE.BARCODE
+TBLSTOKBAR.STOK_KODU => LG_XXX_UNITBARCODE.ITEMREF
+TBLSTSABIT.BARKOD1, TBLSTSABIT.BARKOD2, TBLSTSABIT.BARKOD3 => LG_XXX_UNITBARCODE.BARCODE :: Karttaki barkodları da aktarın; TBLSTOKBAR'dakilerle aynı olanları bir kez yazın. | Move the barcodes on the card too; write those that are also in TBLSTOKBAR only once.
+
+# Fiyat | Prices
+TBLSTOKFIAT => LG_XXX_PRCLIST
+STOKKODU => CARDREF
+A_S => PTYPE :: A → 1 (alış), S → 2 (satış). | A → 1 (purchase), S → 2 (sales).
+FIYAT1 => PRICE :: FIYAT2, FIYAT3 ve FIYAT4 için ayrı satır açın. | Create separate rows for FIYAT2, FIYAT3 and FIYAT4.
+FIYATDOVIZTIPI => CURRENCY
+FIYATGRUBU => GRPCODE
+BASTAR, BITTAR => BEGDATE, ENDDATE
+
+# Depo | Warehouse
+TBLSTOKDP => L_CAPIWHOUSE
+DEPO_KODU => NR :: Tiger ambar numaraları 0'dan başlar; numarayı koruyabiliyorsanız koruyun. | Tiger warehouse numbers start at 0; keep the number if you can.
+DEPO_ISMI => NAME
+SUBE_KODU => DIVISNR :: Netsis şubesi Tiger'da iş yerine karşılık gelir. | A Netsis branch corresponds to a Tiger division.
+
+# Açık sipariş | Open orders
+TBLSIPAMAS, TBLSIPATRA => LG_XXX_XX_ORFICHE, LG_XXX_XX_ORFLINE
+> Kapanmış kalemleri (TBLSIPATRA.STHAR_HTUR = K) aktarmayın. | Leave out closed lines (TBLSIPATRA.STHAR_HTUR = K).
+TBLSIPAMAS.FTIRSIP => LG_XXX_XX_ORFICHE.TRCODE :: 6 → 1 (alınan sipariş), 7 → 2 (verilen sipariş). | 6 → 1 (sales order), 7 → 2 (purchase order).
+TBLSIPAMAS.FATIRS_NO => LG_XXX_XX_ORFICHE.FICHENO
+TBLSIPAMAS.TARIH => LG_XXX_XX_ORFICHE.DATE_
+TBLSIPAMAS.CARI_KODU => LG_XXX_XX_ORFICHE.CLIENTREF
+TBLSIPAMAS.PLA_KODU => LG_XXX_XX_ORFICHE.SALESMANREF
+TBLSIPAMAS.ODEKOD => LG_XXX_XX_ORFICHE.PAYDEFREF
+TBLSIPATRA.STOK_KODU => LG_XXX_XX_ORFLINE.STOCKREF
+TBLSIPATRA.STHAR_GCMIK, TBLSIPATRA.FIRMA_DOVTUT => LG_XXX_XX_ORFLINE.AMOUNT :: Kalan miktar: sipariş miktarı eksi teslim edilen (FIRMA_DOVTUT). | The remaining quantity: ordered minus delivered (FIRMA_DOVTUT).
+TBLSIPATRA.STHAR_BF => LG_XXX_XX_ORFLINE.PRICE
+TBLSIPATRA.STHAR_SATISK => LG_XXX_XX_ORFLINE.LINETYPE :: Tiger'da indirim ayrı satırdır (LINETYPE = 2). | In Tiger a discount is a separate row (LINETYPE = 2).
+TBLSIPATRA.STHAR_KDV => LG_XXX_XX_ORFLINE.VAT
+TBLSIPATRA.DEPO_KODU => LG_XXX_XX_ORFLINE.SOURCEINDEX
+TBLSIPATRA.STHAR_TESTAR => LG_XXX_XX_ORFLINE.DUEDATE
+
+# Stok açılışı | Opening stock
+TBLSTOKPH => LG_XXX_XX_STLINE
+> Tiger'da devir fişi (TRCODE = 14) olarak girilir. | In Tiger it is entered as an opening slip (TRCODE = 14).
+STOK_KODU => STOCKREF
+DEPO_KODU => SOURCEINDEX
+TOP_GIRIS_MIK, TOP_CIKIS_MIK => AMOUNT :: Giriş eksi çıkış. | Receipts minus issues.
+MALIYET_TUT => PRICE :: Birim maliyeti kendi maliyet raporunuzdan alın. | Take the unit cost from your own costing report.
+
+# Cari açılışı | Partner opening balances
+TBLCAHAR => LG_XXX_XX_CLFLINE
+> Açılış fişi (TRCODE = 14) olarak girilir. Yaşlandırma ilk günden çalışsın diye tek bakiye yerine açık belgeleri vadeleriyle aktarın. | Entered as an opening slip (TRCODE = 14). Move open documents with their due dates instead of one balance, so that aging works from the first day.
+CARI_KOD => CLIENTREF
+TARIH => DATE_
+BORC, ALACAK => SIGN, AMOUNT :: Borç SIGN = 0, alacak SIGN = 1; tutar her zaman artıdır. | A debit is SIGN = 0, a credit SIGN = 1; the amount is always positive.
+KAPATILMIS_TUTAR => AMOUNT :: Özel kapatma kullanan carilerde kapatılmış kısmı düşün. | Subtract the closed part for accounts that use manual closing.
+VADE_TARIHI => LG_XXX_XX_PAYTRANS.DATE_
+BELGE_NO => DOCODE
+ACIKLAMA => LINEEXP
+DOVIZ_TURU, DOVIZ_TUTAR => TRCURR, TRNET
+
+# Çek | Checks
+TBLMCEK => LG_XXX_XX_CSCARD
+> Yalnızca sonuçlanmamış çekleri aktarın; devir bordrosu olarak girin. Müşteri senetleri TBLMSEN tablosundadır, alanları aynıdır; Tiger'da DOC = 2 olur. | Move only open checks; enter them as an opening batch. Customer notes are in TBLMSEN with the same fields; in Tiger they get DOC = 2.
+SC_NO => PORTFOYNO
+CEKSERI => SERINO :: Çekin üzerindeki numara SERINO alanına gider; sizde hangi alanda tutulduğunu bir çekte denetleyin. | The number printed on the check goes to SERINO; verify on one check where you keep it.
+VADETRH => DUEDATE
+TUTAR => AMOUNT
+SC_ABORCLU => OWING
+C_NUMARA => BNACCOUNTNO
+DOVTIP => TRCURR
+SC_SONDUR, SC_YERI => CURRSTAT :: Tiger'da 1 portföyde, 2 ciro edildi, 3 teminatta, 4 tahsilde. Netsis'te son durum ve bulunduğu yer birlikte okunur. | In Tiger 1 is in hand, 2 endorsed, 3 pledged, 4 at the bank. In Netsis read the last status together with the location.
+
+# Hesap planı ve muhasebe açılışı | Chart of accounts and ledger opening
+TBLMUPLAN, TBLMUHFIS => LG_XXX_EMUHACC, LG_XXX_XX_EMFLINE
+TBLMUPLAN.HESAP_KODU => LG_XXX_EMUHACC.CODE
+TBLMUPLAN.HS_ADI => LG_XXX_EMUHACC.DEFINITION_
+TBLMUPLAN.AGM => LG_XXX_EMUHACC.SUBACCOUNTS :: M (muavin) hesapların alt hesabı yoktur; A ve G üst hesaptır. | M accounts (detail) have no sub-accounts; A and G are upper accounts.
+TBLMUHFIS.HES_KOD => LG_XXX_XX_EMFLINE.ACCOUNTCODE
+TBLMUHFIS.BA, TBLMUHFIS.TUTAR => LG_XXX_XX_EMFLINE.DEBIT, LG_XXX_XX_EMFLINE.CREDIT :: BA = 1 borç, 2 alacak. | BA = 1 is a debit, 2 a credit.
+TBLMUHFIS.ACIKLAMA => LG_XXX_XX_EMFLINE.LINEEXP
+
+# Masraf merkezi | Cost centers
+TBLMASRAF => LG_XXX_EMCENTER
+MKOD => CODE
+ACIKLAMA => DEFINITION_
+
+# Reçete | Bill of materials
+TBLSTOKURM => LG_XXX_BOMASTER, LG_XXX_BOMLINE
+> OPR_BIL = B olan bileşen satırlarını aktarın; operasyon satırları (O) rotaya aittir. | Move the component rows (OPR_BIL = B); operation rows (O) belong to the routing.
+MAMUL_KODU => LG_XXX_BOMASTER.MAINPRODREF
+HAM_KODU => LG_XXX_BOMLINE.ITEMREF
+MIKTAR => LG_XXX_BOMLINE.AMOUNT

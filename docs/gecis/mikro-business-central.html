@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mikro → Business Central geçişi: alan eşleştirme</title>
+<meta name="description" content="Mikro verisini Business Central programına aktarırken hangi tablo ve alan nereye yazılır? 90 alan eşleşmesi, kod dönüşümleri ve aktarım sırası.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/gecis/mikro-business-central.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/gecis/mikro-business-central.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/gecis/mikro-business-central.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;--b:#5b3a9c}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#0f6674;--b:#0b5c8a}@media(prefers-color-scheme:dark){:root{--a:#6fc7d4;--b:#7cc4ea}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0;text-wrap:balance}
+h2{font-size:1.2rem;margin:36px 0 4px;scroll-margin-top:12px}
+p{margin:.4rem 0;color:var(--mut);max-width:75ch}
+p.u{color:var(--fg);border:1px solid var(--line);background:var(--card);border-radius:6px;padding:10px 12px;margin:14px 0}
+p b{color:var(--fg)}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul{padding-left:1.2em;margin:.6rem 0}li{margin:6px 0}
+nav ul{columns:2;list-style:none;padding:0}nav li{break-inside:avoid;margin:0}nav a{display:block;padding:7px 0}
+table{width:100%;border-collapse:collapse;margin:10px 0;table-layout:fixed}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:nth-child(1){width:29%}th:nth-child(2){width:31%}
+th,td{border-top:1px solid var(--line);padding:8px 12px 8px 0;vertical-align:top}
+td:nth-child(1) code{color:var(--a)}td:nth-child(2) code{color:var(--b)}
+td small{display:block;color:var(--mut);font-size:.82rem;line-height:1.35}td:nth-child(3){font-size:.92rem}
+.t a:first-child{font-weight:600}.a{color:var(--a);font-weight:600}.b{color:var(--b);font-weight:600}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem}
+@media(max-width:640px){nav ul{columns:1}thead{position:absolute;clip-path:inset(50%)}tr{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;border-top:1px solid var(--line);padding:9px 0}td{border:0;padding:0}td:nth-child(3){grid-column:1/-1;margin-top:4px}td:empty{display:none}}
+</style>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">Geçiş sayfaları</a></p>
+<h1>Mikro → Business Central geçişi: alan eşleştirme</h1>
+<p>Mikro&#x27;daki kart ve açık kayıtların Dynamics 365 Business Central&#x27;da hangi alana yazılacağı.</p>
+<p class="u">Business Central bulut sürümünde veritabanına SQL ile erişilemez. Kartları yapılandırma paketleri (Configuration Packages) veya API ile, açılışları günlükler (journal) üzerinden kaydederek aktarın; defter kayıtlarına doğrudan yazmayın.</p>
+<p><b>Aktarım sırası:</b> Hesap planı ve kayıt grupları; döviz, KDV ayarı ve ödeme koşulu; depo ve birim; müşteri ve satıcı; madde, birim ve fiyat; açık sipariş; stok, cari ve muhasebe açılışı.</p>
+<p><b>Aktarımdan sonra kontrol:</b> Müşteri ve satıcı bakiyeleri, depo bazında stok miktarı ve değeri, mizan ve açık sipariş kalanı iki programda aynı olmalı.</p>
+<nav aria-label="Bölümler"><ul><li><a href="#cari-kart">Cari kart</a></li><li><a href="#adresler">Adresler</a></li><li><a href="#odeme-plani">Ödeme planı</a></li><li><a href="#temsilci">Temsilci</a></li><li><a href="#stok-karti">Stok kartı</a></li><li><a href="#birim-ve-barkod">Birim ve barkod</a></li><li><a href="#fiyat">Fiyat</a></li><li><a href="#depo">Depo</a></li><li><a href="#acik-siparis">Açık sipariş</a></li><li><a href="#stok-acilisi">Stok açılışı</a></li><li><a href="#cari-acilisi">Cari açılışı</a></li><li><a href="#hesap-plani">Hesap planı</a></li><li><a href="#muhasebe-acilisi">Muhasebe açılışı</a></li><li><a href="#sorumluluk-merkezi">Sorumluluk merkezi</a></li><li><a href="#recete">Reçete</a></li></ul></nav>
+<h2 id="cari-kart">Cari kart</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/CARI_HESAPLAR.html"><code>CARI_HESAPLAR</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Customer.html"><code>Customer</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Vendor.html"><code>Vendor</code></a></span></p>
+<p>Mikro alıcı ve satıcıyı tek tabloda tutar, Business Central ayırır. cari_baglanti_tipi 0 ise Customer, 1 ise Vendor kaydı açın; iki yönlü çalışan cari için ikisini de açıp aynı kişiye (Contact) bağlayın. Alan adları iki tabloda aynıdır.</p>
+<table><thead><tr><th scope="col">Mikro</th><th scope="col">Business Central</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>cari_kod</code></td><td><code>No.</code><small>Customer</small></td><td>En çok 20 karakter; Mikro&#x27;da daha uzun kod varsa eşleme listesi tutun.</td></tr>
+<tr><td><code>cari_unvan1</code>, <code>cari_unvan2</code></td><td><code>Name</code>, <code>Name 2</code><small>Customer</small></td><td></td></tr>
+<tr><td><code>cari_vdaire_no</code>, <code>cari_VergiKimlikNo</code></td><td><code>VAT Registration No.</code><small>Customer</small></td><td>Dolu olanı alın. Ülke biçim denetimi açıksa TR için biçim tanımlayın.</td></tr>
+<tr><td><code>cari_vdaire_adi</code></td><td>karşılığı yok</td><td>Standart sürümde karşılığı yok; Türkiye yerelleştirmesinin alanına yazılır.</td></tr>
+<tr><td><code>cari_doviz_cinsi</code></td><td><code>Currency Code</code><small>Customer</small></td><td>Mikro numara, Business Central kod tutar (USD, EUR). Yerel para biriminde boş bırakılır.</td></tr>
+<tr><td><code>cari_temsilci_kodu</code></td><td><code>Salesperson Code</code><small>Customer</small></td><td></td></tr>
+<tr><td><code>cari_odemeplan_no</code></td><td><code>Payment Terms Code</code><small>Customer</small></td><td>Plan numarasını ödeme koşulu koduna çevirin.</td></tr>
+<tr><td><code>cari_muh_kod</code></td><td><code>Customer Posting Group</code><small>Customer</small></td><td>Business Central&#x27;da hesap kartta değil, kayıt grubunda tanımlıdır; her hesap için bir grup açın.</td></tr>
+<tr><td><code>cari_grup_kodu</code>, <code>cari_bolge_kodu</code>, <code>cari_sektor_kodu</code></td><td><code>Code</code><small>Dimension Value</small></td><td>Raporlama grupları boyut (dimension) olur. Bölge için Customer.Territory Code da kullanılabilir.</td></tr>
+<tr><td><code>cari_EMail</code></td><td><code>E-Mail</code><small>Customer</small></td><td></td></tr>
+<tr><td><code>cari_wwwadresi</code></td><td><code>Home Page</code><small>Customer</small></td><td></td></tr>
+<tr><td><code>cari_CepTel</code></td><td><code>Phone No.</code><small>Customer</small></td><td></td></tr>
+<tr><td><code>cari_cari_kilitli_flg</code></td><td><code>Blocked</code><small>Customer</small></td><td>Kilitli cari için All seçilir.</td></tr>
+</tbody></table>
+<h2 id="adresler">Adresler</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/CARI_HESAP_ADRESLERI.html"><code>CARI_HESAP_ADRESLERI</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Customer.html"><code>Customer</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Ship_to_Address.html"><code>Ship-to Address</code></a></span></p>
+<p>cari_fatura_adres_no ile gösterilen adres müşteri kartına, diğerleri sevk adresi olarak Ship-to Address tablosuna gider.</p>
+<table><thead><tr><th scope="col">Mikro</th><th scope="col">Business Central</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>adr_cari_kod</code></td><td><code>Customer No.</code><small>Ship-to Address</small></td><td></td></tr>
+<tr><td><code>adr_adres_no</code></td><td><code>Code</code><small>Ship-to Address</small></td><td></td></tr>
+<tr><td><code>adr_cadde</code>, <code>adr_mahalle</code>, <code>adr_sokak</code></td><td><code>Address</code>, <code>Address 2</code><small>Customer</small></td><td></td></tr>
+<tr><td><code>adr_ilce</code>, <code>adr_il</code></td><td><code>City</code>, <code>County</code><small>Customer</small></td><td></td></tr>
+<tr><td><code>adr_posta_kodu</code></td><td><code>Post Code</code><small>Customer</small></td><td></td></tr>
+<tr><td><code>adr_ulke</code></td><td><code>Country/Region Code</code><small>Customer</small></td><td>Ülke adı yerine iki harfli kod yazılır (TR).</td></tr>
+<tr><td><code>adr_tel_bolge_kodu</code>, <code>adr_tel_no1</code></td><td><code>Phone No.</code><small>Customer</small></td><td>Alan kodu ile numara birleştirilir.</td></tr>
+</tbody></table>
+<h2 id="odeme-plani">Ödeme planı</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/ODEME_PLANLARI.html"><code>ODEME_PLANLARI</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Payment_Terms.html"><code>Payment Terms</code></a></span></p>
+<table><thead><tr><th scope="col">Mikro</th><th scope="col">Business Central</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>odp_no</code></td><td><code>Code</code></td><td></td></tr>
+<tr><td><code>odp_adi</code></td><td><code>Description</code></td><td>Vade gününü Due Date Calculation alanına elle yazın (30 gün için 30D).</td></tr>
+</tbody></table>
+<h2 id="temsilci">Temsilci</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/CARI_PERSONEL_TANIMLARI.html"><code>CARI_PERSONEL_TANIMLARI</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Salesperson_Purchaser.html"><code>Salesperson/Purchaser</code></a></span></p>
+<table><thead><tr><th scope="col">Mikro</th><th scope="col">Business Central</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>cari_per_kod</code></td><td><code>Code</code></td><td>En çok 20 karakter.</td></tr>
+<tr><td><code>cari_per_adi</code>, <code>cari_per_soyadi</code></td><td><code>Name</code></td><td></td></tr>
+</tbody></table>
+<h2 id="stok-karti">Stok kartı</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/STOKLAR.html"><code>STOKLAR</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Item.html"><code>Item</code></a></span></p>
+<table><thead><tr><th scope="col">Mikro</th><th scope="col">Business Central</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>sto_kod</code></td><td><code>No.</code></td><td>En çok 20 karakter; daha uzun kodlar için eşleme listesi tutun.</td></tr>
+<tr><td><code>sto_isim</code></td><td><code>Description</code></td><td>En çok 100 karakter, kalanı Description 2.</td></tr>
+<tr><td><code>sto_cins</code></td><td><code>Inventory Posting Group</code>, <code>Gen. Prod. Posting Group</code></td><td>Ticari mal, hammadde ve mamul için ayrı kayıt grupları açın. Hizmetler Type = Service olur.</td></tr>
+<tr><td><code>sto_anagrup_kod</code>, <code>sto_altgrup_kod</code></td><td><code>Item Category Code</code></td><td>Kategoriler ağaç yapısındadır; alt grup, ana grubun altına açılır.</td></tr>
+<tr><td><code>sto_birim1_ad</code></td><td><code>Base Unit of Measure</code></td><td></td></tr>
+<tr><td><code>sto_toptan_vergi</code></td><td><code>VAT Prod. Posting Group</code></td><td>Mikro oranın sıra numarasını tutar. Önce gerçek orana, sonra gruba (örneğin KDV20) çevirin.</td></tr>
+<tr><td><code>sto_detay_takip</code></td><td><code>Item Tracking Code</code></td><td>1 ve 2 (parti, lot) lot izleme, 3 (seri) seri izleme kodu olur. Stok hareketi başladıktan sonra değiştirilemez.</td></tr>
+<tr><td><code>sto_sat_cari_kod</code></td><td><code>Vendor No.</code></td><td></td></tr>
+<tr><td><code>sto_uretici_kodu</code></td><td><code>Vendor Item No.</code></td><td></td></tr>
+<tr><td><code>sto_siparis_stok</code></td><td><code>Reorder Point</code></td><td>Sipariş seviyesi tutulmuyorsa sto_min_stok alınır.</td></tr>
+<tr><td><code>sto_max_stok</code></td><td><code>Maximum Inventory</code></td><td></td></tr>
+<tr><td><code>sto_siparis_sure</code></td><td><code>Lead Time Calculation</code></td><td>Gün sayısı 7D biçiminde yazılır.</td></tr>
+<tr><td><code>sto_GtipNo</code></td><td><code>Tariff No.</code></td><td></td></tr>
+<tr><td><code>sto_standartmaliyet</code></td><td><code>Standard Cost</code></td><td>Yalnızca Costing Method = Standard olan maddelerde.</td></tr>
+<tr><td><code>sto_satis_dursun</code>, <code>sto_siparis_dursun</code></td><td><code>Sales Blocked</code>, <code>Purchasing Blocked</code></td><td></td></tr>
+<tr><td><code>sto_pasif_fl</code></td><td><code>Blocked</code></td><td></td></tr>
+</tbody></table>
+<h2 id="birim-ve-barkod">Birim ve barkod</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/STOKLAR.html"><code>STOKLAR</code></a>, <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/BARKOD_TANIMLARI.html"><code>BARKOD_TANIMLARI</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Item_Unit_of_Measure.html"><code>Item Unit of Measure</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Item_Reference.html"><code>Item Reference</code></a></span></p>
+<table><thead><tr><th scope="col">Mikro</th><th scope="col">Business Central</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>sto_birim2_ad</code><small>STOKLAR</small></td><td><code>Code</code><small>Item Unit of Measure</small></td><td>Birim önce Unit of Measure tablosunda tanımlanır.</td></tr>
+<tr><td><code>sto_birim2_katsayi</code><small>STOKLAR</small></td><td><code>Qty. per Unit of Measure</code><small>Item Unit of Measure</small></td><td>Katsayının işareti çevrimin yönünü verir; bir stokta (1 koli = 12 adet → 12) deneyip kesinleştirin.</td></tr>
+<tr><td><code>bar_stokkodu</code><small>BARKOD_TANIMLARI</small></td><td><code>Item No.</code><small>Item Reference</small></td><td></td></tr>
+<tr><td><code>bar_kodu</code><small>BARKOD_TANIMLARI</small></td><td><code>Reference No.</code><small>Item Reference</small></td><td>Reference Type = Bar Code.</td></tr>
+<tr><td><code>bar_birimpntr</code><small>BARKOD_TANIMLARI</small></td><td><code>Unit of Measure</code><small>Item Reference</small></td><td>Mikro birimin sıra numarasını, Business Central kodunu tutar.</td></tr>
+</tbody></table>
+<h2 id="fiyat">Fiyat</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/STOK_SATIS_FIYAT_LISTELERI.html"><code>STOK_SATIS_FIYAT_LISTELERI</code></a>, <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/STOK_SATIS_FIYAT_LISTE_TANIMLARI.html"><code>STOK_SATIS_FIYAT_LISTE_TANIMLARI</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Price_List_Line.html"><code>Price List Line</code></a></span></p>
+<table><thead><tr><th scope="col">Mikro</th><th scope="col">Business Central</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>sfiyat_stokkod</code><small>STOK_SATIS_FIYAT_LISTELERI</small></td><td><code>Asset No.</code></td><td>Asset Type = Item, Price Type = Sale.</td></tr>
+<tr><td><code>sfiyat_fiyati</code><small>STOK_SATIS_FIYAT_LISTELERI</small></td><td><code>Unit Price</code></td><td></td></tr>
+<tr><td><code>sfiyat_doviz</code><small>STOK_SATIS_FIYAT_LISTELERI</small></td><td><code>Currency Code</code></td><td></td></tr>
+<tr><td><code>sfiyat_birim_pntr</code><small>STOK_SATIS_FIYAT_LISTELERI</small></td><td><code>Unit of Measure Code</code></td><td></td></tr>
+<tr><td><code>sfiyat_listesirano</code><small>STOK_SATIS_FIYAT_LISTELERI</small></td><td><code>Source No.</code></td><td>Her liste için bir müşteri fiyat grubu açın; Source Type = Customer Price Group.</td></tr>
+<tr><td><code>sfl_kdvdahil</code><small>STOK_SATIS_FIYAT_LISTE_TANIMLARI</small></td><td><code>Price Includes VAT</code></td><td></td></tr>
+<tr><td><code>sfl_ilktarih</code>, <code>sfl_sontarih</code><small>STOK_SATIS_FIYAT_LISTE_TANIMLARI</small></td><td><code>Starting Date</code>, <code>Ending Date</code></td><td></td></tr>
+</tbody></table>
+<h2 id="depo">Depo</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/DEPOLAR.html"><code>DEPOLAR</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Location.html"><code>Location</code></a></span></p>
+<table><thead><tr><th scope="col">Mikro</th><th scope="col">Business Central</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>dep_no</code></td><td><code>Code</code></td><td>Mikro&#x27;da sayı, Business Central&#x27;da en çok 10 karakterlik metin.</td></tr>
+<tr><td><code>dep_adi</code></td><td><code>Name</code></td><td></td></tr>
+</tbody></table>
+<h2 id="acik-siparis">Açık sipariş</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/SIPARISLER.html"><code>SIPARISLER</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Sales_Header.html"><code>Sales Header</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Sales_Line.html"><code>Sales Line</code></a></span></p>
+<p>Mikro&#x27;da ayrı başlık tablosu yoktur; tip, cins, seri ve sıra numarası aynı olan satırlar bir fiştir. sip_tip = 0 alınan sipariştir. Verilen siparişler (sip_tip = 1) Purchase Header ve Purchase Line tablolarına gider. sip_kapat_fl = 1 olanları aktarmayın.</p>
+<table><thead><tr><th scope="col">Mikro</th><th scope="col">Business Central</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>sip_evrakno_seri</code>, <code>sip_evrakno_sira</code></td><td><code>External Document No.</code><small>Sales Header</small></td><td>Numarayı Business Central verir; eski numara dış belge numarasında kalır.</td></tr>
+<tr><td><code>sip_tarih</code></td><td><code>Order Date</code><small>Sales Header</small></td><td></td></tr>
+<tr><td><code>sip_musteri_kod</code></td><td><code>Sell-to Customer No.</code><small>Sales Header</small></td><td></td></tr>
+<tr><td><code>sip_satici_kod</code></td><td><code>Salesperson Code</code><small>Sales Header</small></td><td></td></tr>
+<tr><td><code>sip_adresno</code></td><td><code>Ship-to Code</code><small>Sales Header</small></td><td></td></tr>
+<tr><td><code>sip_doviz_cinsi</code></td><td><code>Currency Code</code><small>Sales Header</small></td><td></td></tr>
+<tr><td><code>sip_stok_kod</code></td><td><code>No.</code><small>Sales Line</small></td><td>Type = Item.</td></tr>
+<tr><td><code>sip_miktar</code>, <code>sip_teslim_miktar</code></td><td><code>Quantity</code><small>Sales Line</small></td><td>Kalan miktar: sip_miktar − sip_teslim_miktar.</td></tr>
+<tr><td><code>sip_b_fiyat</code></td><td><code>Unit Price</code><small>Sales Line</small></td><td></td></tr>
+<tr><td><code>sip_iskonto_1</code></td><td><code>Line Discount %</code><small>Sales Line</small></td><td>Mikro altı iskontoyu tutar olarak saklar; toplamını satır tutarına bölüp tek yüzdeye çevirin.</td></tr>
+<tr><td><code>sip_depono</code></td><td><code>Location Code</code><small>Sales Line</small></td><td></td></tr>
+<tr><td><code>sip_teslim_tarih</code></td><td><code>Shipment Date</code><small>Sales Line</small></td><td></td></tr>
+</tbody></table>
+<h2 id="stok-acilisi">Stok açılışı</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/STOK_HAREKETLERI.html"><code>STOK_HAREKETLERI</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Item_Journal_Line.html"><code>Item Journal Line</code></a></span></p>
+<p>Mikro&#x27;da depo bakiyesi hareketlerden toplanır. Entry Type = Positive Adjmt. ile kaydedilir.</p>
+<table><thead><tr><th scope="col">Mikro</th><th scope="col">Business Central</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>sth_stok_kod</code></td><td><code>Item No.</code></td><td></td></tr>
+<tr><td><code>sth_giris_depo_no</code>, <code>sth_cikis_depo_no</code></td><td><code>Location Code</code></td><td></td></tr>
+<tr><td><code>sth_miktar</code></td><td><code>Quantity</code></td><td>Girişler eksi çıkışlar; transfer iki depoyu da etkiler, sth_cins = 9 satırları miktara katılmaz.</td></tr>
+<tr><td><code>sth_maliyet_ana</code></td><td><code>Unit Amount</code></td><td>Toplam maliyet miktara bölünür.</td></tr>
+<tr><td><code>sth_parti_kodu</code>, <code>sth_lot_no</code></td><td><code>Lot No.</code></td><td>Lot izlenen maddelerde günlük satırının izleme penceresinden girilir.</td></tr>
+</tbody></table>
+<h2 id="cari-acilisi">Cari açılışı</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/CARI_HESAP_HAREKETLERI.html"><code>CARI_HESAP_HAREKETLERI</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Gen_Journal_Line.html"><code>Gen. Journal Line</code></a></span></p>
+<p>Yalnızca cha_cari_cins = 0 ve cha_tpoz = 0 olan satırları alın. Açık belgeleri tek tek aktarırsanız vade ve kapatma ilk günden çalışır.</p>
+<table><thead><tr><th scope="col">Mikro</th><th scope="col">Business Central</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>cha_kod</code></td><td><code>Account No.</code></td><td>Account Type = Customer veya Vendor.</td></tr>
+<tr><td><code>cha_tarihi</code></td><td><code>Document Date</code></td><td></td></tr>
+<tr><td><code>cha_vade</code></td><td><code>Due Date</code></td><td>Eksi değer gün sayısıdır; tarihe çevirin.</td></tr>
+<tr><td><code>cha_belge_no</code></td><td><code>External Document No.</code></td><td></td></tr>
+<tr><td><code>cha_tip</code>, <code>cha_meblag</code></td><td><code>Amount</code></td><td>cha_tip = 0 (borç) artı, 1 (alacak) eksi.</td></tr>
+<tr><td><code>cha_d_cins</code></td><td><code>Currency Code</code></td><td></td></tr>
+<tr><td><code>cha_aciklama</code></td><td><code>Description</code></td><td></td></tr>
+</tbody></table>
+<h2 id="hesap-plani">Hesap planı</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/MUHASEBE_HESAP_PLANI.html"><code>MUHASEBE_HESAP_PLANI</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/G_L_Account.html"><code>G/L Account</code></a></span></p>
+<table><thead><tr><th scope="col">Mikro</th><th scope="col">Business Central</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>muh_hesap_kod</code></td><td><code>No.</code></td><td>En çok 20 karakter. Cari ve stok için açılmış alt hesapları taşımayın; ayrıntı müşteri, satıcı ve madde kartlarında kalır.</td></tr>
+<tr><td><code>muh_hesap_isim1</code></td><td><code>Name</code></td><td></td></tr>
+</tbody></table>
+<h2 id="muhasebe-acilisi">Muhasebe açılışı</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/MUHASEBE_FISLERI.html"><code>MUHASEBE_FISLERI</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Gen_Journal_Line.html"><code>Gen. Journal Line</code></a></span></p>
+<p>Müşteri, satıcı ve stok hesapları kendi açılışlarıyla oluşur; kalan hesapları aktarın ve bir açılış ara hesabıyla karşılayın.</p>
+<table><thead><tr><th scope="col">Mikro</th><th scope="col">Business Central</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>fis_hesap_kod</code></td><td><code>Account No.</code></td><td>Account Type = G/L Account.</td></tr>
+<tr><td><code>fis_meblag0</code></td><td><code>Debit Amount</code>, <code>Credit Amount</code></td><td>Artı tutar borç, eksi tutar alacaktır.</td></tr>
+<tr><td><code>fis_aciklama1</code></td><td><code>Description</code></td><td></td></tr>
+<tr><td><code>fis_sorumluluk_kodu</code></td><td><code>Shortcut Dimension 1 Code</code></td><td>Sorumluluk merkezi boyuta çevrilir.</td></tr>
+</tbody></table>
+<h2 id="sorumluluk-merkezi">Sorumluluk merkezi</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/SORUMLULUK_MERKEZLERI.html"><code>SORUMLULUK_MERKEZLERI</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Dimension_Value.html"><code>Dimension Value</code></a></span></p>
+<table><thead><tr><th scope="col">Mikro</th><th scope="col">Business Central</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>som_kod</code></td><td><code>Code</code></td><td></td></tr>
+<tr><td><code>som_isim</code></td><td><code>Name</code></td><td></td></tr>
+</tbody></table>
+<h2 id="recete">Reçete</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/URUN_RECETELERI.html"><code>URUN_RECETELERI</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Production_BOM_Header.html"><code>Production BOM Header</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Production_BOM_Line.html"><code>Production BOM Line</code></a></span></p>
+<table><thead><tr><th scope="col">Mikro</th><th scope="col">Business Central</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>rec_anakod</code></td><td><code>No.</code><small>Production BOM Header</small></td><td>Madde kartındaki Production BOM No. alanına da yazılır.</td></tr>
+<tr><td><code>rec_tuketim_kod</code></td><td><code>No.</code><small>Production BOM Line</small></td><td></td></tr>
+<tr><td><code>rec_tuketim_miktar</code></td><td><code>Quantity per</code><small>Production BOM Line</small></td><td></td></tr>
+<tr><td><code>rec_fireyuzde</code></td><td><code>Scrap %</code><small>Production BOM Line</small></td><td></td></tr>
+</tbody></table>
+<footer>
+<p><a href="../en/gecis/mikro-business-central.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Alanlar rehberlerdeki adlarla denetlenmiştir; aktarımdan önce kendi kurulumunuzda deneyin. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Yanlış veya eksik eşleşme bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+</body>
+</html>

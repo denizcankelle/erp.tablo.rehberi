@@ -1,0 +1,21 @@
+@program tiger
+@kars Cari hareket
+@soru Logo Tiger cari bakiye sorgusu | Logo Tiger: customer and vendor balance query
+@cevap Cari bakiyesi `LG_XXX_XX_CLFLINE` tablosundaki hareketlerden hesaplanır: `SIGN = 0` olan tutarlar borç, `SIGN = 1` olanlar alacaktır. Cari kodu ve unvanı `LG_XXX_CLCARD` tablosundadır. | The balance is calculated from the transactions in `LG_XXX_XX_CLFLINE`: amounts with `SIGN = 0` are debits, those with `SIGN = 1` credits. The account code and name are in `LG_XXX_CLCARD`.
+@alan LG_XXX_XX_CLFLINE: CLIENTREF, DATE_, SIGN, AMOUNT, CANCELLED
+@alan LG_XXX_CLCARD: LOGICALREF, CODE, DEFINITION_
+@not `LG_001_01_` içindeki 001 firma, 01 dönem numarasıdır; kendi numaralarınızı yazın. | In `LG_001_01_`, 001 is the company and 01 the period number; use your own.
+@not Artı bakiye carinin size borçlu, eksi bakiye sizin cariye borçlu olduğunuzu gösterir. | A positive balance means the partner owes you, a negative one that you owe the partner.
+@not `CANCELLED = 0` koşulunu kaldırmayın; iptal edilen hareketler tabloda kalır. | Keep `CANCELLED = 0`; cancelled transactions stay in the table.
+@not Belirli bir güne kadar bakiye için `AND h.DATE_ < '20260201'` gibi bir koşul ekleyin. | For the balance at a date add a condition such as `AND h.DATE_ < '20260201'`.
+@sql
+SELECT c.CODE AS {{CARI_KODU|ACCOUNT_CODE}}, c.DEFINITION_ AS {{CARI_UNVANI|ACCOUNT_NAME}},
+       SUM(CASE WHEN h.SIGN = 0 THEN h.AMOUNT ELSE 0 END) AS {{BORC|DEBIT}},
+       SUM(CASE WHEN h.SIGN = 1 THEN h.AMOUNT ELSE 0 END) AS {{ALACAK|CREDIT}},
+       SUM(CASE WHEN h.SIGN = 0 THEN h.AMOUNT ELSE -h.AMOUNT END) AS {{BAKIYE|BALANCE}}
+FROM LG_001_01_CLFLINE h
+JOIN LG_001_CLCARD c ON c.LOGICALREF = h.CLIENTREF
+WHERE h.CANCELLED = 0
+GROUP BY c.CODE, c.DEFINITION_
+HAVING ABS(SUM(CASE WHEN h.SIGN = 0 THEN h.AMOUNT ELSE -h.AMOUNT END)) > 0.01
+ORDER BY {{BAKIYE|BALANCE}} DESC;

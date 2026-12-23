@@ -1,0 +1,147 @@
+@kaynak mikro
+@hedef bc
+@giris Mikro'daki kart ve açık kayıtların Dynamics 365 Business Central'da hangi alana yazılacağı. | Where the master data and open items of Mikro go in Dynamics 365 Business Central.
+@uyari Business Central bulut sürümünde veritabanına SQL ile erişilemez. Kartları yapılandırma paketleri (Configuration Packages) veya API ile, açılışları günlükler (journal) üzerinden kaydederek aktarın; defter kayıtlarına doğrudan yazmayın. | The cloud version of Business Central gives no SQL access to the database. Load master data with configuration packages or the API, and post opening balances through journals; never write to ledger entries directly.
+@sira Hesap planı ve kayıt grupları; döviz, KDV ayarı ve ödeme koşulu; depo ve birim; müşteri ve satıcı; madde, birim ve fiyat; açık sipariş; stok, cari ve muhasebe açılışı | Chart of accounts and posting groups; currencies, VAT setup and payment terms; locations and units; customers and vendors; items, units and prices; open orders; stock, partner and ledger opening
+@kontrol Müşteri ve satıcı bakiyeleri, depo bazında stok miktarı ve değeri, mizan ve açık sipariş kalanı iki programda aynı olmalı. | Customer and vendor balances, stock quantity and value by location, the trial balance and open order quantities must match in both programs.
+
+# Cari kart | Customer and vendor master
+CARI_HESAPLAR => Customer, Vendor
+> Mikro alıcı ve satıcıyı tek tabloda tutar, Business Central ayırır. cari_baglanti_tipi 0 ise Customer, 1 ise Vendor kaydı açın; iki yönlü çalışan cari için ikisini de açıp aynı kişiye (Contact) bağlayın. Alan adları iki tabloda aynıdır. | Mikro keeps customers and vendors in one table; Business Central separates them. Create a Customer for cari_baglanti_tipi 0 and a Vendor for 1; for an account used both ways create both and link them to the same Contact. The field names are the same in both tables.
+cari_kod => Customer.No. :: En çok 20 karakter; Mikro'da daha uzun kod varsa eşleme listesi tutun. | At most 20 characters; keep a mapping list if Mikro has longer codes.
+cari_unvan1, cari_unvan2 => Customer.Name, Customer.Name 2
+cari_vdaire_no, cari_VergiKimlikNo => Customer.VAT Registration No. :: Dolu olanı alın. Ülke biçim denetimi açıksa TR için biçim tanımlayın. | Take the one that is filled. If format checks are on, define a format for TR.
+cari_vdaire_adi => - :: Standart sürümde karşılığı yok; Türkiye yerelleştirmesinin alanına yazılır. | No standard counterpart; use the field of your Turkish localization.
+cari_doviz_cinsi => Customer.Currency Code :: Mikro numara, Business Central kod tutar (USD, EUR). Yerel para biriminde boş bırakılır. | Mikro stores a number, Business Central a code (USD, EUR). Leave empty for the local currency.
+cari_temsilci_kodu => Customer.Salesperson Code
+cari_odemeplan_no => Customer.Payment Terms Code :: Plan numarasını ödeme koşulu koduna çevirin. | Turn the plan number into a payment term code.
+cari_muh_kod => Customer.Customer Posting Group :: Business Central'da hesap kartta değil, kayıt grubunda tanımlıdır; her hesap için bir grup açın. | The account is set in the posting group, not on the card; create one group per account.
+cari_grup_kodu, cari_bolge_kodu, cari_sektor_kodu => Dimension Value.Code :: Raporlama grupları boyut (dimension) olur. Bölge için Customer.Territory Code da kullanılabilir. | Reporting groups become dimensions. Customer.Territory Code can also hold the region.
+cari_EMail => Customer.E-Mail
+cari_wwwadresi => Customer.Home Page
+cari_CepTel => Customer.Phone No.
+cari_cari_kilitli_flg => Customer.Blocked :: Kilitli cari için All seçilir. | Choose All for a locked account.
+
+# Adresler | Addresses
+CARI_HESAP_ADRESLERI => Customer, Ship-to Address
+> cari_fatura_adres_no ile gösterilen adres müşteri kartına, diğerleri sevk adresi olarak Ship-to Address tablosuna gider. | The address in cari_fatura_adres_no goes to the customer card; the others become shipping addresses in Ship-to Address.
+adr_cari_kod => Ship-to Address.Customer No.
+adr_adres_no => Ship-to Address.Code
+adr_cadde, adr_mahalle, adr_sokak => Customer.Address, Customer.Address 2
+adr_ilce, adr_il => Customer.City, Customer.County
+adr_posta_kodu => Customer.Post Code
+adr_ulke => Customer.Country/Region Code :: Ülke adı yerine iki harfli kod yazılır (TR). | Enter the two-letter code (TR), not the country name.
+adr_tel_bolge_kodu, adr_tel_no1 => Customer.Phone No. :: Alan kodu ile numara birleştirilir. | Join the area code and the number.
+
+# Ödeme planı | Payment terms
+ODEME_PLANLARI => Payment Terms
+odp_no => Code
+odp_adi => Description :: Vade gününü Due Date Calculation alanına elle yazın (30 gün için 30D). | Enter the due days in Due Date Calculation by hand (30D for 30 days).
+
+# Temsilci | Salespeople
+CARI_PERSONEL_TANIMLARI => Salesperson/Purchaser
+cari_per_kod => Code :: En çok 20 karakter. | At most 20 characters.
+cari_per_adi, cari_per_soyadi => Name
+
+# Stok kartı | Item master
+STOKLAR => Item
+sto_kod => No. :: En çok 20 karakter; daha uzun kodlar için eşleme listesi tutun. | At most 20 characters; keep a mapping list for longer codes.
+sto_isim => Description :: En çok 100 karakter, kalanı Description 2. | At most 100 characters; the rest goes to Description 2.
+sto_cins => Inventory Posting Group, Gen. Prod. Posting Group :: Ticari mal, hammadde ve mamul için ayrı kayıt grupları açın. Hizmetler Type = Service olur. | Use separate posting groups for trade goods, raw materials and finished goods. Services get Type = Service.
+sto_anagrup_kod, sto_altgrup_kod => Item Category Code :: Kategoriler ağaç yapısındadır; alt grup, ana grubun altına açılır. | Categories form a tree; put the subgroup under the main group.
+sto_birim1_ad => Base Unit of Measure
+sto_toptan_vergi => VAT Prod. Posting Group :: Mikro oranın sıra numarasını tutar. Önce gerçek orana, sonra gruba (örneğin KDV20) çevirin. | Mikro stores the sequence number of the rate. Convert it to the rate, then to a group (such as VAT20).
+sto_detay_takip => Item Tracking Code :: 1 ve 2 (parti, lot) lot izleme, 3 (seri) seri izleme kodu olur. Stok hareketi başladıktan sonra değiştirilemez. | 1 and 2 (batch, lot) become a lot tracking code, 3 (serial) a serial one. It cannot be changed once there are entries.
+sto_sat_cari_kod => Vendor No.
+sto_uretici_kodu => Vendor Item No.
+sto_siparis_stok => Reorder Point :: Sipariş seviyesi tutulmuyorsa sto_min_stok alınır. | Use sto_min_stok if the order level is not kept.
+sto_max_stok => Maximum Inventory
+sto_siparis_sure => Lead Time Calculation :: Gün sayısı 7D biçiminde yazılır. | Enter days as 7D.
+sto_GtipNo => Tariff No.
+sto_standartmaliyet => Standard Cost :: Yalnızca Costing Method = Standard olan maddelerde. | Only for items with Costing Method = Standard.
+sto_satis_dursun, sto_siparis_dursun => Sales Blocked, Purchasing Blocked
+sto_pasif_fl => Blocked
+
+# Birim ve barkod | Units and barcodes
+STOKLAR, BARKOD_TANIMLARI => Item Unit of Measure, Item Reference
+STOKLAR.sto_birim2_ad => Item Unit of Measure.Code :: Birim önce Unit of Measure tablosunda tanımlanır. | Create the unit in Unit of Measure first.
+STOKLAR.sto_birim2_katsayi => Item Unit of Measure.Qty. per Unit of Measure :: Katsayının işareti çevrimin yönünü verir; bir stokta (1 koli = 12 adet → 12) deneyip kesinleştirin. | The sign of the factor gives the direction; confirm it on one item (1 box = 12 pieces → 12).
+BARKOD_TANIMLARI.bar_stokkodu => Item Reference.Item No.
+BARKOD_TANIMLARI.bar_kodu => Item Reference.Reference No. :: Reference Type = Bar Code. | Reference Type = Bar Code.
+BARKOD_TANIMLARI.bar_birimpntr => Item Reference.Unit of Measure :: Mikro birimin sıra numarasını, Business Central kodunu tutar. | Mikro stores the sequence number of the unit, Business Central its code.
+
+# Fiyat | Prices
+STOK_SATIS_FIYAT_LISTELERI, STOK_SATIS_FIYAT_LISTE_TANIMLARI => Price List Line
+STOK_SATIS_FIYAT_LISTELERI.sfiyat_stokkod => Asset No. :: Asset Type = Item, Price Type = Sale. | Asset Type = Item, Price Type = Sale.
+STOK_SATIS_FIYAT_LISTELERI.sfiyat_fiyati => Unit Price
+STOK_SATIS_FIYAT_LISTELERI.sfiyat_doviz => Currency Code
+STOK_SATIS_FIYAT_LISTELERI.sfiyat_birim_pntr => Unit of Measure Code
+STOK_SATIS_FIYAT_LISTELERI.sfiyat_listesirano => Source No. :: Her liste için bir müşteri fiyat grubu açın; Source Type = Customer Price Group. | Create one customer price group per list; Source Type = Customer Price Group.
+STOK_SATIS_FIYAT_LISTE_TANIMLARI.sfl_kdvdahil => Price Includes VAT
+STOK_SATIS_FIYAT_LISTE_TANIMLARI.sfl_ilktarih, STOK_SATIS_FIYAT_LISTE_TANIMLARI.sfl_sontarih => Starting Date, Ending Date
+
+# Depo | Location
+DEPOLAR => Location
+dep_no => Code :: Mikro'da sayı, Business Central'da en çok 10 karakterlik metin. | A number in Mikro, a text of at most 10 characters in Business Central.
+dep_adi => Name
+
+# Açık sipariş | Open orders
+SIPARISLER => Sales Header, Sales Line
+> Mikro'da ayrı başlık tablosu yoktur; tip, cins, seri ve sıra numarası aynı olan satırlar bir fiştir. sip_tip = 0 alınan sipariştir. Verilen siparişler (sip_tip = 1) Purchase Header ve Purchase Line tablolarına gider. sip_kapat_fl = 1 olanları aktarmayın. | Mikro has no header table; rows with the same type, kind, series and number are one order. sip_tip = 0 is a sales order. Purchase orders (sip_tip = 1) go to Purchase Header and Purchase Line. Leave out rows with sip_kapat_fl = 1.
+sip_evrakno_seri, sip_evrakno_sira => Sales Header.External Document No. :: Numarayı Business Central verir; eski numara dış belge numarasında kalır. | Business Central assigns the number; keep the old one as the external document number.
+sip_tarih => Sales Header.Order Date
+sip_musteri_kod => Sales Header.Sell-to Customer No.
+sip_satici_kod => Sales Header.Salesperson Code
+sip_adresno => Sales Header.Ship-to Code
+sip_doviz_cinsi => Sales Header.Currency Code
+sip_stok_kod => Sales Line.No. :: Type = Item. | Type = Item.
+sip_miktar, sip_teslim_miktar => Sales Line.Quantity :: Kalan miktar: sip_miktar − sip_teslim_miktar. | The remaining quantity: sip_miktar − sip_teslim_miktar.
+sip_b_fiyat => Sales Line.Unit Price
+sip_iskonto_1 => Sales Line.Line Discount % :: Mikro altı iskontoyu tutar olarak saklar; toplamını satır tutarına bölüp tek yüzdeye çevirin. | Mikro stores six discounts as amounts; divide their total by the line amount to get one percentage.
+sip_depono => Sales Line.Location Code
+sip_teslim_tarih => Sales Line.Shipment Date
+
+# Stok açılışı | Opening stock
+STOK_HAREKETLERI => Item Journal Line
+> Mikro'da depo bakiyesi hareketlerden toplanır. Entry Type = Positive Adjmt. ile kaydedilir. | In Mikro the balance is summed from the movements. Post with Entry Type = Positive Adjmt.
+sth_stok_kod => Item No.
+sth_giris_depo_no, sth_cikis_depo_no => Location Code
+sth_miktar => Quantity :: Girişler eksi çıkışlar; transfer iki depoyu da etkiler, sth_cins = 9 satırları miktara katılmaz. | Receipts minus issues; a transfer affects both warehouses, and rows with sth_cins = 9 do not count as quantity.
+sth_maliyet_ana => Unit Amount :: Toplam maliyet miktara bölünür. | Divide the total cost by the quantity.
+sth_parti_kodu, sth_lot_no => Lot No. :: Lot izlenen maddelerde günlük satırının izleme penceresinden girilir. | For lot-tracked items enter it in the tracking lines of the journal.
+
+# Cari açılışı | Partner opening balances
+CARI_HESAP_HAREKETLERI => Gen. Journal Line
+> Yalnızca cha_cari_cins = 0 ve cha_tpoz = 0 olan satırları alın. Açık belgeleri tek tek aktarırsanız vade ve kapatma ilk günden çalışır. | Use only rows with cha_cari_cins = 0 and cha_tpoz = 0. Move open documents one by one so that due dates and applications work from the first day.
+cha_kod => Account No. :: Account Type = Customer veya Vendor. | Account Type = Customer or Vendor.
+cha_tarihi => Document Date
+cha_vade => Due Date :: Eksi değer gün sayısıdır; tarihe çevirin. | A negative value is a number of days; convert it to a date.
+cha_belge_no => External Document No.
+cha_tip, cha_meblag => Amount :: cha_tip = 0 (borç) artı, 1 (alacak) eksi. | cha_tip = 0 (debit) positive, 1 (credit) negative.
+cha_d_cins => Currency Code
+cha_aciklama => Description
+
+# Hesap planı | Chart of accounts
+MUHASEBE_HESAP_PLANI => G/L Account
+muh_hesap_kod => No. :: En çok 20 karakter. Cari ve stok için açılmış alt hesapları taşımayın; ayrıntı müşteri, satıcı ve madde kartlarında kalır. | At most 20 characters. Do not carry over sub-accounts opened per partner or item; that detail stays on the cards.
+muh_hesap_isim1 => Name
+
+# Muhasebe açılışı | Ledger opening balances
+MUHASEBE_FISLERI => Gen. Journal Line
+> Müşteri, satıcı ve stok hesapları kendi açılışlarıyla oluşur; kalan hesapları aktarın ve bir açılış ara hesabıyla karşılayın. | Customer, vendor and inventory accounts come from their own openings; move the other accounts against an opening clearing account.
+fis_hesap_kod => Account No. :: Account Type = G/L Account. | Account Type = G/L Account.
+fis_meblag0 => Debit Amount, Credit Amount :: Artı tutar borç, eksi tutar alacaktır. | A positive amount is a debit, a negative one a credit.
+fis_aciklama1 => Description
+fis_sorumluluk_kodu => Shortcut Dimension 1 Code :: Sorumluluk merkezi boyuta çevrilir. | The responsibility center becomes a dimension.
+
+# Sorumluluk merkezi | Cost centers
+SORUMLULUK_MERKEZLERI => Dimension Value
+som_kod => Code
+som_isim => Name
+
+# Reçete | Bill of materials
+URUN_RECETELERI => Production BOM Header, Production BOM Line
+rec_anakod => Production BOM Header.No. :: Madde kartındaki Production BOM No. alanına da yazılır. | Also set Production BOM No. on the item card.
+rec_tuketim_kod => Production BOM Line.No.
+rec_tuketim_miktar => Production BOM Line.Quantity per
+rec_fireyuzde => Production BOM Line.Scrap %

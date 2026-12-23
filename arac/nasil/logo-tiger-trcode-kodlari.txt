@@ -1,0 +1,47 @@
+@program tiger
+@kars Fatura başlığı
+@soru Logo Tiger TRCODE kodları: fatura ve malzeme fişi türleri | Logo Tiger TRCODE list: invoice and material slip types
+@cevap `TRCODE`, kaydın türünü gösteren numaradır ve anlamı tabloya göre değişir. Faturada (`INVOICE`) 1 mal alım, 7 perakende satış, 8 toptan satıştır; malzeme fişinde (`STFICHE`, `STLINE`) 12 sarf, 13 üretimden giriş, 25 ambar fişidir. | `TRCODE` is the number of the record type, and its meaning depends on the table. On invoices (`INVOICE`) 1 is a purchase, 7 retail sales and 8 wholesale; on material slips (`STFICHE`, `STLINE`) 12 is consumption, 13 receipt from production and 25 a warehouse transfer.
+@alan LG_XXX_XX_INVOICE: TRCODE, NETTOTAL, CANCELLED
+@kod Fatura türleri (INVOICE.TRCODE) | Invoice types (INVOICE.TRCODE)
+1 ; Mal alım | Purchase
+2 ; Perakende satış iade | Retail sales return
+3 ; Toptan satış iade | Wholesale return
+4 ; Alınan hizmet | Service received
+5 ; Alınan proforma | Proforma received
+6 ; Alım iade | Purchase return
+7 ; Perakende satış | Retail sales
+8 ; Toptan satış | Wholesale
+9 ; Verilen hizmet | Service issued
+10 ; Verilen proforma | Proforma issued
+13 ; Alınan fiyat farkı | Price difference received
+14 ; Verilen fiyat farkı | Price difference issued
+26 ; Müstahsil makbuzu | Farmer receipt
+@kod Malzeme fişi türleri (STFICHE.TRCODE, STLINE.TRCODE) | Material slip types (STFICHE.TRCODE, STLINE.TRCODE)
+1 ; Mal alım irsaliyesi | Purchase delivery note
+2 ; Perakende satış iade irsaliyesi | Retail sales return delivery note
+3 ; Toptan satış iade irsaliyesi | Wholesale return delivery note
+4 ; Konsinye çıkış iade irsaliyesi | Outgoing consignment return delivery note
+5 ; Konsinye giriş irsaliyesi | Incoming consignment delivery note
+6 ; Alım iade irsaliyesi | Purchase return delivery note
+7 ; Perakende satış irsaliyesi | Retail sales delivery note
+8 ; Toptan satış irsaliyesi | Wholesale delivery note
+9 ; Konsinye çıkış irsaliyesi | Outgoing consignment delivery note
+10 ; Konsinye giriş iade irsaliyesi | Incoming consignment return delivery note
+11 ; Fire fişi | Scrap slip
+12 ; Sarf fişi | Consumption slip
+13 ; Üretimden giriş fişi | Receipt from production slip
+14 ; Devir fişi | Opening balance slip
+25 ; Ambar fişi | Warehouse transfer slip
+26 ; Müstahsil irsaliyesi | Farmer delivery note
+50 ; Sayım fazlası fişi | Count surplus slip
+51 ; Sayım eksiği fişi | Count shortage slip
+@not Siparişte (`ORFICHE`, `ORFLINE`) `TRCODE` 1 alınan (satış), 2 verilen (satınalma) sipariştir. | On orders (`ORFICHE`, `ORFLINE`) `TRCODE` 1 is a sales order and 2 a purchase order.
+@not Cari, kasa ve banka hareketlerinde kodlar yine farklıdır. Cari harekette `TRCODE` ile birlikte `MODULENR` alanına da bakın. | Partner, cash and bank transactions have other codes again. For partner transactions read `TRCODE` together with `MODULENR`.
+@not Yukarıdaki sorgu, veritabanınızda hangi fatura türünden kaç kayıt olduğunu sayar. | The query above counts the invoices of each type in your database.
+@sql
+SELECT TRCODE, COUNT(*) AS {{FATURA_SAYISI|INVOICE_COUNT}}, SUM(NETTOTAL) AS {{TOPLAM|TOTAL_AMOUNT}}
+FROM LG_001_01_INVOICE
+WHERE CANCELLED = 0
+GROUP BY TRCODE
+ORDER BY TRCODE;

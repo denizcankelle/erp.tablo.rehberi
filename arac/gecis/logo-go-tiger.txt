@@ -1,0 +1,70 @@
+@kaynak go
+@hedef tiger
+@giris GO 3 ve GO Wings ile Tiger aynı veritabanı yapısını kullanır; tablo ve alan adları aynıdır. Bu sayfa, geçişte neyin değişmediğini, sorguların nerede değiştiğini ve verileri yeni bir firmaya taşırken nelere bakılacağını gösterir. | GO 3, GO Wings and Tiger share the same database structure; table and field names are the same. This page shows what stays the same, where queries change and what to watch when you move data to a new company.
+@uyari Lisans yükseltmesinde tabloları siz taşımazsınız: Logo'ya göre GO 3'ten Tiger Wings'e geçişte firma veritabanını güncellemek yeterlidir. Önce yedek alın ve deneme ortamında güncelleyin. Aşağıdaki eşleşmeler, sorgu ve raporları uyarlamak veya seçilmiş veriyi yeni firmaya almak içindir. | In a license upgrade you do not move tables yourself: according to Logo, updating the company database is enough when going from GO 3 to Tiger Wings. Take a backup and try the update on a test system first. The mappings below are for adapting queries and reports or moving selected data to a new company.
+@sira Yedek; deneme ortamında sürüm güncellemesi; sorgu ve raporların kontrolü; canlı güncelleme. Yeni firmaya seçilmiş veri alınacaksa: hesap planı, ödeme planı, ambar ve birim setleri, cari, malzeme, açık sipariş, açılış fişleri | Backup; version update on a test system; checking queries and reports; live update. If selected data goes to a new company: chart of accounts, payment plans, warehouses and unit sets, partners, items, open orders, opening slips
+@kontrol Mizan, cari bakiyeleri, ambar bazında stok ve çek portföyü güncellemeden önce ve sonra aynı olmalı. | The trial balance, partner balances, stock by warehouse and the check portfolio must be the same before and after the update.
+
+# Stok toplamları | Stock totals
+LV_XXX_XX_STINVTOT, LV_XXX_XX_GNTOTST => LG_XXX_XX_STINVTOT, LG_XXX_XX_GNTOTST
+> GO'nun yeni sürümlerinde toplamlar LV_ görünümünden okunur; aynı adlı LG_ tablosu durur ama yazılmaz. Tiger'ın kendi sürümünüzde hangisinin dolu olduğunu tek bir malzemede karşılaştırıp görün ve sorguyu ona göre yazın. | In recent GO versions totals are read from LV_ views; the LG_ table with the same name remains but is no longer written. Compare both for one item in your Tiger version and write the query for the one that is filled.
+LV_XXX_XX_STINVTOT.STOCKREF => LG_XXX_XX_STINVTOT.STOCKREF
+LV_XXX_XX_STINVTOT.INVENNO => LG_XXX_XX_STINVTOT.INVENNO :: -1 bütün ambarların toplamıdır. | -1 is the total of all warehouses.
+LV_XXX_XX_STINVTOT.DATE_ => LG_XXX_XX_STINVTOT.DATE_
+LV_XXX_XX_STINVTOT.ONHAND => LG_XXX_XX_STINVTOT.ONHAND
+LV_XXX_XX_GNTOTST.ONHAND => LG_XXX_XX_GNTOTST.ONHAND
+LV_XXX_XX_GNTOTST.RESERVED => LG_XXX_XX_GNTOTST.RESERVED
+
+# Cari ve muhasebe toplamları | Partner and ledger totals
+LV_XXX_XX_GNTOTCL, LV_XXX_XX_CLTOTFIL, LV_XXX_XX_EMUHTOT => LG_XXX_XX_GNTOTCL, LG_XXX_XX_CLTOTFIL, LG_XXX_XX_EMUHTOT
+> Emin olamadığınızda toplam tablosu yerine hareketleri toplayın: CLFLINE ve EMFLINE iki programda da aynıdır. | When in doubt, sum the transactions instead of the totals: CLFLINE and EMFLINE are the same in both programs.
+LV_XXX_XX_GNTOTCL.CARDREF => LG_XXX_XX_GNTOTCL.CARDREF
+LV_XXX_XX_GNTOTCL.TOTTYP => LG_XXX_XX_GNTOTCL.TOTTYP :: 1 yerel para toplamıdır. | 1 is the local currency total.
+LV_XXX_XX_GNTOTCL.DEBIT, LV_XXX_XX_GNTOTCL.CREDIT => LG_XXX_XX_GNTOTCL.DEBIT, LG_XXX_XX_GNTOTCL.CREDIT
+LV_XXX_XX_CLTOTFIL.MONTH_ => LG_XXX_XX_CLTOTFIL.MONTH_
+LV_XXX_XX_EMUHTOT.ACCOUNTREF => LG_XXX_XX_EMUHTOT.ACCOUNTREF
+LV_XXX_XX_EMUHTOT.DEBIT, LV_XXX_XX_EMUHTOT.CREDIT => LG_XXX_XX_EMUHTOT.DEBIT, LG_XXX_XX_EMUHTOT.CREDIT
+LV_XXX_XX_EMUHTOT.BRANCH, LV_XXX_XX_EMUHTOT.DEPARTMENT => - :: İş yeri ve bölüm Tiger rehberindeki tabloda yok; bu ayrım için EMFLINE satırlarını toplayın. | Division and department are not in the table of the Tiger guide; sum EMFLINE rows for that split.
+
+# Cari kart | Customer and vendor master
+LG_XXX_CLCARD => LG_XXX_CLCARD
+> Yeni firmaya aktarırken LOGICALREF taşınmaz; bağlantılar kod üzerinden yeniden kurulur. | When moving to a new company LOGICALREF is not carried over; links are rebuilt through the codes.
+LOGICALREF => - :: Yeni firmada program yeni referans verir. Eski ve yeni referans için bir eşleme listesi tutun. | The program assigns a new reference. Keep a list of old and new references.
+CODE => CODE :: Anahtar budur; diğer kayıtlar cariyi bu kodla bulur. | This is the key; other records find the account with this code.
+DEFINITION_ => DEFINITION_
+CARDTYPE => CARDTYPE :: Kodlar aynıdır: 1 alıcı, 2 satıcı, 3 ikisi birden. | The codes are the same: 1 customer, 2 vendor, 3 both.
+TAXNR, TCKNO => TAXNR, TCKNO
+PAYMENTREF => PAYMENTREF :: Referanstır: önce ödeme planını taşıyın, sonra PAYPLANS.CODE ile yeni referansı bulun. | A reference: move the payment plans first, then find the new reference with PAYPLANS.CODE.
+CCURRENCY => CCURRENCY
+
+# Malzeme kartı | Item master
+LG_XXX_ITEMS => LG_XXX_ITEMS
+CODE => CODE
+NAME => NAME
+CARDTYPE => CARDTYPE :: Aynı kodlar. GO'da ticari mal olarak açılmış mamuller için Tiger'da üretim kullanacaksanız türü 12 (mamul) olarak yeniden açmayı planlayın. | The same codes. If you will use production in Tiger, plan to recreate finished goods that were opened as trade goods with type 12.
+UNITSETREF => UNITSETREF :: Birim seti önce taşınır, UNITSETF.CODE ile bağlanır. | Move the unit sets first and link with UNITSETF.CODE.
+VAT, SELLVAT => VAT, SELLVAT
+TRACKTYPE => TRACKTYPE
+
+# Satış elemanı | Salespeople
+LG_SLSMAN => LG_SLSMAN
+CODE => CODE
+FIRMNR => FIRMNR :: Tablo bütün firmalarda ortaktır; yeni firma numarasıyla yeni kayıt açılır. | The table is shared by all companies; create new records with the new company number.
+
+# Açık sipariş | Open orders
+LG_XXX_XX_ORFICHE, LG_XXX_XX_ORFLINE => LG_XXX_XX_ORFICHE, LG_XXX_XX_ORFLINE
+> Aynı veritabanında güncelleme yapıyorsanız siparişler yerinde kalır. Yeni firmaya yalnızca CLOSED = 0 olan ve kalan miktarı bulunan satırları alın. | In an in-place update the orders stay where they are. For a new company take only lines with CLOSED = 0 and a remaining quantity.
+LG_XXX_XX_ORFICHE.TRCODE => LG_XXX_XX_ORFICHE.TRCODE :: 1 alınan, 2 verilen sipariş. | 1 sales order, 2 purchase order.
+LG_XXX_XX_ORFICHE.FICHENO => LG_XXX_XX_ORFICHE.FICHENO
+LG_XXX_XX_ORFICHE.CLIENTREF => LG_XXX_XX_ORFICHE.CLIENTREF :: Yeni carinin referansı. | The reference of the new account.
+LG_XXX_XX_ORFLINE.STOCKREF => LG_XXX_XX_ORFLINE.STOCKREF :: Yeni malzemenin referansı. | The reference of the new item.
+LG_XXX_XX_ORFLINE.AMOUNT, LG_XXX_XX_ORFLINE.SHIPPEDAMOUNT => LG_XXX_XX_ORFLINE.AMOUNT :: Kalan miktar: AMOUNT − SHIPPEDAMOUNT. | The remaining quantity: AMOUNT − SHIPPEDAMOUNT.
+
+# Açılış fişleri | Opening slips
+LG_XXX_XX_STLINE, LG_XXX_XX_CLFLINE => LG_XXX_XX_STLINE, LG_XXX_XX_CLFLINE
+> Yeni firmada stok ve cari açılışı devir fişiyle (TRCODE = 14) girilir. | In a new company stock and partner openings are entered with opening slips (TRCODE = 14).
+LG_XXX_XX_STLINE.STOCKREF => LG_XXX_XX_STLINE.STOCKREF
+LG_XXX_XX_STLINE.SOURCEINDEX => LG_XXX_XX_STLINE.SOURCEINDEX
+LG_XXX_XX_STLINE.AMOUNT => LG_XXX_XX_STLINE.AMOUNT :: Ambar bazında kalan stok. | The remaining stock by warehouse.
+LG_XXX_XX_CLFLINE.CLIENTREF => LG_XXX_XX_CLFLINE.CLIENTREF
+LG_XXX_XX_CLFLINE.SIGN, LG_XXX_XX_CLFLINE.AMOUNT => LG_XXX_XX_CLFLINE.SIGN, LG_XXX_XX_CLFLINE.AMOUNT :: Borç bakiye SIGN = 0, alacak bakiye SIGN = 1. | Debit balance SIGN = 0, credit balance SIGN = 1.

@@ -1,0 +1,26 @@
+@program mikro
+@kars Depo bakiyesi
+@soru Mikro stok miktarı nasıl hesaplanır? | Mikro: how is the stock quantity calculated?
+@cevap Mikro'da stok, `STOK_HAREKETLERI` satırlarından toplanır: `sth_tip` 0 giriş, 1 çıkış, 2 depolar arası transferdir. Transfer tek satırdır; giriş deposunu artırır, çıkış deposunu azaltır. | In Mikro stock is summed from `STOK_HAREKETLERI`: `sth_tip` 0 is a receipt, 1 an issue and 2 a transfer between warehouses. A transfer is one row that adds to the receiving warehouse and reduces the issuing one.
+@alan STOK_HAREKETLERI: sth_stok_kod, sth_tip, sth_cins, sth_miktar, sth_giris_depo_no, sth_cikis_depo_no, sth_iptal
+@alan STOKLAR: sto_kod, sto_isim, sto_birim1_ad
+@not `sth_cins = 9` değer farkı satırıdır, yalnızca tutarı düzeltir; miktara katmayın. | Rows with `sth_cins = 9` only correct the value; do not count them as quantity.
+@not Giriş satırında çıkış deposu da dolu olabilir. Hangi deponun geçerli olduğunu `sth_tip` belirler. | A receipt row can also have an issuing warehouse filled in. `sth_tip` decides which warehouse counts.
+@not Geçmiş bir günün stoku için iki parçaya da `AND sth_tarih <= '20260131'` ekleyin. | For the stock at a past date add `AND sth_tarih <= '20260131'` to both parts.
+@sql
+WITH {{HAREKET|MOVES}} AS (
+    SELECT sth_stok_kod AS {{STOK|ITEM}}, sth_giris_depo_no AS {{DEPO|WAREHOUSE}}, sth_miktar AS {{MIKTAR|QTY}}
+    FROM dbo.STOK_HAREKETLERI
+    WHERE sth_iptal = 0 AND sth_tip IN (0, 2) AND sth_cins <> 9
+    UNION ALL
+    SELECT sth_stok_kod, sth_cikis_depo_no, -sth_miktar
+    FROM dbo.STOK_HAREKETLERI
+    WHERE sth_iptal = 0 AND sth_tip IN (1, 2) AND sth_cins <> 9
+)
+SELECT h.{{STOK|ITEM}} AS {{STOK_KODU|ITEM_CODE}}, s.sto_isim AS {{STOK_ADI|ITEM_NAME}}, h.{{DEPO|WAREHOUSE}} AS {{DEPO_NO|WAREHOUSE_NO}},
+       SUM(h.{{MIKTAR|QTY}}) AS {{ELDEKI|ON_HAND}}, s.sto_birim1_ad AS {{BIRIM|UNIT}}
+FROM {{HAREKET|MOVES}} h
+JOIN dbo.STOKLAR s ON s.sto_kod = h.{{STOK|ITEM}}
+GROUP BY h.{{STOK|ITEM}}, s.sto_isim, h.{{DEPO|WAREHOUSE}}, s.sto_birim1_ad
+HAVING ABS(SUM(h.{{MIKTAR|QTY}})) > 0.0001
+ORDER BY h.{{STOK|ITEM}}, h.{{DEPO|WAREHOUSE}};

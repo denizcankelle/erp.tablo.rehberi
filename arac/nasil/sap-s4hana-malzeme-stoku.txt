@@ -1,0 +1,21 @@
+@program sap
+@kars Depo bakiyesi
+@soru SAP S/4HANA'da malzeme stoku hangi tabloda? | SAP S/4HANA: which table holds material stock?
+@cevap S/4HANA'da stok miktarı `MATDOC` tablosundaki `STOCK_QTY` alanlarının toplamıdır. ECC'deki `MARD.LABST` alanı artık tabloda tutulmaz; `MARD` adıyla okunan değer bir uyumluluk görünümünden gelir. | In S/4HANA the stock quantity is the sum of `STOCK_QTY` in `MATDOC`. The ECC field `MARD.LABST` is no longer stored in the table; reading `MARD` goes through a compatibility view.
+@alan MATDOC: MATBF, WERKS, LGORT_SID, LBBSA_SID, SOBKZ, STOCK_QTY
+@alan MAKT: MATNR, SPRAS, MAKTX
+@not `LBBSA_SID` stok türüdür: 01 serbest, 02 kalite kontrolde, 07 bloke. | `LBBSA_SID` is the stock type: 01 unrestricted, 02 in quality inspection, 07 blocked.
+@not `RECORD_TYPE` koşulu koymayın; özetlenmiş kayıtlar dışarıda kalır ve stok eksik çıkar. | Do not filter `RECORD_TYPE`; condensed rows would be left out and the stock would be too low.
+@not `SOBKZ = ''` yalnızca kendi stokunuzu alır; konsinye, proje ve sipariş stoku dahil değildir. | `SOBKZ = ''` keeps your own stock only; consignment, project and order stock are not included.
+@not `SAPHANADB` şema adıdır, `'100'` üst birimdir; ikisini de sisteminize göre değiştirin. | `SAPHANADB` is the schema and `'100'` the client; change both for your system.
+@sql
+SELECT d.MATBF AS {{MALZEME|MATERIAL}}, m.MAKTX AS {{TANIM|MATERIAL_NAME}}, d.WERKS AS {{URETIM_YERI|PLANT}}, d.LGORT_SID AS {{DEPO_YERI|STORAGE_LOCATION}},
+       SUM(CASE WHEN d.LBBSA_SID = '01' THEN d.STOCK_QTY ELSE 0 END) AS {{SERBEST|UNRESTRICTED_QTY}},
+       SUM(CASE WHEN d.LBBSA_SID = '02' THEN d.STOCK_QTY ELSE 0 END) AS {{KALITE|INSPECTION_QTY}},
+       SUM(CASE WHEN d.LBBSA_SID = '07' THEN d.STOCK_QTY ELSE 0 END) AS {{BLOKE|BLOCKED_QTY}}
+FROM SAPHANADB.MATDOC d
+LEFT JOIN SAPHANADB.MAKT m ON m.MANDT = d.MANDT AND m.MATNR = d.MATBF AND m.SPRAS = '{{T|E}}'
+WHERE d.MANDT = '100' AND d.SOBKZ = '' AND d.LBBSA_SID IN ('01', '02', '07')
+GROUP BY d.MATBF, m.MAKTX, d.WERKS, d.LGORT_SID
+HAVING SUM(d.STOCK_QTY) <> 0
+ORDER BY d.MATBF, d.WERKS, d.LGORT_SID;

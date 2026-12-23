@@ -1,0 +1,20 @@
+@program nebim
+@kars Depo bakiyesi
+@soru Nebim V3 renk ve beden bazında stok sorgusu | Nebim V3: stock by color and size
+@cevap Stok hareketleri `trStock` tablosundadır; eldeki miktar `In_Qty1` toplamı eksi `Out_Qty1` toplamıdır. Renk `ColorCode`, beden `ItemDim1Code` alanındadır, bu yüzden aynı ürünün her varyantı ayrı satır çıkar. | Stock movements are in `trStock`; the quantity on hand is the sum of `In_Qty1` minus the sum of `Out_Qty1`. The color is in `ColorCode` and the size in `ItemDim1Code`, so every variant of a product gets its own row.
+@alan trStock: ItemTypeCode, ItemCode, ColorCode, ItemDim1Code, WarehouseCode, OperationDate, In_Qty1, Out_Qty1
+@alan cdItemDesc: ItemTypeCode, ItemCode, LangCode, ItemDescription
+@not `ItemTypeCode = 1` yalnızca ürünleri alır; masraf ve hizmet kartlarını dışarıda bırakır. | `ItemTypeCode = 1` keeps products only and leaves out expense and service cards.
+@not Adlar dile göre ayrı satırdadır. `LangCode` yazmazsanız her dil için satır çoğalır ve stok katlanır. | Names have one row per language. Without `LangCode` the rows multiply and so does the stock.
+@not Tek mağaza veya depo için `AND s.WarehouseCode = 'DEPO KODU'` ekleyin. | For a single store or warehouse add `AND s.WarehouseCode = 'WAREHOUSE CODE'`.
+@not Rezerve ve sevke ayrılmış miktarlar bu toplama dahildir; satılabilir stok daha az olabilir. | Reserved and allocated quantities are included; the stock you can sell may be lower.
+@sql
+SELECT s.WarehouseCode AS {{DEPO_KODU|WAREHOUSE_CODE}}, s.ItemCode AS {{URUN_KODU|ITEM_CODE}}, u.ItemDescription AS {{URUN_ADI|ITEM_NAME}},
+       s.ColorCode AS {{RENK|COLOR}}, s.ItemDim1Code AS {{BEDEN|ITEM_SIZE}},
+       SUM(s.In_Qty1 - s.Out_Qty1) AS {{STOK|ON_HAND}}
+FROM dbo.trStock s
+LEFT JOIN dbo.cdItemDesc u ON u.ItemTypeCode = s.ItemTypeCode AND u.ItemCode = s.ItemCode AND u.LangCode = 'TR'
+WHERE s.ItemTypeCode = 1
+GROUP BY s.WarehouseCode, s.ItemCode, u.ItemDescription, s.ColorCode, s.ItemDim1Code
+HAVING SUM(s.In_Qty1 - s.Out_Qty1) <> 0
+ORDER BY {{DEPO_KODU|WAREHOUSE_CODE}}, {{URUN_KODU|ITEM_CODE}}, {{RENK|COLOR}}, {{BEDEN|ITEM_SIZE}};

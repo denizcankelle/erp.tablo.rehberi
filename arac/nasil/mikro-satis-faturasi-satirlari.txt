@@ -1,0 +1,22 @@
+@program mikro
+@kars Fatura satırı
+@soru Mikro satış faturası satırları hangi tabloda? | Mikro: which table holds sales invoice lines?
+@cevap Mikro'da fatura satırları `STOK_HAREKETLERI` tablosundadır. Satış faturası satırı çıkıştır (`sth_tip = 1`), normaldir (`sth_normal_iade = 0`) ve evrak türü çıkış faturasıdır (`sth_evraktip = 4`). Faturanın cari kaydı `CARI_HESAP_HAREKETLERI` tablosunda `cha_evrak_tip = 63` ile durur. | In Mikro invoice lines are in `STOK_HAREKETLERI`. A sales invoice line is an issue (`sth_tip = 1`), not a return (`sth_normal_iade = 0`), with the document type issue invoice (`sth_evraktip = 4`). The partner side of the invoice is in `CARI_HESAP_HAREKETLERI` with `cha_evrak_tip = 63`.
+@alan STOK_HAREKETLERI: sth_tarih, sth_evraktip, sth_evrakno_seri, sth_evrakno_sira, sth_cari_kodu, sth_stok_kod, sth_miktar, sth_tutar, sth_iskonto1, sth_vergi, sth_normal_iade, sth_iptal
+@alan STOKLAR: sto_kod, sto_isim
+@alan CARI_HESAPLAR: cari_kod, cari_unvan1
+@not İrsaliyeden faturaya dönen satırlarda evrak türü çıkış irsaliyesi (1) olarak kalabilir. Bu satırları da almak için `sth_evraktip IN (1, 4)` yazın; o zaman faturalanmamış irsaliyeler de gelir. | Lines invoiced from a delivery note can keep the document type delivery note (1). Use `sth_evraktip IN (1, 4)` to include them; delivery notes that are not invoiced yet will then appear too.
+@not `sth_tutar` indirimden önceki tutardır; altı iskonto alanı (`sth_iskonto1` … `sth_iskonto6`) bundan düşülür. | `sth_tutar` is before discounts; subtract the six discount fields (`sth_iskonto1` … `sth_iskonto6`).
+@not Müşteriden iadeler giriş satırıdır: `sth_tip = 0`, `sth_normal_iade = 1`, `sth_evraktip = 3`. | Customer returns are receipt rows: `sth_tip = 0`, `sth_normal_iade = 1`, `sth_evraktip = 3`.
+@sql
+SELECT h.sth_tarih AS {{TARIH|INVOICE_DATE}}, h.sth_evrakno_seri AS {{SERI|SERIES}}, h.sth_evrakno_sira AS {{SIRA_NO|NUMBER_IN_SERIES}},
+       h.sth_cari_kodu AS {{CARI_KODU|ACCOUNT_CODE}}, c.cari_unvan1 AS {{CARI_UNVANI|ACCOUNT_NAME}},
+       h.sth_stok_kod AS {{STOK_KODU|ITEM_CODE}}, s.sto_isim AS {{STOK_ADI|ITEM_NAME}}, h.sth_miktar AS {{MIKTAR|QUANTITY}},
+       h.sth_tutar - (h.sth_iskonto1 + h.sth_iskonto2 + h.sth_iskonto3 + h.sth_iskonto4 + h.sth_iskonto5 + h.sth_iskonto6) AS {{NET_TUTAR|NET_AMOUNT}},
+       h.sth_vergi AS {{KDV|VAT_AMOUNT}}
+FROM dbo.STOK_HAREKETLERI h
+JOIN dbo.STOKLAR s ON s.sto_kod = h.sth_stok_kod
+LEFT JOIN dbo.CARI_HESAPLAR c ON c.cari_kod = h.sth_cari_kodu
+WHERE h.sth_iptal = 0 AND h.sth_tip = 1 AND h.sth_normal_iade = 0 AND h.sth_evraktip = 4
+  AND h.sth_tarih >= '20260101' AND h.sth_tarih < '20260201'
+ORDER BY h.sth_tarih, h.sth_evrakno_seri, h.sth_evrakno_sira;

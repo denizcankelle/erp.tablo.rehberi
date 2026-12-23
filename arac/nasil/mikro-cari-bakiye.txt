@@ -1,0 +1,28 @@
+@program mikro
+@kars Cari hareket
+@soru Mikro cari bakiye sorgusu | Mikro: customer and vendor balance query
+@cevap Cari hareketleri `CARI_HESAP_HAREKETLERI` tablosundadır: `cha_tip = 0` borç, `1` alacaktır. Bir hareketin iki tarafı da cari olabildiği için bakiye, `cha_kod` ve `cha_kasa_hizkod` alanlarının ikisi üzerinden hesaplanır. | Partner transactions are in `CARI_HESAP_HAREKETLERI`: `cha_tip = 0` is a debit and `1` a credit. Both sides of a transaction can be a partner, so the balance uses both `cha_kod` and `cha_kasa_hizkod`.
+@alan CARI_HESAP_HAREKETLERI: cha_kod, cha_cari_cins, cha_tpoz, cha_tip, cha_meblag, cha_d_kur, cha_kasa_hizmet, cha_kasa_hizkod, cha_iptal
+@alan CARI_HESAPLAR: cari_kod, cari_unvan1
+@not `cha_tpoz = 0` açık işlemdir ve cariye işlenir; kapalı (peşin) işlemler cari bakiyesini değiştirmez. | `cha_tpoz = 0` is an open transaction that affects the partner; closed (cash) transactions do not change the balance.
+@not `cha_cari_cins = 0` koşulu yalnızca carileri alır; aynı tabloda banka, kasa ve hizmet hesapları da vardır. | `cha_cari_cins = 0` keeps partners only; the same table also holds bank, cash and service accounts.
+@not Tutarlar `cha_d_kur` ile hareket günündeki kurdan TL'ye çevrilir. Döviz bakiyesi için bu çarpımı kaldırıp döviz cinsine göre gruplayın. | Amounts are converted to TRY with the rate of the transaction day (`cha_d_kur`). For a currency balance drop the multiplication and group by currency.
+@sql
+WITH {{HAREKET|TRANS}} AS (
+    SELECT cha_kod AS {{CARI|ACCOUNT}}, CASE WHEN cha_tip = 0 THEN 1 ELSE -1 END * cha_meblag * cha_d_kur AS {{TUTAR|AMOUNT}}
+    FROM dbo.CARI_HESAP_HAREKETLERI
+    WHERE cha_iptal = 0 AND cha_cari_cins = 0 AND cha_tpoz = 0
+    UNION ALL
+    SELECT cha_kasa_hizkod, CASE WHEN cha_tip = 0 THEN -1 ELSE 1 END * cha_meblag * cha_d_kur
+    FROM dbo.CARI_HESAP_HAREKETLERI
+    WHERE cha_iptal = 0 AND cha_kasa_hizmet = 0 AND cha_kasa_hizkod <> ''
+)
+SELECT h.{{CARI|ACCOUNT}} AS {{CARI_KODU|ACCOUNT_CODE}}, c.cari_unvan1 AS {{CARI_UNVANI|ACCOUNT_NAME}},
+       SUM(CASE WHEN h.{{TUTAR|AMOUNT}} > 0 THEN h.{{TUTAR|AMOUNT}} ELSE 0 END) AS {{BORC|DEBIT}},
+       SUM(CASE WHEN h.{{TUTAR|AMOUNT}} < 0 THEN -h.{{TUTAR|AMOUNT}} ELSE 0 END) AS {{ALACAK|CREDIT}},
+       SUM(h.{{TUTAR|AMOUNT}}) AS {{BAKIYE|BALANCE}}
+FROM {{HAREKET|TRANS}} h
+JOIN dbo.CARI_HESAPLAR c ON c.cari_kod = h.{{CARI|ACCOUNT}}
+GROUP BY h.{{CARI|ACCOUNT}}, c.cari_unvan1
+HAVING ABS(SUM(h.{{TUTAR|AMOUNT}})) >= 0.01
+ORDER BY {{BAKIYE|BALANCE}} DESC;

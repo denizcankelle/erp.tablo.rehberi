@@ -1,0 +1,20 @@
+@program go
+@kars Mizan
+@soru Logo GO mizan sorgusu | Logo GO: trial balance query
+@cevap Mizan, `LG_XXX_XX_EMFLINE` tablosundaki muhasebe fişi satırlarının hesap bazında toplanmasıdır: borç `DEBIT`, alacak `CREDIT` alanındadır. Hesap kodu ve adı `LG_XXX_EMUHACC` tablosundan gelir. | A trial balance sums the ledger lines in `LG_XXX_XX_EMFLINE` by account: debits are in `DEBIT`, credits in `CREDIT`. The account code and name come from `LG_XXX_EMUHACC`.
+@alan LG_XXX_XX_EMFLINE: ACCOUNTREF, DATE_, DEBIT, CREDIT, CANCELLED
+@alan LG_XXX_EMUHACC: LOGICALREF, CODE, DEFINITION_
+@not `LG_001_01_` içindeki 001 firma, 01 dönem numarasıdır. | In `LG_001_01_`, 001 is the company and 01 the period number.
+@not Fiş satırlarından okuduğu için istediğiniz tarihe kadar mizan alabilirsiniz; bitiş tarihi dahil değildir. | Because it reads the lines, you can get the trial balance for any date; the end date is not included.
+@not Hazır toplamlar `LV_001_01_EMUHTOT` görünümündedir ve daha hızlıdır; eski `LG_001_01_EMUHTOT` tablosu yeni sürümlerde yazılmaz. | Ready totals are in the view `LV_001_01_EMUHTOT` and are faster; the old table `LG_001_01_EMUHTOT` is no longer written in recent versions.
+@not Ana hesap düzeyinde görmek için `LEFT(h.CODE, 3)` alanına göre gruplayın. | Group by `LEFT(h.CODE, 3)` for the main account level.
+@sql
+SELECT h.CODE AS {{HESAP_KODU|ACCOUNT_CODE}}, h.DEFINITION_ AS {{HESAP_ADI|ACCOUNT_NAME}},
+       SUM(s.DEBIT) AS {{BORC|DEBIT_TOTAL}}, SUM(s.CREDIT) AS {{ALACAK|CREDIT_TOTAL}},
+       CASE WHEN SUM(s.DEBIT) > SUM(s.CREDIT) THEN SUM(s.DEBIT) - SUM(s.CREDIT) ELSE 0 END AS {{BORC_BAKIYE|DEBIT_BALANCE}},
+       CASE WHEN SUM(s.CREDIT) > SUM(s.DEBIT) THEN SUM(s.CREDIT) - SUM(s.DEBIT) ELSE 0 END AS {{ALACAK_BAKIYE|CREDIT_BALANCE}}
+FROM LG_001_01_EMFLINE s
+JOIN LG_001_EMUHACC h ON h.LOGICALREF = s.ACCOUNTREF
+WHERE s.CANCELLED = 0 AND s.DATE_ < '20270101'
+GROUP BY h.CODE, h.DEFINITION_
+ORDER BY h.CODE;

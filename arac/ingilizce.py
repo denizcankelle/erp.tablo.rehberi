@@ -72,6 +72,7 @@ SABLON = [
     ("Yanlış veya eksik karşılık bildir", "Report a wrong or missing match"),
     ("Üretici firmaların resmî dokümanı değildir; kendi veritabanınızda doğrulayın. Marka adları ilgili sahiplerine aittir.", "This is not official vendor documentation; check against your own database. Product names belong to their owners."),
     ("ERP değiştiriyorsanız: ", "Changing your ERP? "), ("alan alan geçiş sayfaları", "Field-by-field migration pages"), ("Geçiş sayfaları", "Migration pages"),
+    ("Sık sorulanlar ve hazır SQL: ", "Common questions with ready SQL: "), ("Nasıl yapılır?", "How to"),
     ("Tablo karşılıkları", "Table equivalents"), ("GitHub deposu", "GitHub repository"),
     ("Tablo, alan veya kavram ara", "Search a table, field or concept"), ('aria-label="Ara"', 'aria-label="Search"'), ('aria-label="Program"', 'aria-label="Program"'), ("Bütün programlar", "All programs"),
     ("Bu rehberin verisi yüklenemedi. Sayfayı yenileyin.", "This guide could not be loaded. Refresh the page."), ("Veri yüklenemedi. Sayfayı yenileyin.", "The data could not be loaded. Refresh the page."),

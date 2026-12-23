@@ -1,0 +1,23 @@
+@program netsis
+@kars Fatura satırı
+@soru Netsis fatura kalemleri hangi tabloda? | Netsis: which table holds invoice lines?
+@cevap Fatura başlığı `TBLFATUIRS`, kalemleri `TBLSTHAR` tablosundadır. İkisi belge numarası, belge tipi ve şube ile birlikte bağlanır; yalnızca numarayla bağlarsanız alış ve satış belgeleri karışır. | The invoice header is in `TBLFATUIRS` and the lines are in `TBLSTHAR`. Join them on document number, document type and branch together; joining on the number alone mixes purchase and sales documents.
+@alan TBLFATUIRS: FATIRS_NO, FTIRSIP, SUBE_KODU, CARI_KODU, TARIH, TIPI, GENELTOPLAM
+@alan TBLSTHAR: FISNO, STHAR_FTIRSIP, SUBE_KODU, STOK_KODU, STHAR_GCMIK, STHAR_NF, STHAR_KDV
+@alan TBLCASABIT: CARI_KOD, CARI_ISIM
+@alan TBLSTSABIT: STOK_KODU, STOK_ADI
+@not `FTIRSIP = '1'` satış faturasıdır. Alış faturası için `'2'` yazın. | `FTIRSIP = '1'` is a sales invoice. Use `'2'` for purchase invoices.
+@not İade ayrı bir belge tipi değildir; faturanın `TIPI` alanı 4 (iade) veya 5 (zayi iade) olur. Sorgu bunları dışarıda bırakır. | A return is not a separate document type; the invoice has 4 (return) or 5 (damaged return) in `TIPI`. The query leaves these out.
+@not `STHAR_NF` satır indirimleri düşülmüş net birim fiyattır. Başlıktaki genel iskonto satıra yansımaz, bu yüzden satır toplamı fatura toplamından farklı olabilir. | `STHAR_NF` is the net unit price after line discounts. A discount on the header is not spread over the lines, so the line total can differ from the invoice total.
+@sql
+SELECT f.TARIH AS {{FATURA_TARIHI|INVOICE_DATE}}, f.FATIRS_NO AS {{FATURA_NO|INVOICE_NO}}, c.CARI_ISIM AS {{CARI_ADI|ACCOUNT_NAME}},
+       h.STOK_KODU AS {{STOK_KOD|ITEM_CODE}}, s.STOK_ADI AS {{STOK_ISMI|ITEM_NAME}},
+       h.STHAR_GCMIK AS {{MIKTAR|QUANTITY}}, h.STHAR_NF AS {{NET_FIYAT|NET_PRICE}},
+       h.STHAR_GCMIK * h.STHAR_NF AS {{TUTAR|LINE_AMOUNT}}, h.STHAR_KDV AS {{KDV_ORANI|VAT_RATE}}
+FROM TBLFATUIRS f
+JOIN TBLSTHAR h ON h.FISNO = f.FATIRS_NO AND h.STHAR_FTIRSIP = f.FTIRSIP AND h.SUBE_KODU = f.SUBE_KODU
+JOIN TBLCASABIT c ON c.CARI_KOD = f.CARI_KODU
+JOIN TBLSTSABIT s ON s.STOK_KODU = h.STOK_KODU
+WHERE f.FTIRSIP = '1' AND ISNULL(f.TIPI, 0) NOT IN (4, 5)
+  AND f.TARIH >= '20260101' AND f.TARIH < '20260201'
+ORDER BY f.TARIH, f.FATIRS_NO;

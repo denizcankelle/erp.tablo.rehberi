@@ -1,0 +1,33 @@
+@program netsis
+@kars Fatura başlığı
+@soru Netsis FTIRSIP kodları: belge tipleri | Netsis FTIRSIP codes: document types
+@cevap `FTIRSIP`, `TBLFATUIRS` ve `TBLSIPAMAS` tablolarında belgenin tipini gösterir: 1 satış faturası, 2 alış faturası, 3 satış irsaliyesi, 4 alış irsaliyesi, 6 müşteri siparişi, 7 satıcı siparişi. Kalem tablolarında aynı bilgi `STHAR_FTIRSIP` alanındadır. | `FTIRSIP` gives the document type in `TBLFATUIRS` and `TBLSIPAMAS`: 1 sales invoice, 2 purchase invoice, 3 sales delivery note, 4 purchase delivery note, 6 customer order, 7 vendor order. In the line tables the same code is in `STHAR_FTIRSIP`.
+@alan TBLFATUIRS: FTIRSIP, TIPI, GENELTOPLAM
+@kod Belge tipi (FTIRSIP, STHAR_FTIRSIP) | Document type (FTIRSIP, STHAR_FTIRSIP)
+1 ; Satış faturası | Sales invoice
+2 ; Alış faturası | Purchase invoice
+3 ; Satış irsaliyesi | Sales delivery note
+4 ; Alış irsaliyesi | Purchase delivery note
+6 ; Müşteri siparişi | Customer order
+7 ; Satıcı siparişi | Vendor order
+8 ; Depolar arası transfer, ambar çıkış | Warehouse transfer, warehouse issue
+9 ; Ambar giriş | Warehouse receipt
+A ; Faturalaşmış satış irsaliyesi | Invoiced sales delivery note
+B ; Faturalaşmış alış irsaliyesi | Invoiced purchase delivery note
+E ; Parçalı satış irsaliyesi | Partly invoiced sales delivery note
+F ; Parçalı alış irsaliyesi | Partly invoiced purchase delivery note
+@kod Fatura tipi (TBLFATUIRS.TIPI) | Invoice kind (TBLFATUIRS.TIPI)
+1 ; Kapalı fatura | Closed (paid) invoice
+2 ; Açık fatura | Open invoice
+3 ; Muhtelif fatura | Miscellaneous invoice
+4 ; İade faturası | Return invoice
+5 ; Zayi iade faturası | Damaged goods return
+6 ; Yurt dışı (ihracat, ithalat) | Foreign (export, import)
+@not Alan metindir; karşılaştırırken tırnak kullanın: `FTIRSIP = '1'`. | The field is text; use quotes when comparing: `FTIRSIP = '1'`.
+@not Satıştan iade, iade tipli alış faturasıdır (`FTIRSIP = '2'` ve `TIPI` 4 veya 5). İade tipli satış faturası ise satıcıya iadedir. | A sales return is a purchase invoice of the return kind (`FTIRSIP = '2'` with `TIPI` 4 or 5). A sales invoice of the return kind is a return to the vendor.
+@not Yukarıdaki sorgu, veritabanınızda hangi tipten kaç belge olduğunu sayar. | The query above counts the documents of each type in your database.
+@sql
+SELECT FTIRSIP, TIPI, COUNT(*) AS {{BELGE_SAYISI|DOCUMENT_COUNT}}, SUM(GENELTOPLAM) AS {{TOPLAM|TOTAL_AMOUNT}}
+FROM TBLFATUIRS
+GROUP BY FTIRSIP, TIPI
+ORDER BY FTIRSIP, TIPI;

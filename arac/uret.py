@@ -15,6 +15,7 @@ from pathlib import Path
 
 import gecis
 import ingilizce as en
+import nasil
 from karsilastirma import BOLUMLER, PROGRAMLAR
 
 KOK = Path(__file__).resolve().parent.parent
@@ -24,14 +25,14 @@ SITE = KOKEN + "erp.tablo.rehberi/"
 e = html.escape
 
 
-def veri_oku(p, yerel):
+def veri_oku(p, yerel, ek=""):
     if yerel:
         for ad in (p["depo"], p["depo"].replace(".", "-")):
-            yol = Path(yerel) / ad / "docs" / "veri.json"
+            yol = Path(yerel) / ad / "docs" / ek / "veri.json"
             if yol.exists():
                 return json.loads(yol.read_text(encoding="utf-8"))
         sys.exit(f"{p['depo']} bulunamadı")
-    with urllib.request.urlopen(f"{KOKEN}{p['depo']}/veri.json", timeout=60) as y:
+    with urllib.request.urlopen(f"{KOKEN}{p['depo']}/{ek}veri.json", timeout=60) as y:
         return json.load(y)
 
 
@@ -154,23 +155,32 @@ def main():
                     hatalar += [f"{kavram}: {t} tablosunda {x} alanı yok" for x in f.split(", ") if x not in alan[pid][t]]
     sayfalar, h = gecis.hazirla(alan)
     hatalar += h
+    sorular, h = nasil.hazirla(alan)
+    hatalar += h + [f"{s['ad']}: {s['kars']} kavramı yok" for s in sorular if s["kars"] and s["kars"] not in en.KAVRAM]
     if hatalar:
         print("\n".join("HATA " + h for h in hatalar))
         sys.exit(f"{len(hatalar)} sorun bulundu.")
     if a.denetle:
-        print(f"{len(gorulen)} kavram ve {len(sayfalar)} geçiş sayfası ({sum(s['say'] for s in sayfalar)} eşleşme) rehberlerle uyumlu.")
+        print(f"{len(gorulen)} kavram, {len(sayfalar)} geçiş sayfası ({sum(s['say'] for s in sayfalar)} eşleşme) ve {len(sorular)} soru rehberlerle uyumlu.")
         return
     yaz("tr", bilgi, sayi)
     if a.ingilizce or (DOCS / "en").exists():
         yaz("en", {p["id"]: {} for p in PROGRAMLAR}, sayi)
     for dil in ("tr", "en"):
         gecis.uret(DOCS, dil, sayfalar, PROGRAMLAR, bilgi, SITE, KOKEN, dosya_adi, capa)
+        aciklama = {}
+        for p in PROGRAMLAR:
+            if any(s["program"] == p["id"] for s in sorular):
+                v = veri_oku(p, a.yerel, "en/" if dil == "en" else "")
+                aciklama[p["id"]] = {t[0]: (t[2], {x[0]: x[-1] for x in (t[4] if p["tur"] == "netsis" else t[3])}) for t in v["t"]}
+        nasil.uret(DOCS, dil, sorular, PROGRAMLAR, aciklama, SITE, KOKEN, dosya_adi, {"tr": {k: capa(k) for k in en.KAVRAM}, "en": {k: capa(x[0]) for k, x in en.KAVRAM.items()}})
     adres = ["", "karsilastirma.html"] + (["en/", "en/karsilastirma.html"] if (DOCS / "en").exists() else [])
     adres += [f"{x}gecis/{y}" for x in ("", "en/") for y in [""] + [s["ad"] + ".html" for s in sayfalar]]
+    adres += [f"{x}nasil/{y}" for x in ("", "en/") for y in [""] + [s["ad"] + ".html" for s in sorular]]
     (DOCS / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + "".join(f"<url><loc>{SITE}{x}</loc></url>\n" for x in adres) + "</urlset>\n", encoding="utf-8", newline="\n")
-    print(f"{len(gorulen)} kavram, {len(PROGRAMLAR)} program, {len(sayfalar)} geçiş sayfası yazıldı.")
+    print(f"{len(gorulen)} kavram, {len(PROGRAMLAR)} program, {len(sayfalar)} geçiş sayfası, {len(sorular)} soru yazıldı.")
 
 
 if __name__ == "__main__":

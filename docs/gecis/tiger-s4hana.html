@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Logo Tiger → SAP S/4HANA geçişi: alan eşleştirme</title>
+<meta name="description" content="Logo Tiger verisini SAP S/4HANA programına aktarırken hangi tablo ve alan nereye yazılır? 79 alan eşleşmesi, kod dönüşümleri ve aktarım sırası.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/gecis/tiger-s4hana.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/gecis/tiger-s4hana.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/gecis/tiger-s4hana.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;--b:#5b3a9c}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#1f4fa3;--b:#8a3b12}@media(prefers-color-scheme:dark){:root{--a:#8db4f5;--b:#f0a878}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0;text-wrap:balance}
+h2{font-size:1.2rem;margin:36px 0 4px;scroll-margin-top:12px}
+p{margin:.4rem 0;color:var(--mut);max-width:75ch}
+p.u{color:var(--fg);border:1px solid var(--line);background:var(--card);border-radius:6px;padding:10px 12px;margin:14px 0}
+p b{color:var(--fg)}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul{padding-left:1.2em;margin:.6rem 0}li{margin:6px 0}
+nav ul{columns:2;list-style:none;padding:0}nav li{break-inside:avoid;margin:0}nav a{display:block;padding:7px 0}
+table{width:100%;border-collapse:collapse;margin:10px 0;table-layout:fixed}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:nth-child(1){width:29%}th:nth-child(2){width:31%}
+th,td{border-top:1px solid var(--line);padding:8px 12px 8px 0;vertical-align:top}
+td:nth-child(1) code{color:var(--a)}td:nth-child(2) code{color:var(--b)}
+td small{display:block;color:var(--mut);font-size:.82rem;line-height:1.35}td:nth-child(3){font-size:.92rem}
+.t a:first-child{font-weight:600}.a{color:var(--a);font-weight:600}.b{color:var(--b);font-weight:600}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem}
+@media(max-width:640px){nav ul{columns:1}thead{position:absolute;clip-path:inset(50%)}tr{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;border-top:1px solid var(--line);padding:9px 0}td{border:0;padding:0}td:nth-child(3){grid-column:1/-1;margin-top:4px}td:empty{display:none}}
+</style>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">Geçiş sayfaları</a></p>
+<h1>Logo Tiger → SAP S/4HANA geçişi: alan eşleştirme</h1>
+<p>Logo Tiger&#x27;daki kart ve açık kayıtların SAP S/4HANA&#x27;da hangi alanda duracağı. Tiger tarafında LG_XXX_ içindeki XXX firma, ikinci XX dönem numarasıdır.</p>
+<p class="u">S/4HANA tablolarına SQL ile yazılmaz. Aktarımı SAP S/4HANA Migration Cockpit şablonlarıyla veya standart arayüzlerle (BAPI, API) yapın. Bu sayfa şablonları doldururken ve aktarımdan sonra tabloda kontrol ederken kullanılacak eşleştirmedir.</p>
+<p><b>Aktarım sırası:</b> Şirket kodu, üretim yeri ve satış organizasyonu; hesap planı ve masraf yeri; ödeme koşulu; iş ortağı; malzeme ve fiyat; ürün ağacı; açık sipariş; stok açılışı; cari ve muhasebe açılışı.</p>
+<p><b>Aktarımdan sonra kontrol:</b> Müşteri ve satıcı açık kalemleri, üretim yeri ve depo yeri bazında stok miktarı ve değeri, mizan ve açık sipariş kalanı iki programda aynı olmalı.</p>
+<nav aria-label="Bölümler"><ul><li><a href="#cari-kart">Cari kart</a></li><li><a href="#mutabakat-hesabi">Mutabakat hesabı</a></li><li><a href="#adres-ve-iletisim">Adres ve iletişim</a></li><li><a href="#odeme-plani">Ödeme planı</a></li><li><a href="#stok-karti">Stok kartı</a></li><li><a href="#birim-ve-barkod">Birim ve barkod</a></li><li><a href="#fiyat">Fiyat</a></li><li><a href="#ambar">Ambar</a></li><li><a href="#acik-satis-siparisi">Açık satış siparişi</a></li><li><a href="#stok-acilisi">Stok açılışı</a></li><li><a href="#cari-acilisi">Cari açılışı</a></li><li><a href="#hesap-plani">Hesap planı</a></li><li><a href="#masraf-merkezi">Masraf merkezi</a></li><li><a href="#muhasebe-acilisi">Muhasebe açılışı</a></li><li><a href="#recete">Reçete</a></li></ul></nav>
+<h2 id="cari-kart">Cari kart</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_CLCARD.html"><code>LG_XXX_CLCARD</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/BUT000.html"><code>BUT000</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/KNA1.html"><code>KNA1</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/KNB1.html"><code>KNB1</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/KNVV.html"><code>KNVV</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/LFB1.html"><code>LFB1</code></a></span></p>
+<p>S/4HANA&#x27;da her cari bir iş ortağıdır (BP işlemi). Müşteri rolü KNA1, KNB1 ve KNVV; satıcı rolü LFA1, LFB1 ve LFM1 kayıtlarını oluşturur. Bu tabloları iş ortağı kaydı doldurur.</p>
+<table><thead><tr><th scope="col">Logo Tiger</th><th scope="col">SAP S/4HANA</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>CODE</code></td><td><code>PARTNER</code>, <code>KUNNR</code><small>BUT000, KNA1</small></td><td>En çok 10 karakter. Tiger kodu daha uzunsa yeni numara verdirin, eski kodu BUT000.BPEXT alanında saklayın.</td></tr>
+<tr><td><code>DEFINITION_</code></td><td><code>NAME_ORG1</code>, <code>NAME_ORG2</code><small>BUT000</small></td><td>Her biri en çok 40 karakter; uzun unvanı bölün.</td></tr>
+<tr><td><code>NAME</code>, <code>SURNAME</code></td><td><code>NAME_FIRST</code>, <code>NAME_LAST</code><small>BUT000</small></td><td>Şahıs şirketinde (ISPERSCOMP = 1) iş ortağı kişi türünde açılıyorsa.</td></tr>
+<tr><td><code>CARDTYPE</code></td><td><code>BU_GROUP</code><small>BUT000</small></td><td>Gruplama numara aralığını belirler, rol ayrıca verilir: 1 müşteri, 2 satıcı rolü. 3 için tek iş ortağına iki rol verilir, ikinci kart açılmaz.</td></tr>
+<tr><td><code>TAXNR</code>, <code>TCKNO</code></td><td><code>TAXNUM</code><small>DFKKBPTAXNUM</small></td><td>Vergi numarası ve kimlik numarası ayrı TAXTYPE değerleriyle yazılır.</td></tr>
+<tr><td><code>TAXOFFICE</code></td><td><code>STCD1</code><small>KNA1</small></td><td>Türkiye sürümünde vergi dairesinin hangi vergi alanına yazıldığını kurulumunuzda doğrulayın.</td></tr>
+<tr><td><code>CCURRENCY</code></td><td><code>WAERS</code><small>KNVV</small></td><td>Tiger numara, SAP kod tutar (TRY, USD). Çeviri L_CURRENCYLIST.CURCODE ile yapılır.</td></tr>
+<tr><td><code>PAYMENTREF</code></td><td><code>ZTERM</code>, <code>ZTERM</code>, <code>ZTERM</code><small>KNB1, KNVV, LFB1</small></td><td>Ödeme koşulu şirket kodunda ve satış alanında ayrı durur; ikisini de doldurun.</td></tr>
+<tr><td><code>SPECODE</code></td><td><code>KDGRP</code><small>KNVV</small></td><td>Özel kod müşteri grubu olarak kullanılıyorsa. SPECODE2-SPECODE5 için KNVV.KVGR1 gibi müşteri grupları kullanılabilir.</td></tr>
+<tr><td><code>ACTIVE</code></td><td><code>XBLCK</code><small>BUT000</small></td><td>1 (kullanım dışı) olan cari merkezi blokla açılır; hiç hareketi yoksa aktarmayın.</td></tr>
+<tr><td><code>CYPHCODE</code></td><td>karşılığı yok</td><td>Karşılığı yok; yetki nesneleri ve yetki gruplarıyla kurulur.</td></tr>
+</tbody></table>
+<h2 id="mutabakat-hesabi">Mutabakat hesabı</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_CRDACREF.html"><code>LG_XXX_CRDACREF</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/KNB1.html"><code>KNB1</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/LFB1.html"><code>LFB1</code></a></span></p>
+<p>Tiger&#x27;da her cariye ayrı muhasebe hesabı bağlanabilir (120.01.001 gibi). S/4HANA&#x27;da cariler ortak bir mutabakat hesabında toplanır, ayrıntı cari kaydında kalır.</p>
+<table><thead><tr><th scope="col">Logo Tiger</th><th scope="col">SAP S/4HANA</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>ACCOUNTREF</code></td><td><code>AKONT</code>, <code>AKONT</code><small>KNB1, LFB1</small></td><td>Yurt içi, yurt dışı ve grup şirketi gibi birkaç hesap yeterlidir.</td></tr>
+</tbody></table>
+<h2 id="adres-ve-iletisim">Adres ve iletişim</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_CLCARD.html"><code>LG_XXX_CLCARD</code></a>, <a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_SHIPINFO.html"><code>LG_XXX_SHIPINFO</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/ADRC.html"><code>ADRC</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/ADR6.html"><code>ADR6</code></a></span></p>
+<p>Adresler ADRC&#x27;de durur, iş ortağına BUT020.ADDRNUMBER ile bağlanır. SHIPINFO satırları ayrı bir malı teslim alan iş ortağı olarak açılır.</p>
+<table><thead><tr><th scope="col">Logo Tiger</th><th scope="col">SAP S/4HANA</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>ADDR1</code>, <code>ADDR2</code><small>LG_XXX_CLCARD</small></td><td><code>STREET</code>, <code>HOUSE_NUM1</code><small>ADRC</small></td><td>Tiger&#x27;da kapı numarası adresin içindedir; ayrıştırın veya tamamını STREET alanına yazın.</td></tr>
+<tr><td><code>TOWN</code><small>LG_XXX_CLCARD</small></td><td><code>CITY2</code><small>ADRC</small></td><td></td></tr>
+<tr><td><code>CITY</code><small>LG_XXX_CLCARD</small></td><td><code>CITY1</code>, <code>REGION</code><small>ADRC</small></td><td>REGION il plaka kodudur.</td></tr>
+<tr><td><code>POSTCODE</code><small>LG_XXX_CLCARD</small></td><td><code>POST_CODE1</code><small>ADRC</small></td><td></td></tr>
+<tr><td><code>COUNTRYCODE</code><small>LG_XXX_CLCARD</small></td><td><code>COUNTRY</code><small>ADRC</small></td><td></td></tr>
+<tr><td><code>TELNRS1</code><small>LG_XXX_CLCARD</small></td><td><code>TEL_NUMBER</code><small>ADRC</small></td><td></td></tr>
+<tr><td><code>FAXNR</code><small>LG_XXX_CLCARD</small></td><td><code>FAX_NUMBER</code><small>ADRC</small></td><td></td></tr>
+<tr><td><code>EMAILADDR</code><small>LG_XXX_CLCARD</small></td><td><code>SMTP_ADDR</code><small>ADR6</small></td><td></td></tr>
+<tr><td><code>NAME</code><small>LG_XXX_SHIPINFO</small></td><td><code>NAME1</code><small>ADRC</small></td><td></td></tr>
+</tbody></table>
+<h2 id="odeme-plani">Ödeme planı</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_PAYPLANS.html"><code>LG_XXX_PAYPLANS</code></a>, <a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_PAYLINES.html"><code>LG_XXX_PAYLINES</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/T052.html"><code>T052</code></a></span></p>
+<table><thead><tr><th scope="col">Logo Tiger</th><th scope="col">SAP S/4HANA</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>CODE</code><small>LG_XXX_PAYPLANS</small></td><td><code>ZTERM</code></td><td>4 karakterlik kod.</td></tr>
+<tr><td><code>AFTERDAYS</code><small>LG_XXX_PAYLINES</small></td><td><code>ZTAG1</code></td><td>Tek vadeli planda gün sayısı. Taksitli planda XSPLT işaretlenir ve her taksit için ayrı ödeme koşulu bağlanır.</td></tr>
+</tbody></table>
+<h2 id="stok-karti">Stok kartı</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_ITEMS.html"><code>LG_XXX_ITEMS</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/MARA.html"><code>MARA</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/MAKT.html"><code>MAKT</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/MARC.html"><code>MARC</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/MVKE.html"><code>MVKE</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/MBEW.html"><code>MBEW</code></a></span></p>
+<p>Malzemenin genel verisi MARA&#x27;da, üretim yeri verisi MARC&#x27;ta, satış verisi MVKE&#x27;de, değerlemesi MBEW&#x27;dedir. Tiger&#x27;daki tek kart bu görünümlere dağılır.</p>
+<table><thead><tr><th scope="col">Logo Tiger</th><th scope="col">SAP S/4HANA</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>CODE</code></td><td><code>MATNR</code><small>MARA</small></td><td>En çok 40 karakter. Yeni numara veriyorsanız eski kodu MARA.BISMT alanında saklayın.</td></tr>
+<tr><td><code>NAME</code></td><td><code>MAKTX</code><small>MAKT</small></td><td>En çok 40 karakter; uzun ad için malzemenin temel veri metni kullanılır.</td></tr>
+<tr><td><code>CARDTYPE</code></td><td><code>MTART</code><small>MARA</small></td><td>1 → HAWA (ticari mal), 10 → ROH (hammadde), 11 → HALB (yarı mamul), 12 → FERT (mamul). Tüketim malı için HIBE veya kendi türünüz.</td></tr>
+<tr><td><code>STGRPCODE</code></td><td><code>MATKL</code><small>MARA</small></td><td>En çok 9 karakter.</td></tr>
+<tr><td><code>SPECODE</code></td><td><code>PRDHA</code>, <code>MVGR1</code><small>MARA, MVKE</small></td><td>Raporlama grupları ürün hiyerarşisine veya malzeme gruplarına (MVGR1-MVGR5) dağıtılır.</td></tr>
+<tr><td><code>SELLVAT</code></td><td><code>TAXM1</code><small>MLAN</small></td><td>Oran değil vergi sınıfı yazılır; oranı koşul kaydı verir.</td></tr>
+<tr><td><code>TRACKTYPE</code></td><td><code>XCHPF</code><small>MARA</small></td><td>1 (lot) → parti yönetimi açık. 2 (seri) için seri numarası profili üretim yeri verisinde seçilir.</td></tr>
+<tr><td><code>GTIPCODE</code></td><td><code>STEUC</code><small>MARC</small></td><td></td></tr>
+<tr><td><code>PRODUCERCODE</code></td><td><code>IDNLF</code><small>EINA</small></td><td>Satıcının ürün kodu, satınalma bilgi kaydında tutulur.</td></tr>
+<tr><td><code>ACTIVE</code></td><td><code>MSTAE</code><small>MARA</small></td><td>Pasif malzemeye blokajlı bir durum verilir.</td></tr>
+<tr><td><code>MINLEVEL</code><small>LG_XXX_INVDEF</small></td><td><code>MINBE</code><small>MARC</small></td><td>Yeniden sipariş noktası; asgari seviye yerine güvenlik stoku isteniyorsa SAFELEVEL → MARC.EISBE.</td></tr>
+<tr><td><code>MAXLEVEL</code><small>LG_XXX_INVDEF</small></td><td><code>MABST</code><small>MARC</small></td><td></td></tr>
+</tbody></table>
+<h2 id="birim-ve-barkod">Birim ve barkod</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_UNITSETL.html"><code>LG_XXX_UNITSETL</code></a>, <a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_UNITBARCODE.html"><code>LG_XXX_UNITBARCODE</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/MARA.html"><code>MARA</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/MARM.html"><code>MARM</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/MEAN.html"><code>MEAN</code></a></span></p>
+<table><thead><tr><th scope="col">Logo Tiger</th><th scope="col">SAP S/4HANA</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>CODE</code><small>LG_XXX_UNITSETL</small></td><td><code>MEINS</code>, <code>MEINH</code><small>MARA, MARM</small></td><td>Ana birim (MAINUNIT = 1) MEINS alanına, diğerleri MARM satırlarına gider. Adet için iç kod ST&#x27;dir.</td></tr>
+<tr><td><code>CONVFACT1</code>, <code>CONVFACT2</code><small>LG_XXX_UNITSETL</small></td><td><code>UMREN</code>, <code>UMREZ</code><small>MARM</small></td><td>UMREN adet bu birim, UMREZ adet ana birim eder: CONVFACT1 → UMREN, CONVFACT2 → UMREZ.</td></tr>
+<tr><td><code>BARCODE</code><small>LG_XXX_UNITBARCODE</small></td><td><code>EAN11</code><small>MEAN</small></td><td></td></tr>
+</tbody></table>
+<h2 id="fiyat">Fiyat</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_PRCLIST.html"><code>LG_XXX_PRCLIST</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/A304.html"><code>A304</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/KONP.html"><code>KONP</code></a></span></p>
+<p>S/4HANA&#x27;da fiyat bir koşul kaydıdır: A304 geçerliliği, KONP tutarı tutar; KNUMH ile bağlanır. Malzeme fiyatı için PR00 veya PPR0 koşulu kullanılır.</p>
+<table><thead><tr><th scope="col">Logo Tiger</th><th scope="col">SAP S/4HANA</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>CARDREF</code></td><td><code>MATNR</code><small>A304</small></td><td></td></tr>
+<tr><td><code>PRICE</code></td><td><code>KBETR</code><small>KONP</small></td><td></td></tr>
+<tr><td><code>CURRENCY</code></td><td><code>KONWA</code><small>KONP</small></td><td></td></tr>
+<tr><td><code>UOMREF</code></td><td><code>KMEIN</code><small>KONP</small></td><td></td></tr>
+<tr><td><code>BEGDATE</code>, <code>ENDDATE</code></td><td><code>DATAB</code>, <code>DATBI</code><small>A304</small></td><td></td></tr>
+<tr><td><code>INCVAT</code></td><td>karşılığı yok</td><td>Net fiyat girilir; KDV dahil listeyi önce netleştirin.</td></tr>
+</tbody></table>
+<h2 id="ambar">Ambar</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/L_CAPIWHOUSE.html"><code>L_CAPIWHOUSE</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/T001L.html"><code>T001L</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/T001W.html"><code>T001W</code></a></span></p>
+<p>Tiger ambarı çoğunlukla depo yerine, fabrika veya iş yeri üretim yerine karşılık gelir.</p>
+<table><thead><tr><th scope="col">Logo Tiger</th><th scope="col">SAP S/4HANA</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>NR</code></td><td><code>LGORT</code><small>T001L</small></td><td>En çok 4 karakter; anlamlı bir kod verin (örneğin 1000).</td></tr>
+<tr><td><code>NAME</code></td><td><code>LGOBE</code><small>T001L</small></td><td>En çok 16 karakter.</td></tr>
+<tr><td><code>DIVISNR</code></td><td><code>WERKS</code><small>T001W</small></td><td></td></tr>
+</tbody></table>
+<h2 id="acik-satis-siparisi">Açık satış siparişi</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_ORFICHE.html"><code>LG_XXX_XX_ORFICHE</code></a>, <a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_ORFLINE.html"><code>LG_XXX_XX_ORFLINE</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/VBAK.html"><code>VBAK</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/VBAP.html"><code>VBAP</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/VBEP.html"><code>VBEP</code></a></span></p>
+<p>TRCODE = 1 olan açık siparişler. Verilen siparişler (TRCODE = 2) EKKO, EKPO ve EKET tablolarına gider. Yalnızca CLOSED = 0 olan ve kalan miktarı bulunan malzeme satırlarını (LINETYPE = 0) aktarın.</p>
+<table><thead><tr><th scope="col">Logo Tiger</th><th scope="col">SAP S/4HANA</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>FICHENO</code><small>LG_XXX_XX_ORFICHE</small></td><td><code>BSTNK</code><small>VBAK</small></td><td>Numarayı SAP verir; eski numara müşteri referansında kalır.</td></tr>
+<tr><td><code>DATE_</code><small>LG_XXX_XX_ORFICHE</small></td><td><code>AUDAT</code><small>VBAK</small></td><td></td></tr>
+<tr><td><code>CLIENTREF</code><small>LG_XXX_XX_ORFICHE</small></td><td><code>KUNNR</code><small>VBAK</small></td><td></td></tr>
+<tr><td><code>SALESMANREF</code><small>LG_XXX_XX_ORFICHE</small></td><td><code>PERNR</code><small>VBPA</small></td><td>Satış elemanı muhatap olarak bağlanır.</td></tr>
+<tr><td><code>PAYDEFREF</code><small>LG_XXX_XX_ORFICHE</small></td><td><code>ZTERM</code><small>VBKD</small></td><td></td></tr>
+<tr><td><code>STOCKREF</code><small>LG_XXX_XX_ORFLINE</small></td><td><code>MATNR</code><small>VBAP</small></td><td></td></tr>
+<tr><td><code>AMOUNT</code>, <code>SHIPPEDAMOUNT</code><small>LG_XXX_XX_ORFLINE</small></td><td><code>KWMENG</code><small>VBAP</small></td><td>Kalan miktar yazılır: AMOUNT − SHIPPEDAMOUNT.</td></tr>
+<tr><td><code>PRICE</code><small>LG_XXX_XX_ORFLINE</small></td><td><code>NETPR</code><small>VBAP</small></td><td>Fiyat ve indirim koşul olarak girilir; NETPR sonuçtur.</td></tr>
+<tr><td><code>DUEDATE</code><small>LG_XXX_XX_ORFLINE</small></td><td><code>EDATU</code><small>VBEP</small></td><td></td></tr>
+<tr><td><code>SOURCEINDEX</code><small>LG_XXX_XX_ORFLINE</small></td><td><code>LGORT</code>, <code>WERKS</code><small>VBAP</small></td><td></td></tr>
+</tbody></table>
+<h2 id="stok-acilisi">Stok açılışı</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_GNTOTST.html"><code>LG_XXX_XX_GNTOTST</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/MATDOC.html"><code>MATDOC</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/MBEW.html"><code>MBEW</code></a></span></p>
+<p>561 hareket türüyle açılış girişi yapılır. Stok MATDOC satırlarının toplamıdır; MARD&#x27;daki miktarlara yazılmaz.</p>
+<table><thead><tr><th scope="col">Logo Tiger</th><th scope="col">SAP S/4HANA</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>STOCKREF</code></td><td><code>MATNR</code><small>MATDOC</small></td><td></td></tr>
+<tr><td><code>INVENNO</code></td><td><code>WERKS</code>, <code>LGORT</code><small>MATDOC</small></td><td>INVENNO = -1 bütün ambarların toplamıdır, aktarmayın.</td></tr>
+<tr><td><code>ONHAND</code></td><td><code>MENGE</code><small>MATDOC</small></td><td></td></tr>
+<tr><td><code>AVGVALUE</code></td><td><code>VERPR</code>, <code>STPRS</code><small>MBEW</small></td><td>Hareketli ortalamada (VPRSV = V) VERPR, standart fiyatta (S) STPRS. Birim maliyeti maliyetlendirme sonucundan alın.</td></tr>
+</tbody></table>
+<h2 id="cari-acilisi">Cari açılışı</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_PAYTRANS.html"><code>LG_XXX_XX_PAYTRANS</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/BSEG.html"><code>BSEG</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/ACDOCA.html"><code>ACDOCA</code></a></span></p>
+<p>Tek bakiye yerine açık kalemleri vadeleriyle aktarın. Karşı hesap olarak bir açılış ara hesabı kullanın.</p>
+<table><thead><tr><th scope="col">Logo Tiger</th><th scope="col">SAP S/4HANA</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>CARDREF</code></td><td><code>KUNNR</code>, <code>LIFNR</code><small>BSEG</small></td><td></td></tr>
+<tr><td><code>DATE_</code></td><td><code>ZFBDT</code><small>BSEG</small></td><td>Vade temel tarihi. ZBD1T = 0 verilirse net vade bu tarihtir.</td></tr>
+<tr><td><code>SIGN</code></td><td><code>SHKZG</code><small>BSEG</small></td><td>0 → S (borç), 1 → H (alacak).</td></tr>
+<tr><td><code>TOTAL</code>, <code>PAID</code></td><td><code>DMBTR</code><small>BSEG</small></td><td>Açık kalan: TOTAL − PAID.</td></tr>
+<tr><td><code>TRCURR</code></td><td><code>H_WAERS</code><small>BSEG</small></td><td>0 yerel para birimidir (TRY).</td></tr>
+</tbody></table>
+<h2 id="hesap-plani">Hesap planı</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_EMUHACC.html"><code>LG_XXX_EMUHACC</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/SKA1.html"><code>SKA1</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/SKAT.html"><code>SKAT</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/SKB1.html"><code>SKB1</code></a></span></p>
+<p>Yalnızca kayıt yapılan hesapları açın. Cari, stok ve sabit kıymet için açılmış alt hesapları taşımayın; ayrıntı ilgili kartlarda durur.</p>
+<table><thead><tr><th scope="col">Logo Tiger</th><th scope="col">SAP S/4HANA</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>CODE</code></td><td><code>SAKNR</code><small>SKA1</small></td><td>En çok 10 karakter ve noktasız: 100.01.001 → 1000100001 gibi bir kural belirleyin.</td></tr>
+<tr><td><code>DEFINITION_</code></td><td><code>TXT50</code><small>SKAT</small></td><td></td></tr>
+<tr><td>karşılığı yok</td><td><code>GLACCOUNT_TYPE</code><small>SKA1</small></td><td>Tiger&#x27;da bu ayrım hesap kodunun ilk hanesinden okunur. X bilanço, N faaliyet dışı, P birincil maliyet veya gelir, S ikincil maliyet.</td></tr>
+</tbody></table>
+<h2 id="masraf-merkezi">Masraf merkezi</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_EMCENTER.html"><code>LG_XXX_EMCENTER</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/CSKS.html"><code>CSKS</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/CSKT.html"><code>CSKT</code></a></span></p>
+<table><thead><tr><th scope="col">Logo Tiger</th><th scope="col">SAP S/4HANA</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>CODE</code></td><td><code>KOSTL</code><small>CSKS</small></td><td>En çok 10 karakter; bir masraf yeri hiyerarşisine bağlanır.</td></tr>
+<tr><td><code>DEFINITION_</code></td><td><code>KTEXT</code>, <code>LTEXT</code><small>CSKT</small></td><td></td></tr>
+</tbody></table>
+<h2 id="muhasebe-acilisi">Muhasebe açılışı</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_EMFLINE.html"><code>LG_XXX_XX_EMFLINE</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/ACDOCA.html"><code>ACDOCA</code></a></span></p>
+<table><thead><tr><th scope="col">Logo Tiger</th><th scope="col">SAP S/4HANA</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>ACCOUNTCODE</code></td><td><code>RACCT</code></td><td></td></tr>
+<tr><td><code>DEBIT</code>, <code>CREDIT</code></td><td><code>HSL</code></td><td>Tek işaretli alan: borç artı, alacak eksi.</td></tr>
+<tr><td><code>CENTERREF</code></td><td><code>RCNTR</code></td><td></td></tr>
+<tr><td><code>LINEEXP</code></td><td><code>SGTXT</code></td><td></td></tr>
+</tbody></table>
+<h2 id="recete">Reçete</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_BOMASTER.html"><code>LG_XXX_BOMASTER</code></a>, <a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_BOMLINE.html"><code>LG_XXX_BOMLINE</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/MAST.html"><code>MAST</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/STKO.html"><code>STKO</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/STPO.html"><code>STPO</code></a></span></p>
+<table><thead><tr><th scope="col">Logo Tiger</th><th scope="col">SAP S/4HANA</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>MAINPRODREF</code><small>LG_XXX_BOMASTER</small></td><td><code>MATNR</code><small>MAST</small></td><td>STLAN = 1 üretim ürün ağacıdır.</td></tr>
+<tr><td><code>ITEMREF</code><small>LG_XXX_BOMLINE</small></td><td><code>IDNRK</code><small>STPO</small></td><td></td></tr>
+<tr><td><code>AMOUNT</code><small>LG_XXX_BOMLINE</small></td><td><code>MENGE</code><small>STPO</small></td><td>STKO.BMENG ile verilen temel miktar içindir.</td></tr>
+<tr><td><code>SCRAPFACT</code><small>LG_XXX_BOMLINE</small></td><td><code>AUSCH</code><small>STPO</small></td><td></td></tr>
+</tbody></table>
+<footer>
+<p><a href="../en/gecis/tiger-s4hana.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Alanlar rehberlerdeki adlarla denetlenmiştir; aktarımdan önce kendi kurulumunuzda deneyin. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Yanlış veya eksik eşleşme bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+</body>
+</html>
