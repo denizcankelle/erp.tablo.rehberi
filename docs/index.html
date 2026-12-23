@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ERP Tablo Rehberi: Logo Tiger, Netsis ve SAP tablolarında arama</title>
-<meta name="description" content="Logo Tiger, Logo Netsis ve SAP veritabanı tablolarını ve alanlarını tek kutudan Türkçe arayın, programlar arasındaki tablo karşılıklarını görün. Ücretsiz, resmî olmayan rehber.">
+<title>ERP Tablo Rehberi: Logo Tiger, Logo GO, Logo Netsis, Mikro, Nebim V3, SAP S/4HANA, SAP R/3 (ECC), SAP Business One, Business Central ve Odoo tablolarında arama</title>
+<meta name="description" content="Logo Tiger, Logo GO, Logo Netsis, Mikro, Nebim V3, SAP S/4HANA, SAP R/3 (ECC), SAP Business One, Business Central ve Odoo veritabanı tablolarını ve alanlarını tek kutudan Türkçe arayın, programlar arasındaki tablo karşılıklarını görün. Ücretsiz, resmî olmayan rehber.">
 <link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/">
 <link rel="icon" href="data:,">
 <style>
@@ -16,7 +16,9 @@ main{max-width:960px;margin:0 auto;padding:24px 16px 64px}
 h1{font-size:1.5rem;line-height:1.25;margin:0;text-wrap:balance}
 p{margin:.4rem 0;color:var(--mut);max-width:75ch}
 a{color:inherit}
-input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 12px;width:100%;min-height:48px}
+input,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 12px;min-height:48px;min-width:0}
+form{display:flex;gap:8px;flex-wrap:wrap}#q{flex:1 1 320px}#p{flex:0 1 220px}
+@media(max-width:600px){#q,#p{flex:1 1 100%}}
 :focus-visible{outline:2px solid var(--ac);outline-offset:1px}
 form{position:sticky;top:0;background:var(--bg);padding:12px 0;z-index:1}
 code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
@@ -36,24 +38,31 @@ section{border-left:3px solid var(--r);padding-left:12px;margin:24px 0}
 <body>
 <main>
 <h1>ERP Tablo Rehberi</h1>
-<p id="g">Logo Tiger, Logo Netsis ve SAP tablolarını tek kutudan arayın. Örnek: <a href="?q=cari+kart">cari kart</a>, <a href="?q=vade">vade</a>, <a href="?q=TBLSTHAR">TBLSTHAR</a></p>
-<form role="search" onsubmit="return false"><input id="q" type="search" placeholder="Tablo, alan veya kavram ara" aria-label="Ara" autocomplete="off" autocapitalize="off" spellcheck="false"></form>
+<p id="g">Logo Tiger, Logo GO, Logo Netsis, Mikro, Nebim V3, SAP S/4HANA, SAP R/3 (ECC), SAP Business One, Business Central ve Odoo tablolarını tek kutudan arayın. Örnek: <a href="?q=cari+kart">cari kart</a>, <a href="?q=vade">vade</a>, <a href="?q=TBLSTHAR">TBLSTHAR</a></p>
+<form role="search" onsubmit="return false"><input id="q" type="search" placeholder="Tablo, alan veya kavram ara" aria-label="Ara" autocomplete="off" autocapitalize="off" spellcheck="false"><select id="p" aria-label="Program"><option value="">Bütün programlar</option></select></form>
 <p id="d" role="status">Yükleniyor…</p>
 <div id="kv"></div>
 <div id="s">
 <section style="--r:#1f4fa3"><h2><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/">Logo Tiger</a></h2></section>
+<section style="--r:#3b3fa0"><h2><a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/">Logo GO</a></h2></section>
 <section style="--r:#0b6b4f"><h2><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/">Logo Netsis</a></h2></section>
+<section style="--r:#0f6674"><h2><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/">Mikro</a></h2></section>
+<section style="--r:#a01f5c"><h2><a href="https://denizcankelle.github.io/nebim.tablo.rehberi/">Nebim V3</a></h2></section>
 <section style="--r:#8a3b12"><h2><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/">SAP S/4HANA</a></h2></section>
+<section style="--r:#9b1c3a"><h2><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/">SAP R/3 (ECC)</a></h2></section>
+<section style="--r:#5b3a9c"><h2><a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/">SAP Business One</a></h2></section>
+<section style="--r:#0b5c8a"><h2><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/">Business Central</a></h2></section>
+<section style="--r:#714067"><h2><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/">Odoo</a></h2></section>
 </div>
 <footer>
 <p><a href="karsilastirma.html">Tablo karşılıkları</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub deposu</a></p>
-<p>Logo'nun veya SAP'nin resmî dokümanı değildir; kendi veritabanınızda doğrulayın. Marka adları ilgili sahiplerine aittir.</p>
+<p>Üretici firmaların resmî dokümanı değildir; kendi veritabanınızda doğrulayın. Marka adları ilgili sahiplerine aittir.</p>
 </footer>
 </main>
 <script>
 const $=i=>document.getElementById(i);
 const sade=s=>s.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i');
-const kac=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),SINIR=8;
+const kac=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let P=[],K=[];
 // Aynı şeyin programlara göre değişen adları
 const ES=[['personel','calisan','isci'],['urun','malzeme','stok'],['musteri','cari','alici'],['tedarikci','satici'],['demirbas','sabit kiymet','duran varlik'],['kur','doviz'],['plasiyer','satis elemani','satis temsilcisi'],['recete','urun agaci'],['ambar','depo'],['is emri','uretim emri','uretim siparisi'],['irsaliye','teslimat'],['iskonto','indirim'],['masraf merkezi','masraf yeri'],['lot','parti'],['barkod','ean'],['fis','belge'],['sube','isyeri'],['raf','hucre','stok yeri','depo adresi'],['vergi numarasi','vkn'],['yevmiye','muhasebe fis','muhasebe belgesi'],['odeme plani','odeme kosulu']];
@@ -72,11 +81,12 @@ const renk=p=>`--r:${p.renk[matchMedia('(prefers-color-scheme:dark)').matches?1:
 const kaynak=p=>`../${p.depo}/`;
 function ara(){
  const ham=$('q').value.trim(),k=ifade(sade(ham)).split(/[\s.~"]+/).filter(Boolean),w2=k.map(kars);
- history.replaceState(null,'',ham?'?q='+encodeURIComponent(ham):location.pathname);
+ const sec=$('p').value,PP=P.filter(p=>!sec||p.id===sec),SINIR=sec?50:PP.length>4?5:8,u=new URLSearchParams({...(ham&&{q:ham}),...(sec&&{p:sec})}).toString();
+ history.replaceState(null,'',u?'?'+u:location.pathname);
  const kv=k.length?K.filter(x=>k.every(w=>x.s.includes(' '+w.replace(/_/g,' '))||x.t.includes(w))).slice(0,3):[];
- $('kv').innerHTML=kv.length?kv.map(x=>`<div class="kv"><b>${kac(x.k)}</b>${P.filter(p=>x.p[p.id]).map(p=>`<span style="${renk(p)}"><i>${kac(p.ad)}:</i> ${x.p[p.id].map(t=>`<a href="${adres(p,t)}"><code>${kac(t)}</code></a>`).join(', ')}</span>`).join('')}</div>`).join(''):'';
- let top=0,h='';
- for(const p of P){
+ $('kv').innerHTML=kv.length?kv.map(x=>`<div class="kv"><b>${kac(x.k)}</b>${PP.filter(p=>x.p[p.id]).map(p=>`<span style="${renk(p)}"><i>${kac(p.ad)}:</i> ${x.p[p.id].map(t=>`<a href="${adres(p,t)}"><code>${kac(t)}</code></a>`).join(', ')}</span>`).join('')}</div>`).join(''):'';
+ let top=0,h='';const bos=[];
+ for(const p of PP){
   let r=[];
   const kt=kv.flatMap(x=>x.p[p.id]||[]);
   if(k.length)for(const t of p.T||[]){
@@ -89,20 +99,21 @@ function ara(){
    if(!t.a.length)n+=2.5;
    r.push([n,p.ana.has(t.t)?0:1,t,a])}
   r.sort((x,y)=>x[0]-y[0]||x[1]-y[1]);top+=r.length;
+  if(k.length&&p.T&&!r.length&&!sec){bos.push(p.ad);continue}
   const say=p.hata?'Bu rehberin verisi yüklenemedi. Sayfayı yenileyin.':!p.T?'Yükleniyor…':k.length?(r.length?`${r.length} tablo${r.length>SINIR?`, ilk ${SINIR} gösteriliyor`:''}`:'Sonuç yok'):`${p.T.length} tablo`;
   h+=`<section style="${renk(p)}"><h2><a href="${kaynak(p)}">${kac(p.ad)}</a></h2><p>${say}${r.length>SINIR?`. <a href="${kaynak(p)}?q=${encodeURIComponent(ham)}">Tümünü göster</a>`:''}</p>`
   +r.slice(0,SINIR).map(([n,,t,a])=>`<a class="t" href="${adres(p,t.t,!t.a.length)}"><code>${vurgu(t.t,k)}</code><span>${vurgu(t.d,k)}</span>${a.length&&(n===.5||n>=1.5)?`<span>Alanlar: ${a.slice(0,5).map(x=>`<code>${vurgu(x,k)}</code>`).join(', ')}${a.length>5?` ve ${a.length-5} alan daha`:''}</span>`:''}</a>`).join('')+'</section>'}
- $('s').innerHTML=h;
- const bek=P.some(p=>!p.T&&!p.hata);
+ $('s').innerHTML=h+(bos.length&&top?`<p>Sonuç çıkmayan programlar: ${bos.map(kac).join(', ')}</p>`:'');
+ const bek=PP.some(p=>!p.T&&!p.hata);
  $('d').textContent=bek?'Yükleniyor…':k.length?(top?`Toplam ${top} tablo bulundu.`:'Sonuç yok. Daha kısa bir kelime deneyin.'):'';
 }
 fetch('veri.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(v=>{
  P=v.p;K=v.k.map(([k,es,p])=>({k,p,s:' '+sade(k+' '+es),t:Object.values(p).flat().map(kisa)}));
  for(const p of P)p.ana=new Set(v.k.flatMap(x=>x[2][p.id]||[]));
- $('q').value=new URLSearchParams(location.search).get('q')||'';
+ const u=new URLSearchParams(location.search);$('q').value=u.get('q')||'';for(const p of P)$('p').add(new Option(p.ad,p.id));$('p').value=u.get('p')||'';$('p').addEventListener('change',ara);
  let z;$('q').addEventListener('input',()=>{clearTimeout(z);z=setTimeout(ara,120)});ara();
  for(const p of P)fetch(kaynak(p)+'veri.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(v=>{
-  const n=p.id==='netsis',i=n?4:3,j=n?5:3;
+  const n=p.tur==='netsis',i=n?4:3,j=n?5:3;
   p.T=v.t.map(t=>({t:t[0],d:t[2],ad:sade(t[0]),kisa:kisa(t[0]),s:metin(t[0]+' '+t[2]),a:t[i].map(a=>[a[0],metin(a[0]+' '+a[j])])}));ara();
  }).catch(()=>{p.hata=1;ara()});
 }).catch(()=>{$('d').textContent='Veri yüklenemedi. Sayfayı yenileyin.'});

@@ -29,17 +29,19 @@ dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr)
 dl div{border-left:3px solid var(--r);padding-left:10px;min-width:0}
 dt{font-size:.85rem;color:var(--mut)}
 dd{margin:2px 0}dd a{color:var(--r);font-weight:600}dd span{display:block;font-size:.85rem;color:var(--mut);overflow-wrap:anywhere}
+.pr{display:flex;flex-wrap:wrap;gap:4px 16px;margin:4px 0}.pr label{display:flex;gap:6px;align-items:center;min-height:36px;color:var(--r)}.pr input{width:18px;min-height:18px;height:18px;margin:0;accent-color:var(--r)}
 .yok{color:var(--mut);font-size:.9rem}
 article p{font-size:.92rem}
 {{RENK}}
 </style>
+<style id="gizli"></style>
 </head>
 <body>
 <main>
 <p><a href="./">ERP Tablo Rehberi</a></p>
 {{GOVDE}}
 <footer>
-<p>Karşılıklar kavram düzeyindedir, tablolar birebir aynı yapıda değildir. Logo'nun veya SAP'nin resmî dokümanı değildir. Marka adları ilgili sahiplerine aittir.</p>
+<p>Karşılıklar kavram düzeyindedir, tablolar birebir aynı yapıda değildir. Üretici firmaların resmî dokümanı değildir. Marka adları ilgili sahiplerine aittir.</p>
 <p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Yanlış veya eksik karşılık bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub deposu</a></p>
 </footer>
 </main>
@@ -52,6 +54,10 @@ function ara(){const h=$('q').value.trim(),k=sade(h).split(/\s+/).filter(Boolean
  for(const b of B)b.hidden=!b.querySelector('article:not([hidden])');
  $('d').textContent=k.length?(n?`${n} kavram bulundu.`:'Sonuç yok. Daha kısa bir kelime deneyin.'):'';
  history.replaceState(null,'',(h?'?q='+encodeURIComponent(h):location.pathname)+location.hash)}
+// Görülecek programlar; seçim bu tarayıcıda hatırlanır.
+const S=[...document.querySelectorAll('.pr input')],oku=()=>{try{return(localStorage.getItem('erp-gizli')||'').split(',')}catch{return[]}},yaz=v=>{try{localStorage.setItem('erp-gizli',v)}catch{}};
+function sec(){const g=S.filter(x=>!x.checked).map(x=>x.value);yaz(g.join(','));$('gizli').textContent=g.map(x=>`dl .${x}`).join(',')+(g.length?'{display:none}':'')}
+const gz=oku();for(const x of S){x.checked=!gz.includes(x.value);x.addEventListener('change',sec)}sec();
 $('q').value=new URLSearchParams(location.search).get('q')||'';$('q').addEventListener('input',ara);if($('q').value)ara();
 </script>
 </body>

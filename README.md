@@ -1,8 +1,8 @@
 # ERP Tablo Rehberi
 
-Logo Tiger, Logo Netsis ve SAP S/4HANA veritabanı tablolarını tek yerden arama ve karşılaştırma.
+On ERP programının veritabanı tablolarını tek yerden arama ve karşılaştırma: Logo Tiger, Logo GO, Logo Netsis, Mikro, Nebim V3, SAP S/4HANA, SAP R/3 (ECC), SAP Business One, Business Central ve Odoo.
 
-- **[Üç programda birden ara](https://denizcankelle.github.io/erp.tablo.rehberi/)**: tablo, alan veya kavram yazın
+- **[On programda birden ara](https://denizcankelle.github.io/erp.tablo.rehberi/)**: tablo, alan veya kavram yazın
 - **[Tablo karşılıkları](https://denizcankelle.github.io/erp.tablo.rehberi/karsilastirma.html)**: cari kart Tiger'da `CLCARD`, Netsis'te `TBLCASABIT`, SAP'de `KNA1`
 
 ## Rehberler
@@ -10,14 +10,21 @@ Logo Tiger, Logo Netsis ve SAP S/4HANA veritabanı tablolarını tek yerden aram
 | Program | Site | Depo |
 |---|---|---|
 | Logo Tiger | [arama](https://denizcankelle.github.io/tiger.tablo.rehberi/) | [tiger.tablo.rehberi](https://github.com/denizcankelle/tiger.tablo.rehberi) |
+| Logo GO | [arama](https://denizcankelle.github.io/logo.go.tablo.rehberi/) | [logo.go.tablo.rehberi](https://github.com/denizcankelle/logo.go.tablo.rehberi) |
 | Logo Netsis | [arama](https://denizcankelle.github.io/netsis.tablo.rehberi/) | [netsis.tablo.rehberi](https://github.com/denizcankelle/netsis.tablo.rehberi) |
+| Mikro | [arama](https://denizcankelle.github.io/mikro.tablo.rehberi/) | [mikro.tablo.rehberi](https://github.com/denizcankelle/mikro.tablo.rehberi) |
+| Nebim V3 | [arama](https://denizcankelle.github.io/nebim.tablo.rehberi/) | [nebim.tablo.rehberi](https://github.com/denizcankelle/nebim.tablo.rehberi) |
 | SAP S/4HANA | [arama](https://denizcankelle.github.io/sap.hana.tablo.rehberi/) | [sap.hana.tablo.rehberi](https://github.com/denizcankelle/sap.hana.tablo.rehberi) |
+| SAP R/3 (ECC) | [arama](https://denizcankelle.github.io/sap.r3.tablo.rehberi/) | [sap.r3.tablo.rehberi](https://github.com/denizcankelle/sap.r3.tablo.rehberi) |
+| SAP Business One | [arama](https://denizcankelle.github.io/sap.b1.tablo.rehberi/) | [sap.b1.tablo.rehberi](https://github.com/denizcankelle/sap.b1.tablo.rehberi) |
+| Business Central | [arama](https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/) | [dynamics.bc.tablo.rehberi](https://github.com/denizcankelle/dynamics.bc.tablo.rehberi) |
+| Odoo | [arama](https://denizcankelle.github.io/odoo.tablo.rehberi/) | [odoo.tablo.rehberi](https://github.com/denizcankelle/odoo.tablo.rehberi) |
 
-> **Not:** Karşılıklar kavram düzeyindedir; tablolar birebir aynı yapıda değildir. İçerik yapay zekâ yardımıyla hazırlanmıştır, Logo Yazılım'ın veya SAP'nin resmî dokümanı değildir. Kullanmadan önce kendi veritabanınızda kontrol edin.
+> **Not:** Karşılıklar kavram düzeyindedir; tablolar birebir aynı yapıda değildir. İçerik yapay zekâ yardımıyla hazırlanmıştır, üretici firmaların resmî dokümanı değildir. Kullanmadan önce kendi veritabanınızda kontrol edin.
 
 ## Nasıl çalışır?
 
-Arama sayfası verisini rehberlerin kendisinden okur; rehber güncellenince arama da güncellenir. Karşılıklar [`arac/karsilastirma.py`](arac/karsilastirma.py) dosyasındadır. Değiştirdikten sonra `python arac/uret.py` komutunu çalıştırın: adları rehberlerle karşılaştırır, yanlış ad varsa durur, yoksa sayfayı üretir. Aynı denetim GitHub'da her değişiklikte ve haftada bir kendiliğinden yapılır.
+Arama sayfası verisini rehberlerin kendisinden okur; rehber güncellenince arama da güncellenir. Karşılıklar [`arac/karsilastirma.py`](arac/karsilastirma.py) dosyasında ve [`arac/karsilik`](arac/karsilik) klasöründedir. Değiştirdikten sonra `python arac/uret.py` komutunu çalıştırın: adları rehberlerle karşılaştırır, yanlış ad varsa durur, yoksa sayfayı üretir. Aynı denetim GitHub'da her değişiklikte ve haftada bir kendiliğinden yapılır.
 
 Sürümler: [DEGISIKLIKLER.md](DEGISIKLIKLER.md)
 
@@ -27,4 +34,4 @@ Yanlış veya eksik bir karşılık görürseniz [formu](https://github.com/deni
 
 ## Lisans
 
-[Apache 2.0](LICENSE). Logo, Tiger, Netsis, SAP ve S/4HANA ilgili sahiplerinin markalarıdır.
+[Apache 2.0](LICENSE). Program adları ilgili sahiplerinin markalarıdır.
