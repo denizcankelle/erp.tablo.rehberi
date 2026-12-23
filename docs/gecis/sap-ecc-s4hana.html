@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAP R/3 (ECC) → SAP S/4HANA geçişi: alan eşleştirme</title>
+<meta name="description" content="SAP R/3 (ECC) verisini SAP S/4HANA programına aktarırken hangi tablo ve alan nereye yazılır? 66 alan eşleşmesi, kod dönüşümleri ve aktarım sırası.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/gecis/sap-ecc-s4hana.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/gecis/sap-ecc-s4hana.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/gecis/sap-ecc-s4hana.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;--b:#5b3a9c}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#9b1c3a;--b:#8a3b12}@media(prefers-color-scheme:dark){:root{--a:#f29bb0;--b:#f0a878}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0;text-wrap:balance}
+h2{font-size:1.2rem;margin:36px 0 4px;scroll-margin-top:12px}
+p{margin:.4rem 0;color:var(--mut);max-width:75ch}
+p.u{color:var(--fg);border:1px solid var(--line);background:var(--card);border-radius:6px;padding:10px 12px;margin:14px 0}
+p b{color:var(--fg)}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul{padding-left:1.2em;margin:.6rem 0}li{margin:6px 0}
+nav ul{columns:2;list-style:none;padding:0}nav li{break-inside:avoid;margin:0}nav a{display:block;padding:7px 0}
+table{width:100%;border-collapse:collapse;margin:10px 0;table-layout:fixed}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:nth-child(1){width:29%}th:nth-child(2){width:31%}
+th,td{border-top:1px solid var(--line);padding:8px 12px 8px 0;vertical-align:top}
+td:nth-child(1) code{color:var(--a)}td:nth-child(2) code{color:var(--b)}
+td small{display:block;color:var(--mut);font-size:.82rem;line-height:1.35}td:nth-child(3){font-size:.92rem}
+.t a:first-child{font-weight:600}.a{color:var(--a);font-weight:600}.b{color:var(--b);font-weight:600}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem}
+@media(max-width:640px){nav ul{columns:1}thead{position:absolute;clip-path:inset(50%)}tr{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;border-top:1px solid var(--line);padding:9px 0}td{border:0;padding:0}td:nth-child(3){grid-column:1/-1;margin-top:4px}td:empty{display:none}}
+</style>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">Geçiş sayfaları</a></p>
+<h1>SAP R/3 (ECC) → SAP S/4HANA geçişi: alan eşleştirme</h1>
+<p>SAP R/3 (ECC) sorgularını ve Z programlarını S/4HANA&#x27;ya uyarlarken hangi tablonun yerine hangisinin geçtiği.</p>
+<p class="u">Sistem dönüşümünde veriyi SAP&#x27;nin kendi araçları taşır, siz tabloları doldurmazsınız. Kaldırılan birçok tablo aynı adla uyumluluk görünümü olarak okunabilir, ama yazılamaz ve yavaş olabilir. Yeni sorguları yeni tablolara göre yazın.</p>
+<p><b>Aktarım sırası:</b> İş ortağı dönüşümü (müşteri ve satıcı); özel kod taraması; muhasebe ve varlık; stok; satış belgeleri; kredi yönetimi; çıktılar.</p>
+<p><b>Aktarımdan sonra kontrol:</b> Mizan, müşteri ve satıcı açık kalemleri, varlık net değerleri, stok miktarı ve değeri dönüşümden önce ve sonra aynı olmalı.</p>
+<nav aria-label="Bölümler"><ul><li><a href="#musteri-ve-satici">Müşteri ve satıcı</a></li><li><a href="#muhasebe-kalemleri">Muhasebe kalemleri</a></li><li><a href="#donem-toplamlari-ve-mizan">Dönem toplamları ve mizan</a></li><li><a href="#maliyet-muhasebesi">Maliyet muhasebesi</a></li><li><a href="#duran-varlik">Duran varlık</a></li><li><a href="#stok-hareketi">Stok hareketi</a></li><li><a href="#stok-bakiyesi">Stok bakiyesi</a></li><li><a href="#satis-belgesi-durumu">Satış belgesi durumu</a></li><li><a href="#fiyat-kosullari">Fiyat koşulları</a></li><li><a href="#belge-akisi-ve-dizinler">Belge akışı ve dizinler</a></li><li><a href="#kredi-yonetimi">Kredi yönetimi</a></li><li><a href="#ciktilar">Çıktılar</a></li></ul></nav>
+<h2 id="musteri-ve-satici">Müşteri ve satıcı</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/KNA1.html"><code>KNA1</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/LFA1.html"><code>LFA1</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/BUT000.html"><code>BUT000</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/CVI_CUST_LINK.html"><code>CVI_CUST_LINK</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/CVI_VEND_LINK.html"><code>CVI_VEND_LINK</code></a></span></p>
+<p>KNA1, LFA1, KNB1 ve KNVV kalkmaz, dolmaya devam eder. Yeni olan, her müşteri ve satıcının bir iş ortağı kaydının da bulunmasıdır; kartlar artık BP işlemiyle açılır.</p>
+<table><thead><tr><th scope="col">SAP R/3 (ECC)</th><th scope="col">SAP S/4HANA</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>KUNNR</code><small>KNA1</small></td><td><code>CUSTOMER</code><small>CVI_CUST_LINK</small></td><td>BUT000 ile PARTNER_GUID üzerinden bağlanır.</td></tr>
+<tr><td><code>LIFNR</code><small>LFA1</small></td><td><code>VENDOR</code><small>CVI_VEND_LINK</small></td><td></td></tr>
+<tr><td><code>NAME1</code><small>KNA1</small></td><td><code>NAME_ORG1</code><small>BUT000</small></td><td>Kişilerde NAME_LAST ve NAME_FIRST.</td></tr>
+<tr><td><code>SORTL</code><small>KNA1</small></td><td><code>BU_SORT1</code><small>BUT000</small></td><td></td></tr>
+<tr><td><code>ADRNR</code><small>KNA1</small></td><td><code>ADDRNUMBER</code><small>BUT020</small></td><td>Adresin kendisi yine ADRC tablosundadır.</td></tr>
+<tr><td><code>STCD1</code>, <code>STCD2</code><small>KNA1</small></td><td><code>TAXNUM</code><small>DFKKBPTAXNUM</small></td><td>Numaranın türü TAXTYPE alanındadır.</td></tr>
+<tr><td><code>LOEVM</code><small>KNA1</small></td><td><code>XDELE</code><small>BUT000</small></td><td></td></tr>
+<tr><td><code>BANKN</code><small>KNBK</small></td><td><code>BANKN</code><small>BUT0BK</small></td><td></td></tr>
+</tbody></table>
+<h2 id="muhasebe-kalemleri">Muhasebe kalemleri</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/BSEG.html"><code>BSEG</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/BSIS.html"><code>BSIS</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/BSAS.html"><code>BSAS</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/BSID.html"><code>BSID</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/BSAD.html"><code>BSAD</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/BSIK.html"><code>BSIK</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/BSAK.html"><code>BSAK</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/FAGLFLEXA.html"><code>FAGLFLEXA</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/ACDOCA.html"><code>ACDOCA</code></a></span></p>
+<p>BKPF ve BSEG kalır. BSIS, BSAS, BSID, BSAD, BSIK ve BSAK uyumluluk görünümüne dönüşür. Sorgularda mutlaka defter seçin (RLDNR = &#x27;0L&#x27; ana defterdir), yoksa tutarlar katlanır.</p>
+<table><thead><tr><th scope="col">SAP R/3 (ECC)</th><th scope="col">SAP S/4HANA</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>BUKRS</code><small>BSEG</small></td><td><code>RBUKRS</code></td><td></td></tr>
+<tr><td><code>BELNR</code><small>BSEG</small></td><td><code>BELNR</code></td><td></td></tr>
+<tr><td><code>BUZEI</code><small>BSEG</small></td><td><code>BUZEI</code></td><td>ACDOCA satır numarası DOCLN&#x27;dir ve belge bölünmesi yüzünden bir BSEG satırı birden çok satıra ayrılabilir.</td></tr>
+<tr><td><code>HKONT</code><small>BSEG</small></td><td><code>RACCT</code></td><td></td></tr>
+<tr><td><code>DMBTR</code>, <code>SHKZG</code><small>BSEG</small></td><td><code>HSL</code></td><td>HSL işaretlidir (borç artı, alacak eksi); SHKZG ile çarpmaya gerek kalmaz.</td></tr>
+<tr><td><code>WRBTR</code><small>BSEG</small></td><td><code>WSL</code></td><td></td></tr>
+<tr><td><code>KOSTL</code><small>BSEG</small></td><td><code>RCNTR</code></td><td></td></tr>
+<tr><td><code>PRCTR</code><small>BSEG</small></td><td><code>PRCTR</code></td><td></td></tr>
+<tr><td><code>KUNNR</code><small>BSEG</small></td><td><code>KUNNR</code></td><td></td></tr>
+<tr><td><code>LIFNR</code><small>BSEG</small></td><td><code>LIFNR</code></td><td></td></tr>
+<tr><td><code>AUGBL</code>, <code>AUGDT</code><small>BSEG</small></td><td><code>AUGBL</code>, <code>AUGDT</code></td><td>Açık kalem: AUGBL boş.</td></tr>
+<tr><td><code>ZFBDT</code>, <code>ZBD1T</code><small>BSID</small></td><td><code>NETDT</code></td><td>Net vade tarihi hazır gelir, hesaplamak gerekmez.</td></tr>
+</tbody></table>
+<h2 id="donem-toplamlari-ve-mizan">Dönem toplamları ve mizan</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/GLT0.html"><code>GLT0</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/FAGLFLEXT.html"><code>FAGLFLEXT</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/KNC1.html"><code>KNC1</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/LFC1.html"><code>LFC1</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/ACDOCA.html"><code>ACDOCA</code></a></span></p>
+<p>Toplam tabloları kalktı; mizan ACDOCA satırlarının toplamıdır.</p>
+<table><thead><tr><th scope="col">SAP R/3 (ECC)</th><th scope="col">SAP S/4HANA</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>RYEAR</code><small>FAGLFLEXT</small></td><td><code>GJAHR</code></td><td></td></tr>
+<tr><td><code>HSLVT</code><small>FAGLFLEXT</small></td><td><code>HSL</code></td><td>Devir, POPER = 000 olan satırların toplamıdır.</td></tr>
+<tr><td><code>HSL01</code><small>FAGLFLEXT</small></td><td><code>HSL</code></td><td>Aylar ayrı sütun değil: POPER = 001 … 012 ile süzün.</td></tr>
+<tr><td><code>DRCRK</code><small>FAGLFLEXT</small></td><td><code>DRCRK</code></td><td></td></tr>
+</tbody></table>
+<h2 id="maliyet-muhasebesi">Maliyet muhasebesi</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/COEP.html"><code>COEP</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/COSP.html"><code>COSP</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/COSS.html"><code>COSS</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/ACDOCA.html"><code>ACDOCA</code></a></span></p>
+<p>Gerçekleşen maliyetler ACDOCA&#x27;dadır. Maliyet unsuru artık ayrı ana veri değil, ana hesabın bir türüdür. Plan verileri bu tabloya kendiliğinden gelmez.</p>
+<table><thead><tr><th scope="col">SAP R/3 (ECC)</th><th scope="col">SAP S/4HANA</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>KSTAR</code><small>COEP</small></td><td><code>RACCT</code></td><td></td></tr>
+<tr><td><code>WKGBTR</code><small>COEP</small></td><td><code>KSL</code></td><td></td></tr>
+<tr><td><code>WOGBTR</code><small>COEP</small></td><td><code>HSL</code></td><td>Nesne para birimi çoğu kurulumda şirket kodu para birimiyle aynıdır.</td></tr>
+<tr><td><code>PERIO</code><small>COEP</small></td><td><code>POPER</code></td><td></td></tr>
+<tr><td><code>OBJNR</code><small>COEP</small></td><td><code>RCNTR</code>, <code>AUFNR</code>, <code>PS_POSID</code></td><td>Nesne numarası yerine masraf yeri, sipariş ve PYP öğesi ayrı alanlardadır.</td></tr>
+</tbody></table>
+<h2 id="duran-varlik">Duran varlık</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/ANEP.html"><code>ANEP</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/ANEK.html"><code>ANEK</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/ANLC.html"><code>ANLC</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/ANLP.html"><code>ANLP</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/ACDOCA.html"><code>ACDOCA</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/FAAT_DOC_IT.html"><code>FAAT_DOC_IT</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/FAAT_PLAN_VALUES.html"><code>FAAT_PLAN_VALUES</code></a></span></p>
+<p>ANLA, ANLB ve ANLZ kalır.</p>
+<table><thead><tr><th scope="col">SAP R/3 (ECC)</th><th scope="col">SAP S/4HANA</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>ANBTR</code><small>ANEP</small></td><td><code>HSL</code><small>ACDOCA</small></td><td></td></tr>
+<tr><td><code>AFABE</code><small>ANEP</small></td><td><code>AFABE</code><small>ACDOCA</small></td><td></td></tr>
+<tr><td><code>BWASL</code><small>ANEP</small></td><td><code>BWASL</code><small>FAAT_DOC_IT</small></td><td></td></tr>
+<tr><td><code>KANSW</code>, <code>KNAFA</code><small>ANLC</small></td><td><code>HSL</code><small>ACDOCA</small></td><td>Yıllık toplamlar saklanmaz; ANLN1, ANLN2 ve AFABE ile toplanır.</td></tr>
+<tr><td><code>NAFAP</code><small>ANLC</small></td><td><code>HSL</code><small>FAAT_PLAN_VALUES</small></td><td>Planlanan amortisman.</td></tr>
+</tbody></table>
+<h2 id="stok-hareketi">Stok hareketi</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/MKPF.html"><code>MKPF</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/MSEG.html"><code>MSEG</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/MATDOC.html"><code>MATDOC</code></a></span></p>
+<p>Başlık ve kalem tek tabloda birleşti. MKPF ve MSEG okunabilir, ama yeni sorgularda MATDOC kullanın.</p>
+<table><thead><tr><th scope="col">SAP R/3 (ECC)</th><th scope="col">SAP S/4HANA</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>MBLNR</code>, <code>MJAHR</code>, <code>ZEILE</code><small>MSEG</small></td><td><code>MBLNR</code>, <code>MJAHR</code>, <code>ZEILE</code></td><td></td></tr>
+<tr><td><code>BUDAT</code><small>MKPF</small></td><td><code>BUDAT</code></td><td>Başlıkla birleştirmeye gerek kalmaz.</td></tr>
+<tr><td><code>USNAM</code><small>MKPF</small></td><td><code>USNAM</code></td><td></td></tr>
+<tr><td><code>BWART</code><small>MSEG</small></td><td><code>BWART</code></td><td></td></tr>
+<tr><td><code>MENGE</code>, <code>SHKZG</code><small>MSEG</small></td><td><code>STOCK_QTY</code></td><td>İşaretli stok miktarı. MENGE yine işaretsizdir.</td></tr>
+<tr><td><code>INSMK</code><small>MSEG</small></td><td><code>LBBSA_SID</code></td><td>Serbest, kalite ve bloke stok bu alanla ayrılır.</td></tr>
+</tbody></table>
+<h2 id="stok-bakiyesi">Stok bakiyesi</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/MARD.html"><code>MARD</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/MARC.html"><code>MARC</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/MBEW.html"><code>MBEW</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/MATDOC.html"><code>MATDOC</code></a></span></p>
+<p>Tablolar ana veri için kalır; miktarlar okuma anında MATDOC&#x27;tan hesaplanır. Aynı adla okumak doğru sonucu verir, tabloya yazmak ise etkisizdir.</p>
+<table><thead><tr><th scope="col">SAP R/3 (ECC)</th><th scope="col">SAP S/4HANA</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>LABST</code><small>MARD</small></td><td><code>STOCK_QTY</code></td><td>LBBSA_SID = 01 olan satırların toplamı.</td></tr>
+<tr><td><code>MATNR</code><small>MARD</small></td><td><code>MATNR</code></td><td>Malzeme numarası 18 karakterden 40&#x27;a çıktı; sabit uzunluk kullanan arayüzleri gözden geçirin.</td></tr>
+</tbody></table>
+<h2 id="satis-belgesi-durumu">Satış belgesi durumu</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/VBUK.html"><code>VBUK</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/VBUP.html"><code>VBUP</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/VBAK.html"><code>VBAK</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/VBAP.html"><code>VBAP</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/LIKP.html"><code>LIKP</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/LIPS.html"><code>LIPS</code></a></span></p>
+<p>Durum alanları belgenin kendi tablosuna taşındı; VBUK ve VBUP ile birleştirme kaldırılır.</p>
+<table><thead><tr><th scope="col">SAP R/3 (ECC)</th><th scope="col">SAP S/4HANA</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>GBSTK</code><small>VBUK</small></td><td><code>GBSTK</code>, <code>GBSTK</code><small>VBAK, LIKP</small></td><td></td></tr>
+<tr><td><code>LFSTK</code><small>VBUK</small></td><td><code>LFSTK</code><small>VBAK</small></td><td></td></tr>
+<tr><td><code>CMGST</code><small>VBUK</small></td><td><code>CMGST</code><small>VBAK</small></td><td></td></tr>
+<tr><td><code>WBSTK</code><small>VBUK</small></td><td><code>WBSTK</code><small>LIKP</small></td><td></td></tr>
+<tr><td><code>FKSTK</code><small>VBUK</small></td><td><code>FKSTK</code><small>LIKP</small></td><td></td></tr>
+<tr><td><code>GBSTA</code><small>VBUP</small></td><td><code>GBSTA</code><small>VBAP</small></td><td></td></tr>
+<tr><td><code>LFSTA</code><small>VBUP</small></td><td><code>LFSTA</code><small>VBAP</small></td><td></td></tr>
+<tr><td><code>FKSAA</code><small>VBUP</small></td><td><code>FKSAA</code><small>VBAP</small></td><td></td></tr>
+<tr><td><code>WBSTA</code><small>VBUP</small></td><td><code>WBSTA</code><small>LIPS</small></td><td></td></tr>
+</tbody></table>
+<h2 id="fiyat-kosullari">Fiyat koşulları</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/KONV.html"><code>KONV</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/PRCD_ELEMENTS.html"><code>PRCD_ELEMENTS</code></a></span></p>
+<table><thead><tr><th scope="col">SAP R/3 (ECC)</th><th scope="col">SAP S/4HANA</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>KNUMV</code></td><td><code>KNUMV</code></td><td></td></tr>
+<tr><td><code>KPOSN</code></td><td><code>KPOSN</code></td><td></td></tr>
+<tr><td><code>KSCHL</code></td><td><code>KSCHL</code></td><td></td></tr>
+<tr><td><code>KBETR</code></td><td><code>KBETR</code></td><td></td></tr>
+<tr><td><code>KAWRT</code></td><td><code>KAWRT</code></td><td></td></tr>
+<tr><td><code>KWERT</code></td><td><code>KWERT</code></td><td></td></tr>
+<tr><td><code>KINAK</code></td><td><code>KINAK</code></td><td>Boş olan satırlar geçerli koşullardır.</td></tr>
+</tbody></table>
+<h2 id="belge-akisi-ve-dizinler">Belge akışı ve dizinler</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/VBFA.html"><code>VBFA</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/VAPMA.html"><code>VAPMA</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/VBFA.html"><code>VBFA</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/VBAP.html"><code>VBAP</code></a></span></p>
+<table><thead><tr><th scope="col">SAP R/3 (ECC)</th><th scope="col">SAP S/4HANA</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>VBELV</code>, <code>VBELN</code><small>VBFA</small></td><td><code>VBELV</code>, <code>VBELN</code><small>VBFA</small></td><td>Akışta artık yalnızca doğrudan önceki ve sonraki belge bulunur; dolaylı bağlar için tabloyu ardışık okuyun.</td></tr>
+<tr><td><code>VBTYP_N</code><small>VBFA</small></td><td><code>VBTYP_N</code><small>VBFA</small></td><td>Belge kategorisi alanı uzadı; tek karakter varsayan kodu düzeltin.</td></tr>
+<tr><td><code>MATNR</code><small>VAPMA</small></td><td><code>MATNR</code><small>VBAP</small></td><td>Dizin tabloları kalktı, belge tablosundan okunur.</td></tr>
+</tbody></table>
+<h2 id="kredi-yonetimi">Kredi yönetimi</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/KNKK.html"><code>KNKK</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/UKMBP_CMS.html"><code>UKMBP_CMS</code></a>, <a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/UKMBP_CMS_SGM.html"><code>UKMBP_CMS_SGM</code></a></span></p>
+<table><thead><tr><th scope="col">SAP R/3 (ECC)</th><th scope="col">SAP S/4HANA</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>KUNNR</code></td><td><code>PARTNER</code><small>UKMBP_CMS_SGM</small></td><td>Limit müşteriye değil iş ortağına bağlıdır.</td></tr>
+<tr><td><code>KKBER</code></td><td><code>CREDIT_SGMNT</code><small>UKMBP_CMS_SGM</small></td><td>Kredi kontrol alanı kredi segmentiyle eşlenir.</td></tr>
+<tr><td><code>KLIMK</code></td><td><code>CREDIT_LIMIT</code><small>UKMBP_CMS_SGM</small></td><td></td></tr>
+<tr><td><code>CTLPC</code></td><td><code>RISK_CLASS</code><small>UKMBP_CMS</small></td><td></td></tr>
+<tr><td><code>CRBLB</code></td><td><code>XBLOCKED</code><small>UKMBP_CMS_SGM</small></td><td></td></tr>
+</tbody></table>
+<h2 id="ciktilar">Çıktılar</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/NAST.html"><code>NAST</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/NAST.html"><code>NAST</code></a></span></p>
+<p>NAST kalkmadı. Yeni çıktı yönetimi kullanılan belgelerde (örneğin yeni kurulan faturalar) kayıtlar burada görünmez; hangi belge türünde hangisinin açık olduğunu ayarlardan kontrol edin.</p>
+<footer>
+<p><a href="../en/gecis/sap-ecc-s4hana.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Alanlar rehberlerdeki adlarla denetlenmiştir; aktarımdan önce kendi kurulumunuzda deneyin. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Yanlış veya eksik eşleşme bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+</body>
+</html>

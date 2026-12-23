@@ -1,0 +1,141 @@
+@kaynak netsis
+@hedef bc
+@giris Logo Netsis'teki kart ve açık kayıtların Dynamics 365 Business Central'da hangi alana yazılacağı. | Where the master data and open items of Logo Netsis go in Dynamics 365 Business Central.
+@uyari Business Central bulut sürümünde veritabanına SQL ile erişilemez. Kartları yapılandırma paketleri (Configuration Packages) veya API ile, açılışları günlükler (journal) üzerinden kaydederek aktarın; defter kayıtlarına doğrudan yazmayın. | The cloud version of Business Central gives no SQL access to the database. Load master data with configuration packages or the API, and post opening balances through journals; never write to ledger entries directly.
+@sira Hesap planı ve kayıt grupları; döviz, KDV ayarı ve ödeme koşulu; depo ve birim; müşteri ve satıcı; madde, birim ve fiyat; açık sipariş; stok, cari ve muhasebe açılışı | Chart of accounts and posting groups; currencies, VAT setup and payment terms; locations and units; customers and vendors; items, units and prices; open orders; stock, partner and ledger opening
+@kontrol Müşteri ve satıcı bakiyeleri, depo bazında stok miktarı ve değeri, mizan ve açık sipariş kalanı iki programda aynı olmalı. | Customer and vendor balances, stock quantity and value by location, the trial balance and open order quantities must match in both programs.
+
+# Cari kart | Customer and vendor master
+TBLCASABIT => Customer, Vendor
+> Netsis alıcı ve satıcıyı tek tabloda tutar, Business Central ayırır. CARI_TIP değerine göre Customer veya Vendor kaydı açın; iki yönlü çalışan cari için ikisini de açıp aynı kişiye (Contact) bağlayın. Alan adları iki tabloda aynıdır. | Netsis keeps customers and vendors in one table; Business Central separates them. Create a Customer or a Vendor by CARI_TIP; for an account used both ways create both and link them to the same Contact. The field names are the same in both tables.
+CARI_KOD => Customer.No. :: En çok 20 karakter. | At most 20 characters.
+CARI_ISIM => Customer.Name :: En çok 100 karakter. | At most 100 characters.
+CARI_ADRES => Customer.Address, Customer.Address 2 :: Uzun adresi iki alana bölün. | Split long addresses into two fields.
+CARI_ILCE, CARI_IL => Customer.City, Customer.County
+POSTAKODU => Customer.Post Code
+ULKE_KODU => Customer.Country/Region Code
+CARI_TEL => Customer.Phone No.
+FAX => Customer.Fax No.
+EMAIL => Customer.E-Mail
+WEB => Customer.Home Page
+VERGI_NUMARASI => Customer.VAT Registration No. :: Ülke biçim denetimi açıksa TR için biçim tanımlayın. | If format checks are on, define a format for TR.
+VERGI_DAIRESI => - :: Standart sürümde karşılığı yok; Türkiye yerelleştirmesinin alanına yazılır. | No standard counterpart; use the field of your Turkish localization.
+GRUP_KODU => Customer.Customer Posting Group :: Yalnızca grup muhasebe hesabını belirliyorsa. Raporlama grubu ise boyut (dimension) kullanın. | Only if the group decides the ledger account. For reporting groups use a dimension.
+M_KOD => Customer.Customer Posting Group :: Business Central'da hesap kartta değil, kayıt grubunda tanımlıdır; her hesap için bir grup açın. | The account is set in the posting group, not on the card; create one group per account.
+DOVIZ_TIPI => Customer.Currency Code :: Yerel para biriminde boş bırakılır. | Leave empty for the local currency.
+PLASIYER_KODU => Customer.Salesperson Code
+VADE_GUNU => Customer.Payment Terms Code :: Gün sayısı için bir ödeme koşulu açın (örneğin 30G). | Create a payment term for the number of days (such as 30D).
+ISKONTO_ORANI => Customer.Customer Disc. Group :: Oran yerine indirim grubu kullanılır. | A discount group is used instead of a rate.
+RISK_SINIRI => Customer.Credit Limit (LCY)
+LISTE_FIATI => Customer.Customer Price Group
+RAPOR_KODU1, RAPOR_KODU2 => Dimension Value.Code :: Rapor kodlarını boyut değerlerine çevirin. | Turn report codes into dimension values.
+
+# Ödeme planı | Payment terms
+TBLCAODEMAS, TBLCAODETRA => Payment Terms
+TBLCAODEMAS.ODEKOD => Code :: En çok 10 karakter. | At most 10 characters.
+TBLCAODEMAS.ACIKLAMA => Description
+TBLCAODETRA.GUN => Due Date Calculation :: 30 gün için 30D yazılır (Türkçe arayüzde birim harfi değişir). | Enter 30D for 30 days.
+TBLCAODETRA.ORAN => - :: Taksitli plan standart sürümde tek ödeme koşuluyla kurulamaz; ek modül gerekir. | An instalment plan cannot be built with one standard payment term; it needs an extension.
+
+# Plasiyer | Salespeople
+TBLCARIPLASIYER => Salesperson/Purchaser
+PLASIYER_KODU => Code
+PLASIYER_ACIKLAMA => Name
+GSMNO => Phone No.
+
+# Stok kartı | Item master
+TBLSTSABIT => Item
+STOK_KODU => No. :: En çok 20 karakter; daha uzun kodlar için eşleme listesi tutun. | At most 20 characters; keep a mapping list for longer codes.
+STOK_ADI => Description :: En çok 100 karakter, kalanı Description 2. | At most 100 characters; the rest goes to Description 2.
+GRUP_KODU => Item Category Code, Inventory Posting Group :: Ürün ağacı için kategori, muhasebe ayrımı için stok kayıt grubu. | Category for the product tree, inventory posting group for the accounts.
+MUH_DETAYKODU => Gen. Prod. Posting Group, Inventory Posting Group :: Gelir ve maliyet hesapları kayıt gruplarının birleşiminden bulunur. | Income and cost accounts come from the combination of posting groups.
+OLCU_BR1 => Base Unit of Measure
+KDV_ORANI => VAT Prod. Posting Group :: Oran değil grup yazılır (örneğin KDV20). | Enter a group (such as VAT20), not the rate.
+SATIS_FIAT1 => Unit Price
+ALIS_FIAT1 => Last Direct Cost
+SATICI_KODU => Vendor No.
+URETICI_KODU => Vendor Item No.
+ASGARI_STOK => Reorder Point
+AZAMI_STOK => Maximum Inventory
+TEMIN_SURESI => Lead Time Calculation :: Gün sayısı 7D biçiminde yazılır. | Enter days as 7D.
+BIRIM_AGIRLIK => Net Weight
+GUMRUKTARIFEKODU => Tariff No.
+GIRIS_SERI, CIKIS_SERI => Item Tracking Code :: Seri takibi varsa seri izleme kodu atanır; stok hareketi başladıktan sonra değiştirilemez. | Assign a serial tracking code; it cannot be changed once there are entries.
+SATISKILIT, SATINALMAKILIT => Sales Blocked, Purchasing Blocked
+
+# Birim ve barkod | Units and barcodes
+TBLSTSABIT, TBLSTOKBAR => Item Unit of Measure, Item Reference
+TBLSTSABIT.OLCU_BR2 => Item Unit of Measure.Code :: Birim önce Unit of Measure tablosunda tanımlanır. | Create the unit in Unit of Measure first.
+TBLSTSABIT.PAY_1, TBLSTSABIT.PAYDA_1 => Item Unit of Measure.Qty. per Unit of Measure :: İki alanın oranı yazılır; yönünü bir stokta (örneğin 1 koli = 12 adet → 12) deneyip kesinleştirin. | Enter the ratio of the two fields; confirm its direction on one item (1 box = 12 pieces → 12).
+TBLSTOKBAR.STOK_KODU => Item Reference.Item No.
+TBLSTOKBAR.BARKOD => Item Reference.Reference No. :: Reference Type = Bar Code. | Reference Type = Bar Code.
+
+# Fiyat | Prices
+TBLSTOKFIAT => Price List Line
+STOKKODU => Asset No. :: Asset Type = Item. | Asset Type = Item.
+A_S => Price Type :: A → Purchase, S → Sale. | A → Purchase, S → Sale.
+FIYAT1 => Unit Price, Direct Unit Cost :: Satışta Unit Price, alışta Direct Unit Cost. FIYAT2-FIYAT4 için ayrı fiyat grubu açın. | Unit Price for sales, Direct Unit Cost for purchases. Use separate price groups for FIYAT2 to FIYAT4.
+FIYATDOVIZTIPI => Currency Code
+BASTAR, BITTAR => Starting Date, Ending Date
+FIYATGRUBU => Source No. :: Source Type = Customer Price Group. | Source Type = Customer Price Group.
+
+# Depo | Location
+TBLSTOKDP => Location
+DEPO_KODU => Code :: Netsis'te sayı, Business Central'da metin. | A number in Netsis, a text in Business Central.
+DEPO_ISMI => Name
+
+# Açık sipariş | Open orders
+TBLSIPAMAS, TBLSIPATRA => Sales Header, Sales Line
+> FTIRSIP = 6 müşteri siparişidir. FTIRSIP = 7 satıcı siparişleri Purchase Header ve Purchase Line tablolarına gider. Kapanmış siparişleri aktarmayın. | FTIRSIP = 6 is a customer order. Vendor orders (FTIRSIP = 7) go to Purchase Header and Purchase Line. Leave out closed orders.
+TBLSIPAMAS.FATIRS_NO => Sales Header.External Document No. :: Numarayı Business Central verir; eski numara dış belge numarasında kalır. | Business Central assigns the number; keep the old one as the external document number.
+TBLSIPAMAS.TARIH => Sales Header.Order Date
+TBLSIPAMAS.CARI_KODU => Sales Header.Sell-to Customer No.
+TBLSIPAMAS.CARI_KOD2 => Sales Header.Ship-to Code :: Önce Ship-to Address kaydı açılır. | Create the Ship-to Address first.
+TBLSIPAMAS.PLA_KODU => Sales Header.Salesperson Code
+TBLSIPAMAS.KDV_DAHILMI => Sales Header.Prices Including VAT
+TBLSIPATRA.STOK_KODU => Sales Line.No. :: Type = Item. | Type = Item.
+TBLSIPATRA.STHAR_GCMIK, TBLSIPATRA.FIRMA_DOVTUT => Sales Line.Quantity :: Kalan miktar: sipariş miktarı eksi teslim edilen (FIRMA_DOVTUT). | The remaining quantity: ordered minus delivered (FIRMA_DOVTUT).
+TBLSIPATRA.STHAR_BF => Sales Line.Unit Price
+TBLSIPATRA.STHAR_SATISK => Sales Line.Line Discount % :: Netsis altı ayrı iskonto tutabilir; bunları tek yüzdeye çevirin. | Netsis can keep six discounts; combine them into one percentage.
+TBLSIPATRA.DEPO_KODU => Sales Line.Location Code
+TBLSIPATRA.STHAR_TESTAR => Sales Line.Shipment Date
+
+# Stok açılışı | Opening stock
+TBLSTOKPH => Item Journal Line
+STOK_KODU => Item No.
+DEPO_KODU => Location Code
+TOP_GIRIS_MIK, TOP_CIKIS_MIK => Quantity :: Giriş eksi çıkış. Entry Type = Positive Adjmt. ile kaydedilir. | Receipts minus issues. Post with Entry Type = Positive Adjmt.
+MALIYET_TUT => Unit Amount :: Birim maliyeti kendi maliyet raporunuzdan alın. | Take the unit cost from your own costing report.
+
+# Cari açılışı | Partner opening balances
+TBLCAHAR => Gen. Journal Line
+> Açık belgeleri tek tek aktarın; vade ve kapatma ilk günden çalışır. Cari kart toplamları (CM_BORCT, CM_ALACT) yalnızca kontrol içindir. | Move open documents one by one so that due dates and applications work from the first day. Use the totals on the card (CM_BORCT, CM_ALACT) only as a check.
+CARI_KOD => Account No. :: Account Type = Customer veya Vendor. | Account Type = Customer or Vendor.
+TARIH => Document Date
+VADE_TARIHI => Due Date
+BELGE_NO => External Document No.
+BORC, ALACAK, KAPATILMIS_TUTAR => Amount :: Kapatılmamış kısım yazılır; borç artı, alacak eksi. | Enter the open part; debit positive, credit negative.
+DOVIZ_TURU => Currency Code
+
+# Hesap planı | Chart of accounts
+TBLMUPLAN => G/L Account
+HESAP_KODU => No.
+HS_ADI => Name
+AGM => Account Type :: Muavin hesap Posting, üst hesaplar Heading veya Begin-Total olur. | Detail accounts become Posting, upper accounts Heading or Begin-Total.
+HS_BLKZ => Income/Balance
+
+# Muhasebe açılışı | Ledger opening balances
+TBLMUHFIS => Gen. Journal Line
+> Müşteri, satıcı ve stok hesapları kendi açılışlarıyla oluşur; kalan hesapları aktarın ve bir açılış ara hesabıyla karşılayın. | Customer, vendor and inventory accounts come from their own openings; move the other accounts against an opening clearing account.
+HES_KOD => Account No. :: Account Type = G/L Account. | Account Type = G/L Account.
+BA, TUTAR => Debit Amount, Credit Amount
+ACIKLAMA => Description
+PROJE_KODU, REF_KOD => Shortcut Dimension 1 Code, Shortcut Dimension 2 Code :: Proje ve referans kodlarını boyuta çevirin. | Turn project and reference codes into dimensions.
+
+# Reçete | Bill of materials
+TBLSTOKURM => Production BOM Header, Production BOM Line
+> OPR_BIL = B olan bileşen satırlarını aktarın. Operasyon satırları (O) reçeteye değil rotaya gider. | Move the component rows (OPR_BIL = B). Operation rows (O) belong to the routing, not the BOM.
+MAMUL_KODU => Production BOM Header.No. :: Item kartındaki Production BOM No. alanına da yazılır. | Also set Production BOM No. on the item card.
+HAM_KODU => Production BOM Line.No.
+MIKTAR => Production BOM Line.Quantity per
+BASLANGIC_TARIHI => Production BOM Line.Starting Date

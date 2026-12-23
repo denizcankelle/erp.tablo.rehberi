@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mikro → Logo Tiger geçişi: alan eşleştirme</title>
+<meta name="description" content="Mikro verisini Logo Tiger programına aktarırken hangi tablo ve alan nereye yazılır? 97 alan eşleşmesi, kod dönüşümleri ve aktarım sırası.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/gecis/mikro-logo-tiger.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/gecis/mikro-logo-tiger.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/gecis/mikro-logo-tiger.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;--b:#5b3a9c}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#0f6674;--b:#1f4fa3}@media(prefers-color-scheme:dark){:root{--a:#6fc7d4;--b:#8db4f5}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0;text-wrap:balance}
+h2{font-size:1.2rem;margin:36px 0 4px;scroll-margin-top:12px}
+p{margin:.4rem 0;color:var(--mut);max-width:75ch}
+p.u{color:var(--fg);border:1px solid var(--line);background:var(--card);border-radius:6px;padding:10px 12px;margin:14px 0}
+p b{color:var(--fg)}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul{padding-left:1.2em;margin:.6rem 0}li{margin:6px 0}
+nav ul{columns:2;list-style:none;padding:0}nav li{break-inside:avoid;margin:0}nav a{display:block;padding:7px 0}
+table{width:100%;border-collapse:collapse;margin:10px 0;table-layout:fixed}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:nth-child(1){width:29%}th:nth-child(2){width:31%}
+th,td{border-top:1px solid var(--line);padding:8px 12px 8px 0;vertical-align:top}
+td:nth-child(1) code{color:var(--a)}td:nth-child(2) code{color:var(--b)}
+td small{display:block;color:var(--mut);font-size:.82rem;line-height:1.35}td:nth-child(3){font-size:.92rem}
+.t a:first-child{font-weight:600}.a{color:var(--a);font-weight:600}.b{color:var(--b);font-weight:600}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem}
+@media(max-width:640px){nav ul{columns:1}thead{position:absolute;clip-path:inset(50%)}tr{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;border-top:1px solid var(--line);padding:9px 0}td{border:0;padding:0}td:nth-child(3){grid-column:1/-1;margin-top:4px}td:empty{display:none}}
+</style>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">Geçiş sayfaları</a></p>
+<h1>Mikro → Logo Tiger geçişi: alan eşleştirme</h1>
+<p>Mikro&#x27;daki kart ve açık kayıtların Logo Tiger&#x27;da hangi alana yazılacağı. Tiger tarafında LG_XXX_ içindeki XXX firma, ikinci XX dönem numarasıdır.</p>
+<p class="u">Tiger tablolarını elle doldurmak referans ve toplam tablolarını bozar. Aktarımı Logo Objects veya programın veri aktarım (XML) araçlarıyla yapın; bu araçlarda alan adları tablodakilerden biraz farklıdır.</p>
+<p><b>Aktarım sırası:</b> Hesap planı ve masraf merkezi; ödeme planı ve satış elemanı; ambar ve birim seti; cari kart; stok, barkod ve fiyat; açık sipariş; stok, cari ve muhasebe açılış fişleri.</p>
+<p><b>Aktarımdan sonra kontrol:</b> Cari bakiyeleri, depo bazında stok miktarı, mizan, çek ve senet portföyü ve açık sipariş kalanı iki programda aynı olmalı.</p>
+<nav aria-label="Bölümler"><ul><li><a href="#cari-kart">Cari kart</a></li><li><a href="#adresler">Adresler</a></li><li><a href="#satis-elemani">Satış elemanı</a></li><li><a href="#stok-karti">Stok kartı</a></li><li><a href="#birim-ve-barkod">Birim ve barkod</a></li><li><a href="#fiyat">Fiyat</a></li><li><a href="#depo">Depo</a></li><li><a href="#acik-siparis">Açık sipariş</a></li><li><a href="#stok-acilisi">Stok açılışı</a></li><li><a href="#cari-acilisi">Cari açılışı</a></li><li><a href="#cek-ve-senet">Çek ve senet</a></li><li><a href="#hesap-plani-ve-muhasebe-acilisi">Hesap planı ve muhasebe açılışı</a></li><li><a href="#recete">Reçete</a></li></ul></nav>
+<h2 id="cari-kart">Cari kart</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/CARI_HESAPLAR.html"><code>CARI_HESAPLAR</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_CLCARD.html"><code>LG_XXX_CLCARD</code></a></span></p>
+<table><thead><tr><th scope="col">Mikro</th><th scope="col">Logo Tiger</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>cari_kod</code></td><td><code>CODE</code></td><td></td></tr>
+<tr><td><code>cari_unvan1</code>, <code>cari_unvan2</code></td><td><code>DEFINITION_</code></td><td>İki satır birleştirilir.</td></tr>
+<tr><td><code>cari_baglanti_tipi</code></td><td><code>CARDTYPE</code></td><td>0 (müşteri) → 1, 1 (satıcı) → 2; iki yönlü çalışanlara 3 verin.</td></tr>
+<tr><td><code>cari_vdaire_adi</code></td><td><code>TAXOFFICE</code></td><td></td></tr>
+<tr><td><code>cari_vdaire_no</code>, <code>cari_VergiKimlikNo</code></td><td><code>TAXNR</code>, <code>TCKNO</code></td><td>Dolu olanı alın. 10 hane TAXNR, 11 hane TCKNO alanına yazılır ve ISPERSCOMP = 1 yapılır.</td></tr>
+<tr><td><code>cari_doviz_cinsi</code></td><td><code>CCURRENCY</code></td><td>Döviz numaraları iki programda aynı olmayabilir; koda göre eşleyin.</td></tr>
+<tr><td><code>cari_odemeplan_no</code></td><td><code>PAYMENTREF</code></td><td></td></tr>
+<tr><td><code>cari_EMail</code></td><td><code>EMAILADDR</code></td><td></td></tr>
+<tr><td><code>cari_CepTel</code></td><td><code>CELLPHONE</code></td><td></td></tr>
+<tr><td><code>cari_wwwadresi</code></td><td><code>WEBADDR</code></td><td></td></tr>
+<tr><td><code>cari_grup_kodu</code>, <code>cari_bolge_kodu</code>, <code>cari_sektor_kodu</code></td><td><code>SPECODE</code>, <code>SPECODE2</code>, <code>SPECODE3</code></td><td>Tiger&#x27;da özel kodlara dağıtılır; hangisinin nereye gittiğini yazılı tutun.</td></tr>
+<tr><td><code>cari_efatura_fl</code></td><td><code>ACCEPTEINV</code></td><td></td></tr>
+<tr><td><code>cari_muh_kod</code></td><td><code>ACCOUNTREF</code><small>LG_XXX_CRDACREF</small></td><td>Tiger&#x27;da muhasebe hesabı kartta değil, bağlantı tablosundadır.</td></tr>
+<tr><td><code>cari_cari_kilitli_flg</code></td><td><code>ACTIVE</code></td><td>Kilitli cari 1 (kullanım dışı) yapılır.</td></tr>
+</tbody></table>
+<h2 id="adresler">Adresler</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/CARI_HESAP_ADRESLERI.html"><code>CARI_HESAP_ADRESLERI</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_CLCARD.html"><code>LG_XXX_CLCARD</code></a>, <a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_SHIPINFO.html"><code>LG_XXX_SHIPINFO</code></a></span></p>
+<p>cari_fatura_adres_no ile gösterilen adres cari karta, diğerleri sevkiyat adresi olarak SHIPINFO tablosuna gider.</p>
+<table><thead><tr><th scope="col">Mikro</th><th scope="col">Logo Tiger</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>adr_cari_kod</code></td><td><code>CLIENTREF</code><small>LG_XXX_SHIPINFO</small></td><td></td></tr>
+<tr><td><code>adr_adres_no</code></td><td><code>CODE</code><small>LG_XXX_SHIPINFO</small></td><td></td></tr>
+<tr><td><code>adr_cadde</code>, <code>adr_mahalle</code>, <code>adr_sokak</code></td><td><code>ADDR1</code>, <code>ADDR2</code><small>LG_XXX_CLCARD</small></td><td></td></tr>
+<tr><td><code>adr_ilce</code></td><td><code>TOWN</code><small>LG_XXX_CLCARD</small></td><td></td></tr>
+<tr><td><code>adr_il</code></td><td><code>CITY</code><small>LG_XXX_CLCARD</small></td><td></td></tr>
+<tr><td><code>adr_ulke</code></td><td><code>COUNTRY</code><small>LG_XXX_CLCARD</small></td><td></td></tr>
+<tr><td><code>adr_posta_kodu</code></td><td><code>POSTCODE</code><small>LG_XXX_CLCARD</small></td><td></td></tr>
+<tr><td><code>adr_tel_bolge_kodu</code>, <code>adr_tel_no1</code></td><td><code>TELNRS1</code><small>LG_XXX_CLCARD</small></td><td>Alan kodu ile numara birleştirilir.</td></tr>
+<tr><td><code>adr_efatura_alias</code></td><td><code>POSTLABELCODE</code><small>LG_XXX_SHIPINFO</small></td><td>e-Fatura posta kutusu etiketi.</td></tr>
+</tbody></table>
+<h2 id="satis-elemani">Satış elemanı</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/CARI_PERSONEL_TANIMLARI.html"><code>CARI_PERSONEL_TANIMLARI</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_SLSMAN.html"><code>LG_XXX_SLSMAN</code></a></span></p>
+<table><thead><tr><th scope="col">Mikro</th><th scope="col">Logo Tiger</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>cari_per_kod</code></td><td><code>CODE</code></td><td></td></tr>
+<tr><td><code>cari_per_adi</code>, <code>cari_per_soyadi</code></td><td><code>DEFINITION_</code></td><td></td></tr>
+</tbody></table>
+<h2 id="stok-karti">Stok kartı</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/STOKLAR.html"><code>STOKLAR</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_ITEMS.html"><code>LG_XXX_ITEMS</code></a></span></p>
+<table><thead><tr><th scope="col">Mikro</th><th scope="col">Logo Tiger</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>sto_kod</code></td><td><code>CODE</code></td><td></td></tr>
+<tr><td><code>sto_isim</code></td><td><code>NAME</code></td><td>Alan boyu Tiger&#x27;da daha kısaysa kalanını NAME2 alanına yazın.</td></tr>
+<tr><td><code>sto_yabanci_isim</code></td><td><code>NAME2</code></td><td>NAME2 uzun ad için kullanılmıyorsa.</td></tr>
+<tr><td><code>sto_cins</code></td><td><code>CARDTYPE</code></td><td>Kodlar farklıdır: Tiger&#x27;da 1 ticari mal, 10 hammadde, 11 yarı mamul, 12 mamul, 13 tüketim malı.</td></tr>
+<tr><td><code>sto_toptan_vergi</code></td><td><code>SELLVAT</code>, <code>VAT</code></td><td>Mikro oranı değil sıra numarasını tutar; önce gerçek orana çevirin.</td></tr>
+<tr><td><code>sto_perakende_vergi</code></td><td><code>SELLPRVAT</code></td><td></td></tr>
+<tr><td><code>sto_detay_takip</code></td><td><code>TRACKTYPE</code></td><td>0 → 0, 3 (seri) → 2, 1 ve 2 (parti, lot) → 1.</td></tr>
+<tr><td><code>sto_anagrup_kod</code></td><td><code>STGRPCODE</code></td><td></td></tr>
+<tr><td><code>sto_altgrup_kod</code>, <code>sto_marka_kodu</code></td><td><code>SPECODE</code>, <code>SPECODE2</code></td><td>Marka için MARKREF de kullanılabilir.</td></tr>
+<tr><td><code>sto_uretici_kodu</code></td><td><code>PRODUCERCODE</code></td><td></td></tr>
+<tr><td><code>sto_GtipNo</code></td><td><code>GTIPCODE</code></td><td></td></tr>
+<tr><td><code>sto_RafOmru</code></td><td><code>SHELFLIFE</code></td><td>SHELFDATE = 0 (gün).</td></tr>
+<tr><td><code>sto_min_stok</code>, <code>sto_max_stok</code></td><td><code>MINLEVEL</code>, <code>MAXLEVEL</code><small>LG_XXX_INVDEF</small></td><td>Tiger&#x27;da seviyeler ambar bazındadır.</td></tr>
+<tr><td><code>sto_sat_cari_kod</code></td><td><code>CLIENTREF</code><small>LG_XXX_SUPPASGN</small></td><td></td></tr>
+<tr><td><code>sto_pasif_fl</code></td><td><code>ACTIVE</code></td><td></td></tr>
+</tbody></table>
+<h2 id="birim-ve-barkod">Birim ve barkod</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/STOKLAR.html"><code>STOKLAR</code></a>, <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/BARKOD_TANIMLARI.html"><code>BARKOD_TANIMLARI</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_UNITSETF.html"><code>LG_XXX_UNITSETF</code></a>, <a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_UNITSETL.html"><code>LG_XXX_UNITSETL</code></a>, <a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_UNITBARCODE.html"><code>LG_XXX_UNITBARCODE</code></a></span></p>
+<p>Mikro&#x27;da birimler stok kartının içindedir, Tiger&#x27;da ortak bir birim setidir. Aynı birim ve katsayıları kullanan stoklar için tek set açın.</p>
+<table><thead><tr><th scope="col">Mikro</th><th scope="col">Logo Tiger</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>sto_birim1_ad</code><small>STOKLAR</small></td><td><code>CODE</code><small>LG_XXX_UNITSETL</small></td><td>MAINUNIT = 1.</td></tr>
+<tr><td><code>sto_birim2_ad</code><small>STOKLAR</small></td><td><code>CODE</code><small>LG_XXX_UNITSETL</small></td><td></td></tr>
+<tr><td><code>sto_birim2_katsayi</code><small>STOKLAR</small></td><td><code>CONVFACT1</code>, <code>CONVFACT2</code><small>LG_XXX_UNITSETL</small></td><td>Katsayının işareti çevrimin yönünü verir. Tiger&#x27;da CONVFACT1 adet bu birim, CONVFACT2 adet ana birim eder.</td></tr>
+<tr><td><code>bar_kodu</code><small>BARKOD_TANIMLARI</small></td><td><code>BARCODE</code><small>LG_XXX_UNITBARCODE</small></td><td></td></tr>
+<tr><td><code>bar_stokkodu</code><small>BARKOD_TANIMLARI</small></td><td><code>ITEMREF</code><small>LG_XXX_UNITBARCODE</small></td><td></td></tr>
+<tr><td><code>bar_birimpntr</code><small>BARKOD_TANIMLARI</small></td><td><code>UNITLINEREF</code><small>LG_XXX_UNITBARCODE</small></td><td></td></tr>
+</tbody></table>
+<h2 id="fiyat">Fiyat</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/STOK_SATIS_FIYAT_LISTELERI.html"><code>STOK_SATIS_FIYAT_LISTELERI</code></a>, <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/STOK_SATIS_FIYAT_LISTE_TANIMLARI.html"><code>STOK_SATIS_FIYAT_LISTE_TANIMLARI</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_PRCLIST.html"><code>LG_XXX_PRCLIST</code></a></span></p>
+<table><thead><tr><th scope="col">Mikro</th><th scope="col">Logo Tiger</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>sfiyat_stokkod</code><small>STOK_SATIS_FIYAT_LISTELERI</small></td><td><code>CARDREF</code></td><td></td></tr>
+<tr><td><code>sfiyat_fiyati</code><small>STOK_SATIS_FIYAT_LISTELERI</small></td><td><code>PRICE</code></td><td>PTYPE = 2 (satış).</td></tr>
+<tr><td><code>sfiyat_doviz</code><small>STOK_SATIS_FIYAT_LISTELERI</small></td><td><code>CURRENCY</code></td><td></td></tr>
+<tr><td><code>sfiyat_birim_pntr</code><small>STOK_SATIS_FIYAT_LISTELERI</small></td><td><code>UOMREF</code></td><td></td></tr>
+<tr><td><code>sfiyat_odemeplan</code><small>STOK_SATIS_FIYAT_LISTELERI</small></td><td><code>PAYPLANREF</code></td><td></td></tr>
+<tr><td><code>sfiyat_listesirano</code><small>STOK_SATIS_FIYAT_LISTELERI</small></td><td><code>GRPCODE</code></td><td>Liste numarası grup koduna yazılırsa eski listeler ayrı kalır.</td></tr>
+<tr><td><code>sfl_kdvdahil</code><small>STOK_SATIS_FIYAT_LISTE_TANIMLARI</small></td><td><code>INCVAT</code></td><td></td></tr>
+<tr><td><code>sfl_ilktarih</code>, <code>sfl_sontarih</code><small>STOK_SATIS_FIYAT_LISTE_TANIMLARI</small></td><td><code>BEGDATE</code>, <code>ENDDATE</code></td><td></td></tr>
+</tbody></table>
+<h2 id="depo">Depo</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/DEPOLAR.html"><code>DEPOLAR</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/L_CAPIWHOUSE.html"><code>L_CAPIWHOUSE</code></a></span></p>
+<table><thead><tr><th scope="col">Mikro</th><th scope="col">Logo Tiger</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>dep_no</code></td><td><code>NR</code></td><td></td></tr>
+<tr><td><code>dep_adi</code></td><td><code>NAME</code></td><td></td></tr>
+<tr><td><code>dep_subeno</code></td><td><code>DIVISNR</code></td><td></td></tr>
+</tbody></table>
+<h2 id="acik-siparis">Açık sipariş</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/SIPARISLER.html"><code>SIPARISLER</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_ORFICHE.html"><code>LG_XXX_XX_ORFICHE</code></a>, <a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_ORFLINE.html"><code>LG_XXX_XX_ORFLINE</code></a></span></p>
+<p>Mikro&#x27;da ayrı başlık tablosu yoktur; tip, cins, seri ve sıra numarası aynı olan satırlar bir fiştir. sip_kapat_fl = 1 olanları aktarmayın.</p>
+<table><thead><tr><th scope="col">Mikro</th><th scope="col">Logo Tiger</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>sip_tip</code></td><td><code>TRCODE</code><small>LG_XXX_XX_ORFICHE</small></td><td>0 → 1 (alınan sipariş), 1 → 2 (verilen sipariş).</td></tr>
+<tr><td><code>sip_evrakno_seri</code>, <code>sip_evrakno_sira</code></td><td><code>FICHENO</code><small>LG_XXX_XX_ORFICHE</small></td><td></td></tr>
+<tr><td><code>sip_tarih</code></td><td><code>DATE_</code><small>LG_XXX_XX_ORFICHE</small></td><td></td></tr>
+<tr><td><code>sip_musteri_kod</code></td><td><code>CLIENTREF</code><small>LG_XXX_XX_ORFICHE</small></td><td></td></tr>
+<tr><td><code>sip_satici_kod</code></td><td><code>SALESMANREF</code><small>LG_XXX_XX_ORFICHE</small></td><td></td></tr>
+<tr><td><code>sip_stok_kod</code></td><td><code>STOCKREF</code><small>LG_XXX_XX_ORFLINE</small></td><td></td></tr>
+<tr><td><code>sip_miktar</code>, <code>sip_teslim_miktar</code></td><td><code>AMOUNT</code><small>LG_XXX_XX_ORFLINE</small></td><td>Kalan miktar: sip_miktar − sip_teslim_miktar.</td></tr>
+<tr><td><code>sip_b_fiyat</code></td><td><code>PRICE</code><small>LG_XXX_XX_ORFLINE</small></td><td></td></tr>
+<tr><td><code>sip_iskonto_1</code></td><td><code>LINETYPE</code><small>LG_XXX_XX_ORFLINE</small></td><td>Tiger&#x27;da indirim ayrı satırdır (LINETYPE = 2). Kalan miktara düşen payı aktarın.</td></tr>
+<tr><td><code>sip_teslim_tarih</code></td><td><code>DUEDATE</code><small>LG_XXX_XX_ORFLINE</small></td><td></td></tr>
+<tr><td><code>sip_depono</code></td><td><code>SOURCEINDEX</code><small>LG_XXX_XX_ORFLINE</small></td><td></td></tr>
+</tbody></table>
+<h2 id="stok-acilisi">Stok açılışı</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/STOK_HAREKETLERI.html"><code>STOK_HAREKETLERI</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_STLINE.html"><code>LG_XXX_XX_STLINE</code></a></span></p>
+<p>Mikro&#x27;da depo bakiyesi hareketlerden toplanır. Tiger&#x27;da devir fişi (TRCODE = 14) olarak girilir.</p>
+<table><thead><tr><th scope="col">Mikro</th><th scope="col">Logo Tiger</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>sth_stok_kod</code></td><td><code>STOCKREF</code></td><td></td></tr>
+<tr><td><code>sth_giris_depo_no</code>, <code>sth_cikis_depo_no</code></td><td><code>SOURCEINDEX</code></td><td></td></tr>
+<tr><td><code>sth_miktar</code></td><td><code>AMOUNT</code></td><td>Girişler eksi çıkışlar.</td></tr>
+<tr><td><code>sth_maliyet_ana</code></td><td><code>PRICE</code></td><td>Toplam maliyet miktara bölünür.</td></tr>
+</tbody></table>
+<h2 id="cari-acilisi">Cari açılışı</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/CARI_HESAP_HAREKETLERI.html"><code>CARI_HESAP_HAREKETLERI</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_CLFLINE.html"><code>LG_XXX_XX_CLFLINE</code></a></span></p>
+<p>Yalnızca cha_cari_cins = 0 ve cha_tpoz = 0 olan satırları toplayın. Tiger&#x27;da açılış fişi (TRCODE = 14) olarak girilir.</p>
+<table><thead><tr><th scope="col">Mikro</th><th scope="col">Logo Tiger</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>cha_kod</code></td><td><code>CLIENTREF</code></td><td></td></tr>
+<tr><td><code>cha_tarihi</code></td><td><code>DATE_</code></td><td></td></tr>
+<tr><td><code>cha_tip</code></td><td><code>SIGN</code></td><td>Kodlar aynıdır: 0 borç, 1 alacak.</td></tr>
+<tr><td><code>cha_meblag</code></td><td><code>AMOUNT</code></td><td></td></tr>
+<tr><td><code>cha_d_cins</code></td><td><code>TRCURR</code></td><td></td></tr>
+<tr><td><code>cha_vade</code></td><td><code>DATE_</code><small>LG_XXX_XX_PAYTRANS</small></td><td>Eksi değer gün sayısıdır; tarihe çevirin.</td></tr>
+</tbody></table>
+<h2 id="cek-ve-senet">Çek ve senet</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/ODEME_EMIRLERI.html"><code>ODEME_EMIRLERI</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_CSCARD.html"><code>LG_XXX_XX_CSCARD</code></a></span></p>
+<p>Yalnızca sonuçlanmamış çek ve senetleri aktarın; devir bordrosu olarak girin.</p>
+<table><thead><tr><th scope="col">Mikro</th><th scope="col">Logo Tiger</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>sck_tip</code></td><td><code>DOC</code></td><td>0 → 1 (müşteri çeki), 1 → 2 (müşteri senedi), 2 → 3 (firma çeki), 3 → 4 (firma senedi).</td></tr>
+<tr><td><code>sck_no</code></td><td><code>SERINO</code></td><td></td></tr>
+<tr><td><code>sck_refno</code></td><td><code>PORTFOYNO</code></td><td></td></tr>
+<tr><td><code>sck_vade</code></td><td><code>DUEDATE</code></td><td></td></tr>
+<tr><td><code>sck_tutar</code>, <code>sck_odenen</code></td><td><code>AMOUNT</code></td><td>Kısmi tahsilat varsa kalan tutar.</td></tr>
+<tr><td><code>sck_borclu</code></td><td><code>OWING</code></td><td></td></tr>
+<tr><td><code>sck_doviz</code></td><td><code>TRCURR</code></td><td></td></tr>
+<tr><td><code>sck_sonpoz</code></td><td><code>CURRSTAT</code></td><td>0 → 1 (portföyde), 1 → 2 (ciro edildi), 2 → 4 (tahsilde), 3 → 3 (teminatta).</td></tr>
+</tbody></table>
+<h2 id="hesap-plani-ve-muhasebe-acilisi">Hesap planı ve muhasebe açılışı</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/MUHASEBE_HESAP_PLANI.html"><code>MUHASEBE_HESAP_PLANI</code></a>, <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/MUHASEBE_FISLERI.html"><code>MUHASEBE_FISLERI</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_EMUHACC.html"><code>LG_XXX_EMUHACC</code></a>, <a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_EMFLINE.html"><code>LG_XXX_XX_EMFLINE</code></a></span></p>
+<table><thead><tr><th scope="col">Mikro</th><th scope="col">Logo Tiger</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>muh_hesap_kod</code><small>MUHASEBE_HESAP_PLANI</small></td><td><code>CODE</code><small>LG_XXX_EMUHACC</small></td><td></td></tr>
+<tr><td><code>muh_hesap_isim1</code><small>MUHASEBE_HESAP_PLANI</small></td><td><code>DEFINITION_</code><small>LG_XXX_EMUHACC</small></td><td></td></tr>
+<tr><td><code>fis_hesap_kod</code><small>MUHASEBE_FISLERI</small></td><td><code>ACCOUNTCODE</code><small>LG_XXX_XX_EMFLINE</small></td><td></td></tr>
+<tr><td><code>fis_meblag0</code><small>MUHASEBE_FISLERI</small></td><td><code>DEBIT</code>, <code>CREDIT</code><small>LG_XXX_XX_EMFLINE</small></td><td>Artı tutar borç, eksi tutar alacaktır.</td></tr>
+<tr><td><code>fis_sorumluluk_kodu</code><small>MUHASEBE_FISLERI</small></td><td><code>CENTERREF</code><small>LG_XXX_XX_EMFLINE</small></td><td></td></tr>
+<tr><td><code>fis_aciklama1</code><small>MUHASEBE_FISLERI</small></td><td><code>LINEEXP</code><small>LG_XXX_XX_EMFLINE</small></td><td></td></tr>
+</tbody></table>
+<h2 id="recete">Reçete</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/URUN_RECETELERI.html"><code>URUN_RECETELERI</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_BOMASTER.html"><code>LG_XXX_BOMASTER</code></a>, <a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_BOMLINE.html"><code>LG_XXX_BOMLINE</code></a></span></p>
+<table><thead><tr><th scope="col">Mikro</th><th scope="col">Logo Tiger</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>rec_anakod</code></td><td><code>MAINPRODREF</code><small>LG_XXX_BOMASTER</small></td><td></td></tr>
+<tr><td><code>rec_tuketim_kod</code></td><td><code>ITEMREF</code><small>LG_XXX_BOMLINE</small></td><td></td></tr>
+<tr><td><code>rec_tuketim_miktar</code></td><td><code>AMOUNT</code><small>LG_XXX_BOMLINE</small></td><td></td></tr>
+<tr><td><code>rec_fireyuzde</code></td><td><code>SCRAPFACT</code><small>LG_XXX_BOMLINE</small></td><td></td></tr>
+<tr><td><code>rec_depono</code></td><td><code>INVENNO</code><small>LG_XXX_BOMLINE</small></td><td></td></tr>
+</tbody></table>
+<footer>
+<p><a href="../en/gecis/mikro-logo-tiger.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Alanlar rehberlerdeki adlarla denetlenmiştir; aktarımdan önce kendi kurulumunuzda deneyin. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Yanlış veya eksik eşleşme bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+</body>
+</html>

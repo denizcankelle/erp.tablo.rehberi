@@ -13,6 +13,7 @@ import sys
 import urllib.request
 from pathlib import Path
 
+import gecis
 import ingilizce as en
 from karsilastirma import BOLUMLER, PROGRAMLAR
 
@@ -151,20 +152,25 @@ def main():
                         hatalar.append(f"{kavram}: {pid} rehberinde {t} tablosu yok")
                         continue
                     hatalar += [f"{kavram}: {t} tablosunda {x} alanı yok" for x in f.split(", ") if x not in alan[pid][t]]
+    sayfalar, h = gecis.hazirla(alan)
+    hatalar += h
     if hatalar:
         print("\n".join("HATA " + h for h in hatalar))
         sys.exit(f"{len(hatalar)} sorun bulundu.")
     if a.denetle:
-        print(f"{len(gorulen)} kavram rehberlerle uyumlu.")
+        print(f"{len(gorulen)} kavram ve {len(sayfalar)} geçiş sayfası ({sum(s['say'] for s in sayfalar)} eşleşme) rehberlerle uyumlu.")
         return
     yaz("tr", bilgi, sayi)
     if a.ingilizce or (DOCS / "en").exists():
         yaz("en", {p["id"]: {} for p in PROGRAMLAR}, sayi)
+    for dil in ("tr", "en"):
+        gecis.uret(DOCS, dil, sayfalar, PROGRAMLAR, bilgi, SITE, KOKEN, dosya_adi, capa)
     adres = ["", "karsilastirma.html"] + (["en/", "en/karsilastirma.html"] if (DOCS / "en").exists() else [])
+    adres += [f"{x}gecis/{y}" for x in ("", "en/") for y in [""] + [s["ad"] + ".html" for s in sayfalar]]
     (DOCS / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + "".join(f"<url><loc>{SITE}{x}</loc></url>\n" for x in adres) + "</urlset>\n", encoding="utf-8", newline="\n")
-    print(f"{len(gorulen)} kavram, {len(PROGRAMLAR)} program yazıldı.")
+    print(f"{len(gorulen)} kavram, {len(PROGRAMLAR)} program, {len(sayfalar)} geçiş sayfası yazıldı.")
 
 
 if __name__ == "__main__":

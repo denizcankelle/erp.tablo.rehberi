@@ -1,0 +1,117 @@
+@kaynak r3
+@hedef sap
+@giris SAP R/3 (ECC) sorgularını ve Z programlarını S/4HANA'ya uyarlarken hangi tablonun yerine hangisinin geçtiği. | Which table replaces which when you adapt SAP R/3 (ECC) queries and custom programs to S/4HANA.
+@uyari Sistem dönüşümünde veriyi SAP'nin kendi araçları taşır, siz tabloları doldurmazsınız. Kaldırılan birçok tablo aynı adla uyumluluk görünümü olarak okunabilir, ama yazılamaz ve yavaş olabilir. Yeni sorguları yeni tablolara göre yazın. | In a system conversion SAP's own tools move the data; you do not fill the tables. Many removed tables can still be read under the same name through compatibility views, but not written, and they can be slow. Write new queries against the new tables.
+@sira İş ortağı dönüşümü (müşteri ve satıcı); özel kod taraması; muhasebe ve varlık; stok; satış belgeleri; kredi yönetimi; çıktılar | Business partner conversion (customers and vendors); custom code check; finance and assets; inventory; sales documents; credit management; output
+@kontrol Mizan, müşteri ve satıcı açık kalemleri, varlık net değerleri, stok miktarı ve değeri dönüşümden önce ve sonra aynı olmalı. | The trial balance, customer and vendor open items, net asset values and stock quantity and value must be the same before and after the conversion.
+
+# Müşteri ve satıcı | Customers and vendors
+KNA1, LFA1 => BUT000, CVI_CUST_LINK, CVI_VEND_LINK
+> KNA1, LFA1, KNB1 ve KNVV kalkmaz, dolmaya devam eder. Yeni olan, her müşteri ve satıcının bir iş ortağı kaydının da bulunmasıdır; kartlar artık BP işlemiyle açılır. | KNA1, LFA1, KNB1 and KNVV stay and are still filled. What is new is that every customer and vendor also has a business partner; the cards are now maintained in transaction BP.
+KNA1.KUNNR => CVI_CUST_LINK.CUSTOMER :: BUT000 ile PARTNER_GUID üzerinden bağlanır. | Joined to BUT000 with PARTNER_GUID.
+LFA1.LIFNR => CVI_VEND_LINK.VENDOR
+KNA1.NAME1 => BUT000.NAME_ORG1 :: Kişilerde NAME_LAST ve NAME_FIRST. | NAME_LAST and NAME_FIRST for persons.
+KNA1.SORTL => BUT000.BU_SORT1
+KNA1.ADRNR => BUT020.ADDRNUMBER :: Adresin kendisi yine ADRC tablosundadır. | The address itself is still in ADRC.
+KNA1.STCD1, KNA1.STCD2 => DFKKBPTAXNUM.TAXNUM :: Numaranın türü TAXTYPE alanındadır. | TAXTYPE tells which number it is.
+KNA1.LOEVM => BUT000.XDELE
+KNBK.BANKN => BUT0BK.BANKN
+
+# Muhasebe kalemleri | Accounting line items
+BSEG, BSIS, BSAS, BSID, BSAD, BSIK, BSAK, FAGLFLEXA => ACDOCA
+> BKPF ve BSEG kalır. BSIS, BSAS, BSID, BSAD, BSIK ve BSAK uyumluluk görünümüne dönüşür. Sorgularda mutlaka defter seçin (RLDNR = '0L' ana defterdir), yoksa tutarlar katlanır. | BKPF and BSEG stay. BSIS, BSAS, BSID, BSAD, BSIK and BSAK become compatibility views. Always filter the ledger (RLDNR = '0L' is the leading one), otherwise amounts are counted more than once.
+BSEG.BUKRS => RBUKRS
+BSEG.BELNR => BELNR
+BSEG.BUZEI => BUZEI :: ACDOCA satır numarası DOCLN'dir ve belge bölünmesi yüzünden bir BSEG satırı birden çok satıra ayrılabilir. | The line number of ACDOCA is DOCLN; with document splitting one BSEG line can become several.
+BSEG.HKONT => RACCT
+BSEG.DMBTR, BSEG.SHKZG => HSL :: HSL işaretlidir (borç artı, alacak eksi); SHKZG ile çarpmaya gerek kalmaz. | HSL is signed (debit positive, credit negative); no need to apply SHKZG.
+BSEG.WRBTR => WSL
+BSEG.KOSTL => RCNTR
+BSEG.PRCTR => PRCTR
+BSEG.KUNNR => KUNNR
+BSEG.LIFNR => LIFNR
+BSEG.AUGBL, BSEG.AUGDT => AUGBL, AUGDT :: Açık kalem: AUGBL boş. | Open item: AUGBL is empty.
+BSID.ZFBDT, BSID.ZBD1T => NETDT :: Net vade tarihi hazır gelir, hesaplamak gerekmez. | The net due date is stored; no need to calculate it.
+
+# Dönem toplamları ve mizan | Period totals and trial balance
+GLT0, FAGLFLEXT, KNC1, LFC1 => ACDOCA
+> Toplam tabloları kalktı; mizan ACDOCA satırlarının toplamıdır. | Totals tables are gone; the trial balance is the sum of ACDOCA lines.
+FAGLFLEXT.RYEAR => GJAHR
+FAGLFLEXT.HSLVT => HSL :: Devir, POPER = 000 olan satırların toplamıdır. | The carry-forward is the sum of lines with POPER = 000.
+FAGLFLEXT.HSL01 => HSL :: Aylar ayrı sütun değil: POPER = 001 … 012 ile süzün. | Months are no longer columns: filter POPER = 001 … 012.
+FAGLFLEXT.DRCRK => DRCRK
+
+# Maliyet muhasebesi | Controlling
+COEP, COSP, COSS => ACDOCA
+> Gerçekleşen maliyetler ACDOCA'dadır. Maliyet unsuru artık ayrı ana veri değil, ana hesabın bir türüdür. Plan verileri bu tabloya kendiliğinden gelmez. | Actual costs are in ACDOCA. A cost element is no longer separate master data but a type of G/L account. Planning data does not come here by itself.
+COEP.KSTAR => RACCT
+COEP.WKGBTR => KSL
+COEP.WOGBTR => HSL :: Nesne para birimi çoğu kurulumda şirket kodu para birimiyle aynıdır. | The object currency equals the company code currency in most setups.
+COEP.PERIO => POPER
+COEP.OBJNR => RCNTR, AUFNR, PS_POSID :: Nesne numarası yerine masraf yeri, sipariş ve PYP öğesi ayrı alanlardadır. | Cost center, order and WBS element have their own fields instead of the object number.
+
+# Duran varlık | Fixed assets
+ANEP, ANEK, ANLC, ANLP => ACDOCA, FAAT_DOC_IT, FAAT_PLAN_VALUES
+> ANLA, ANLB ve ANLZ kalır. | ANLA, ANLB and ANLZ stay.
+ANEP.ANBTR => ACDOCA.HSL
+ANEP.AFABE => ACDOCA.AFABE
+ANEP.BWASL => FAAT_DOC_IT.BWASL
+ANLC.KANSW, ANLC.KNAFA => ACDOCA.HSL :: Yıllık toplamlar saklanmaz; ANLN1, ANLN2 ve AFABE ile toplanır. | Yearly totals are not stored; sum by ANLN1, ANLN2 and AFABE.
+ANLC.NAFAP => FAAT_PLAN_VALUES.HSL :: Planlanan amortisman. | Planned depreciation.
+
+# Stok hareketi | Inventory movements
+MKPF, MSEG => MATDOC
+> Başlık ve kalem tek tabloda birleşti. MKPF ve MSEG okunabilir, ama yeni sorgularda MATDOC kullanın. | Header and item are now one table. MKPF and MSEG can still be read, but use MATDOC in new queries.
+MSEG.MBLNR, MSEG.MJAHR, MSEG.ZEILE => MBLNR, MJAHR, ZEILE
+MKPF.BUDAT => BUDAT :: Başlıkla birleştirmeye gerek kalmaz. | No join to the header is needed.
+MKPF.USNAM => USNAM
+MSEG.BWART => BWART
+MSEG.MENGE, MSEG.SHKZG => STOCK_QTY :: İşaretli stok miktarı. MENGE yine işaretsizdir. | The signed stock quantity. MENGE is still unsigned.
+MSEG.INSMK => LBBSA_SID :: Serbest, kalite ve bloke stok bu alanla ayrılır. | Separates unrestricted, quality and blocked stock.
+
+# Stok bakiyesi | Stock balances
+MARD, MARC, MBEW => MATDOC
+> Tablolar ana veri için kalır; miktarlar okuma anında MATDOC'tan hesaplanır. Aynı adla okumak doğru sonucu verir, tabloya yazmak ise etkisizdir. | The tables stay for master data; quantities are calculated from MATDOC when read. Reading the same names gives the right result, but writing to them has no effect.
+MARD.LABST => STOCK_QTY :: LBBSA_SID = 01 olan satırların toplamı. | Sum of the lines with LBBSA_SID = 01.
+MARD.MATNR => MATNR :: Malzeme numarası 18 karakterden 40'a çıktı; sabit uzunluk kullanan arayüzleri gözden geçirin. | Material numbers grew from 18 to 40 characters; review interfaces with fixed lengths.
+
+# Satış belgesi durumu | Sales document status
+VBUK, VBUP => VBAK, VBAP, LIKP, LIPS
+> Durum alanları belgenin kendi tablosuna taşındı; VBUK ve VBUP ile birleştirme kaldırılır. | Status fields moved to the document tables; drop the joins to VBUK and VBUP.
+VBUK.GBSTK => VBAK.GBSTK, LIKP.GBSTK
+VBUK.LFSTK => VBAK.LFSTK
+VBUK.CMGST => VBAK.CMGST
+VBUK.WBSTK => LIKP.WBSTK
+VBUK.FKSTK => LIKP.FKSTK
+VBUP.GBSTA => VBAP.GBSTA
+VBUP.LFSTA => VBAP.LFSTA
+VBUP.FKSAA => VBAP.FKSAA
+VBUP.WBSTA => LIPS.WBSTA
+
+# Fiyat koşulları | Pricing conditions
+KONV => PRCD_ELEMENTS
+KNUMV => KNUMV
+KPOSN => KPOSN
+KSCHL => KSCHL
+KBETR => KBETR
+KAWRT => KAWRT
+KWERT => KWERT
+KINAK => KINAK :: Boş olan satırlar geçerli koşullardır. | Empty means the condition is active.
+
+# Belge akışı ve dizinler | Document flow and indexes
+VBFA, VAPMA => VBFA, VBAP
+VBFA.VBELV, VBFA.VBELN => VBFA.VBELV, VBFA.VBELN :: Akışta artık yalnızca doğrudan önceki ve sonraki belge bulunur; dolaylı bağlar için tabloyu ardışık okuyun. | The flow now holds only direct predecessors and successors; read it step by step for indirect links.
+VBFA.VBTYP_N => VBFA.VBTYP_N :: Belge kategorisi alanı uzadı; tek karakter varsayan kodu düzeltin. | The document category field is longer; fix code that assumes one character.
+VAPMA.MATNR => VBAP.MATNR :: Dizin tabloları kalktı, belge tablosundan okunur. | Index tables are gone; read the document table.
+
+# Kredi yönetimi | Credit management
+KNKK => UKMBP_CMS, UKMBP_CMS_SGM
+KUNNR => UKMBP_CMS_SGM.PARTNER :: Limit müşteriye değil iş ortağına bağlıdır. | The limit belongs to the business partner, not the customer.
+KKBER => UKMBP_CMS_SGM.CREDIT_SGMNT :: Kredi kontrol alanı kredi segmentiyle eşlenir. | Credit control areas map to credit segments.
+KLIMK => UKMBP_CMS_SGM.CREDIT_LIMIT
+CTLPC => UKMBP_CMS.RISK_CLASS
+CRBLB => UKMBP_CMS_SGM.XBLOCKED
+
+# Çıktılar | Output
+NAST => NAST
+> NAST kalkmadı. Yeni çıktı yönetimi kullanılan belgelerde (örneğin yeni kurulan faturalar) kayıtlar burada görünmez; hangi belge türünde hangisinin açık olduğunu ayarlardan kontrol edin. | NAST was not removed. Documents that use the new output management (such as invoices in new installations) do not appear here; check the settings for each document type.

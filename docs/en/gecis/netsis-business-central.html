@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Logo Netsis to Business Central migration: field mapping</title>
+<meta name="description" content="Which table and field goes where when you move Logo Netsis data to Business Central? 91 field mappings, code conversions and the loading order.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/gecis/netsis-business-central.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/gecis/netsis-business-central.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/gecis/netsis-business-central.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;--b:#5b3a9c}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#0b6b4f;--b:#0b5c8a}@media(prefers-color-scheme:dark){:root{--a:#5cc9a1;--b:#7cc4ea}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0;text-wrap:balance}
+h2{font-size:1.2rem;margin:36px 0 4px;scroll-margin-top:12px}
+p{margin:.4rem 0;color:var(--mut);max-width:75ch}
+p.u{color:var(--fg);border:1px solid var(--line);background:var(--card);border-radius:6px;padding:10px 12px;margin:14px 0}
+p b{color:var(--fg)}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul{padding-left:1.2em;margin:.6rem 0}li{margin:6px 0}
+nav ul{columns:2;list-style:none;padding:0}nav li{break-inside:avoid;margin:0}nav a{display:block;padding:7px 0}
+table{width:100%;border-collapse:collapse;margin:10px 0;table-layout:fixed}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:nth-child(1){width:29%}th:nth-child(2){width:31%}
+th,td{border-top:1px solid var(--line);padding:8px 12px 8px 0;vertical-align:top}
+td:nth-child(1) code{color:var(--a)}td:nth-child(2) code{color:var(--b)}
+td small{display:block;color:var(--mut);font-size:.82rem;line-height:1.35}td:nth-child(3){font-size:.92rem}
+.t a:first-child{font-weight:600}.a{color:var(--a);font-weight:600}.b{color:var(--b);font-weight:600}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem}
+@media(max-width:640px){nav ul{columns:1}thead{position:absolute;clip-path:inset(50%)}tr{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;border-top:1px solid var(--line);padding:9px 0}td{border:0;padding:0}td:nth-child(3){grid-column:1/-1;margin-top:4px}td:empty{display:none}}
+</style>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Table Guide</a>, <a href="./">Migration pages</a></p>
+<h1>Logo Netsis to Business Central migration: field mapping</h1>
+<p>Where the master data and open items of Logo Netsis go in Dynamics 365 Business Central.</p>
+<p class="u">The cloud version of Business Central gives no SQL access to the database. Load master data with configuration packages or the API, and post opening balances through journals; never write to ledger entries directly.</p>
+<p><b>Loading order:</b> Chart of accounts and posting groups; currencies, VAT setup and payment terms; locations and units; customers and vendors; items, units and prices; open orders; stock, partner and ledger opening.</p>
+<p><b>Check after loading:</b> Customer and vendor balances, stock quantity and value by location, the trial balance and open order quantities must match in both programs.</p>
+<nav aria-label="Sections"><ul><li><a href="#customer-and-vendor-master">Customer and vendor master</a></li><li><a href="#payment-terms">Payment terms</a></li><li><a href="#salespeople">Salespeople</a></li><li><a href="#item-master">Item master</a></li><li><a href="#units-and-barcodes">Units and barcodes</a></li><li><a href="#prices">Prices</a></li><li><a href="#location">Location</a></li><li><a href="#open-orders">Open orders</a></li><li><a href="#opening-stock">Opening stock</a></li><li><a href="#partner-opening-balances">Partner opening balances</a></li><li><a href="#chart-of-accounts">Chart of accounts</a></li><li><a href="#ledger-opening-balances">Ledger opening balances</a></li><li><a href="#bill-of-materials">Bill of materials</a></li></ul></nav>
+<h2 id="customer-and-vendor-master">Customer and vendor master</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLCASABIT.html"><code>TBLCASABIT</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Customer.html"><code>Customer</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Vendor.html"><code>Vendor</code></a></span></p>
+<p>Netsis keeps customers and vendors in one table; Business Central separates them. Create a Customer or a Vendor by CARI_TIP; for an account used both ways create both and link them to the same Contact. The field names are the same in both tables.</p>
+<table><thead><tr><th scope="col">Logo Netsis</th><th scope="col">Business Central</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>CARI_KOD</code></td><td><code>No.</code><small>Customer</small></td><td>At most 20 characters.</td></tr>
+<tr><td><code>CARI_ISIM</code></td><td><code>Name</code><small>Customer</small></td><td>At most 100 characters.</td></tr>
+<tr><td><code>CARI_ADRES</code></td><td><code>Address</code>, <code>Address 2</code><small>Customer</small></td><td>Split long addresses into two fields.</td></tr>
+<tr><td><code>CARI_ILCE</code>, <code>CARI_IL</code></td><td><code>City</code>, <code>County</code><small>Customer</small></td><td></td></tr>
+<tr><td><code>POSTAKODU</code></td><td><code>Post Code</code><small>Customer</small></td><td></td></tr>
+<tr><td><code>ULKE_KODU</code></td><td><code>Country/Region Code</code><small>Customer</small></td><td></td></tr>
+<tr><td><code>CARI_TEL</code></td><td><code>Phone No.</code><small>Customer</small></td><td></td></tr>
+<tr><td><code>FAX</code></td><td><code>Fax No.</code><small>Customer</small></td><td></td></tr>
+<tr><td><code>EMAIL</code></td><td><code>E-Mail</code><small>Customer</small></td><td></td></tr>
+<tr><td><code>WEB</code></td><td><code>Home Page</code><small>Customer</small></td><td></td></tr>
+<tr><td><code>VERGI_NUMARASI</code></td><td><code>VAT Registration No.</code><small>Customer</small></td><td>If format checks are on, define a format for TR.</td></tr>
+<tr><td><code>VERGI_DAIRESI</code></td><td>no counterpart</td><td>No standard counterpart; use the field of your Turkish localization.</td></tr>
+<tr><td><code>GRUP_KODU</code></td><td><code>Customer Posting Group</code><small>Customer</small></td><td>Only if the group decides the ledger account. For reporting groups use a dimension.</td></tr>
+<tr><td><code>M_KOD</code></td><td><code>Customer Posting Group</code><small>Customer</small></td><td>The account is set in the posting group, not on the card; create one group per account.</td></tr>
+<tr><td><code>DOVIZ_TIPI</code></td><td><code>Currency Code</code><small>Customer</small></td><td>Leave empty for the local currency.</td></tr>
+<tr><td><code>PLASIYER_KODU</code></td><td><code>Salesperson Code</code><small>Customer</small></td><td></td></tr>
+<tr><td><code>VADE_GUNU</code></td><td><code>Payment Terms Code</code><small>Customer</small></td><td>Create a payment term for the number of days (such as 30D).</td></tr>
+<tr><td><code>ISKONTO_ORANI</code></td><td><code>Customer Disc. Group</code><small>Customer</small></td><td>A discount group is used instead of a rate.</td></tr>
+<tr><td><code>RISK_SINIRI</code></td><td><code>Credit Limit (LCY)</code><small>Customer</small></td><td></td></tr>
+<tr><td><code>LISTE_FIATI</code></td><td><code>Customer Price Group</code><small>Customer</small></td><td></td></tr>
+<tr><td><code>RAPOR_KODU1</code>, <code>RAPOR_KODU2</code></td><td><code>Code</code><small>Dimension Value</small></td><td>Turn report codes into dimension values.</td></tr>
+</tbody></table>
+<h2 id="payment-terms">Payment terms</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLCAODEMAS.html"><code>TBLCAODEMAS</code></a>, <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLCAODETRA.html"><code>TBLCAODETRA</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Payment_Terms.html"><code>Payment Terms</code></a></span></p>
+<table><thead><tr><th scope="col">Logo Netsis</th><th scope="col">Business Central</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>ODEKOD</code><small>TBLCAODEMAS</small></td><td><code>Code</code></td><td>At most 10 characters.</td></tr>
+<tr><td><code>ACIKLAMA</code><small>TBLCAODEMAS</small></td><td><code>Description</code></td><td></td></tr>
+<tr><td><code>GUN</code><small>TBLCAODETRA</small></td><td><code>Due Date Calculation</code></td><td>Enter 30D for 30 days.</td></tr>
+<tr><td><code>ORAN</code><small>TBLCAODETRA</small></td><td>no counterpart</td><td>An instalment plan cannot be built with one standard payment term; it needs an extension.</td></tr>
+</tbody></table>
+<h2 id="salespeople">Salespeople</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLCARIPLASIYER.html"><code>TBLCARIPLASIYER</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Salesperson_Purchaser.html"><code>Salesperson/Purchaser</code></a></span></p>
+<table><thead><tr><th scope="col">Logo Netsis</th><th scope="col">Business Central</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>PLASIYER_KODU</code></td><td><code>Code</code></td><td></td></tr>
+<tr><td><code>PLASIYER_ACIKLAMA</code></td><td><code>Name</code></td><td></td></tr>
+<tr><td><code>GSMNO</code></td><td><code>Phone No.</code></td><td></td></tr>
+</tbody></table>
+<h2 id="item-master">Item master</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLSTSABIT.html"><code>TBLSTSABIT</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Item.html"><code>Item</code></a></span></p>
+<table><thead><tr><th scope="col">Logo Netsis</th><th scope="col">Business Central</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>STOK_KODU</code></td><td><code>No.</code></td><td>At most 20 characters; keep a mapping list for longer codes.</td></tr>
+<tr><td><code>STOK_ADI</code></td><td><code>Description</code></td><td>At most 100 characters; the rest goes to Description 2.</td></tr>
+<tr><td><code>GRUP_KODU</code></td><td><code>Item Category Code</code>, <code>Inventory Posting Group</code></td><td>Category for the product tree, inventory posting group for the accounts.</td></tr>
+<tr><td><code>MUH_DETAYKODU</code></td><td><code>Gen. Prod. Posting Group</code>, <code>Inventory Posting Group</code></td><td>Income and cost accounts come from the combination of posting groups.</td></tr>
+<tr><td><code>OLCU_BR1</code></td><td><code>Base Unit of Measure</code></td><td></td></tr>
+<tr><td><code>KDV_ORANI</code></td><td><code>VAT Prod. Posting Group</code></td><td>Enter a group (such as VAT20), not the rate.</td></tr>
+<tr><td><code>SATIS_FIAT1</code></td><td><code>Unit Price</code></td><td></td></tr>
+<tr><td><code>ALIS_FIAT1</code></td><td><code>Last Direct Cost</code></td><td></td></tr>
+<tr><td><code>SATICI_KODU</code></td><td><code>Vendor No.</code></td><td></td></tr>
+<tr><td><code>URETICI_KODU</code></td><td><code>Vendor Item No.</code></td><td></td></tr>
+<tr><td><code>ASGARI_STOK</code></td><td><code>Reorder Point</code></td><td></td></tr>
+<tr><td><code>AZAMI_STOK</code></td><td><code>Maximum Inventory</code></td><td></td></tr>
+<tr><td><code>TEMIN_SURESI</code></td><td><code>Lead Time Calculation</code></td><td>Enter days as 7D.</td></tr>
+<tr><td><code>BIRIM_AGIRLIK</code></td><td><code>Net Weight</code></td><td></td></tr>
+<tr><td><code>GUMRUKTARIFEKODU</code></td><td><code>Tariff No.</code></td><td></td></tr>
+<tr><td><code>GIRIS_SERI</code>, <code>CIKIS_SERI</code></td><td><code>Item Tracking Code</code></td><td>Assign a serial tracking code; it cannot be changed once there are entries.</td></tr>
+<tr><td><code>SATISKILIT</code>, <code>SATINALMAKILIT</code></td><td><code>Sales Blocked</code>, <code>Purchasing Blocked</code></td><td></td></tr>
+</tbody></table>
+<h2 id="units-and-barcodes">Units and barcodes</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLSTSABIT.html"><code>TBLSTSABIT</code></a>, <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLSTOKBAR.html"><code>TBLSTOKBAR</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Item_Unit_of_Measure.html"><code>Item Unit of Measure</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Item_Reference.html"><code>Item Reference</code></a></span></p>
+<table><thead><tr><th scope="col">Logo Netsis</th><th scope="col">Business Central</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>OLCU_BR2</code><small>TBLSTSABIT</small></td><td><code>Code</code><small>Item Unit of Measure</small></td><td>Create the unit in Unit of Measure first.</td></tr>
+<tr><td><code>PAY_1</code>, <code>PAYDA_1</code><small>TBLSTSABIT</small></td><td><code>Qty. per Unit of Measure</code><small>Item Unit of Measure</small></td><td>Enter the ratio of the two fields; confirm its direction on one item (1 box = 12 pieces → 12).</td></tr>
+<tr><td><code>STOK_KODU</code><small>TBLSTOKBAR</small></td><td><code>Item No.</code><small>Item Reference</small></td><td></td></tr>
+<tr><td><code>BARKOD</code><small>TBLSTOKBAR</small></td><td><code>Reference No.</code><small>Item Reference</small></td><td>Reference Type = Bar Code.</td></tr>
+</tbody></table>
+<h2 id="prices">Prices</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLSTOKFIAT.html"><code>TBLSTOKFIAT</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Price_List_Line.html"><code>Price List Line</code></a></span></p>
+<table><thead><tr><th scope="col">Logo Netsis</th><th scope="col">Business Central</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>STOKKODU</code></td><td><code>Asset No.</code></td><td>Asset Type = Item.</td></tr>
+<tr><td><code>A_S</code></td><td><code>Price Type</code></td><td>A → Purchase, S → Sale.</td></tr>
+<tr><td><code>FIYAT1</code></td><td><code>Unit Price</code>, <code>Direct Unit Cost</code></td><td>Unit Price for sales, Direct Unit Cost for purchases. Use separate price groups for FIYAT2 to FIYAT4.</td></tr>
+<tr><td><code>FIYATDOVIZTIPI</code></td><td><code>Currency Code</code></td><td></td></tr>
+<tr><td><code>BASTAR</code>, <code>BITTAR</code></td><td><code>Starting Date</code>, <code>Ending Date</code></td><td></td></tr>
+<tr><td><code>FIYATGRUBU</code></td><td><code>Source No.</code></td><td>Source Type = Customer Price Group.</td></tr>
+</tbody></table>
+<h2 id="location">Location</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLSTOKDP.html"><code>TBLSTOKDP</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Location.html"><code>Location</code></a></span></p>
+<table><thead><tr><th scope="col">Logo Netsis</th><th scope="col">Business Central</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>DEPO_KODU</code></td><td><code>Code</code></td><td>A number in Netsis, a text in Business Central.</td></tr>
+<tr><td><code>DEPO_ISMI</code></td><td><code>Name</code></td><td></td></tr>
+</tbody></table>
+<h2 id="open-orders">Open orders</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLSIPAMAS.html"><code>TBLSIPAMAS</code></a>, <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLSIPATRA.html"><code>TBLSIPATRA</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Sales_Header.html"><code>Sales Header</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Sales_Line.html"><code>Sales Line</code></a></span></p>
+<p>FTIRSIP = 6 is a customer order. Vendor orders (FTIRSIP = 7) go to Purchase Header and Purchase Line. Leave out closed orders.</p>
+<table><thead><tr><th scope="col">Logo Netsis</th><th scope="col">Business Central</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>FATIRS_NO</code><small>TBLSIPAMAS</small></td><td><code>External Document No.</code><small>Sales Header</small></td><td>Business Central assigns the number; keep the old one as the external document number.</td></tr>
+<tr><td><code>TARIH</code><small>TBLSIPAMAS</small></td><td><code>Order Date</code><small>Sales Header</small></td><td></td></tr>
+<tr><td><code>CARI_KODU</code><small>TBLSIPAMAS</small></td><td><code>Sell-to Customer No.</code><small>Sales Header</small></td><td></td></tr>
+<tr><td><code>CARI_KOD2</code><small>TBLSIPAMAS</small></td><td><code>Ship-to Code</code><small>Sales Header</small></td><td>Create the Ship-to Address first.</td></tr>
+<tr><td><code>PLA_KODU</code><small>TBLSIPAMAS</small></td><td><code>Salesperson Code</code><small>Sales Header</small></td><td></td></tr>
+<tr><td><code>KDV_DAHILMI</code><small>TBLSIPAMAS</small></td><td><code>Prices Including VAT</code><small>Sales Header</small></td><td></td></tr>
+<tr><td><code>STOK_KODU</code><small>TBLSIPATRA</small></td><td><code>No.</code><small>Sales Line</small></td><td>Type = Item.</td></tr>
+<tr><td><code>STHAR_GCMIK</code>, <code>FIRMA_DOVTUT</code><small>TBLSIPATRA</small></td><td><code>Quantity</code><small>Sales Line</small></td><td>The remaining quantity: ordered minus delivered (FIRMA_DOVTUT).</td></tr>
+<tr><td><code>STHAR_BF</code><small>TBLSIPATRA</small></td><td><code>Unit Price</code><small>Sales Line</small></td><td></td></tr>
+<tr><td><code>STHAR_SATISK</code><small>TBLSIPATRA</small></td><td><code>Line Discount %</code><small>Sales Line</small></td><td>Netsis can keep six discounts; combine them into one percentage.</td></tr>
+<tr><td><code>DEPO_KODU</code><small>TBLSIPATRA</small></td><td><code>Location Code</code><small>Sales Line</small></td><td></td></tr>
+<tr><td><code>STHAR_TESTAR</code><small>TBLSIPATRA</small></td><td><code>Shipment Date</code><small>Sales Line</small></td><td></td></tr>
+</tbody></table>
+<h2 id="opening-stock">Opening stock</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLSTOKPH.html"><code>TBLSTOKPH</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Item_Journal_Line.html"><code>Item Journal Line</code></a></span></p>
+<table><thead><tr><th scope="col">Logo Netsis</th><th scope="col">Business Central</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>STOK_KODU</code></td><td><code>Item No.</code></td><td></td></tr>
+<tr><td><code>DEPO_KODU</code></td><td><code>Location Code</code></td><td></td></tr>
+<tr><td><code>TOP_GIRIS_MIK</code>, <code>TOP_CIKIS_MIK</code></td><td><code>Quantity</code></td><td>Receipts minus issues. Post with Entry Type = Positive Adjmt.</td></tr>
+<tr><td><code>MALIYET_TUT</code></td><td><code>Unit Amount</code></td><td>Take the unit cost from your own costing report.</td></tr>
+</tbody></table>
+<h2 id="partner-opening-balances">Partner opening balances</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLCAHAR.html"><code>TBLCAHAR</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Gen_Journal_Line.html"><code>Gen. Journal Line</code></a></span></p>
+<p>Move open documents one by one so that due dates and applications work from the first day. Use the totals on the card (CM_BORCT, CM_ALACT) only as a check.</p>
+<table><thead><tr><th scope="col">Logo Netsis</th><th scope="col">Business Central</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>CARI_KOD</code></td><td><code>Account No.</code></td><td>Account Type = Customer or Vendor.</td></tr>
+<tr><td><code>TARIH</code></td><td><code>Document Date</code></td><td></td></tr>
+<tr><td><code>VADE_TARIHI</code></td><td><code>Due Date</code></td><td></td></tr>
+<tr><td><code>BELGE_NO</code></td><td><code>External Document No.</code></td><td></td></tr>
+<tr><td><code>BORC</code>, <code>ALACAK</code>, <code>KAPATILMIS_TUTAR</code></td><td><code>Amount</code></td><td>Enter the open part; debit positive, credit negative.</td></tr>
+<tr><td><code>DOVIZ_TURU</code></td><td><code>Currency Code</code></td><td></td></tr>
+</tbody></table>
+<h2 id="chart-of-accounts">Chart of accounts</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLMUPLAN.html"><code>TBLMUPLAN</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/G_L_Account.html"><code>G/L Account</code></a></span></p>
+<table><thead><tr><th scope="col">Logo Netsis</th><th scope="col">Business Central</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>HESAP_KODU</code></td><td><code>No.</code></td><td></td></tr>
+<tr><td><code>HS_ADI</code></td><td><code>Name</code></td><td></td></tr>
+<tr><td><code>AGM</code></td><td><code>Account Type</code></td><td>Detail accounts become Posting, upper accounts Heading or Begin-Total.</td></tr>
+<tr><td><code>HS_BLKZ</code></td><td><code>Income/Balance</code></td><td></td></tr>
+</tbody></table>
+<h2 id="ledger-opening-balances">Ledger opening balances</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLMUHFIS.html"><code>TBLMUHFIS</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Gen_Journal_Line.html"><code>Gen. Journal Line</code></a></span></p>
+<p>Customer, vendor and inventory accounts come from their own openings; move the other accounts against an opening clearing account.</p>
+<table><thead><tr><th scope="col">Logo Netsis</th><th scope="col">Business Central</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>HES_KOD</code></td><td><code>Account No.</code></td><td>Account Type = G/L Account.</td></tr>
+<tr><td><code>BA</code>, <code>TUTAR</code></td><td><code>Debit Amount</code>, <code>Credit Amount</code></td><td></td></tr>
+<tr><td><code>ACIKLAMA</code></td><td><code>Description</code></td><td></td></tr>
+<tr><td><code>PROJE_KODU</code>, <code>REF_KOD</code></td><td><code>Shortcut Dimension 1 Code</code>, <code>Shortcut Dimension 2 Code</code></td><td>Turn project and reference codes into dimensions.</td></tr>
+</tbody></table>
+<h2 id="bill-of-materials">Bill of materials</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLSTOKURM.html"><code>TBLSTOKURM</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Production_BOM_Header.html"><code>Production BOM Header</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Production_BOM_Line.html"><code>Production BOM Line</code></a></span></p>
+<p>Move the component rows (OPR_BIL = B). Operation rows (O) belong to the routing, not the BOM.</p>
+<table><thead><tr><th scope="col">Logo Netsis</th><th scope="col">Business Central</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>MAMUL_KODU</code></td><td><code>No.</code><small>Production BOM Header</small></td><td>Also set Production BOM No. on the item card.</td></tr>
+<tr><td><code>HAM_KODU</code></td><td><code>No.</code><small>Production BOM Line</small></td><td></td></tr>
+<tr><td><code>MIKTAR</code></td><td><code>Quantity per</code><small>Production BOM Line</small></td><td></td></tr>
+<tr><td><code>BASLANGIC_TARIHI</code></td><td><code>Starting Date</code><small>Production BOM Line</small></td><td></td></tr>
+</tbody></table>
+<footer>
+<p><a href="../../gecis/netsis-business-central.html" hreflang="tr" lang="tr">Türkçe</a></p>
+<p>This is not official vendor documentation. Field names are checked against the guides; try the load on your own system first. Product names belong to their owners.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=fix-match.yml">Report a wrong or missing mapping</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+</body>
+</html>

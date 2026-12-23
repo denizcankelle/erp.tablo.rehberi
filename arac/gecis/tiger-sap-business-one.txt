@@ -1,0 +1,145 @@
+@kaynak tiger
+@hedef b1
+@giris Logo Tiger'daki kart ve açık kayıtların SAP Business One'da hangi alana yazılacağı. Tiger tarafında LG_XXX_ içindeki XXX firma, ikinci XX dönem numarasıdır. | Where the master data and open items of Logo Tiger go in SAP Business One. In LG_XXX_ names, XXX is the company number and the second XX the period number.
+@uyari Business One tablolarına SQL ile doğrudan yazmayın; SAP bunu desteklemez. Aktarımı Data Transfer Workbench, DI API veya Service Layer ile yapın. Bu sayfa şablon doldururken kullanılacak eşleştirmedir. | Do not write to Business One tables with SQL; SAP does not support it. Load the data with Data Transfer Workbench, DI API or Service Layer. Use this page to fill in the templates.
+@sira Döviz, KDV grubu ve ödeme koşulu; hesap planı; depo, birim ve kalem grubu; muhatap; kalem ve fiyat; açık sipariş; stok açılışı; cari ve muhasebe açılışı | Currencies, tax groups and payment terms; chart of accounts; warehouses, units and item groups; business partners; items and prices; open orders; opening stock; partner and ledger opening balances
+@kontrol Cari bakiyelerinin toplamı, ambar bazında stok miktarı ve değeri, mizan toplamı ve açık sipariş kalanı iki programda aynı olmalı. | The total of partner balances, stock quantity and value by warehouse, the trial balance and the open order quantities must match in both programs.
+
+# Cari kart | Customer and vendor master
+LG_XXX_CLCARD => OCRD
+CODE => CardCode :: Business One kodu en çok 15 karakterdir; uzun kodlar için eşleme listesi tutun. | A Business One code has at most 15 characters; keep a mapping list for longer codes.
+DEFINITION_ => CardName :: En çok 100 karakter. | At most 100 characters.
+CARDTYPE => CardType :: 1 → C, 2 → S. 3 (alıcı ve satıcı) için iki kart açılır, birbirine ConnBP ile bağlanır. | 1 → C, 2 → S. For 3 (both) create two cards and link them with ConnBP.
+TAXNR, TCKNO => LicTradNum :: Şahıs şirketinde TCKNO, diğerlerinde TAXNR yazılır. | Use TCKNO for sole proprietors and TAXNR for companies.
+ISPERSCOMP => CmpPrivate :: 1 → I, 0 → C. | 1 → I, 0 → C.
+CCURRENCY => Currency :: Tiger döviz numarası tutar; L_CURRENCYLIST.CURCODE ile koda çevrilir. Birden çok dövizle çalışan cariye ## verilir. | Tiger stores a currency number; turn it into a code with L_CURRENCYLIST.CURCODE. Use ## for partners with several currencies.
+PAYMENTREF => GroupNum :: Referansı PAYPLANS kaydına, oradan ödeme koşuluna çevirin. | Resolve the reference to PAYPLANS, then to the payment term.
+DISCRATE => Discount
+TELNRS1, TELNRS2 => Phone1, Phone2
+CELLPHONE => Cellular
+FAXNR => Fax
+EMAILADDR => E_Mail
+WEBADDR => IntrntSite
+INCHARGE => CntctPrsn :: Önce OCPR'de ilgili kişi açılır. | Create the contact person in OCPR first.
+ACTIVE => validFor, frozenFor :: Tiger'da 0 kullanımda demektir: 0 → validFor = Y, 1 → frozenFor = Y. | In Tiger 0 means active: 0 → validFor = Y, 1 → frozenFor = Y.
+SPECODE => GroupCode :: Özel kod grup olarak kullanılıyorsa. Kullanılmıyorsa kullanıcı tanımlı alana alın. | If the special code is used as a group. Otherwise move it to a user-defined field.
+CYPHCODE => - :: Karşılığı yok; yetki, kullanıcı ve veri sahipliği ayarlarıyla kurulur. | No counterpart; access is set up with user authorizations and data ownership.
+
+# Adresler | Addresses
+LG_XXX_CLCARD, LG_XXX_SHIPINFO => CRD1
+> CLCARD adresi fatura (AdresType = B), SHIPINFO satırları teslimat adresidir (AdresType = S). | The CLCARD address is the bill-to address (AdresType = B); SHIPINFO rows are ship-to addresses (AdresType = S).
+LG_XXX_SHIPINFO.CLIENTREF => CardCode :: Referans CLCARD.CODE ile koda çevrilir. | Resolve the reference with CLCARD.CODE.
+LG_XXX_SHIPINFO.CODE => Address :: Adresin adı; aynı muhatapta tekrar edemez. | The name of the address; unique per partner and type.
+LG_XXX_CLCARD.ADDR1, LG_XXX_CLCARD.ADDR2 => Street, Block
+LG_XXX_CLCARD.TOWN => County
+LG_XXX_CLCARD.CITY => City
+LG_XXX_CLCARD.POSTCODE => ZipCode
+LG_XXX_CLCARD.COUNTRYCODE => Country :: OCRY'deki iki harfli ülke kodu. | The two-letter code in OCRY.
+LG_XXX_CLCARD.TAXOFFICE => TaxOffice
+
+# Ödeme planı | Payment terms
+LG_XXX_PAYPLANS, LG_XXX_PAYLINES => OCTG, CTG1
+LG_XXX_PAYPLANS.CODE, LG_XXX_PAYPLANS.DEFINITION_ => OCTG.PymntGroup :: Business One'da kod ve ad tek alandır. | Business One has a single field for code and name.
+LG_XXX_PAYLINES.AFTERDAYS => OCTG.ExtraDays, CTG1.InstDays :: Tek satırlı planda ExtraDays, taksitli planda her satır için CTG1. | ExtraDays for a single line; one CTG1 row per instalment otherwise.
+LG_XXX_PAYLINES.FORMULA => CTG1.InstPrcnt :: Tiger formülü (örneğin P1/3) yüzdeye çevrilir; taksitlerin toplamı 100 olmalı. | Convert the Tiger formula (such as P1/3) to a percentage; the instalments must add up to 100.
+
+# Stok kartı | Item master
+LG_XXX_ITEMS => OITM
+CODE => ItemCode :: Uzunluk sınırını sürümünüzde kontrol edin (eski sürümlerde 20, yenilerde 50 karakter). | Check the length limit in your version (20 characters in old releases, 50 in newer ones).
+NAME => ItemName
+NAME2 => FrgnName
+STGRPCODE => ItmsGrpCod :: Önce OITB'de grup açılır; alan grubun numarasıdır. | Create the group in OITB first; the field holds its number.
+CARDTYPE => InvntItem, SellItem, PrchseItem :: Tek bir karşılığı yok. Ticari mal için üçü de Y; tüketim malı ve hammaddede SellItem genellikle N. | No single counterpart. All three are Y for trade goods; SellItem is usually N for raw materials and consumables.
+SELLVAT => VatGourpSa :: Oran değil, OVTG'deki grup kodu yazılır. | Enter the tax group code from OVTG, not the rate.
+VAT => VatGroupPu :: Alış KDV grubu. | Purchase tax group.
+TRACKTYPE => ManBtchNum, ManSerNum :: 0 → ikisi de N, 1 (lot) → ManBtchNum = Y, 2 (seri) → ManSerNum = Y. | 0 → both N, 1 (lot) → ManBtchNum = Y, 2 (serial) → ManSerNum = Y.
+UNITSETREF => UgpEntry :: Birim seti, ölçü birimi grubuna karşılık gelir. | A unit set corresponds to a unit of measure group.
+PRODUCERCODE => SuppCatNum
+GTIPCODE => CstGrpCode :: Gümrük grubu olarak tanımlanır. | Set up as a customs group.
+ACTIVE => validFor, frozenFor :: 0 → etkin, 1 → pasif. | 0 → active, 1 → inactive.
+
+# Birim ve barkod | Units and barcodes
+LG_XXX_UNITSETL, LG_XXX_UNITBARCODE => OUOM, UGP1, OBCD
+LG_XXX_UNITSETL.CODE => OUOM.UomCode
+LG_XXX_UNITSETL.NAME => OUOM.UomName
+LG_XXX_UNITSETL.CONVFACT1, LG_XXX_UNITSETL.CONVFACT2 => UGP1.AltQty, UGP1.BaseQty :: CONVFACT1 adet bu birim, CONVFACT2 adet ana birim eder. Kendi verinizde bir örnekle doğrulayın. | CONVFACT1 of this unit equals CONVFACT2 of the main unit. Verify with one example of your own.
+LG_XXX_UNITSETL.MAINUNIT => OUGP.BaseUom :: MAINUNIT = 1 olan birim, grubun temel birimidir. | The unit with MAINUNIT = 1 is the base unit of the group.
+LG_XXX_UNITBARCODE.BARCODE => OBCD.BcdCode
+LG_XXX_UNITBARCODE.ITEMREF => OBCD.ItemCode
+LG_XXX_UNITBARCODE.UNITLINEREF => OBCD.UomEntry
+
+# Fiyat | Prices
+LG_XXX_PRCLIST => ITM1, OSPP, SPP1
+> Tiger'da fiyat, stok kartına bağlı tarihli satırdır. Business One'da ise önce fiyat listesi (OPLN) açılır, her kalemin listede tek fiyatı olur. Tarihli ve cariye özel fiyatlar özel fiyat tablolarına gider. | In Tiger a price is a dated row of the item. In Business One you first create a price list (OPLN), and each item has one price per list. Dated and partner-specific prices go to the special price tables.
+PTYPE => ITM1.PriceList :: 1 alış, 2 satış: ayrı fiyat listeleri açın. | 1 purchase, 2 sales: create separate lists.
+PRICE => ITM1.Price
+CURRENCY => ITM1.Currency
+INCVAT => OPLN.IsGrossPrc :: Listenin KDV dahil mi olduğu liste düzeyinde belirlenir. | Whether prices include tax is set for the whole list.
+CLIENTCODE => OSPP.CardCode :: Cariye özel fiyat. | Partner-specific price.
+BEGDATE, ENDDATE => SPP1.FromDate, SPP1.ToDate
+
+# Ambar | Warehouse
+L_CAPIWHOUSE => OWHS
+NR => WhsCode :: Tiger'da sayı, Business One'da en çok 8 karakterlik metin. | A number in Tiger, a text of at most 8 characters in Business One.
+NAME => WhsName
+DIVISNR => BPLid :: Şube kullanılıyorsa. | If branches are used.
+CITY => City
+
+# Açık sipariş | Open orders
+LG_XXX_XX_ORFICHE, LG_XXX_XX_ORFLINE => ORDR, RDR1
+> TRCODE = 1 satış siparişidir (ORDR, RDR1); TRCODE = 2 satınalma siparişi OPOR ve POR1 tablolarına aynı alan adlarıyla gider. Yalnızca CLOSED = 0 olan ve kalan miktarı bulunan malzeme satırlarını (LINETYPE = 0) aktarın. | TRCODE = 1 is a sales order (ORDR, RDR1); TRCODE = 2, a purchase order, goes to OPOR and POR1 with the same field names. Move only item lines (LINETYPE = 0) with CLOSED = 0 and a remaining quantity.
+LG_XXX_XX_ORFICHE.FICHENO => ORDR.NumAtCard :: Belge numarasını Business One verir; eski numara referansta saklanır. | Business One assigns the number; keep the old one as the reference.
+LG_XXX_XX_ORFICHE.DATE_ => ORDR.DocDate
+LG_XXX_XX_ORFICHE.CLIENTREF => ORDR.CardCode
+LG_XXX_XX_ORFICHE.SALESMANREF => ORDR.SlpCode
+LG_XXX_XX_ORFICHE.PAYDEFREF => ORDR.GroupNum
+LG_XXX_XX_ORFLINE.STOCKREF => RDR1.ItemCode
+LG_XXX_XX_ORFLINE.AMOUNT, LG_XXX_XX_ORFLINE.SHIPPEDAMOUNT => RDR1.Quantity :: Kalan miktar yazılır: AMOUNT − SHIPPEDAMOUNT. | Enter the remaining quantity: AMOUNT − SHIPPEDAMOUNT.
+LG_XXX_XX_ORFLINE.PRICE => RDR1.PriceBefDi
+LG_XXX_XX_ORFLINE.DISCPER => RDR1.DiscPrcnt :: Tiger'da satır indirimi ayrı satırdır (LINETYPE = 2); yüzdesini malzeme satırına taşıyın. | In Tiger a line discount is a separate row (LINETYPE = 2); carry its percentage to the item line.
+LG_XXX_XX_ORFLINE.DUEDATE => RDR1.ShipDate
+LG_XXX_XX_ORFLINE.SOURCEINDEX => RDR1.WhsCode
+LG_XXX_XX_ORFLINE.VAT => RDR1.VatGroup
+
+# Stok açılışı | Opening stock
+LG_XXX_XX_GNTOTST => OIQI, IQI1
+STOCKREF => IQI1.ItemCode
+INVENNO => IQI1.WhsCode :: INVENNO = -1 bütün ambarların toplamıdır, aktarmayın. | INVENNO = -1 is the total of all warehouses; leave it out.
+ONHAND => IQI1.Quantity
+AVGVALUE => IQI1.Price :: Birim maliyeti maliyetlendirme sonucundan alın; toplam stok değeri mizandaki 15x hesaplarla tutmalı. | Take the unit cost from the costing run; the total must match the inventory accounts in the trial balance.
+
+# Cari açılışı | Partner opening balances
+LG_XXX_XX_PAYTRANS => OJDT, JDT1
+> Tek bir bakiye yerine açık faturaları vadeleriyle aktarın; yaşlandırma raporu ilk günden doğru çalışır. | Move the open items with their due dates instead of one balance, so that aging works from the first day.
+CARDREF => JDT1.ShortName :: Muhatap kodu ShortName alanına, kontrol hesabı Account alanına yazılır. | The partner code goes to ShortName and the control account to Account.
+DATE_ => JDT1.DueDate
+PROCDATE => JDT1.TaxDate
+SIGN => JDT1.Debit, JDT1.Credit :: 0 → Debit, 1 → Credit. | 0 → Debit, 1 → Credit.
+TOTAL, PAID => JDT1.Debit, JDT1.Credit :: Açık kalan: TOTAL − PAID. | Open amount: TOTAL − PAID.
+TRCURR => JDT1.FCCurrency :: 0 yerel para birimidir. | 0 is the local currency.
+
+# Hesap planı | Chart of accounts
+LG_XXX_EMUHACC => OACT
+CODE => AcctCode
+DEFINITION_ => AcctName
+LEVEL_ => Levels
+SUBACCOUNTS => Postable :: Alt hesabı olan hesap başlıktır: Postable = N. | An account with sub-accounts is a title: Postable = N.
+ACTIVE => ValidFor
+
+# Muhasebe açılışı | Ledger opening balances
+LG_XXX_XX_EMFLINE => JDT1
+> Cari, stok ve sabit kıymet hesapları kendi açılışlarıyla geldiği için bunları burada ikinci kez yazmayın; karşı hesap olarak bir açılış ara hesabı kullanın. | Partner, inventory and asset accounts come with their own opening entries, so do not post them twice; use an opening clearing account as the offset.
+ACCOUNTCODE => Account
+DEBIT => Debit
+CREDIT => Credit
+CENTERREF => ProfitCode :: Masraf merkezi, OPRC'deki maliyet merkezi koduna çevrilir. | Turn the cost center into the code in OPRC.
+LINEEXP => LineMemo
+
+# Çek ve senet | Checks and notes
+LG_XXX_XX_CSCARD => OCHH, OBOE
+> Yalnızca portföydeki, tahsildeki ve teminattaki evrakı aktarın (CURRSTAT 1, 3, 4). DOC = 1 müşteri çeki OCHH'ye, DOC = 2 müşteri senedi OBOE'ye gider. Kayıtlar tahsilat belgesiyle oluşur. | Move only documents still in hand, at the bank or pledged (CURRSTAT 1, 3, 4). DOC = 1, a customer check, goes to OCHH and DOC = 2, a customer note, to OBOE. The records are created through an incoming payment.
+SERINO => OCHH.CheckNum :: Business One'da çek numarası sayıdır; seri harfleri açıklamada saklayın. | The check number is numeric in Business One; keep serial letters in the remarks.
+DUEDATE => OCHH.CheckDate, OBOE.DueDate
+AMOUNT => OCHH.CheckSum, OBOE.BoeSum
+BANKNAME => OCHH.BankCode
+TRCURR => OCHH.Currency, OBOE.Currency

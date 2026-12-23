@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Logo Tiger → SAP Business One geçişi: alan eşleştirme</title>
+<meta name="description" content="Logo Tiger verisini SAP Business One programına aktarırken hangi tablo ve alan nereye yazılır? 94 alan eşleşmesi, kod dönüşümleri ve aktarım sırası.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/gecis/tiger-sap-business-one.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/gecis/tiger-sap-business-one.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/gecis/tiger-sap-business-one.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;--b:#5b3a9c}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#1f4fa3;--b:#5b3a9c}@media(prefers-color-scheme:dark){:root{--a:#8db4f5;--b:#c3a9f5}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0;text-wrap:balance}
+h2{font-size:1.2rem;margin:36px 0 4px;scroll-margin-top:12px}
+p{margin:.4rem 0;color:var(--mut);max-width:75ch}
+p.u{color:var(--fg);border:1px solid var(--line);background:var(--card);border-radius:6px;padding:10px 12px;margin:14px 0}
+p b{color:var(--fg)}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul{padding-left:1.2em;margin:.6rem 0}li{margin:6px 0}
+nav ul{columns:2;list-style:none;padding:0}nav li{break-inside:avoid;margin:0}nav a{display:block;padding:7px 0}
+table{width:100%;border-collapse:collapse;margin:10px 0;table-layout:fixed}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:nth-child(1){width:29%}th:nth-child(2){width:31%}
+th,td{border-top:1px solid var(--line);padding:8px 12px 8px 0;vertical-align:top}
+td:nth-child(1) code{color:var(--a)}td:nth-child(2) code{color:var(--b)}
+td small{display:block;color:var(--mut);font-size:.82rem;line-height:1.35}td:nth-child(3){font-size:.92rem}
+.t a:first-child{font-weight:600}.a{color:var(--a);font-weight:600}.b{color:var(--b);font-weight:600}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem}
+@media(max-width:640px){nav ul{columns:1}thead{position:absolute;clip-path:inset(50%)}tr{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;border-top:1px solid var(--line);padding:9px 0}td{border:0;padding:0}td:nth-child(3){grid-column:1/-1;margin-top:4px}td:empty{display:none}}
+</style>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">Geçiş sayfaları</a></p>
+<h1>Logo Tiger → SAP Business One geçişi: alan eşleştirme</h1>
+<p>Logo Tiger&#x27;daki kart ve açık kayıtların SAP Business One&#x27;da hangi alana yazılacağı. Tiger tarafında LG_XXX_ içindeki XXX firma, ikinci XX dönem numarasıdır.</p>
+<p class="u">Business One tablolarına SQL ile doğrudan yazmayın; SAP bunu desteklemez. Aktarımı Data Transfer Workbench, DI API veya Service Layer ile yapın. Bu sayfa şablon doldururken kullanılacak eşleştirmedir.</p>
+<p><b>Aktarım sırası:</b> Döviz, KDV grubu ve ödeme koşulu; hesap planı; depo, birim ve kalem grubu; muhatap; kalem ve fiyat; açık sipariş; stok açılışı; cari ve muhasebe açılışı.</p>
+<p><b>Aktarımdan sonra kontrol:</b> Cari bakiyelerinin toplamı, ambar bazında stok miktarı ve değeri, mizan toplamı ve açık sipariş kalanı iki programda aynı olmalı.</p>
+<nav aria-label="Bölümler"><ul><li><a href="#cari-kart">Cari kart</a></li><li><a href="#adresler">Adresler</a></li><li><a href="#odeme-plani">Ödeme planı</a></li><li><a href="#stok-karti">Stok kartı</a></li><li><a href="#birim-ve-barkod">Birim ve barkod</a></li><li><a href="#fiyat">Fiyat</a></li><li><a href="#ambar">Ambar</a></li><li><a href="#acik-siparis">Açık sipariş</a></li><li><a href="#stok-acilisi">Stok açılışı</a></li><li><a href="#cari-acilisi">Cari açılışı</a></li><li><a href="#hesap-plani">Hesap planı</a></li><li><a href="#muhasebe-acilisi">Muhasebe açılışı</a></li><li><a href="#cek-ve-senet">Çek ve senet</a></li></ul></nav>
+<h2 id="cari-kart">Cari kart</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_CLCARD.html"><code>LG_XXX_CLCARD</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/OCRD.html"><code>OCRD</code></a></span></p>
+<table><thead><tr><th scope="col">Logo Tiger</th><th scope="col">SAP Business One</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>CODE</code></td><td><code>CardCode</code></td><td>Business One kodu en çok 15 karakterdir; uzun kodlar için eşleme listesi tutun.</td></tr>
+<tr><td><code>DEFINITION_</code></td><td><code>CardName</code></td><td>En çok 100 karakter.</td></tr>
+<tr><td><code>CARDTYPE</code></td><td><code>CardType</code></td><td>1 → C, 2 → S. 3 (alıcı ve satıcı) için iki kart açılır, birbirine ConnBP ile bağlanır.</td></tr>
+<tr><td><code>TAXNR</code>, <code>TCKNO</code></td><td><code>LicTradNum</code></td><td>Şahıs şirketinde TCKNO, diğerlerinde TAXNR yazılır.</td></tr>
+<tr><td><code>ISPERSCOMP</code></td><td><code>CmpPrivate</code></td><td>1 → I, 0 → C.</td></tr>
+<tr><td><code>CCURRENCY</code></td><td><code>Currency</code></td><td>Tiger döviz numarası tutar; L_CURRENCYLIST.CURCODE ile koda çevrilir. Birden çok dövizle çalışan cariye ## verilir.</td></tr>
+<tr><td><code>PAYMENTREF</code></td><td><code>GroupNum</code></td><td>Referansı PAYPLANS kaydına, oradan ödeme koşuluna çevirin.</td></tr>
+<tr><td><code>DISCRATE</code></td><td><code>Discount</code></td><td></td></tr>
+<tr><td><code>TELNRS1</code>, <code>TELNRS2</code></td><td><code>Phone1</code>, <code>Phone2</code></td><td></td></tr>
+<tr><td><code>CELLPHONE</code></td><td><code>Cellular</code></td><td></td></tr>
+<tr><td><code>FAXNR</code></td><td><code>Fax</code></td><td></td></tr>
+<tr><td><code>EMAILADDR</code></td><td><code>E_Mail</code></td><td></td></tr>
+<tr><td><code>WEBADDR</code></td><td><code>IntrntSite</code></td><td></td></tr>
+<tr><td><code>INCHARGE</code></td><td><code>CntctPrsn</code></td><td>Önce OCPR&#x27;de ilgili kişi açılır.</td></tr>
+<tr><td><code>ACTIVE</code></td><td><code>validFor</code>, <code>frozenFor</code></td><td>Tiger&#x27;da 0 kullanımda demektir: 0 → validFor = Y, 1 → frozenFor = Y.</td></tr>
+<tr><td><code>SPECODE</code></td><td><code>GroupCode</code></td><td>Özel kod grup olarak kullanılıyorsa. Kullanılmıyorsa kullanıcı tanımlı alana alın.</td></tr>
+<tr><td><code>CYPHCODE</code></td><td>karşılığı yok</td><td>Karşılığı yok; yetki, kullanıcı ve veri sahipliği ayarlarıyla kurulur.</td></tr>
+</tbody></table>
+<h2 id="adresler">Adresler</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_CLCARD.html"><code>LG_XXX_CLCARD</code></a>, <a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_SHIPINFO.html"><code>LG_XXX_SHIPINFO</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/CRD1.html"><code>CRD1</code></a></span></p>
+<p>CLCARD adresi fatura (AdresType = B), SHIPINFO satırları teslimat adresidir (AdresType = S).</p>
+<table><thead><tr><th scope="col">Logo Tiger</th><th scope="col">SAP Business One</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>CLIENTREF</code><small>LG_XXX_SHIPINFO</small></td><td><code>CardCode</code></td><td>Referans CLCARD.CODE ile koda çevrilir.</td></tr>
+<tr><td><code>CODE</code><small>LG_XXX_SHIPINFO</small></td><td><code>Address</code></td><td>Adresin adı; aynı muhatapta tekrar edemez.</td></tr>
+<tr><td><code>ADDR1</code>, <code>ADDR2</code><small>LG_XXX_CLCARD</small></td><td><code>Street</code>, <code>Block</code></td><td></td></tr>
+<tr><td><code>TOWN</code><small>LG_XXX_CLCARD</small></td><td><code>County</code></td><td></td></tr>
+<tr><td><code>CITY</code><small>LG_XXX_CLCARD</small></td><td><code>City</code></td><td></td></tr>
+<tr><td><code>POSTCODE</code><small>LG_XXX_CLCARD</small></td><td><code>ZipCode</code></td><td></td></tr>
+<tr><td><code>COUNTRYCODE</code><small>LG_XXX_CLCARD</small></td><td><code>Country</code></td><td>OCRY&#x27;deki iki harfli ülke kodu.</td></tr>
+<tr><td><code>TAXOFFICE</code><small>LG_XXX_CLCARD</small></td><td><code>TaxOffice</code></td><td></td></tr>
+</tbody></table>
+<h2 id="odeme-plani">Ödeme planı</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_PAYPLANS.html"><code>LG_XXX_PAYPLANS</code></a>, <a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_PAYLINES.html"><code>LG_XXX_PAYLINES</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/OCTG.html"><code>OCTG</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/CTG1.html"><code>CTG1</code></a></span></p>
+<table><thead><tr><th scope="col">Logo Tiger</th><th scope="col">SAP Business One</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>CODE</code>, <code>DEFINITION_</code><small>LG_XXX_PAYPLANS</small></td><td><code>PymntGroup</code><small>OCTG</small></td><td>Business One&#x27;da kod ve ad tek alandır.</td></tr>
+<tr><td><code>AFTERDAYS</code><small>LG_XXX_PAYLINES</small></td><td><code>ExtraDays</code>, <code>InstDays</code><small>OCTG, CTG1</small></td><td>Tek satırlı planda ExtraDays, taksitli planda her satır için CTG1.</td></tr>
+<tr><td><code>FORMULA</code><small>LG_XXX_PAYLINES</small></td><td><code>InstPrcnt</code><small>CTG1</small></td><td>Tiger formülü (örneğin P1/3) yüzdeye çevrilir; taksitlerin toplamı 100 olmalı.</td></tr>
+</tbody></table>
+<h2 id="stok-karti">Stok kartı</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_ITEMS.html"><code>LG_XXX_ITEMS</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/OITM.html"><code>OITM</code></a></span></p>
+<table><thead><tr><th scope="col">Logo Tiger</th><th scope="col">SAP Business One</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>CODE</code></td><td><code>ItemCode</code></td><td>Uzunluk sınırını sürümünüzde kontrol edin (eski sürümlerde 20, yenilerde 50 karakter).</td></tr>
+<tr><td><code>NAME</code></td><td><code>ItemName</code></td><td></td></tr>
+<tr><td><code>NAME2</code></td><td><code>FrgnName</code></td><td></td></tr>
+<tr><td><code>STGRPCODE</code></td><td><code>ItmsGrpCod</code></td><td>Önce OITB&#x27;de grup açılır; alan grubun numarasıdır.</td></tr>
+<tr><td><code>CARDTYPE</code></td><td><code>InvntItem</code>, <code>SellItem</code>, <code>PrchseItem</code></td><td>Tek bir karşılığı yok. Ticari mal için üçü de Y; tüketim malı ve hammaddede SellItem genellikle N.</td></tr>
+<tr><td><code>SELLVAT</code></td><td><code>VatGourpSa</code></td><td>Oran değil, OVTG&#x27;deki grup kodu yazılır.</td></tr>
+<tr><td><code>VAT</code></td><td><code>VatGroupPu</code></td><td>Alış KDV grubu.</td></tr>
+<tr><td><code>TRACKTYPE</code></td><td><code>ManBtchNum</code>, <code>ManSerNum</code></td><td>0 → ikisi de N, 1 (lot) → ManBtchNum = Y, 2 (seri) → ManSerNum = Y.</td></tr>
+<tr><td><code>UNITSETREF</code></td><td><code>UgpEntry</code></td><td>Birim seti, ölçü birimi grubuna karşılık gelir.</td></tr>
+<tr><td><code>PRODUCERCODE</code></td><td><code>SuppCatNum</code></td><td></td></tr>
+<tr><td><code>GTIPCODE</code></td><td><code>CstGrpCode</code></td><td>Gümrük grubu olarak tanımlanır.</td></tr>
+<tr><td><code>ACTIVE</code></td><td><code>validFor</code>, <code>frozenFor</code></td><td>0 → etkin, 1 → pasif.</td></tr>
+</tbody></table>
+<h2 id="birim-ve-barkod">Birim ve barkod</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_UNITSETL.html"><code>LG_XXX_UNITSETL</code></a>, <a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_UNITBARCODE.html"><code>LG_XXX_UNITBARCODE</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/OUOM.html"><code>OUOM</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/UGP1.html"><code>UGP1</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/OBCD.html"><code>OBCD</code></a></span></p>
+<table><thead><tr><th scope="col">Logo Tiger</th><th scope="col">SAP Business One</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>CODE</code><small>LG_XXX_UNITSETL</small></td><td><code>UomCode</code><small>OUOM</small></td><td></td></tr>
+<tr><td><code>NAME</code><small>LG_XXX_UNITSETL</small></td><td><code>UomName</code><small>OUOM</small></td><td></td></tr>
+<tr><td><code>CONVFACT1</code>, <code>CONVFACT2</code><small>LG_XXX_UNITSETL</small></td><td><code>AltQty</code>, <code>BaseQty</code><small>UGP1</small></td><td>CONVFACT1 adet bu birim, CONVFACT2 adet ana birim eder. Kendi verinizde bir örnekle doğrulayın.</td></tr>
+<tr><td><code>MAINUNIT</code><small>LG_XXX_UNITSETL</small></td><td><code>BaseUom</code><small>OUGP</small></td><td>MAINUNIT = 1 olan birim, grubun temel birimidir.</td></tr>
+<tr><td><code>BARCODE</code><small>LG_XXX_UNITBARCODE</small></td><td><code>BcdCode</code><small>OBCD</small></td><td></td></tr>
+<tr><td><code>ITEMREF</code><small>LG_XXX_UNITBARCODE</small></td><td><code>ItemCode</code><small>OBCD</small></td><td></td></tr>
+<tr><td><code>UNITLINEREF</code><small>LG_XXX_UNITBARCODE</small></td><td><code>UomEntry</code><small>OBCD</small></td><td></td></tr>
+</tbody></table>
+<h2 id="fiyat">Fiyat</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_PRCLIST.html"><code>LG_XXX_PRCLIST</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/ITM1.html"><code>ITM1</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/OSPP.html"><code>OSPP</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/SPP1.html"><code>SPP1</code></a></span></p>
+<p>Tiger&#x27;da fiyat, stok kartına bağlı tarihli satırdır. Business One&#x27;da ise önce fiyat listesi (OPLN) açılır, her kalemin listede tek fiyatı olur. Tarihli ve cariye özel fiyatlar özel fiyat tablolarına gider.</p>
+<table><thead><tr><th scope="col">Logo Tiger</th><th scope="col">SAP Business One</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>PTYPE</code></td><td><code>PriceList</code><small>ITM1</small></td><td>1 alış, 2 satış: ayrı fiyat listeleri açın.</td></tr>
+<tr><td><code>PRICE</code></td><td><code>Price</code><small>ITM1</small></td><td></td></tr>
+<tr><td><code>CURRENCY</code></td><td><code>Currency</code><small>ITM1</small></td><td></td></tr>
+<tr><td><code>INCVAT</code></td><td><code>IsGrossPrc</code><small>OPLN</small></td><td>Listenin KDV dahil mi olduğu liste düzeyinde belirlenir.</td></tr>
+<tr><td><code>CLIENTCODE</code></td><td><code>CardCode</code><small>OSPP</small></td><td>Cariye özel fiyat.</td></tr>
+<tr><td><code>BEGDATE</code>, <code>ENDDATE</code></td><td><code>FromDate</code>, <code>ToDate</code><small>SPP1</small></td><td></td></tr>
+</tbody></table>
+<h2 id="ambar">Ambar</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/L_CAPIWHOUSE.html"><code>L_CAPIWHOUSE</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/OWHS.html"><code>OWHS</code></a></span></p>
+<table><thead><tr><th scope="col">Logo Tiger</th><th scope="col">SAP Business One</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>NR</code></td><td><code>WhsCode</code></td><td>Tiger&#x27;da sayı, Business One&#x27;da en çok 8 karakterlik metin.</td></tr>
+<tr><td><code>NAME</code></td><td><code>WhsName</code></td><td></td></tr>
+<tr><td><code>DIVISNR</code></td><td><code>BPLid</code></td><td>Şube kullanılıyorsa.</td></tr>
+<tr><td><code>CITY</code></td><td><code>City</code></td><td></td></tr>
+</tbody></table>
+<h2 id="acik-siparis">Açık sipariş</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_ORFICHE.html"><code>LG_XXX_XX_ORFICHE</code></a>, <a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_ORFLINE.html"><code>LG_XXX_XX_ORFLINE</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/ORDR.html"><code>ORDR</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/RDR1.html"><code>RDR1</code></a></span></p>
+<p>TRCODE = 1 satış siparişidir (ORDR, RDR1); TRCODE = 2 satınalma siparişi OPOR ve POR1 tablolarına aynı alan adlarıyla gider. Yalnızca CLOSED = 0 olan ve kalan miktarı bulunan malzeme satırlarını (LINETYPE = 0) aktarın.</p>
+<table><thead><tr><th scope="col">Logo Tiger</th><th scope="col">SAP Business One</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>FICHENO</code><small>LG_XXX_XX_ORFICHE</small></td><td><code>NumAtCard</code><small>ORDR</small></td><td>Belge numarasını Business One verir; eski numara referansta saklanır.</td></tr>
+<tr><td><code>DATE_</code><small>LG_XXX_XX_ORFICHE</small></td><td><code>DocDate</code><small>ORDR</small></td><td></td></tr>
+<tr><td><code>CLIENTREF</code><small>LG_XXX_XX_ORFICHE</small></td><td><code>CardCode</code><small>ORDR</small></td><td></td></tr>
+<tr><td><code>SALESMANREF</code><small>LG_XXX_XX_ORFICHE</small></td><td><code>SlpCode</code><small>ORDR</small></td><td></td></tr>
+<tr><td><code>PAYDEFREF</code><small>LG_XXX_XX_ORFICHE</small></td><td><code>GroupNum</code><small>ORDR</small></td><td></td></tr>
+<tr><td><code>STOCKREF</code><small>LG_XXX_XX_ORFLINE</small></td><td><code>ItemCode</code><small>RDR1</small></td><td></td></tr>
+<tr><td><code>AMOUNT</code>, <code>SHIPPEDAMOUNT</code><small>LG_XXX_XX_ORFLINE</small></td><td><code>Quantity</code><small>RDR1</small></td><td>Kalan miktar yazılır: AMOUNT − SHIPPEDAMOUNT.</td></tr>
+<tr><td><code>PRICE</code><small>LG_XXX_XX_ORFLINE</small></td><td><code>PriceBefDi</code><small>RDR1</small></td><td></td></tr>
+<tr><td><code>DISCPER</code><small>LG_XXX_XX_ORFLINE</small></td><td><code>DiscPrcnt</code><small>RDR1</small></td><td>Tiger&#x27;da satır indirimi ayrı satırdır (LINETYPE = 2); yüzdesini malzeme satırına taşıyın.</td></tr>
+<tr><td><code>DUEDATE</code><small>LG_XXX_XX_ORFLINE</small></td><td><code>ShipDate</code><small>RDR1</small></td><td></td></tr>
+<tr><td><code>SOURCEINDEX</code><small>LG_XXX_XX_ORFLINE</small></td><td><code>WhsCode</code><small>RDR1</small></td><td></td></tr>
+<tr><td><code>VAT</code><small>LG_XXX_XX_ORFLINE</small></td><td><code>VatGroup</code><small>RDR1</small></td><td></td></tr>
+</tbody></table>
+<h2 id="stok-acilisi">Stok açılışı</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_GNTOTST.html"><code>LG_XXX_XX_GNTOTST</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/OIQI.html"><code>OIQI</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/IQI1.html"><code>IQI1</code></a></span></p>
+<table><thead><tr><th scope="col">Logo Tiger</th><th scope="col">SAP Business One</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>STOCKREF</code></td><td><code>ItemCode</code><small>IQI1</small></td><td></td></tr>
+<tr><td><code>INVENNO</code></td><td><code>WhsCode</code><small>IQI1</small></td><td>INVENNO = -1 bütün ambarların toplamıdır, aktarmayın.</td></tr>
+<tr><td><code>ONHAND</code></td><td><code>Quantity</code><small>IQI1</small></td><td></td></tr>
+<tr><td><code>AVGVALUE</code></td><td><code>Price</code><small>IQI1</small></td><td>Birim maliyeti maliyetlendirme sonucundan alın; toplam stok değeri mizandaki 15x hesaplarla tutmalı.</td></tr>
+</tbody></table>
+<h2 id="cari-acilisi">Cari açılışı</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_PAYTRANS.html"><code>LG_XXX_XX_PAYTRANS</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/OJDT.html"><code>OJDT</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/JDT1.html"><code>JDT1</code></a></span></p>
+<p>Tek bir bakiye yerine açık faturaları vadeleriyle aktarın; yaşlandırma raporu ilk günden doğru çalışır.</p>
+<table><thead><tr><th scope="col">Logo Tiger</th><th scope="col">SAP Business One</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>CARDREF</code></td><td><code>ShortName</code><small>JDT1</small></td><td>Muhatap kodu ShortName alanına, kontrol hesabı Account alanına yazılır.</td></tr>
+<tr><td><code>DATE_</code></td><td><code>DueDate</code><small>JDT1</small></td><td></td></tr>
+<tr><td><code>PROCDATE</code></td><td><code>TaxDate</code><small>JDT1</small></td><td></td></tr>
+<tr><td><code>SIGN</code></td><td><code>Debit</code>, <code>Credit</code><small>JDT1</small></td><td>0 → Debit, 1 → Credit.</td></tr>
+<tr><td><code>TOTAL</code>, <code>PAID</code></td><td><code>Debit</code>, <code>Credit</code><small>JDT1</small></td><td>Açık kalan: TOTAL − PAID.</td></tr>
+<tr><td><code>TRCURR</code></td><td><code>FCCurrency</code><small>JDT1</small></td><td>0 yerel para birimidir.</td></tr>
+</tbody></table>
+<h2 id="hesap-plani">Hesap planı</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_EMUHACC.html"><code>LG_XXX_EMUHACC</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/OACT.html"><code>OACT</code></a></span></p>
+<table><thead><tr><th scope="col">Logo Tiger</th><th scope="col">SAP Business One</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>CODE</code></td><td><code>AcctCode</code></td><td></td></tr>
+<tr><td><code>DEFINITION_</code></td><td><code>AcctName</code></td><td></td></tr>
+<tr><td><code>LEVEL_</code></td><td><code>Levels</code></td><td></td></tr>
+<tr><td><code>SUBACCOUNTS</code></td><td><code>Postable</code></td><td>Alt hesabı olan hesap başlıktır: Postable = N.</td></tr>
+<tr><td><code>ACTIVE</code></td><td><code>ValidFor</code></td><td></td></tr>
+</tbody></table>
+<h2 id="muhasebe-acilisi">Muhasebe açılışı</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_EMFLINE.html"><code>LG_XXX_XX_EMFLINE</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/JDT1.html"><code>JDT1</code></a></span></p>
+<p>Cari, stok ve sabit kıymet hesapları kendi açılışlarıyla geldiği için bunları burada ikinci kez yazmayın; karşı hesap olarak bir açılış ara hesabı kullanın.</p>
+<table><thead><tr><th scope="col">Logo Tiger</th><th scope="col">SAP Business One</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>ACCOUNTCODE</code></td><td><code>Account</code></td><td></td></tr>
+<tr><td><code>DEBIT</code></td><td><code>Debit</code></td><td></td></tr>
+<tr><td><code>CREDIT</code></td><td><code>Credit</code></td><td></td></tr>
+<tr><td><code>CENTERREF</code></td><td><code>ProfitCode</code></td><td>Masraf merkezi, OPRC&#x27;deki maliyet merkezi koduna çevrilir.</td></tr>
+<tr><td><code>LINEEXP</code></td><td><code>LineMemo</code></td><td></td></tr>
+</tbody></table>
+<h2 id="cek-ve-senet">Çek ve senet</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_CSCARD.html"><code>LG_XXX_XX_CSCARD</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/OCHH.html"><code>OCHH</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/OBOE.html"><code>OBOE</code></a></span></p>
+<p>Yalnızca portföydeki, tahsildeki ve teminattaki evrakı aktarın (CURRSTAT 1, 3, 4). DOC = 1 müşteri çeki OCHH&#x27;ye, DOC = 2 müşteri senedi OBOE&#x27;ye gider. Kayıtlar tahsilat belgesiyle oluşur.</p>
+<table><thead><tr><th scope="col">Logo Tiger</th><th scope="col">SAP Business One</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>SERINO</code></td><td><code>CheckNum</code><small>OCHH</small></td><td>Business One&#x27;da çek numarası sayıdır; seri harfleri açıklamada saklayın.</td></tr>
+<tr><td><code>DUEDATE</code></td><td><code>CheckDate</code>, <code>DueDate</code><small>OCHH, OBOE</small></td><td></td></tr>
+<tr><td><code>AMOUNT</code></td><td><code>CheckSum</code>, <code>BoeSum</code><small>OCHH, OBOE</small></td><td></td></tr>
+<tr><td><code>BANKNAME</code></td><td><code>BankCode</code><small>OCHH</small></td><td></td></tr>
+<tr><td><code>TRCURR</code></td><td><code>Currency</code>, <code>Currency</code><small>OCHH, OBOE</small></td><td></td></tr>
+</tbody></table>
+<footer>
+<p><a href="../en/gecis/tiger-sap-business-one.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Alanlar rehberlerdeki adlarla denetlenmiştir; aktarımdan önce kendi kurulumunuzda deneyin. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Yanlış veya eksik eşleşme bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+</body>
+</html>
