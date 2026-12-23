@@ -8,10 +8,14 @@
  "Barkod": [["prItemBarcode", "ItemCode, ColorCode, ItemDim1Code, Barcode"]],
  "Fiyat": [["prItemBasePrice", "ItemCode, BasePriceCode, Price, CurrencyCode"], ["trPriceListLine", "ItemCode, Price"]],
  "Sipariş başlığı": [["trOrderHeader", "OrderNumber, ProcessCode, CurrAccCode"]],
- "Sipariş satırı": [["trOrderLine", "OrderHeaderID, ItemCode, Qty1, CancelQty1"]],
+ "Sipariş satırı": [["trOrderLine", "OrderHeaderID, ItemCode, Qty1, CancelQty1"], ["stOrder", "OrderLineID, Qty1"]],
  "İrsaliye": [["trShipmentHeader", "ShippingNumber, ProcessCode, CurrAccCode"], ["trShipmentLine", "ShipmentHeaderID, ItemCode, Qty1"]],
  "Fatura başlığı": [["trInvoiceHeader", "InvoiceNumber, ProcessCode, IsReturn, CurrAccCode"]],
- "Fatura satırı": [["trInvoiceLine", "InvoiceHeaderID, ItemCode, Qty1, Price"]],
+ "Fatura satırı": [["trInvoiceLine", "InvoiceHeaderID, ItemCode, Qty1, Price"], ["AllInvoices", "InvoiceHeaderID, Doc_NetAmount"]],
  "Şube veya işyeri": [["cdOffice", "OfficeCode, CompanyCode"], ["cdOfficeDesc", "OfficeCode, LangCode, OfficeDescription"]],
- "Kaydı kim oluşturdu": [["trOrderHeader", "CreatedUserName, LastUpdatedUserName"]]
+ "Kaydı kim oluşturdu": [["trOrderHeader", "CreatedUserName, LastUpdatedUserName"]],
+ "Cari hareket": [["trCurrAccBook", "CurrAccCode, DocumentDate, DueDate"], ["trCurrAccBookCurrency", "CurrAccBookID, Debit, Credit"]],
+ "Satış elemanı": [["cdSalesperson", "SalespersonCode, FirstLastName"]],
+ "Kasa": [["trCashHeader", "CashHeaderID, RefNumber"], ["trCashLine", "CashHeaderID"]],
+ "Kullanıcı": [["cdUser", "UserName, FirstName, LastName"]]
 }

@@ -8,13 +8,12 @@ Tablo ve alan adları her üretimde rehberlerin verisiyle karşılaştırılır;
 import json
 from pathlib import Path
 
-# en=False: rehberin İngilizcesi henüz yok, İngilizce sayfalarda gösterilmez
 PROGRAMLAR = [
     dict(id="tiger", tur="tiger", ad="Logo Tiger", depo="tiger.tablo.rehberi", renk=["#1f4fa3", "#8db4f5"]),
     dict(id="go", tur="tiger", ad="Logo GO", depo="logo.go.tablo.rehberi", renk=["#3b3fa0", "#adb0f7"]),
     dict(id="netsis", tur="netsis", ad="Logo Netsis", depo="netsis.tablo.rehberi", renk=["#0b6b4f", "#5cc9a1"]),
     dict(id="mikro", tur="sap", ad="Mikro", depo="mikro.tablo.rehberi", renk=["#0f6674", "#6fc7d4"]),
-    dict(id="nebim", tur="sap", ad="Nebim V3", depo="nebim.tablo.rehberi", renk=["#a01f5c", "#f291bd"], en=False),
+    dict(id="nebim", tur="sap", ad="Nebim V3", depo="nebim.tablo.rehberi", renk=["#a01f5c", "#f291bd"]),
     dict(id="sap", tur="sap", ad="SAP S/4HANA", depo="sap.hana.tablo.rehberi", renk=["#8a3b12", "#f0a878"]),
     dict(id="r3", tur="sap", ad="SAP R/3 (ECC)", depo="sap.r3.tablo.rehberi", renk=["#9b1c3a", "#f29bb0"]),
     dict(id="b1", tur="sap", ad="SAP Business One", depo="sap.b1.tablo.rehberi", renk=["#5b3a9c", "#c3a9f5"]),
@@ -213,9 +212,9 @@ BOLUMLER = [
             netsis=[("TBLKULLANP", "KULLANICI_NO, KULLANICI_ISIM")],
             sap=[("USR02", "BNAME, UFLAG"), ("USR21", "BNAME, PERSNUMBER")]), ""),
         ("Çalışan", "personel işçi", dict(
-            tiger=[("LG_XXX_EMPLOYEE", "CODE, NAME")],
+            tiger=[("LG_XXX_EMPLOYEE", "CODE, NAME"), ("LH_XXX_PERSON", "CODE, NAME, SURNAME")],
             netsis=[("TBLMRPISCI", "SICILNO, ISIM")],
-            sap=[("PA0001", "PERNR, WERKS"), ("PA0002", "PERNR, VORNA, NACHN")]), "Tiger ve Netsis'tekiler üretim çalışanıdır; bordro ayrı programdadır."),
+            sap=[("PA0001", "PERNR, WERKS"), ("PA0002", "PERNR, VORNA, NACHN")]), "Tiger'daki LG_XXX_EMPLOYEE ve Netsis'teki tablo üretim çalışanıdır. LH_ ile başlayanlar ayrı bir ürün olan Logo Bordro Plus'ındır."),
         ("Kaydı kim oluşturdu", "oluşturan değiştiren tarih log", dict(
             tiger=[("LG_XXX_CLCARD", "CAPIBLOCK_CREATEDBY, CAPIBLOCK_MODIFIEDBY")],
             netsis=[("TBLCASABITEK", "KAYITYAPANKUL, DUZELTMEYAPANKUL")],

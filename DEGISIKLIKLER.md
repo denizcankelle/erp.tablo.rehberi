@@ -1,5 +1,10 @@
 # Değişiklikler
 
+## 1.4.0 (2026-12-23)
+
+- Nebim V3 İngilizce aramaya ve karşılaştırmaya eklendi; cari hareket, kasa, satış elemanı ve kullanıcı karşılıkları tamamlandı
+- Çalışan kavramına Logo Bordro Plus personel tablosu eklendi
+
 ## 1.3.0 (2026-12-23)
 
 - İngilizce arama ve karşılaştırma sayfaları (`/en/`); Nebim V3 rehberinin İngilizcesi henüz olmadığından bu sayfalarda yok
