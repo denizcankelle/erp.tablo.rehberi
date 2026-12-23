@@ -1,0 +1,18 @@
+@program fo
+@kars Sipariş satırı
+@soru Dynamics 365 F&O (AX) açık satış siparişleri sorgusu | Dynamics 365 F&O (AX): open sales orders query
+@cevap Sipariş satırları `SalesLine` tablosundadır; `SalesStatus = 1` açık sipariş demektir. Teslim edilmeyen miktar `RemainSalesPhysical` alanında hazır durur. | Order lines are in `SalesLine`; `SalesStatus = 1` means an open order. The quantity still to deliver is ready in `RemainSalesPhysical`.
+@alan SalesTable: SalesId, CustAccount, SalesName, SalesType, DataAreaId
+@alan SalesLine: SalesId, ItemId, Name, SalesQty, RemainSalesPhysical, SalesUnit, ShippingDateRequested, SalesStatus, DataAreaId
+@not `SalesStatus`: 1 açık, 2 teslim edildi, 3 faturalandı, 4 iptal. | `SalesStatus`: 1 open, 2 delivered, 3 invoiced, 4 cancelled.
+@not `SalesType = 3` satış siparişidir; 0 günlük (taslak), 4 iade siparişidir. | `SalesType = 3` is a sales order; 0 is a journal (draft) and 4 a returned order.
+@not Miktar satış birimindedir. Stok birimindeki kalan `RemainInventPhysical` alanındadır. | The quantity is in the sales unit. `RemainInventPhysical` has it in the inventory unit.
+@sql
+SELECT h.SalesId AS {{SIPARIS_NO|ORDER_NO}}, h.CustAccount AS {{MUSTERI_NO|CUSTOMER_NO}}, h.SalesName AS {{MUSTERI_ADI|CUSTOMER_NAME}},
+       l.ItemId AS {{MADDE_NO|ITEM_NO}}, l.Name AS {{MADDE_ADI|ITEM_NAME}}, l.SalesQty AS {{SIPARIS|ORDERED}}, l.RemainSalesPhysical AS {{KALAN|OPEN_QTY}},
+       l.SalesUnit AS {{BIRIM|UNIT}}, l.ShippingDateRequested AS {{ISTENEN_SEVK|REQUESTED_SHIP_DATE}}
+FROM SalesTable h
+JOIN SalesLine l ON l.SalesId = h.SalesId AND l.DataAreaId = h.DataAreaId
+WHERE h.DataAreaId = 'usmf' AND h.SalesType = 3
+  AND l.SalesStatus = 1 AND l.RemainSalesPhysical > 0
+ORDER BY l.ShippingDateRequested, h.SalesId;

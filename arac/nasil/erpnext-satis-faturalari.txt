@@ -1,0 +1,17 @@
+@program erpnext
+@kars Fatura satırı
+@soru ERPNext satış faturası ve satırları sorgusu | ERPNext: sales invoice and items query
+@cevap Fatura başlığı `tabSales Invoice`, satırları `tabSales Invoice Item` tablosundadır; satırın `parent` alanı faturanın `name` alanına eşittir. Onaylı belgelerde `docstatus = 1` olur. | The invoice is in `tabSales Invoice` and its lines are in `tabSales Invoice Item`; `parent` on the line equals `name` on the invoice. Submitted documents have `docstatus = 1`.
+@alan tabSales Invoice: name, posting_date, customer, customer_name, is_return, docstatus, company
+@alan tabSales Invoice Item: parent, idx, item_code, item_name, qty, uom, base_net_rate, base_net_amount
+@not `docstatus`: 0 taslak, 1 onaylı, 2 iptal. | `docstatus`: 0 draft, 1 submitted, 2 cancelled.
+@not İade faturaları aynı tablodadır (`is_return = 1`) ve miktarları eksidir; toplamda kendiliğinden düşer. | Returns are in the same table (`is_return = 1`) with negative quantities, so they reduce the total by themselves.
+@not `base_` ile başlayan tutarlar şirket para birimindedir ve vergi hariçtir. | Amounts that start with `base_` are in the company currency and exclude tax.
+@sql
+SELECT f.posting_date AS {{TARIH|INVOICE_DATE}}, f.name AS {{FATURA_NO|INVOICE_NO}}, f.customer_name AS {{MUSTERI|CUSTOMER_NAME}},
+       s.item_code AS {{STOK_KODU|ITEM_CODE}}, s.item_name AS {{STOK_ADI|ITEM_NAME}}, s.qty AS {{MIKTAR|QTY}}, s.uom AS {{BIRIM|UNIT}},
+       s.base_net_rate AS {{NET_FIYAT|NET_PRICE}}, s.base_net_amount AS {{NET_TUTAR|NET_AMOUNT}}
+FROM `tabSales Invoice` f
+JOIN `tabSales Invoice Item` s ON s.parent = f.name
+WHERE f.docstatus = 1 AND f.posting_date >= '2026-01-01' AND f.posting_date < '2026-02-01'
+ORDER BY f.posting_date, f.name, s.idx;

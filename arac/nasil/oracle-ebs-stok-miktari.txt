@@ -1,0 +1,19 @@
+@program ebs
+@kars Depo bakiyesi
+@soru Oracle EBS eldeki stok hangi tabloda? | Oracle EBS: which table holds on-hand quantity?
+@cevap Eldeki stok `MTL_ONHAND_QUANTITIES_DETAIL` tablosundadır; miktar `PRIMARY_TRANSACTION_QUANTITY` alanının toplamıdır. Stok kodu `MTL_SYSTEM_ITEMS_B` tablosundaki `SEGMENT1` alanıdır. | On-hand stock is in `MTL_ONHAND_QUANTITIES_DETAIL`; the quantity is the sum of `PRIMARY_TRANSACTION_QUANTITY`. The item code is `SEGMENT1` in `MTL_SYSTEM_ITEMS_B`.
+@alan MTL_ONHAND_QUANTITIES_DETAIL: INVENTORY_ITEM_ID, ORGANIZATION_ID, SUBINVENTORY_CODE, PRIMARY_TRANSACTION_QUANTITY
+@alan MTL_SYSTEM_ITEMS_B: INVENTORY_ITEM_ID, ORGANIZATION_ID, SEGMENT1, DESCRIPTION, PRIMARY_UOM_CODE
+@alan MTL_PARAMETERS: ORGANIZATION_ID, ORGANIZATION_CODE
+@not Stok kartı her organizasyon için ayrı satırdır. Bağlantıya `ORGANIZATION_ID` yazmazsanız stok katlanır. | An item has one row per organization. Without `ORGANIZATION_ID` in the join the stock multiplies.
+@not Tablo giriş bazında satır tutar; aynı stok ve depo için birçok satır olabilir, toplayın. | The table keeps a row per receipt; there can be many rows for one item and subinventory, so sum them.
+@not Stok kodu birden çok parçadan oluşuyorsa `SEGMENT1` yetmez; `MTL_SYSTEM_ITEMS_KFV` görünümündeki `CONCATENATED_SEGMENTS` alanını kullanın. | If your item code has several segments, `SEGMENT1` is not enough; use `CONCATENATED_SEGMENTS` in the view `MTL_SYSTEM_ITEMS_KFV`.
+@sql
+SELECT p.ORGANIZATION_CODE AS {{ORGANIZASYON|ORGANIZATION}}, i.SEGMENT1 AS {{STOK_KODU|ITEM_CODE}}, i.DESCRIPTION AS {{STOK_ADI|ITEM_NAME}},
+       q.SUBINVENTORY_CODE AS {{ALT_DEPO|SUBINVENTORY}}, SUM(q.PRIMARY_TRANSACTION_QUANTITY) AS {{ELDEKI|ON_HAND}}, i.PRIMARY_UOM_CODE AS {{BIRIM|UNIT}}
+FROM MTL_ONHAND_QUANTITIES_DETAIL q
+JOIN MTL_SYSTEM_ITEMS_B i ON i.INVENTORY_ITEM_ID = q.INVENTORY_ITEM_ID AND i.ORGANIZATION_ID = q.ORGANIZATION_ID
+JOIN MTL_PARAMETERS p ON p.ORGANIZATION_ID = q.ORGANIZATION_ID
+GROUP BY p.ORGANIZATION_CODE, i.SEGMENT1, i.DESCRIPTION, q.SUBINVENTORY_CODE, i.PRIMARY_UOM_CODE
+HAVING SUM(q.PRIMARY_TRANSACTION_QUANTITY) <> 0
+ORDER BY p.ORGANIZATION_CODE, i.SEGMENT1, q.SUBINVENTORY_CODE;

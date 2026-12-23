@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Business Central: posted sales invoices query</title>
+<meta name="description" content="A posted sales invoice has its header in Sales Invoice Header and its lines in Sales Invoice Line. Sales Header and Sales Line hold only documents that are not posted yet.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/business-central-satis-faturalari.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/business-central-satis-faturalari.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/business-central-satis-faturalari.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#0b5c8a}@media(prefers-color-scheme:dark){:root{--a:#7cc4ea}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Business Central: posted sales invoices query", "description": "A posted sales invoice has its header in Sales Invoice Header and its lines in Sales Invoice Line. Sales Header and Sales Line hold only documents that are not posted yet.", "inLanguage": "en", "about": "Business Central", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/business-central-satis-faturalari.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Table Guide</a>, <a href="./">How to</a></p>
+<h1>Business Central: posted sales invoices query</h1>
+<p class="c">A posted sales invoice has its header in <code>Sales Invoice Header</code> and its lines in <code>Sales Invoice Line</code>. <code>Sales Header</code> and <code>Sales Line</code> hold only documents that are not posted yet.</p>
+<h2>Ready query</h2>
+<div class="s"><button type="button" id="k">Copy the query</button><pre tabindex="0"><code id="q">SELECT f.[Posting Date] AS POSTING_DATE, f.[No_] AS INVOICE_NO, f.[Sell-to Customer Name] AS CUSTOMER_NAME,
+       s.[No_] AS ITEM_NO, s.[Description] AS LINE_TEXT, s.[Quantity] AS QTY, s.[Unit Price] AS UNIT_PRICE,
+       s.[Amount] AS EXCL_VAT, s.[Amount Including VAT] AS INCL_VAT, f.[Currency Code] AS CURRENCY_CODE
+FROM [CRONUS$Sales Invoice Header$437dbf0e-84ff-417a-965d-ed2bb9650972] f
+JOIN [CRONUS$Sales Invoice Line$437dbf0e-84ff-417a-965d-ed2bb9650972] s ON s.[Document No_] = f.[No_]
+WHERE f.[Posting Date] &gt;= &#x27;20260101&#x27; AND f.[Posting Date] &lt; &#x27;20260201&#x27;
+  AND s.[Type] &lt;&gt; 0
+ORDER BY f.[Posting Date], f.[No_], s.[Line No_];
+</code></pre></div>
+<h2>Things to watch</h2><ul><li><code>Type</code> 1 is a G/L account, 2 an item and 3 a resource; 0 is a text line. Use <code>s.[Type] = 2</code> for items only.</li><li>Amounts are in the document currency. An empty <code>Currency Code</code> means the local currency.</li><li>Credit memos are in <code>Sales Cr.Memo Header</code> and <code>Sales Cr.Memo Line</code>. Subtract them for net revenue.</li></ul>
+<h2>Tables and fields used</h2>
+<h3><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Sales_Invoice_Header.html"><code>Sales Invoice Header</code></a> <span>Posted sales invoice headers</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>No.</code></td><td>Invoice number</td></tr><tr><td><code>Posting Date</code></td><td>Date the entry is posted on</td></tr><tr><td><code>Sell-to Customer No.</code></td><td>Number of the customer that placed the order</td></tr><tr><td><code>Sell-to Customer Name</code></td><td>Sell-to customer: customer name</td></tr><tr><td><code>Currency Code</code></td><td>Currency code (blank: local currency)</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Sales_Invoice_Line.html"><code>Sales Invoice Line</code></a> <span>Posted sales invoice lines</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>Document No.</code></td><td>Number of the document the record belongs to</td></tr><tr><td><code>Line No.</code></td><td>Line number that keeps the lines in order</td></tr><tr><td><code>Type</code></td><td>Kind of record (0 blank, 1 G/L Account, 2 Item, 3 Resource, 4 Fixed Asset, 5 Charge (Item), 10 Allocation Account, 8000 Subscription)</td></tr><tr><td><code>No.</code></td><td>Number of the item, account or resource (depending on Type)</td></tr><tr><td><code>Description</code></td><td>Text that describes the record</td></tr><tr><td><code>Quantity</code></td><td>Number of units</td></tr><tr><td><code>Unit Price</code></td><td>Unit sales price</td></tr><tr><td><code>Amount</code></td><td>Amount, usually in the document currency</td></tr><tr><td><code>Amount Including VAT</code></td><td>Total with VAT added</td></tr></tbody></table>
+<h2>Related pages</h2><ul><li><a href="business-central-musteri-bakiyesi.html">Business Central: customer balance SQL query</a></li><li><a href="business-central-stok-miktari.html">Business Central: which table holds the inventory quantity?</a></li><li><a href="../sorgu.html?p=bc&amp;t=Sales%20Invoice%20Header%3BSales%20Invoice%20Line">Build a new query with these tables</a></li><li><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/?g=sorgular">Other ready queries for Business Central</a></li><li><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/">Search Business Central tables</a></li><li><a href="../karsilastirma.html#invoice-line">Where is this in other programs?</a></li></ul>
+<footer>
+<p><a href="../../nasil/business-central-satis-faturalari.html" hreflang="tr" lang="tr">Türkçe</a></p>
+<p>This is not official vendor documentation. The queries were tested with made-up data; compare the result with the program's own report on your database. Product names belong to their owners.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=fix-match.yml">Report an error</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+const k=document.getElementById("k");
+if(k)k.onclick=async()=>{const q=document.getElementById("q"),y=k.textContent;try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Copied";setTimeout(()=>k.textContent=y,1500)};
+</script>
+</body>
+</html>

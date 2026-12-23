@@ -1,0 +1,22 @@
+@program r3
+@kars Sipariş satırı
+@soru SAP ECC açık satınalma siparişleri sorgusu (EKKO, EKPO, EKET) | SAP ECC: open purchase orders query (EKKO, EKPO, EKET)
+@cevap Sipariş başlığı `EKKO`, kalemi `EKPO`, termin satırı `EKET` tablosundadır. Açık miktar, `EKET` tablosundaki termin miktarı (`MENGE`) ile teslim alınan miktarın (`WEMNG`) farkıdır. | The order header is in `EKKO`, the item in `EKPO` and the schedule line in `EKET`. The open quantity is the scheduled quantity (`MENGE`) minus the received quantity (`WEMNG`) in `EKET`.
+@alan EKKO: EBELN, BSTYP, LIFNR, BEDAT, EKORG
+@alan EKPO: EBELN, EBELP, MATNR, TXZ01, MEINS, LOEKZ, ELIKZ
+@alan EKET: EBELN, EBELP, EINDT, MENGE, WEMNG
+@alan LFA1: LIFNR, NAME1
+@not `BSTYP = 'F'` yalnızca siparişleri alır; talep, çerçeve sözleşme ve teslimat planı aynı tablolardadır. | `BSTYP = 'F'` keeps purchase orders only; requests, contracts and scheduling agreements are in the same tables.
+@not `LOEKZ` dolu kalem silinmiş veya blokeli, `ELIKZ = 'X'` olan kalem teslimatı bitmiş sayılır. | A filled `LOEKZ` means the item is deleted or blocked; `ELIKZ = 'X'` means delivery is complete.
+@not Miktar sipariş ölçü birimindedir (`EKPO.MEINS`), stok birimi değildir. | The quantity is in the order unit (`EKPO.MEINS`), not the stock unit.
+@sql
+SELECT h.EBELN AS {{SIPARIS_NO|ORDER_NO}}, p.EBELP AS {{KALEM|ITEM_NO}}, h.LIFNR AS {{SATICI|VENDOR}}, l.NAME1 AS {{SATICI_ADI|VENDOR_NAME}},
+       p.MATNR AS {{MALZEME|MATERIAL}}, p.TXZ01 AS {{TANIM|SHORT_TEXT}}, t.EINDT AS {{TESLIM_TARIHI|DELIVERY_DATE}},
+       t.MENGE AS {{SIPARIS|ORDERED}}, t.WEMNG AS {{GELEN|RECEIVED}}, t.MENGE - t.WEMNG AS {{ACIK_MIKTAR|OPEN_QTY}}, p.MEINS AS {{BIRIM|UNIT}}
+FROM EKKO h
+JOIN EKPO p ON p.MANDT = h.MANDT AND p.EBELN = h.EBELN
+JOIN EKET t ON t.MANDT = p.MANDT AND t.EBELN = p.EBELN AND t.EBELP = p.EBELP
+LEFT JOIN LFA1 l ON l.MANDT = h.MANDT AND l.LIFNR = h.LIFNR
+WHERE h.MANDT = '100' AND h.EKORG = '1000' AND h.BSTYP = 'F'
+  AND p.LOEKZ = ' ' AND p.ELIKZ = ' ' AND t.MENGE > t.WEMNG
+ORDER BY t.EINDT, h.EBELN, p.EBELP;

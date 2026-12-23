@@ -12,6 +12,7 @@ Tablo ve alan adları her üretimde rehberlerin verisiyle denetlenir.
 import html
 import json
 import re
+from urllib.parse import quote
 from pathlib import Path
 
 from gecis import ikili
@@ -19,17 +20,17 @@ from gecis import ikili
 e = html.escape
 KLASOR = Path(__file__).resolve().parent / "nasil"
 SABLON = Path(__file__).resolve().parent / "nasil-sablon.html"
-SIRA = "tiger go netsis mikro nebim b1 sap odoo".split()
+SIRA = "tiger go netsis mikro nebim b1 sap r3 bc fo odoo erpnext ebs".split()
 
 M = {
     "tr": dict(liste="Nasıl yapılır?", giris="ERP veritabanında sık sorulan sorular: kısa cevap, hazır SQL sorgusu ve kullanılan alanların açıklaması. Sorgular yalnızca okuma yapar.",
                sorgu="Hazır sorgu", kopya="Sorguyu kopyala", oldu="Kopyalandı", alan="Kullanılan tablo ve alanlar", dikkat="Dikkat edilecekler", ilgili="İlgili sayfalar",
-               rapor="{} için diğer hazır sorgular", ara="{} tablolarında ara", kars="Aynı bilgi diğer programlarda nerede?", basliklar=("Alan", "Açıklama"), kodlar=("Kod", "Anlamı"),
+               kur="Bu tablolarla yeni sorgu oluştur", rapor="{} için diğer hazır sorgular", ara="{} tablolarında ara", kars="Aynı bilgi diğer programlarda nerede?", basliklar=("Alan", "Açıklama"), kodlar=("Kod", "Anlamı"),
                not_="Üretici firmaların resmî dokümanı değildir. Sorgular uydurma veriyle denendi; kendi veritabanınızda sonucu programın raporuyla karşılaştırın. Marka adları ilgili sahiplerine aittir.",
                hata="Hata bildir", form="karsilik-duzeltme.yml", diger="English", site="ERP Tablo Rehberi"),
     "en": dict(liste="How to", giris="Common questions about ERP databases: a short answer, a ready SQL query and a description of the fields it uses. The queries only read data.",
                sorgu="Ready query", kopya="Copy the query", oldu="Copied", alan="Tables and fields used", dikkat="Things to watch", ilgili="Related pages",
-               rapor="Other ready queries for {}", ara="Search {} tables", kars="Where is this in other programs?", basliklar=("Field", "Description"), kodlar=("Code", "Meaning"),
+               kur="Build a new query with these tables", rapor="Other ready queries for {}", ara="Search {} tables", kars="Where is this in other programs?", basliklar=("Field", "Description"), kodlar=("Code", "Meaning"),
                not_="This is not official vendor documentation. The queries were tested with made-up data; compare the result with the program's own report on your database. Product names belong to their owners.",
                hata="Report an error", form="fix-match.yml", diger="Türkçe", site="ERP Table Guide"),
 }
@@ -78,7 +79,9 @@ def hazirla(alan):
             hatalar += [f"{yol.name}: {t} tablosu yok"] if t not in A else [f"{yol.name}: {t}.{f} yok" for f in fs if f not in A[t]]
         sql = re.sub(r"--.*", "", dilde(s["sql"], "tr"))
         cte = set(re.findall(r"(\w+) AS \(", sql))
-        gorulen = {genel(x) for x in re.findall(r"\b(?:FROM|JOIN)\s+(?:dbo\.|SAPHANADB\.)?\[?(\w+)\]?", sql)} - cte - {"DUMMY"}
+        bcad = {re.sub(r"[.\"\\/'%\]\[]", "_", t): t for t in A} if s["program"] == "bc" else {}
+        ham = [next(filter(None, x)) for x in re.findall(r"\b(?:FROM|JOIN)\s+(?:dbo\.|SAPHANADB\.)?(?:\[CRONUS\$([^$]+)\$[^\]]+\]|`([^`]+)`|(\w+))", sql)]
+        gorulen = {bcad.get(x) or genel(x) for x in ham} - cte - {"DUMMY"}
         listede = {t for t, _ in s["alan"]}
         hatalar += [f"{yol.name}: sorgudaki {t} tablosu rehberde yok" for t in gorulen if t not in A]
         hatalar += [f"{yol.name}: {t} sorguda var, @alan listesinde yok" for t in gorulen - listede]
@@ -124,6 +127,7 @@ def uret(docs, dil, sayfalar, programlar, aciklama, site, koken, dosya_adi, kavr
             g.append(tablo(m["basliklar"], [(f, kodlu(ac.get(f) or "")) for f in fs]))
         ayni = [x for x in sayfalar if x["program"] == s["program"] and x is not s]
         ilgili = [f'<li><a href="{x["ad"]}.html">{e(x["soru"][dil])}</a></li>' for x in ayni]
+        ilgili.append(f'<li><a href="../sorgu.html?p={p["id"]}&amp;t={e(quote(";".join(t for t, _ in s["alan"])))}">{m["kur"]}</a></li>')
         ilgili.append(f'<li><a href="{kok}?g=sorgular">{e(m["rapor"].format(p["ad"]))}</a></li><li><a href="{kok}">{e(m["ara"].format(p["ad"]))}</a></li>')
         if s["kars"]:
             ilgili.append(f'<li><a href="../karsilastirma.html#{kavramlar[dil][s["kars"]]}">{m["kars"]}</a></li>')

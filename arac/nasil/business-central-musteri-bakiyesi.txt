@@ -1,0 +1,18 @@
+@program bc
+@kars Cari hareket
+@soru Business Central müşteri bakiyesi SQL sorgusu | Business Central: customer balance SQL query
+@cevap Müşteri kartındaki `Balance` alanı SQL'de yoktur, ekranda hesaplanır (FlowField). Bakiye, `Detailed Cust. Ledg. Entry` tablosundaki `Amount (LCY)` alanının müşteri bazında toplamıdır. | The `Balance` field on the customer card does not exist in SQL; it is calculated on screen (a FlowField). The balance is the sum of `Amount (LCY)` in `Detailed Cust. Ledg. Entry` by customer.
+@alan Detailed Cust. Ledg. Entry: Customer No., Posting Date, Entry Type, Amount (LCY)
+@alan Customer: No., Name, Credit Limit (LCY)
+@not `CRONUS` yerine şirket adınızı yazın. Şirket ve tablo adındaki nokta gibi karakterler SQL'de `_` olur. | Replace `CRONUS` with your company name. Characters such as the dot become `_` in SQL.
+@not Aynı sorgu satıcılar için `Detailed Vendor Ledg. Entry` ile yazılır; orada borcunuz eksi görünür. | Use `Detailed Vendor Ledg. Entry` for vendors; what you owe is negative there.
+@not Belirli bir güne kadar bakiye için `AND d.[Posting Date] <= '20261231'` ekleyin. | For the balance at a date add `AND d.[Posting Date] <= '20261231'`.
+@not Bulut sürümünde veritabanına doğrudan SQL ile bağlanılamaz. Sorgu, şirket içi kurulum veya veri ambarına aktarılmış kopya içindir. | The cloud version gives no direct SQL access. The query is for on-premises installations or a copy in a data warehouse.
+@sql
+SELECT c.[No_] AS {{MUSTERI_NO|CUSTOMER_NO}}, c.[Name] AS {{MUSTERI_ADI|CUSTOMER_NAME}},
+       SUM(d.[Amount (LCY)]) AS {{BAKIYE|BALANCE_LCY}}, c.[Credit Limit (LCY)] AS {{KREDI_LIMITI|CREDIT_LIMIT}}
+FROM [CRONUS$Detailed Cust_ Ledg_ Entry$437dbf0e-84ff-417a-965d-ed2bb9650972] d
+JOIN [CRONUS$Customer$437dbf0e-84ff-417a-965d-ed2bb9650972] c ON c.[No_] = d.[Customer No_]
+GROUP BY c.[No_], c.[Name], c.[Credit Limit (LCY)]
+HAVING SUM(d.[Amount (LCY)]) <> 0
+ORDER BY {{BAKIYE|BALANCE_LCY}} DESC;

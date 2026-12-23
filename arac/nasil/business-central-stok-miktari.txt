@@ -1,0 +1,18 @@
+@program bc
+@kars Depo bakiyesi
+@soru Business Central stok miktarı hangi tabloda? | Business Central: which table holds the inventory quantity?
+@cevap Eldeki stok, `Item Ledger Entry` tablosundaki `Quantity` alanının toplamıdır; girişler artı, çıkışlar eksidir. Madde kartındaki `Inventory` alanı SQL'de yoktur, bu toplamdan hesaplanır. | The quantity on hand is the sum of `Quantity` in `Item Ledger Entry`; receipts are positive and issues negative. The `Inventory` field on the item card does not exist in SQL; it is calculated from this sum.
+@alan Item Ledger Entry: Item No., Location Code, Posting Date, Quantity, Remaining Quantity
+@alan Item: No., Description, Base Unit of Measure
+@not Miktar temel ölçü birimindedir. | The quantity is in the base unit of measure.
+@not `Remaining Quantity` yalnızca henüz tüketilmemiş girişlerde doludur; bugünkü stok için o da toplanabilir ama geçmiş tarih için kullanılamaz. | `Remaining Quantity` is filled only on receipts that are not used up; it also adds up to today's stock but does not work for a past date.
+@not Stok değeri bu tabloda değildir; `Value Entry` tablosundaki `Cost Amount (Actual)` toplanır. | The value is not in this table; sum `Cost Amount (Actual)` in `Value Entry`.
+@not Kaydedilmemiş siparişler ve günlük satırları bu stoka girmez. | Orders and journal lines that are not posted are not included.
+@sql
+SELECT e.[Item No_] AS {{MADDE_NO|ITEM_NO}}, i.[Description] AS {{ACIKLAMA|ITEM_NAME}}, e.[Location Code] AS {{DEPO|LOCATION_CODE}},
+       SUM(e.[Quantity]) AS {{ELDEKI|ON_HAND}}, i.[Base Unit of Measure] AS {{BIRIM|UNIT}}
+FROM [CRONUS$Item Ledger Entry$437dbf0e-84ff-417a-965d-ed2bb9650972] e
+JOIN [CRONUS$Item$437dbf0e-84ff-417a-965d-ed2bb9650972] i ON i.[No_] = e.[Item No_]
+GROUP BY e.[Item No_], i.[Description], e.[Location Code], i.[Base Unit of Measure]
+HAVING SUM(e.[Quantity]) <> 0
+ORDER BY e.[Item No_], e.[Location Code];

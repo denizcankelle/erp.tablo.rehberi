@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oracle EBS eldeki stok hangi tabloda?</title>
+<meta name="description" content="Eldeki stok MTL_ONHAND_QUANTITIES_DETAIL tablosundadır; miktar PRIMARY_TRANSACTION_QUANTITY alanının toplamıdır. Stok kodu MTL_SYSTEM_ITEMS_B tablosundaki SEGMENT1 alanıdır.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/oracle-ebs-stok-miktari.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/oracle-ebs-stok-miktari.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/oracle-ebs-stok-miktari.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#a8371f}@media(prefers-color-scheme:dark){:root{--a:#f0a08c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Oracle EBS eldeki stok hangi tabloda?", "description": "Eldeki stok MTL_ONHAND_QUANTITIES_DETAIL tablosundadır; miktar PRIMARY_TRANSACTION_QUANTITY alanının toplamıdır. Stok kodu MTL_SYSTEM_ITEMS_B tablosundaki SEGMENT1 alanıdır.", "inLanguage": "tr", "about": "Oracle EBS", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/nasil/oracle-ebs-stok-miktari.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">Nasıl yapılır?</a></p>
+<h1>Oracle EBS eldeki stok hangi tabloda?</h1>
+<p class="c">Eldeki stok <code>MTL_ONHAND_QUANTITIES_DETAIL</code> tablosundadır; miktar <code>PRIMARY_TRANSACTION_QUANTITY</code> alanının toplamıdır. Stok kodu <code>MTL_SYSTEM_ITEMS_B</code> tablosundaki <code>SEGMENT1</code> alanıdır.</p>
+<h2>Hazır sorgu</h2>
+<div class="s"><button type="button" id="k">Sorguyu kopyala</button><pre tabindex="0"><code id="q">SELECT p.ORGANIZATION_CODE AS ORGANIZASYON, i.SEGMENT1 AS STOK_KODU, i.DESCRIPTION AS STOK_ADI,
+       q.SUBINVENTORY_CODE AS ALT_DEPO, SUM(q.PRIMARY_TRANSACTION_QUANTITY) AS ELDEKI, i.PRIMARY_UOM_CODE AS BIRIM
+FROM MTL_ONHAND_QUANTITIES_DETAIL q
+JOIN MTL_SYSTEM_ITEMS_B i ON i.INVENTORY_ITEM_ID = q.INVENTORY_ITEM_ID AND i.ORGANIZATION_ID = q.ORGANIZATION_ID
+JOIN MTL_PARAMETERS p ON p.ORGANIZATION_ID = q.ORGANIZATION_ID
+GROUP BY p.ORGANIZATION_CODE, i.SEGMENT1, i.DESCRIPTION, q.SUBINVENTORY_CODE, i.PRIMARY_UOM_CODE
+HAVING SUM(q.PRIMARY_TRANSACTION_QUANTITY) &lt;&gt; 0
+ORDER BY p.ORGANIZATION_CODE, i.SEGMENT1, q.SUBINVENTORY_CODE;
+</code></pre></div>
+<h2>Dikkat edilecekler</h2><ul><li>Stok kartı her organizasyon için ayrı satırdır. Bağlantıya <code>ORGANIZATION_ID</code> yazmazsanız stok katlanır.</li><li>Tablo giriş bazında satır tutar; aynı stok ve depo için birçok satır olabilir, toplayın.</li><li>Stok kodu birden çok parçadan oluşuyorsa <code>SEGMENT1</code> yetmez; <code>MTL_SYSTEM_ITEMS_KFV</code> görünümündeki <code>CONCATENATED_SEGMENTS</code> alanını kullanın.</li></ul>
+<h2>Kullanılan tablo ve alanlar</h2>
+<h3><a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/tablo/MTL_ONHAND_QUANTITIES_DETAIL.html"><code>MTL_ONHAND_QUANTITIES_DETAIL</code></a> <span>Eldeki stok</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>INVENTORY_ITEM_ID</code></td><td>Stok kimliği</td></tr><tr><td><code>ORGANIZATION_ID</code></td><td>Organizasyon</td></tr><tr><td><code>SUBINVENTORY_CODE</code></td><td>Alt depo kodu</td></tr><tr><td><code>PRIMARY_TRANSACTION_QUANTITY</code></td><td>Hareket miktarı (ana birim)</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/tablo/MTL_SYSTEM_ITEMS_B.html"><code>MTL_SYSTEM_ITEMS_B</code></a> <span>Stok kartları (depo organizasyonu bazında)</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>INVENTORY_ITEM_ID</code></td><td>Stok kimliği</td></tr><tr><td><code>ORGANIZATION_ID</code></td><td>Organizasyon</td></tr><tr><td><code>SEGMENT1</code></td><td>Stok kodu (kurulumda tek segmentse)</td></tr><tr><td><code>DESCRIPTION</code></td><td>Açıklama</td></tr><tr><td><code>PRIMARY_UOM_CODE</code></td><td>Ana birim kodu</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/tablo/MTL_PARAMETERS.html"><code>MTL_PARAMETERS</code></a> <span>Depo organizasyonları ve ayarları</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>ORGANIZATION_ID</code></td><td>Depo organizasyonu kimliği</td></tr><tr><td><code>ORGANIZATION_CODE</code></td><td>Organizasyon kodu</td></tr></tbody></table>
+<h2>İlgili sayfalar</h2><ul><li><a href="oracle-ebs-acik-satinalma-siparisleri.html">Oracle EBS açık satınalma siparişleri sorgusu</a></li><li><a href="oracle-ebs-musteri-acik-faturalari.html">Oracle EBS müşteri açık faturaları sorgusu</a></li><li><a href="../sorgu.html?p=ebs&amp;t=MTL_ONHAND_QUANTITIES_DETAIL%3BMTL_SYSTEM_ITEMS_B%3BMTL_PARAMETERS">Bu tablolarla yeni sorgu oluştur</a></li><li><a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/?g=sorgular">Oracle EBS için diğer hazır sorgular</a></li><li><a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/">Oracle EBS tablolarında ara</a></li><li><a href="../karsilastirma.html#depo-bakiyesi">Aynı bilgi diğer programlarda nerede?</a></li></ul>
+<footer>
+<p><a href="../en/nasil/oracle-ebs-stok-miktari.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Sorgular uydurma veriyle denendi; kendi veritabanınızda sonucu programın raporuyla karşılaştırın. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Hata bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+const k=document.getElementById("k");
+if(k)k.onclick=async()=>{const q=document.getElementById("q"),y=k.textContent;try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Kopyalandı";setTimeout(()=>k.textContent=y,1500)};
+</script>
+</body>
+</html>

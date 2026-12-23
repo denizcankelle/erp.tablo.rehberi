@@ -7,7 +7,11 @@ Search and compare the database tables of thirteen ERP programs in one place: Lo
 - **[Search all programs at once](https://denizcankelle.github.io/erp.tablo.rehberi/en/)**: type a table, field or concept
 - **[Table equivalents](https://denizcankelle.github.io/erp.tablo.rehberi/en/karsilastirma.html)**: the customer record is `CLCARD` in Tiger, `TBLCASABIT` in Netsis and `KNA1` in SAP
 - **[Migration pages](https://denizcankelle.github.io/erp.tablo.rehberi/en/gecis/)**: which field goes where when you change your ERP? Logo Tiger to SAP Business One, Logo Netsis to Business Central, Mikro to Logo Tiger, SAP ECC to S/4HANA, Logo Netsis to Logo Tiger, Logo GO to Logo Tiger, Logo Tiger to S/4HANA, Mikro to Business Central
-- **[How to](https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/)**: 20 common questions; a short answer and ready SQL for balances, stock, statements, invoice lines and document codes
+- **[How to](https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/)**: 35 common questions; a short answer and ready SQL for balances, stock, statements, invoice lines and document codes
+- **[Query builder](https://denizcankelle.github.io/erp.tablo.rehberi/en/sorgu.html)**: pick the tables and get SQL with the JOINs and fields
+- **[Code search](https://denizcankelle.github.io/erp.tablo.rehberi/en/kodlar.html)**: what does `TRCODE 8` or `VBTYP C` mean?
+- **[Download the data dictionary](https://denizcankelle.github.io/erp.tablo.rehberi/en/indir.html)**: tables, fields, relations and codes of each program in Excel or CSV
+- **[AI connection](../mcp/README.md#english)**: tools such as Claude take table and field names from here when they write SQL (MCP)
 
 ## Guides
 

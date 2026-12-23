@@ -1,0 +1,18 @@
+@program r3
+@kars Depo bakiyesi
+@soru SAP ECC'de malzeme stoku hangi tabloda? (MARD) | SAP ECC: which table holds material stock? (MARD)
+@cevap Depo yeri bazında stok `MARD` tablosundadır: `LABST` serbest kullanılabilir, `INSME` kalite kontrolde, `SPEME` bloke miktardır. Üretim yeri bazında değer ve toplam miktar `MBEW` tablosundadır. | Stock by storage location is in `MARD`: `LABST` is unrestricted, `INSME` in quality inspection and `SPEME` blocked. The value and total quantity per valuation area are in `MBEW`.
+@alan MARD: MATNR, WERKS, LGORT, LABST, INSME, SPEME
+@alan MAKT: MATNR, SPRAS, MAKTX
+@not Partili malzemede parti bazında miktar `MCHB` tablosundadır. | For batch-managed materials the quantity per batch is in `MCHB`.
+@not Müşteri siparişi stoku `MSKA`, proje stoku `MSPR`, satıcı konsinyesi `MKOL` tablosundadır; `MARD` bunları içermez. | Sales order stock is in `MSKA`, project stock in `MSPR` and vendor consignment in `MKOL`; `MARD` does not include them.
+@not Önceki dönem sonu stokları için `MARDH` kullanılır. | Use `MARDH` for stock at the end of earlier periods.
+@not S/4HANA'da bu alanlar tabloda tutulmaz; orada `MATDOC` toplanır. | In S/4HANA these fields are not stored; sum `MATDOC` there.
+@sql
+SELECT d.MATNR AS {{MALZEME|MATERIAL}}, m.MAKTX AS {{TANIM|MATERIAL_NAME}}, d.WERKS AS {{URETIM_YERI|PLANT}}, d.LGORT AS {{DEPO_YERI|STORAGE_LOCATION}},
+       d.LABST AS {{SERBEST|UNRESTRICTED_QTY}}, d.INSME AS {{KALITE|INSPECTION_QTY}}, d.SPEME AS {{BLOKE|BLOCKED_QTY}}
+FROM MARD d
+LEFT JOIN MAKT m ON m.MANDT = d.MANDT AND m.MATNR = d.MATNR AND m.SPRAS = '{{T|E}}'
+WHERE d.MANDT = '100' AND d.WERKS = '1000'
+  AND (d.LABST <> 0 OR d.INSME <> 0 OR d.SPEME <> 0)
+ORDER BY d.MATNR, d.LGORT;

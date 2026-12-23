@@ -1,5 +1,13 @@
 # Değişiklikler
 
+## 1.8.0 (2026-12-23)
+
+- Sorgu oluşturucu: seçilen tabloları rehberdeki bağlantılarla birleştirip SELECT yazar; 13 program, SQL Server, HANA, Oracle, PostgreSQL ve MariaDB yazımı
+- Kod arama: bütün programların tür ve durum kodlarında tek kutudan arama
+- Veri sözlüğü indirme: tablo, alan, ilişki ve kod listesi, Excel veya CSV
+- Yapay zekâ bağlantısı (MCP sunucusu)
+- 15 yeni soru: Business Central, SAP ECC, Dynamics 365 F&O, ERPNext ve Oracle EBS; toplam 35
+
 ## 1.7.0 (2026-12-23)
 
 - "Nasıl yapılır?" sayfaları eklendi (Türkçe ve İngilizce): Logo Tiger, Logo GO, Netsis, Mikro, Nebim V3, SAP Business One, S/4HANA ve Odoo için 20 soru; kısa cevap, hazır SQL ve alan açıklamaları

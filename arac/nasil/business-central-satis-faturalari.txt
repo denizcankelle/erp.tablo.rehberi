@@ -1,0 +1,18 @@
+@program bc
+@kars Fatura satırı
+@soru Business Central kaydedilmiş satış faturaları sorgusu | Business Central: posted sales invoices query
+@cevap Kaydedilmiş satış faturasının başlığı `Sales Invoice Header`, satırları `Sales Invoice Line` tablosundadır. `Sales Header` ve `Sales Line` yalnızca henüz kaydedilmemiş belgeleri tutar. | A posted sales invoice has its header in `Sales Invoice Header` and its lines in `Sales Invoice Line`. `Sales Header` and `Sales Line` hold only documents that are not posted yet.
+@alan Sales Invoice Header: No., Posting Date, Sell-to Customer No., Sell-to Customer Name, Currency Code
+@alan Sales Invoice Line: Document No., Line No., Type, No., Description, Quantity, Unit Price, Amount, Amount Including VAT
+@not `Type` 1 ana hesap, 2 madde, 3 kaynaktır; 0 açıklama satırıdır. Yalnızca maddeler için `s.[Type] = 2` yazın. | `Type` 1 is a G/L account, 2 an item and 3 a resource; 0 is a text line. Use `s.[Type] = 2` for items only.
+@not Tutarlar belgenin para birimindedir. `Currency Code` boşsa yerel para birimidir. | Amounts are in the document currency. An empty `Currency Code` means the local currency.
+@not İadeler ayrı tablolardadır: `Sales Cr.Memo Header` ve `Sales Cr.Memo Line`. Net ciro için bunları çıkarın. | Credit memos are in `Sales Cr.Memo Header` and `Sales Cr.Memo Line`. Subtract them for net revenue.
+@sql
+SELECT f.[Posting Date] AS {{TARIH|POSTING_DATE}}, f.[No_] AS {{FATURA_NO|INVOICE_NO}}, f.[Sell-to Customer Name] AS {{MUSTERI|CUSTOMER_NAME}},
+       s.[No_] AS {{MADDE_NO|ITEM_NO}}, s.[Description] AS {{ACIKLAMA|LINE_TEXT}}, s.[Quantity] AS {{MIKTAR|QTY}}, s.[Unit Price] AS {{BIRIM_FIYAT|UNIT_PRICE}},
+       s.[Amount] AS {{KDV_HARIC|EXCL_VAT}}, s.[Amount Including VAT] AS {{KDV_DAHIL|INCL_VAT}}, f.[Currency Code] AS {{DOVIZ|CURRENCY_CODE}}
+FROM [CRONUS$Sales Invoice Header$437dbf0e-84ff-417a-965d-ed2bb9650972] f
+JOIN [CRONUS$Sales Invoice Line$437dbf0e-84ff-417a-965d-ed2bb9650972] s ON s.[Document No_] = f.[No_]
+WHERE f.[Posting Date] >= '20260101' AND f.[Posting Date] < '20260201'
+  AND s.[Type] <> 0
+ORDER BY f.[Posting Date], f.[No_], s.[Line No_];

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ERPNext satış faturası ve satırları sorgusu</title>
+<meta name="description" content="Fatura başlığı tabSales Invoice, satırları tabSales Invoice Item tablosundadır; satırın parent alanı faturanın name alanına eşittir. Onaylı belgelerde docstatus = 1 olur.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/erpnext-satis-faturalari.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/erpnext-satis-faturalari.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/erpnext-satis-faturalari.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#1f5fa8}@media(prefers-color-scheme:dark){:root{--a:#8cbcf2}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ERPNext satış faturası ve satırları sorgusu", "description": "Fatura başlığı tabSales Invoice, satırları tabSales Invoice Item tablosundadır; satırın parent alanı faturanın name alanına eşittir. Onaylı belgelerde docstatus = 1 olur.", "inLanguage": "tr", "about": "ERPNext", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/nasil/erpnext-satis-faturalari.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">Nasıl yapılır?</a></p>
+<h1>ERPNext satış faturası ve satırları sorgusu</h1>
+<p class="c">Fatura başlığı <code>tabSales Invoice</code>, satırları <code>tabSales Invoice Item</code> tablosundadır; satırın <code>parent</code> alanı faturanın <code>name</code> alanına eşittir. Onaylı belgelerde <code>docstatus = 1</code> olur.</p>
+<h2>Hazır sorgu</h2>
+<div class="s"><button type="button" id="k">Sorguyu kopyala</button><pre tabindex="0"><code id="q">SELECT f.posting_date AS TARIH, f.name AS FATURA_NO, f.customer_name AS MUSTERI,
+       s.item_code AS STOK_KODU, s.item_name AS STOK_ADI, s.qty AS MIKTAR, s.uom AS BIRIM,
+       s.base_net_rate AS NET_FIYAT, s.base_net_amount AS NET_TUTAR
+FROM `tabSales Invoice` f
+JOIN `tabSales Invoice Item` s ON s.parent = f.name
+WHERE f.docstatus = 1 AND f.posting_date &gt;= &#x27;2026-01-01&#x27; AND f.posting_date &lt; &#x27;2026-02-01&#x27;
+ORDER BY f.posting_date, f.name, s.idx;
+</code></pre></div>
+<h2>Dikkat edilecekler</h2><ul><li><code>docstatus</code>: 0 taslak, 1 onaylı, 2 iptal.</li><li>İade faturaları aynı tablodadır (<code>is_return = 1</code>) ve miktarları eksidir; toplamda kendiliğinden düşer.</li><li><code>base_</code> ile başlayan tutarlar şirket para birimindedir ve vergi hariçtir.</li></ul>
+<h2>Kullanılan tablo ve alanlar</h2>
+<h3><a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/tablo/tabSales_Invoice.html"><code>tabSales Invoice</code></a> <span>Satış faturası</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>name</code></td><td>Kaydın adı (birincil anahtar)</td></tr><tr><td><code>posting_date</code></td><td>Kayıt tarihi</td></tr><tr><td><code>customer</code></td><td>Müşteri</td></tr><tr><td><code>customer_name</code></td><td>Müşteri adı</td></tr><tr><td><code>is_return</code></td><td>İade mi (alacak dekontu)?</td></tr><tr><td><code>docstatus</code></td><td>Onay durumu (0 taslak, 1 onaylı, 2 iptal)</td></tr><tr><td><code>company</code></td><td>Şirket</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/tablo/tabSales_Invoice_Item.html"><code>tabSales Invoice Item</code></a> <span>Satış faturasının stok satırları</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>parent</code></td><td>Bağlı olduğu kaydın adı</td></tr><tr><td><code>idx</code></td><td>Satır sırası</td></tr><tr><td><code>item_code</code></td><td>Stok</td></tr><tr><td><code>item_name</code></td><td>Stok adı</td></tr><tr><td><code>qty</code></td><td>Toplam miktar değeri</td></tr><tr><td><code>uom</code></td><td>Birim</td></tr><tr><td><code>base_net_rate</code></td><td>Net fiyat (şirket para birimi)</td></tr><tr><td><code>base_net_amount</code></td><td>Net tutar (şirket para birimi)</td></tr></tbody></table>
+<h2>İlgili sayfalar</h2><ul><li><a href="erpnext-cari-bakiye.html">ERPNext müşteri ve tedarikçi bakiyesi sorgusu</a></li><li><a href="erpnext-stok-miktari.html">ERPNext stok miktarı hangi tabloda?</a></li><li><a href="../sorgu.html?p=erpnext&amp;t=tabSales%20Invoice%3BtabSales%20Invoice%20Item">Bu tablolarla yeni sorgu oluştur</a></li><li><a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/?g=sorgular">ERPNext için diğer hazır sorgular</a></li><li><a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/">ERPNext tablolarında ara</a></li><li><a href="../karsilastirma.html#fatura-satiri">Aynı bilgi diğer programlarda nerede?</a></li></ul>
+<footer>
+<p><a href="../en/nasil/erpnext-satis-faturalari.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Sorgular uydurma veriyle denendi; kendi veritabanınızda sonucu programın raporuyla karşılaştırın. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Hata bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+const k=document.getElementById("k");
+if(k)k.onclick=async()=>{const q=document.getElementById("q"),y=k.textContent;try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Kopyalandı";setTimeout(()=>k.textContent=y,1500)};
+</script>
+</body>
+</html>

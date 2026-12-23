@@ -1,0 +1,17 @@
+@program erpnext
+@kars Cari hareket
+@soru ERPNext müşteri ve tedarikçi bakiyesi sorgusu | ERPNext: customer and supplier balance query
+@cevap Cari bakiyesi `tabGL Entry` tablosundan hesaplanır: `party_type` müşteri mi tedarikçi mi olduğunu, `party` cariyi gösterir. Bakiye `debit` toplamı eksi `credit` toplamıdır. | The balance is calculated from `tabGL Entry`: `party_type` tells whether it is a customer or a supplier and `party` which one. The balance is the sum of `debit` minus the sum of `credit`.
+@alan tabGL Entry: party_type, party, posting_date, company, debit, credit, is_cancelled
+@not `is_cancelled = 0` koşulunu kaldırmayın; iptal edilen belgelerin satırları tabloda kalır. | Keep `is_cancelled = 0`; the lines of cancelled documents stay in the table.
+@not Artı bakiye carinin size borçlu, eksi bakiye sizin borçlu olduğunuzu gösterir. | A positive balance means the party owes you, a negative one that you owe the party.
+@not Tutarlar şirket para birimindedir. Carinin kendi para birimi için `debit_in_account_currency` ve `credit_in_account_currency` alanlarını kullanın. | Amounts are in the company currency. For the party's own currency use `debit_in_account_currency` and `credit_in_account_currency`.
+@not Belirli bir gün için `AND g.posting_date <= '2026-12-31'` ekleyin. | For the balance at a date add `AND g.posting_date <= '2026-12-31'`.
+@sql
+SELECT g.party_type AS {{CARI_TURU|PARTY_TYPE}}, g.party AS {{CARI|PARTY}},
+       SUM(g.debit) AS {{BORC|TOTAL_DEBIT}}, SUM(g.credit) AS {{ALACAK|TOTAL_CREDIT}}, SUM(g.debit - g.credit) AS {{BAKIYE|BALANCE}}
+FROM `tabGL Entry` g
+WHERE g.is_cancelled = 0 AND g.party_type IN ('Customer', 'Supplier') AND g.company = '{{Şirket Adı|Company Name}}'
+GROUP BY g.party_type, g.party
+HAVING ABS(SUM(g.debit - g.credit)) > 0.005
+ORDER BY {{CARI_TURU|PARTY_TYPE}}, {{BAKIYE|BALANCE}} DESC;
