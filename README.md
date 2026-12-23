@@ -1,5 +1,7 @@
 # ERP Tablo Rehberi
 
+[English](en/README.md)
+
 On ERP programının veritabanı tablolarını tek yerden arama ve karşılaştırma: Logo Tiger, Logo GO, Logo Netsis, Mikro, Nebim V3, SAP S/4HANA, SAP R/3 (ECC), SAP Business One, Business Central ve Odoo.
 
 - **[On programda birden ara](https://denizcankelle.github.io/erp.tablo.rehberi/)**: tablo, alan veya kavram yazın
