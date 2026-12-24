@@ -24,9 +24,10 @@ p.c{font-size:1.08rem}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--fg);outline-offset:1px}
 code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
-ul{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
 .s{border:1px solid var(--line);background:var(--card);border-radius:6px}
 .s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
 pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
 table{width:100%;border-collapse:collapse;margin:6px 0}
 th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
@@ -42,7 +43,7 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-si
 <h1>ERPNext satış faturası ve satırları sorgusu</h1>
 <p class="c">Fatura başlığı <code>tabSales Invoice</code>, satırları <code>tabSales Invoice Item</code> tablosundadır; satırın <code>parent</code> alanı faturanın <code>name</code> alanına eşittir. Onaylı belgelerde <code>docstatus = 1</code> olur.</p>
 <h2>Hazır sorgu</h2>
-<div class="s"><button type="button" id="k">Sorguyu kopyala</button><pre tabindex="0"><code id="q">SELECT f.posting_date AS TARIH, f.name AS FATURA_NO, f.customer_name AS MUSTERI,
+<div class="s"><button type="button">Sorguyu kopyala</button><pre tabindex="0"><code>SELECT f.posting_date AS TARIH, f.name AS FATURA_NO, f.customer_name AS MUSTERI,
        s.item_code AS STOK_KODU, s.item_name AS STOK_ADI, s.qty AS MIKTAR, s.uom AS BIRIM,
        s.base_net_rate AS NET_FIYAT, s.base_net_amount AS NET_TUTAR
 FROM `tabSales Invoice` f
@@ -64,8 +65,7 @@ ORDER BY f.posting_date, f.name, s.idx;
 </footer>
 </main>
 <script>
-const k=document.getElementById("k");
-if(k)k.onclick=async()=>{const q=document.getElementById("q"),y=k.textContent;try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Kopyalandı";setTimeout(()=>k.textContent=y,1500)};
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Kopyalandı";setTimeout(()=>k.textContent=y,1500)});
 </script>
 </body>
 </html>

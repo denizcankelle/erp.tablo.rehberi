@@ -1,0 +1,18 @@
+@program tiger netsis mikro nebim b1
+@no SQL Server 1205
+@mesaj Msg 1205: Transaction (Process ID 64) was deadlocked on lock resources with another process and has been chosen as the deadlock victim. Rerun the transaction.
+@soru Deadlock victim (1205) hatası: ERP'de kilitlenme neden olur? | Deadlock victim (1205): why does it happen in an ERP system?
+@cevap İki işlem birbirinin kilitlediği kaydı bekledi ve SQL Server birini iptal etti. İptal edilen işlem kaydedilmedi; aynı işlemi yeniden yapın. | Two transactions waited for rows locked by each other, and SQL Server cancelled one of them. The cancelled one was not saved; do it again.
+@neden Uzun süren bir rapor, fatura kaydıyla aynı anda aynı tabloları okuyor. | A long report reads the same tables while an invoice is being saved.
+@neden Dışarıdan veri aktaran bir entegrasyon çok sayıda kaydı tek işlemde yazıyor. | An integration writes many records in a single transaction.
+@coz Bir kez olduysa işlemi tekrarlamak yeterlidir. | If it happened once, repeating the action is enough.
+@coz Sık oluyorsa hangi saatte ve hangi raporla çakıştığını not edin; ağır raporları o saatten çıkarın. | If it happens often, note the time and the report it collides with; move heavy reports to another time.
+@coz Yönetici, son kilitlenmelerin ayrıntısını aşağıdaki sorguyla görebilir. | The administrator can see the details of recent deadlocks with the query below.
+@sql Son kilitlenmeler (yönetici çalıştırır) | Recent deadlocks (run by the administrator)
+SELECT x.value('@timestamp', 'datetime2') AS {{ZAMAN|EVENT_TIME}}, x.query('.') AS {{AYRINTI|DETAIL}}
+FROM (SELECT CAST(t.target_data AS xml) AS VERI
+      FROM sys.dm_xe_session_targets t
+      JOIN sys.dm_xe_sessions s ON s.address = t.event_session_address
+      WHERE s.name = 'system_health' AND t.target_name = 'ring_buffer') k
+CROSS APPLY VERI.nodes('//event[@name="xml_deadlock_report"]') AS n(x);
+@not Bekleyen oturumu `KILL` ile kapatmayın; yarım kalan fatura kaydı sorun çıkarabilir. Önce kullanıcıya haber verin. | Do not end the waiting session with `KILL`; a half-saved invoice can cause trouble. Tell the user first.

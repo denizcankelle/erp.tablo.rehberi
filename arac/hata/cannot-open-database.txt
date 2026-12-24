@@ -1,0 +1,15 @@
+@program tiger netsis mikro nebim b1
+@no SQL Server 4060
+@mesaj Msg 4060: Cannot open database "TIGERDB" requested by the login. The login failed.
+@soru Cannot open database requested by the login (4060) hatası | Cannot open database requested by the login (4060)
+@cevap Kullanıcı adı ve şifre doğru, ama istenen veritabanı yok, kapalı veya bu kullanıcıya açılmamış. | The user name and password are right, but the database does not exist, is offline, or is not open to this user.
+@neden Bağlantı ayarında veritabanı adı yanlış veya eski. Netsis'te yıl devrinden sonra yeni yılın veritabanı adı değişir. | The database name in the connection settings is wrong or old. In Netsis the name changes with the new year's database.
+@neden Kullanıcı sunucuda var ama veritabanında tanımlı değil. | The user exists on the server but not in the database.
+@neden Veritabanı yedekten geri yükleniyor, kapalı veya şüpheli durumda. | The database is being restored, is offline or suspect.
+@coz Aşağıdaki sorguyla görebildiğiniz veritabanlarını ve durumlarını listeleyin. | List the databases you can see and their state with the query below.
+@coz Veritabanı listede varsa ama `ERISIM` 0 ise yöneticiden kullanıcıyı o veritabanına eklemesini isteyin. | If the database is listed but `HAS_ACCESS` is 0, ask the administrator to add your user to it.
+@sql Veritabanlarını ve erişiminizi listeleme | List databases and your access
+SELECT name AS {{VERITABANI|DATABASE_NAME}}, state_desc AS {{DURUM|STATE}}, HAS_DBACCESS(name) AS {{ERISIM|HAS_ACCESS}}
+FROM sys.databases
+ORDER BY name;
+@not Yedek başka sunucuya taşındıysa kullanıcı veritabanında görünür ama sunucudaki oturumla bağı kopmuştur. Yönetici `ALTER USER ad WITH LOGIN = ad;` ile yeniden bağlar. | If a backup was moved to another server, the user is in the database but no longer linked to the server login. The administrator links it again with `ALTER USER name WITH LOGIN = name;`.

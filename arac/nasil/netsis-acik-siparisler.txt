@@ -1,0 +1,22 @@
+@program netsis
+@kars Sipariş satırı
+@soru Netsis açık siparişler sorgusu (bakiye sipariş) | Netsis: open orders query
+@cevap Sipariş kalemleri `TBLSIPATRA` tablosundadır. Teslim edilen miktar, adı yanıltıcı olan `FIRMA_DOVTUT` alanında tutulur; kalan miktar `STHAR_GCMIK` ile bunun farkıdır. | Order lines are in `TBLSIPATRA`. The delivered quantity is kept in `FIRMA_DOVTUT`, whose name is misleading; the open quantity is `STHAR_GCMIK` minus this field.
+@alan TBLSIPAMAS: FATIRS_NO, FTIRSIP, SUBE_KODU, CARI_KODU, TARIH
+@alan TBLSIPATRA: FISNO, STHAR_FTIRSIP, SUBE_KODU, STOK_KODU, STHAR_GCMIK, FIRMA_DOVTUT, STHAR_HTUR, STHAR_TESTAR
+@alan TBLCASABIT: CARI_KOD, CARI_ISIM
+@alan TBLSTSABIT: STOK_KODU, STOK_ADI
+@not `FTIRSIP` 6 müşteri siparişi, 7 satıcı siparişidir. | `FTIRSIP` 6 is a customer order and 7 a vendor order.
+@not `STHAR_HTUR = 'K'` kapatılmış kalemdir; miktarı kalsa da beklenmez. | `STHAR_HTUR = 'K'` marks a closed line; its remaining quantity is no longer expected.
+@not Bağlantıya `STHAR_FTIRSIP` ve `SUBE_KODU` da yazılmalıdır; aynı numara başka belge türünde de olabilir. | Include `STHAR_FTIRSIP` and `SUBE_KODU` in the join; the same number can exist in another document type.
+@sql
+SELECT m.FATIRS_NO AS {{SIPARIS_NO|ORDER_NO}}, m.TARIH AS {{SIPARIS_TARIHI|ORDER_DATE}}, c.CARI_ISIM AS {{MUSTERI|CUSTOMER_NAME}},
+       t.STOK_KODU AS {{STOK|ITEM_CODE}}, s.STOK_ADI AS {{STOK_ISMI|ITEM_NAME}}, t.STHAR_GCMIK AS {{SIPARIS|ORDERED}},
+       ISNULL(t.FIRMA_DOVTUT, 0) AS {{TESLIM|DELIVERED}}, t.STHAR_GCMIK - ISNULL(t.FIRMA_DOVTUT, 0) AS {{KALAN|OPEN_QTY}}, t.STHAR_TESTAR AS {{TESLIM_TARIHI|DELIVERY_DATE}}
+FROM TBLSIPAMAS m
+JOIN TBLSIPATRA t ON t.FISNO = m.FATIRS_NO AND t.STHAR_FTIRSIP = m.FTIRSIP AND t.SUBE_KODU = m.SUBE_KODU
+JOIN TBLCASABIT c ON c.CARI_KOD = m.CARI_KODU
+JOIN TBLSTSABIT s ON s.STOK_KODU = t.STOK_KODU
+WHERE m.FTIRSIP = '6' AND ISNULL(t.STHAR_HTUR, '') <> 'K'
+  AND t.STHAR_GCMIK > ISNULL(t.FIRMA_DOVTUT, 0)
+ORDER BY t.STHAR_TESTAR, m.FATIRS_NO;

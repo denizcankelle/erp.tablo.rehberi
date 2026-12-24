@@ -1,0 +1,19 @@
+@program tiger
+@kars Fiyat
+@soru Logo Tiger satış fiyatları hangi tabloda? | Logo Tiger: which table holds sales prices?
+@cevap Fiyat kartları `PRCLIST` tablosundadır. `PTYPE = 2` satış, `PTYPE = 1` satınalma fiyatıdır; malzemeye `CARDREF` ile bağlanır. | Price cards are in the `PRCLIST` table. `PTYPE = 2` is a sales price and `PTYPE = 1` a purchase price; join the item with `CARDREF`.
+@alan LG_XXX_PRCLIST: CARDREF, PTYPE, CLIENTCODE, PRICE, UOMREF, INCVAT, CURRENCY, BEGDATE, ENDDATE, PRIORITY
+@alan LG_XXX_ITEMS: LOGICALREF, CODE, NAME
+@alan LG_XXX_UNITSETL: LOGICALREF, CODE
+@not `INCVAT` 1 ise fiyat KDV dahildir. Karşılaştırmadan önce iki fiyatın da aynı türde olduğuna bakın. | If `INCVAT` is 1 the price includes VAT. Check that both prices are of the same kind before comparing them.
+@not `CLIENTCODE` doluysa fiyat yalnızca o cari içindir. | A filled `CLIENTCODE` means the price is for that customer only.
+@not `CURRENCY` 0 yerel para birimidir. | `CURRENCY` 0 is the local currency.
+@sql
+SELECT i.CODE AS {{MALZEME_KODU|ITEM_CODE}}, i.NAME AS {{MALZEME_ADI|ITEM_NAME}}, p.PRICE AS {{FIYAT|SALES_PRICE}}, u.CODE AS {{BIRIM|UNIT}},
+       p.INCVAT AS {{KDV_DAHIL|VAT_INCLUDED}}, p.CURRENCY AS {{DOVIZ|CURRENCY_NO}}, p.CLIENTCODE AS {{CARI|CUSTOMER}}, p.PRIORITY AS {{ONCELIK|PRICE_PRIORITY}}
+FROM LG_001_PRCLIST p
+JOIN LG_001_ITEMS i ON i.LOGICALREF = p.CARDREF
+LEFT JOIN LG_001_UNITSETL u ON u.LOGICALREF = p.UOMREF
+WHERE p.PTYPE = 2
+  AND p.BEGDATE <= CAST(GETDATE() AS DATE) AND p.ENDDATE >= CAST(GETDATE() AS DATE)
+ORDER BY i.CODE, p.PRIORITY;

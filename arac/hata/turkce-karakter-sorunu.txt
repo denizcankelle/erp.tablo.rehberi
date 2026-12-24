@@ -1,0 +1,17 @@
+@program tiger netsis mikro nebim b1
+@no -
+@mesaj Ä°STANBUL, ÅžAHÄ°N, ?STANBUL
+@soru SQL sorgusunda Türkçe karakterler bozuk görünüyor (Ä°, ?, Åž) | Turkish characters look broken in SQL results (Ä°, ?, Åž)
+@cevap `?` görünüyorsa metin kaydedilirken bozulmuştur ve harf kaybolmuştur. `Ä°` gibi iki işaret görünüyorsa veri sağlamdır, yalnızca dosya yanlış kodlamayla açılmıştır. | If you see `?`, the text was damaged when it was saved and the letter is lost. If you see pairs such as `Ä°`, the data is fine and only the file was opened with the wrong encoding.
+@neden Metin, önünde `N` olmadan yazılmıştır: `'ŞAHİN'` yerine `N'ŞAHİN'` gerekir. | The text was written without the `N` prefix: use `N'ŞAHİN'` instead of `'ŞAHİN'`.
+@neden CSV dosyası UTF-8'dir ama Excel onu Türkçe Windows kodlamasıyla açar. | The CSV file is UTF-8 but Excel opens it with the Windows encoding.
+@neden Veritabanının sıralama kuralı Latin'dir; `varchar` alanlar `ş`, `ğ`, `ı`, `İ` harflerini tutamaz. | The database has a Latin collation; `varchar` fields cannot hold `ş`, `ğ`, `ı`, `İ`.
+@coz Aramada metnin önüne `N` koyun. | Put `N` before the text in searches.
+@coz CSV'yi Excel'de Veri, Metinden/CSV'den yoluyla açıp dosya kaynağı olarak `65001: Unicode (UTF-8)` seçin. | Open the CSV in Excel with Data, From Text/CSV and choose `65001: Unicode (UTF-8)` as the file origin.
+@coz Veritabanında gerçekten ne yazdığını aşağıdaki sorguyla görün. `63` soru işaretidir, `350` ise `Ş` harfidir. | See what is really stored with the query below. `63` is a question mark and `350` is the letter `Ş`.
+@sql İlk harfin gerçek kodu | Real code of the first letter
+SELECT CARI_KOD, CARI_ISIM, UNICODE(LEFT(CARI_ISIM, 1)) AS {{HARF_KODU|LETTER_CODE}}
+FROM TBLCASABIT
+WHERE CARI_ISIM LIKE N'Ş%' OR CARI_ISIM LIKE N'?%';
+@not Bazı eski programlar metni kendi yöntemiyle çevirerek saklar. Netsis'te bu yüzden `dbo.TRK(alan)` fonksiyonu kullanılır. | Some older programs store text converted in their own way. In Netsis this is why the `dbo.TRK(field)` function is used.
+@bak netsis-cari-bakiye

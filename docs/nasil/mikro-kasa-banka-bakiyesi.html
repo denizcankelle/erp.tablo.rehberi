@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mikro ERP kasa ve banka bakiyesi sorgusu</title>
+<meta name="description" content="Mikro&#x27;da ayrı kasa hareketi tablosu yoktur; kasa ve banka hareketleri de CARI_HESAP_HAREKETLERI tablosundadır. Hesap cinsi 2 banka, 4 kasadır. Kasa çoğu zaman hareketin karşı hesabıdır ve yönü terstir.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/mikro-kasa-banka-bakiyesi.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/mikro-kasa-banka-bakiyesi.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/mikro-kasa-banka-bakiyesi.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#0f6674}@media(prefers-color-scheme:dark){:root{--a:#6fc7d4}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Mikro ERP kasa ve banka bakiyesi sorgusu", "description": "Mikro'da ayrı kasa hareketi tablosu yoktur; kasa ve banka hareketleri de CARI_HESAP_HAREKETLERI tablosundadır. Hesap cinsi 2 banka, 4 kasadır. Kasa çoğu zaman hareketin karşı hesabıdır ve yönü terstir.", "inLanguage": "tr", "about": "Mikro", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/nasil/mikro-kasa-banka-bakiyesi.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">Nasıl yapılır?</a></p>
+<h1>Mikro ERP kasa ve banka bakiyesi sorgusu</h1>
+<p class="c">Mikro&#x27;da ayrı kasa hareketi tablosu yoktur; kasa ve banka hareketleri de <code>CARI_HESAP_HAREKETLERI</code> tablosundadır. Hesap cinsi 2 banka, 4 kasadır. Kasa çoğu zaman hareketin karşı hesabıdır ve yönü terstir.</p>
+<h2>Hazır sorgu</h2>
+<div class="s"><button type="button">Sorguyu kopyala</button><pre tabindex="0"><code>WITH HAREKET AS (
+    SELECT cha_cari_cins AS CINS, cha_kod AS KOD, CASE WHEN cha_tip = 0 THEN 1 ELSE -1 END * cha_meblag * cha_d_kur AS TUTAR
+    FROM dbo.CARI_HESAP_HAREKETLERI
+    WHERE cha_iptal = 0 AND cha_cari_cins IN (2, 4)
+    UNION ALL
+    SELECT cha_kasa_hizmet, cha_kasa_hizkod, CASE WHEN cha_tip = 1 THEN 1 ELSE -1 END * cha_meblag * cha_d_kur
+    FROM dbo.CARI_HESAP_HAREKETLERI
+    WHERE cha_iptal = 0 AND cha_kasa_hizmet IN (2, 4) AND cha_kasa_hizkod &lt;&gt; &#x27;&#x27;
+)
+SELECT CASE WHEN h.CINS = 2 THEN &#x27;Banka&#x27; ELSE &#x27;Kasa&#x27; END AS TUR, h.KOD AS HESAP_KODU,
+       COALESCE(b.ban_ismi, k.kas_isim) AS HESAP_ADI, SUM(h.TUTAR) AS BAKIYE
+FROM HAREKET h
+LEFT JOIN dbo.BANKALAR b ON h.CINS = 2 AND b.ban_kod = h.KOD
+LEFT JOIN dbo.KASALAR k ON h.CINS = 4 AND k.kas_kod = h.KOD
+GROUP BY h.CINS, h.KOD, COALESCE(b.ban_ismi, k.kas_isim)
+ORDER BY h.CINS, h.KOD;
+</code></pre></div>
+<h2>Dikkat edilecekler</h2><ul><li>Çek, senet ve kart kasaları da <code>KASALAR</code> tablosundadır; nakit kasayı koduyla süzün.</li><li>Tutarlar hareket günündeki kurla yerel para birimindedir.</li><li>Belirli bir gün için iki parçaya da <code>AND cha_tarihi &lt;= &#x27;20261231&#x27;</code> ekleyin.</li></ul>
+<h2>Kullanılan tablo ve alanlar</h2>
+<h3><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/CARI_HESAP_HAREKETLERI.html"><code>CARI_HESAP_HAREKETLERI</code></a> <span>Cari, kasa, banka, hizmet ve masraf hesaplarının bütün hareketleri: fatura başlıkları, tahsilat, tediye, dekont, çek ve senet işlemleri</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>cha_cari_cins</code></td><td>cha_kod alanının neyin kodu olduğu: 0 cari, 2 banka, 3 hizmet, 4 kasa, 5 gider gibi</td></tr><tr><td><code>cha_kod</code></td><td>Hareketin işlendiği hesabın kodu; türünü cha_cari_cins belirler</td></tr><tr><td><code>cha_tip</code></td><td>0 borç, 1 alacak</td></tr><tr><td><code>cha_meblag</code></td><td>Hareketin toplam tutarı, hareket dövizi cinsinden</td></tr><tr><td><code>cha_d_kur</code></td><td>Hareket dövizinin ana dövize çevrim kuru</td></tr><tr><td><code>cha_kasa_hizmet</code></td><td>Karşı hesabın cinsi; kodları cha_cari_cins ile aynıdır</td></tr><tr><td><code>cha_kasa_hizkod</code></td><td>Karşı hesabın kodu (kasa, banka, hizmet, masraf)</td></tr><tr><td><code>cha_iptal</code></td><td>Kayıt iptal edildiyse 1</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/KASALAR.html"><code>KASALAR</code></a> <span>Kasa kartları; nakit dışında çek, senet ve kart kasaları da burada tutulur</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>kas_kod</code></td><td>Kasa kodu</td></tr><tr><td><code>kas_isim</code></td><td>Kasa adı</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/BANKALAR.html"><code>BANKALAR</code></a> <span>Banka hesap kartları</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>ban_kod</code></td><td>Banka hesabının kodu</td></tr><tr><td><code>ban_ismi</code></td><td>Banka hesabının adı</td></tr></tbody></table>
+<h2>İlgili sayfalar</h2><ul><li><a href="mikro-acik-siparisler.html">Mikro ERP açık siparişler sorgusu</a></li><li><a href="mikro-aylik-satis.html">Mikro ERP aylık satış raporu sorgusu</a></li><li><a href="mikro-barkod-ve-satis-fiyati.html">Mikro ERP barkoddan stok ve satış fiyatı bulma sorgusu</a></li><li><a href="mikro-cari-bakiye.html">Mikro cari bakiye sorgusu</a></li><li><a href="mikro-cek-senet-portfoyu.html">Mikro ERP portföydeki çek ve senetler sorgusu</a></li><li><a href="mikro-satis-faturasi-satirlari.html">Mikro satış faturası satırları hangi tabloda?</a></li><li><a href="mikro-stok-miktari.html">Mikro stok miktarı nasıl hesaplanır?</a></li><li><a href="mikro-vadesi-gecen-alacaklar.html">Mikro ERP vadesi geçen alacaklar sorgusu</a></li><li><a href="../sorgu.html?p=mikro&amp;t=CARI_HESAP_HAREKETLERI%3BKASALAR%3BBANKALAR">Bu tablolarla yeni sorgu oluştur</a></li><li><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/?g=sorgular">Mikro için diğer hazır sorgular</a></li><li><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/">Mikro tablolarında ara</a></li></ul>
+<footer>
+<p><a href="../en/nasil/mikro-kasa-banka-bakiyesi.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Sorgular uydurma veriyle denendi; kendi veritabanınızda sonucu programın raporuyla karşılaştırın. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Hata bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Kopyalandı";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

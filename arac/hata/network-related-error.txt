@@ -1,0 +1,16 @@
+@program tiger netsis mikro nebim b1 bc
+@no SQL Server 26, 40, 53
+@mesaj A network-related or instance-specific error occurred while establishing a connection to SQL Server. The server was not found or was not accessible.
+@soru A network-related or instance-specific error: SQL Server'a bağlanılamıyor | A network-related or instance-specific error: cannot connect to SQL Server
+@cevap Bilgisayarınız SQL Server'a hiç ulaşamadı. Sunucu adı yanlıştır, SQL Server servisi durmuştur veya güvenlik duvarı bağlantıyı kesiyordur; kullanıcı adı ve şifreyle ilgisi yoktur. | Your computer did not reach SQL Server at all. The server name is wrong, the SQL Server service has stopped, or a firewall blocks the connection; it has nothing to do with the user name or password.
+@neden Örnek (instance) adı eksik. Kurulumlarda ad çoğu zaman `SUNUCU\SQLEXPRESS` gibidir. | The instance name is missing. It is often something like `SERVER\SQLEXPRESS`.
+@neden SQL Server servisi veya adlandırılmış örnekler için gereken SQL Server Browser servisi çalışmıyor. | The SQL Server service, or the SQL Server Browser service needed for named instances, is not running.
+@neden Sunucuda TCP/IP bağlantısı kapalı. | TCP/IP is turned off on the server.
+@neden Güvenlik duvarı 1433 (TCP) veya 1434 (UDP) kapısını kapatıyor. | A firewall blocks port 1433 (TCP) or 1434 (UDP).
+@coz ERP programı aynı bilgisayarda çalışıyorsa sunucu adını onun bağlantı ayarından alın. | If the ERP program works on the same computer, take the server name from its connection settings.
+@coz Sunucuda Hizmetler ekranından SQL Server'ın çalıştığını kontrol edin. | On the server check in Services that SQL Server is running.
+@coz SQL Server Configuration Manager'da TCP/IP'yi açın ve servisi yeniden başlatın. | Turn on TCP/IP in SQL Server Configuration Manager and restart the service.
+@coz Kapıyı aşağıdaki komutla deneyin. `TcpTestSucceeded` `False` ise sorun ağda veya güvenlik duvarındadır. | Test the port with the command below. If `TcpTestSucceeded` is `False`, the problem is the network or the firewall.
+@sql Kapıyı deneme (PowerShell) | Test the port (PowerShell)
+Test-NetConnection -ComputerName {{SUNUCU|SERVER}} -Port 1433
+@not Servisi yeniden başlatmak ERP programındaki herkesin bağlantısını koparır; mesai dışında yapın. | Restarting the service disconnects everyone in the ERP program; do it outside working hours.

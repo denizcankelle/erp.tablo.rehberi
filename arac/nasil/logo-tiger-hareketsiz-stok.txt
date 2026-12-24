@@ -1,0 +1,27 @@
+@program tiger
+@kars Stok hareketi
+@soru Logo Tiger hareketsiz stok sorgusu | Logo Tiger: slow-moving stock query
+@cevap Eldeki miktar `STINVTOT` tablosundan, son çıkış tarihi `STLINE` tablosundaki `IOCODE = 4` satırlarından alınır. Son çıkışı belirlediğiniz günden eski olan malzemeler listelenir. | The quantity on hand comes from `STINVTOT` and the last issue date from `STLINE` rows with `IOCODE = 4`. Items whose last issue is older than the number of days you set are listed.
+@alan LG_XXX_XX_STINVTOT: STOCKREF, INVENNO, ONHAND
+@alan LG_XXX_XX_STLINE: STOCKREF, IOCODE, LINETYPE, DATE_, CANCELLED
+@alan LG_XXX_ITEMS: LOGICALREF, CODE, NAME
+@not `INVENNO = -1` bütün ambarların toplamıdır. | `INVENNO = -1` is the total of all warehouses.
+@not Sorgu yalnızca seçtiğiniz döneme bakar. Yeni dönem açıldıysa önceki dönemin `STLINE` tablosunu da ekleyin. | The query looks at one period only. If a new period was opened, add the `STLINE` table of the previous one.
+@not Hiç çıkışı olmayan malzemelerde son çıkış boş gelir. | Items that never had an issue show an empty last issue date.
+@sql
+WITH {{CIKIS|ISSUES}} AS (
+    SELECT STOCKREF, MAX(DATE_) AS SON_CIKIS
+    FROM LG_001_01_STLINE
+    WHERE IOCODE = 4 AND LINETYPE = 0 AND CANCELLED = 0
+    GROUP BY STOCKREF
+)
+SELECT i.CODE AS {{MALZEME_KODU|ITEM_CODE}}, i.NAME AS {{MALZEME_ADI|ITEM_NAME}},
+       SUM(s.ONHAND) AS {{ELDEKI|ON_HAND}}, c.SON_CIKIS AS {{SON_CIKIS|LAST_ISSUE}}
+FROM LG_001_01_STINVTOT s
+JOIN LG_001_ITEMS i ON i.LOGICALREF = s.STOCKREF
+LEFT JOIN {{CIKIS|ISSUES}} c ON c.STOCKREF = s.STOCKREF
+WHERE s.INVENNO = -1
+  AND (c.SON_CIKIS IS NULL OR c.SON_CIKIS < DATEADD(DAY, -180, CAST(GETDATE() AS DATE)))
+GROUP BY i.CODE, i.NAME, c.SON_CIKIS
+HAVING SUM(s.ONHAND) > 0
+ORDER BY c.SON_CIKIS, i.CODE;

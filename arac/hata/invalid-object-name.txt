@@ -1,0 +1,24 @@
+@program tiger netsis mikro nebim b1 bc fo
+@no SQL Server 208
+@mesaj Msg 208: Invalid object name 'LG_001_01_STLINE'.
+@soru Invalid object name (Geçersiz nesne adı) hatası: ERP tablosu neden bulunamıyor? | Invalid object name: why is the ERP table not found?
+@cevap SQL Server, bağlı olduğunuz veritabanında bu adda bir tablo bulamadı. ERP veritabanlarında en sık neden, yanlış veritabanının seçili olması veya tablo adındaki firma ve dönem numarasının sizinkinden farklı olmasıdır. | SQL Server found no table with this name in the database you are connected to. With ERP databases the usual reason is that the wrong database is selected, or the company and period numbers in the table name differ from yours.
+@neden Sorgu `master` veritabanında çalışıyor. Management Studio yeni pencereyi çoğu zaman `master` ile açar. | The query runs in the `master` database. Management Studio often opens a new window there.
+@neden Logo'da firma veya dönem numarası farklı. `LG_001_01_STLINE` 1 numaralı firmanın 1. dönemidir; sizde `LG_002_03_STLINE` olabilir. | In Logo the company or period number is different. `LG_001_01_STLINE` is period 1 of company 1; yours may be `LG_002_03_STLINE`.
+@neden Netsis, Mikro ve Nebim'de her şirketin (Netsis'te her yılın da) ayrı veritabanı vardır; tablo başka veritabanındadır. | Netsis, Mikro and Nebim keep each company (Netsis also each year) in its own database; the table is in another one.
+@neden Tablo programın sizde olmayan bir modülüne veya sürümüne ait. | The table belongs to a module or version of the program that you do not have.
+@neden Business Central'da tablo adı şirket adı ve uygulama kimliğiyle birlikte köşeli parantez içinde yazılmalıdır. | In Business Central the table name must be written in brackets with the company name and app id.
+@coz Pencerenin üstündeki listeden doğru veritabanını seçin veya sorgunun başına `USE VeritabaniAdi;` yazın. | Choose the right database in the list at the top of the window, or start the query with `USE DatabaseName;`.
+@coz Aşağıdaki sorguyla tablonun sizdeki tam adını bulun ve sorgudaki adı onunla değiştirin. | Find the exact name in your database with the query below and replace the name in your query.
+@coz Hangi veritabanında olduğunu bilmiyorsanız ikinci sorguyla bütün veritabanlarını tarayın. | If you do not know the database, search all databases with the second query.
+@sql Tablonun tam adını bulma | Find the exact table name
+SELECT s.name AS {{SEMA|SCHEMA_NAME}}, t.name AS {{TABLO|TABLE_NAME}}
+FROM sys.tables t
+JOIN sys.schemas s ON s.schema_id = t.schema_id
+WHERE t.name LIKE '%STLINE%'
+ORDER BY t.name;
+@sql Bütün veritabanlarında arama | Search all databases
+EXEC sp_MSforeachdb N'USE [?]; SELECT DB_NAME() AS {{VERITABANI|DATABASE_NAME}}, name AS {{TABLO|TABLE_NAME}} FROM sys.tables WHERE name LIKE ''%STLINE%''';
+@not Tablo gerçekten varsa ve hata yalnızca Management Studio'da altı çizili görünüyorsa Ctrl+Shift+R ile önbelleği yenileyin. | If the table exists and Management Studio only underlines the name, refresh the cache with Ctrl+Shift+R.
+@not Yetkiniz olmayan tablo da `sys.tables` listesinde görünmez. Liste boşsa önce yetkinizi kontrol edin. | A table you have no permission for does not appear in `sys.tables` either. If the list is empty, check your permissions first.
+@bak logo-tiger-cari-bakiye, netsis-cari-bakiye, mikro-cari-bakiye

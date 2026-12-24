@@ -1,0 +1,16 @@
+@program erpnext
+@no MariaDB 1146
+@mesaj ERROR 1146 (42S02): Table '_a1b2c3.Sales Invoice' doesn't exist
+@soru ERPNext Table doesn't exist (1146) hatası (MariaDB) | ERPNext: Table doesn't exist (1146) on MariaDB
+@cevap ERPNext'te her belge türünün tablosu `tab` ile başlar ve adında boşluk olabilir. Tablo adını ters tırnakla ve `tab` önekiyle yazın: `tabSales Invoice`. | In ERPNext the table of every document type starts with `tab` and can contain spaces. Write it with the `tab` prefix in backticks: `tabSales Invoice`.
+@neden `tab` öneki unutulmuştur. | The `tab` prefix is missing.
+@neden Büyük küçük harf farklıdır; Linux'ta tablo adları harfe duyarlıdır. | The case is different; table names are case-sensitive on Linux.
+@neden Belge türü tekildir (Single); ayarları kendi tablosunda değil `tabSingles` içindedir. | The document type is a Single; its settings are in `tabSingles`, not in a table of its own.
+@coz Adı aşağıdaki sorguyla bulun. | Find the name with the query below.
+@coz Ayar belgeleri için `tabSingles` tablosunda `doctype` alanına bakın. | For settings documents look at the `doctype` field in `tabSingles`.
+@sql Tablo arama | Search for a table
+SHOW TABLES LIKE 'tabSales%';
+@sql Ayar belgesinin değerleri | Values of a settings document
+SELECT field, value FROM `tabSingles` WHERE doctype = 'Stock Settings';
+@not Sorgu Raporu ekranında çalıştırırken veritabanı adı yazmanız gerekmez. | You do not need the database name when you run it in a Query Report.
+@bak erpnext-satis-faturalari, erpnext-stok-miktari

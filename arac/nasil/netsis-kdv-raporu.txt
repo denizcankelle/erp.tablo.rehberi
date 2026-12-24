@@ -1,0 +1,18 @@
+@program netsis
+@kars Fatura başlığı
+@soru Netsis KDV raporu: aylık matrah ve KDV sorgusu | Netsis: monthly VAT report query
+@cevap Faturanın KDV toplamı `TBLFATUIRS` tablosundaki `KDV`, KDV dahil tutarı `GENELTOPLAM` alanındadır; matrah ikisinin farkıdır. `FTIRSIP` 1 satış, 2 alış faturasıdır. | The VAT total of an invoice is in `KDV` and the total including VAT in `GENELTOPLAM` of the `TBLFATUIRS` table; the base is the difference. `FTIRSIP` 1 is a sales and 2 a purchase invoice.
+@alan TBLFATUIRS: FTIRSIP, TIPI, TARIH, KDV, GENELTOPLAM
+@not `TIPI` 4 ve 5 iade faturasıdır; satır ayrı gösterilir ki satıştan iadeyi alıştan ayırabilesiniz. | `TIPI` 4 and 5 are return invoices; they are shown on a separate row so you can tell returns from purchases.
+@not Oran bazında döküm için `TBLSTHAR` satırlarındaki `STHAR_KDV` oranını kullanın. | For a breakdown by rate use the `STHAR_KDV` rate on the `TBLSTHAR` lines.
+@not Ek vergi veya tevkifat olan faturalarda matrahı ayrıca kontrol edin. Sonuç beyanname yerine geçmez. | Check the base of invoices with extra tax or withholding. The result does not replace the tax return.
+@sql
+SELECT MONTH(TARIH) AS {{AY|INVOICE_MONTH}},
+       CASE WHEN FTIRSIP = '1' THEN '{{Satış|Sales}}' ELSE '{{Alış|Purchase}}' END AS {{TUR|DIRECTION}},
+       CASE WHEN TIPI IN (4, 5) THEN '{{İade|Return}}' ELSE '' END AS {{IADE|IS_RETURN}},
+       COUNT(*) AS {{FATURA_SAYISI|INVOICE_COUNT}},
+       SUM(GENELTOPLAM - KDV) AS {{MATRAH|TAX_BASE}}, SUM(KDV) AS {{KDV_TUTARI|VAT_AMOUNT}}
+FROM TBLFATUIRS
+WHERE FTIRSIP IN ('1', '2') AND TARIH >= '20260101' AND TARIH < '20270101'
+GROUP BY MONTH(TARIH), FTIRSIP, CASE WHEN TIPI IN (4, 5) THEN '{{İade|Return}}' ELSE '' END
+ORDER BY {{AY|INVOICE_MONTH}}, {{TUR|DIRECTION}}, {{IADE|IS_RETURN}};

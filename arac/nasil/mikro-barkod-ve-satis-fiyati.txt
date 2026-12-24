@@ -1,0 +1,21 @@
+@program mikro
+@kars Fiyat
+@soru Mikro ERP barkoddan stok ve satış fiyatı bulma sorgusu | Mikro ERP: find the item and sales price by barcode
+@cevap Barkodlar `BARKOD_TANIMLARI`, satış fiyatları `STOK_SATIS_FIYAT_LISTELERI` tablosundadır. İkisi de stoka stok koduyla bağlanır; fiyatta liste, depo ve ödeme planı da seçilmelidir. | Barcodes are in `BARKOD_TANIMLARI` and sales prices in `STOK_SATIS_FIYAT_LISTELERI`. Both join the item by item code; for the price also choose the list, warehouse and payment plan.
+@alan BARKOD_TANIMLARI: bar_kodu, bar_stokkodu, bar_birimpntr, bar_iptal
+@alan STOKLAR: sto_kod, sto_isim
+@alan STOK_SATIS_FIYAT_LISTELERI: sfiyat_stokkod, sfiyat_listesirano, sfiyat_deposirano, sfiyat_odemeplan, sfiyat_birim_pntr, sfiyat_fiyati, sfiyat_doviz, sfiyat_iptal
+@alan STOK_SATIS_FIYAT_LISTE_TANIMLARI: sfl_sirano, sfl_aciklama, sfl_kdvdahil
+@not `sfiyat_deposirano = 0` bütün depolar, `sfiyat_odemeplan = 0` peşin fiyattır. Depoya özel fiyat varsa önce ona bakın. | `sfiyat_deposirano = 0` means all warehouses and `sfiyat_odemeplan = 0` the cash price. If there is a price for the warehouse, use that first.
+@not `sfl_kdvdahil = 1` ise listedeki fiyatlar KDV dahildir. | If `sfl_kdvdahil = 1` the prices in the list include VAT.
+@not Barkod koli gibi ikinci bir birime ait olabilir; fiyat bu yüzden barkodun birimiyle (`bar_birimpntr`) eşlenir. | The barcode can belong to a second unit such as a box, so the price is matched with the unit of the barcode (`bar_birimpntr`).
+@sql
+SELECT b.bar_kodu AS {{BARKOD|ITEM_BARCODE}}, s.sto_kod AS {{STOK_KODU|ITEM_CODE}}, s.sto_isim AS {{STOK_ADI|ITEM_NAME}},
+       t.sfl_aciklama AS {{FIYAT_LISTESI|PRICE_LIST}}, f.sfiyat_fiyati AS {{FIYAT|SALES_PRICE}}, f.sfiyat_doviz AS {{DOVIZ|CURRENCY_NO}}, t.sfl_kdvdahil AS {{KDV_DAHIL|VAT_INCLUDED}}
+FROM dbo.BARKOD_TANIMLARI b
+JOIN dbo.STOKLAR s ON s.sto_kod = b.bar_stokkodu
+LEFT JOIN dbo.STOK_SATIS_FIYAT_LISTELERI f ON f.sfiyat_stokkod = s.sto_kod AND f.sfiyat_birim_pntr = b.bar_birimpntr
+     AND f.sfiyat_deposirano = 0 AND f.sfiyat_odemeplan = 0 AND f.sfiyat_iptal = 0
+LEFT JOIN dbo.STOK_SATIS_FIYAT_LISTE_TANIMLARI t ON t.sfl_sirano = f.sfiyat_listesirano
+WHERE b.bar_iptal = 0 AND b.bar_kodu = '8690000000001'
+ORDER BY f.sfiyat_listesirano;

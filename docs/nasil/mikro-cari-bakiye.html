@@ -24,9 +24,10 @@ p.c{font-size:1.08rem}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--fg);outline-offset:1px}
 code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
-ul{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
 .s{border:1px solid var(--line);background:var(--card);border-radius:6px}
 .s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
 pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
 table{width:100%;border-collapse:collapse;margin:6px 0}
 th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
@@ -42,7 +43,7 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-si
 <h1>Mikro cari bakiye sorgusu</h1>
 <p class="c">Cari hareketleri <code>CARI_HESAP_HAREKETLERI</code> tablosundadır: <code>cha_tip = 0</code> borç, <code>1</code> alacaktır. Bir hareketin iki tarafı da cari olabildiği için bakiye, <code>cha_kod</code> ve <code>cha_kasa_hizkod</code> alanlarının ikisi üzerinden hesaplanır.</p>
 <h2>Hazır sorgu</h2>
-<div class="s"><button type="button" id="k">Sorguyu kopyala</button><pre tabindex="0"><code id="q">WITH HAREKET AS (
+<div class="s"><button type="button">Sorguyu kopyala</button><pre tabindex="0"><code>WITH HAREKET AS (
     SELECT cha_kod AS CARI, CASE WHEN cha_tip = 0 THEN 1 ELSE -1 END * cha_meblag * cha_d_kur AS TUTAR
     FROM dbo.CARI_HESAP_HAREKETLERI
     WHERE cha_iptal = 0 AND cha_cari_cins = 0 AND cha_tpoz = 0
@@ -67,7 +68,7 @@ ORDER BY BAKIYE DESC;
 <table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>cha_kod</code></td><td>Hareketin işlendiği hesabın kodu; türünü cha_cari_cins belirler</td></tr><tr><td><code>cha_cari_cins</code></td><td>cha_kod alanının neyin kodu olduğu: 0 cari, 2 banka, 3 hizmet, 4 kasa, 5 gider gibi</td></tr><tr><td><code>cha_tpoz</code></td><td>0 açık (carinin hesabına işlenen), 1 kapalı (peşin, karşı hesaba işlenen)</td></tr><tr><td><code>cha_tip</code></td><td>0 borç, 1 alacak</td></tr><tr><td><code>cha_meblag</code></td><td>Hareketin toplam tutarı, hareket dövizi cinsinden</td></tr><tr><td><code>cha_d_kur</code></td><td>Hareket dövizinin ana dövize çevrim kuru</td></tr><tr><td><code>cha_kasa_hizmet</code></td><td>Karşı hesabın cinsi; kodları cha_cari_cins ile aynıdır</td></tr><tr><td><code>cha_kasa_hizkod</code></td><td>Karşı hesabın kodu (kasa, banka, hizmet, masraf)</td></tr><tr><td><code>cha_iptal</code></td><td>Kayıt iptal edildiyse 1</td></tr></tbody></table>
 <h3><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/CARI_HESAPLAR.html"><code>CARI_HESAPLAR</code></a> <span>Cari hesap kartları: müşteri, satıcı ve diğer cariler</span></h3>
 <table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>cari_kod</code></td><td>Cari kodu; hareket, sipariş ve adres tabloları bu kodla bağlanır</td></tr><tr><td><code>cari_unvan1</code></td><td>Ünvanın ilk satırı</td></tr></tbody></table>
-<h2>İlgili sayfalar</h2><ul><li><a href="mikro-satis-faturasi-satirlari.html">Mikro satış faturası satırları hangi tabloda?</a></li><li><a href="mikro-stok-miktari.html">Mikro stok miktarı nasıl hesaplanır?</a></li><li><a href="../sorgu.html?p=mikro&amp;t=CARI_HESAP_HAREKETLERI%3BCARI_HESAPLAR">Bu tablolarla yeni sorgu oluştur</a></li><li><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/?g=sorgular">Mikro için diğer hazır sorgular</a></li><li><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/">Mikro tablolarında ara</a></li><li><a href="../karsilastirma.html#cari-hareket">Aynı bilgi diğer programlarda nerede?</a></li></ul>
+<h2>İlgili sayfalar</h2><ul><li><a href="mikro-acik-siparisler.html">Mikro ERP açık siparişler sorgusu</a></li><li><a href="mikro-aylik-satis.html">Mikro ERP aylık satış raporu sorgusu</a></li><li><a href="mikro-barkod-ve-satis-fiyati.html">Mikro ERP barkoddan stok ve satış fiyatı bulma sorgusu</a></li><li><a href="mikro-cek-senet-portfoyu.html">Mikro ERP portföydeki çek ve senetler sorgusu</a></li><li><a href="mikro-kasa-banka-bakiyesi.html">Mikro ERP kasa ve banka bakiyesi sorgusu</a></li><li><a href="mikro-satis-faturasi-satirlari.html">Mikro satış faturası satırları hangi tabloda?</a></li><li><a href="mikro-stok-miktari.html">Mikro stok miktarı nasıl hesaplanır?</a></li><li><a href="mikro-vadesi-gecen-alacaklar.html">Mikro ERP vadesi geçen alacaklar sorgusu</a></li><li><a href="../sorgu.html?p=mikro&amp;t=CARI_HESAP_HAREKETLERI%3BCARI_HESAPLAR">Bu tablolarla yeni sorgu oluştur</a></li><li><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/?g=sorgular">Mikro için diğer hazır sorgular</a></li><li><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/">Mikro tablolarında ara</a></li><li><a href="../karsilastirma.html#cari-hareket">Aynı bilgi diğer programlarda nerede?</a></li></ul>
 <footer>
 <p><a href="../en/nasil/mikro-cari-bakiye.html" hreflang="en" lang="en">English</a></p>
 <p>Üretici firmaların resmî dokümanı değildir. Sorgular uydurma veriyle denendi; kendi veritabanınızda sonucu programın raporuyla karşılaştırın. Marka adları ilgili sahiplerine aittir.</p>
@@ -75,8 +76,7 @@ ORDER BY BAKIYE DESC;
 </footer>
 </main>
 <script>
-const k=document.getElementById("k");
-if(k)k.onclick=async()=>{const q=document.getElementById("q"),y=k.textContent;try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Kopyalandı";setTimeout(()=>k.textContent=y,1500)};
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Kopyalandı";setTimeout(()=>k.textContent=y,1500)});
 </script>
 </body>
 </html>

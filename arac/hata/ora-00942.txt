@@ -1,0 +1,16 @@
+@program ebs
+@no ORA-00942
+@mesaj ORA-00942: table or view does not exist
+@soru ORA-00942: table or view does not exist hatası (Oracle EBS) | ORA-00942: table or view does not exist (Oracle EBS)
+@cevap Tablo yoktur veya kullanıcınızın onu görme yetkisi yoktur; Oracle ikisinde de aynı mesajı verir. EBS'de tablo adının önüne modülün şemasını yazın: `AR.AR_PAYMENT_SCHEDULES_ALL` gibi. | The table does not exist, or your user may not see it; Oracle gives the same message in both cases. In EBS write the schema of the module before the table name, such as `AR.AR_PAYMENT_SCHEDULES_ALL`.
+@neden `APPS` dışındaki kullanıcıda eş anlamlılar (synonym) tanımlı değildir. | Users other than `APPS` do not have the synonyms.
+@neden Raporlama kullanıcısına tablo için `SELECT` yetkisi verilmemiştir. | The reporting user was not granted `SELECT` on the table.
+@neden Ad çift tırnak içinde küçük harfle yazılmıştır; Oracle o zaman harfe duyarlı arar. | The name is in lower case inside double quotes; Oracle then looks for the exact case.
+@coz Aşağıdaki sorguyla tablonun hangi şemada olduğunu bulun. | Find the schema of the table with the query below.
+@coz Sonuç boşsa veritabanı yöneticisinden salt okunur bir kullanıcı ve gerekli tablolar için yetki isteyin. | If the result is empty, ask the database administrator for a read-only user with access to the tables you need.
+@sql Tablonun şemasını bulma | Find the schema of a table
+SELECT OWNER, TABLE_NAME
+FROM ALL_TABLES
+WHERE TABLE_NAME = 'AR_PAYMENT_SCHEDULES_ALL';
+@not `_ALL` ile bitmeyen adlar (`PO_HEADERS` gibi) çoğu zaman faaliyet birimine göre süzülen görünümdür ve faaliyet birimi seçilmediyse boş döner. | Names without `_ALL` (such as `PO_HEADERS`) are usually views filtered by operating unit and return nothing if no operating unit is set.
+@bak oracle-ebs-musteri-acik-faturalari, oracle-ebs-stok-miktari

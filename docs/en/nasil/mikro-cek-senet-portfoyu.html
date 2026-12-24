@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mikro ERP: checks and notes in the portfolio</title>
+<meta name="description" content="Checks and notes are in the ODEME_EMIRLERI table. sck_tip 0 is a customer check and 1 a customer note; sck_sonpoz = 0 means it is in the portfolio.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/mikro-cek-senet-portfoyu.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/mikro-cek-senet-portfoyu.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/mikro-cek-senet-portfoyu.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#0f6674}@media(prefers-color-scheme:dark){:root{--a:#6fc7d4}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Mikro ERP: checks and notes in the portfolio", "description": "Checks and notes are in the ODEME_EMIRLERI table. sck_tip 0 is a customer check and 1 a customer note; sck_sonpoz = 0 means it is in the portfolio.", "inLanguage": "en", "about": "Mikro", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/mikro-cek-senet-portfoyu.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Table Guide</a>, <a href="./">How to</a></p>
+<h1>Mikro ERP: checks and notes in the portfolio</h1>
+<p class="c">Checks and notes are in the <code>ODEME_EMIRLERI</code> table. <code>sck_tip</code> 0 is a customer check and 1 a customer note; <code>sck_sonpoz = 0</code> means it is in the portfolio.</p>
+<h2>Ready query</h2>
+<div class="s"><button type="button">Copy the query</button><pre tabindex="0"><code>SELECT CASE WHEN e.sck_tip = 0 THEN &#x27;Check&#x27; ELSE &#x27;Note&#x27; END AS KIND, e.sck_refno AS REFERENCE_NO, e.sck_no AS DOCUMENT_NO,
+       c.cari_unvan1 AS GIVEN_BY, e.sck_borclu AS DRAWER, e.sck_banka_adres1 AS BANK,
+       e.sck_vade AS DUE_ON, e.sck_tutar - e.sck_odenen AS OPEN_AMOUNT, e.sck_doviz AS CURRENCY_NO
+FROM dbo.ODEME_EMIRLERI e
+LEFT JOIN dbo.CARI_HESAPLAR c ON c.cari_kod = e.sck_sahip_cari_kodu AND e.sck_sahip_cari_cins = 0
+WHERE e.sck_iptal = 0 AND e.sck_tip IN (0, 1) AND e.sck_sonpoz = 0
+ORDER BY e.sck_vade, e.sck_refno;
+</code></pre></div>
+<h2>Things to watch</h2><ul><li>Use <code>sck_sonpoz = 2</code> for those sent for collection and 3 for those given as collateral.</li><li>Your own checks have <code>sck_tip = 2</code> and your own notes 3.</li><li>The table also has credit card records; do not put <code>sck_kredi_karti_no</code> in reports.</li></ul>
+<h2>Tables and fields used</h2>
+<h3><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/tablo/ODEME_EMIRLERI.html"><code>ODEME_EMIRLERI</code></a> <span>Checks, promissory notes, bank transfers, payment orders and credit card records</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>sck_tip</code></td><td>Type of instrument: 0 customer check, 1 customer promissory note, 2 company check, 3 company promissory note, 6 customer credit card, etc.</td></tr><tr><td><code>sck_sonpoz</code></td><td>Latest status: 0 in portfolio, 1 endorsed, 2 sent for collection, 3 given as collateral, 10 paid, etc.</td></tr><tr><td><code>sck_refno</code></td><td>Reference number assigned by the program; identifies the record together with its type</td></tr><tr><td><code>sck_no</code></td><td>Number printed on the check or promissory note</td></tr><tr><td><code>sck_sahip_cari_kodu</code></td><td>Code of the customer/vendor that gave the instrument</td></tr><tr><td><code>sck_sahip_cari_cins</code></td><td>Kind of the account that gave the instrument</td></tr><tr><td><code>sck_borclu</code></td><td>Name of the debtor</td></tr><tr><td><code>sck_banka_adres1</code></td><td>Bank name</td></tr><tr><td><code>sck_vade</code></td><td>Due date</td></tr><tr><td><code>sck_tutar</code></td><td>Amount</td></tr><tr><td><code>sck_odenen</code></td><td>Amount paid</td></tr><tr><td><code>sck_doviz</code></td><td>Currency</td></tr><tr><td><code>sck_iptal</code></td><td>1 if the record is canceled</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/tablo/CARI_HESAPLAR.html"><code>CARI_HESAPLAR</code></a> <span>Customer/vendor account cards: customers, vendors and other accounts</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>cari_kod</code></td><td>Account code; transaction, order and address tables link through this code</td></tr><tr><td><code>cari_unvan1</code></td><td>First line of the company name</td></tr></tbody></table>
+<h2>Related pages</h2><ul><li><a href="mikro-acik-siparisler.html">Mikro ERP: open orders query</a></li><li><a href="mikro-aylik-satis.html">Mikro ERP: monthly sales query</a></li><li><a href="mikro-barkod-ve-satis-fiyati.html">Mikro ERP: find the item and sales price by barcode</a></li><li><a href="mikro-cari-bakiye.html">Mikro: customer and vendor balance query</a></li><li><a href="mikro-kasa-banka-bakiyesi.html">Mikro ERP: cash and bank balance query</a></li><li><a href="mikro-satis-faturasi-satirlari.html">Mikro: which table holds sales invoice lines?</a></li><li><a href="mikro-stok-miktari.html">Mikro: how is the stock quantity calculated?</a></li><li><a href="mikro-vadesi-gecen-alacaklar.html">Mikro ERP: overdue receivables query</a></li><li><a href="../sorgu.html?p=mikro&amp;t=ODEME_EMIRLERI%3BCARI_HESAPLAR">Build a new query with these tables</a></li><li><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/?g=sorgular">Other ready queries for Mikro</a></li><li><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/">Search Mikro tables</a></li><li><a href="../karsilastirma.html#checks-and-promissory-notes">Where is this in other programs?</a></li></ul>
+<footer>
+<p><a href="../../nasil/mikro-cek-senet-portfoyu.html" hreflang="tr" lang="tr">Türkçe</a></p>
+<p>This is not official vendor documentation. The queries were tested with made-up data; compare the result with the program's own report on your database. Product names belong to their owners.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=fix-match.yml">Report an error</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Copied";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

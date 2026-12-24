@@ -1,0 +1,19 @@
+@program tiger netsis mikro nebim b1 bc
+@no SQL Server 18456
+@mesaj Error 18456: Login failed for user 'rapor'.
+@soru Login failed for user (18456) hatası: SQL Server oturumu neden açılmıyor? | Login failed for user (18456): why can't I log in to SQL Server?
+@cevap Sunucuya ulaştınız ama SQL Server kullanıcı adını veya şifreyi kabul etmedi. Gerçek neden, sunucunun hata günlüğünde aynı satırdaki `State` numarasında yazar. | You reached the server, but SQL Server did not accept the user name or password. The real reason is the `State` number on the same line in the server's error log.
+@neden Şifre yanlış veya süresi dolmuş. | The password is wrong or has expired.
+@neden Sunucu yalnızca Windows ile oturum açmaya izin veriyor; SQL kullanıcısı bu yüzden reddediliyor. | The server allows Windows logins only, so SQL users are refused.
+@neden Kullanıcının öndeğer veritabanı silinmiş veya kapalı. | The default database of the user was deleted or is offline.
+@coz Bağlantı penceresinde kimlik doğrulama türünü kontrol edin: Windows mu, SQL Server mı? | Check the authentication type in the connection window: Windows or SQL Server?
+@coz Yöneticinizden günlükteki `State` değerine bakmasını isteyin ve aşağıdaki listeyle karşılaştırın. | Ask your administrator for the `State` value in the log and compare it with the list below.
+@coz ERP programının kendi kullanıcı adı ve şifresi SQL Server kullanıcısı değildir; ikisi ayrı hesaptır. | The user name and password of the ERP program are not a SQL Server login; they are separate accounts.
+@kod `State` değerleri | `State` values
+2, 5 ; Kullanıcı adı yok | User name does not exist
+7 ; Kullanıcı kapalı ve şifre yanlış | Login disabled and wrong password
+8 ; Şifre yanlış | Wrong password
+18 ; Şifrenin değiştirilmesi gerekiyor | Password must be changed
+38, 40 ; İstenen veya öndeğer veritabanı açılamıyor | The requested or default database cannot be opened
+58 ; Sunucu yalnızca Windows ile oturum açmaya izin veriyor | The server allows Windows authentication only
+@not Güvenlik nedeniyle istemciye her zaman `State 1` gönderilir; gerçek değer yalnızca sunucudaki günlüktedir. | For security the client always gets `State 1`; the real value is only in the server log.

@@ -1,0 +1,17 @@
+@program netsis tiger mikro nebim
+@no SQL Server 245, 8114
+@mesaj Msg 245: Conversion failed when converting the varchar value 'A' to data type int.
+@soru Conversion failed when converting the varchar value to data type int hatası | Conversion failed when converting the varchar value to data type int
+@cevap Metin olan bir alanı sayıyla karşılaştırdınız. SQL Server bütün kayıtları sayıya çevirmeye çalışır ve harf içeren ilk kayıtta durur. Değeri tek tırnak içinde yazınca sorun biter. | You compared a text field with a number. SQL Server tries to convert every row to a number and stops at the first one with a letter. Put the value in single quotes.
+@neden Kod alanları sayı gibi görünse de metindir: cari kodu, stok kodu, belge numarası, Netsis'te `FTIRSIP`. | Code fields are text even if they look like numbers: customer code, item code, document number, and `FTIRSIP` in Netsis.
+@neden Metin ile sayı `+` ile birleştirilmiş. | Text and a number are joined with `+`.
+@neden Metin alanındaki sayıda ondalık ayracı virgüldür (`12,50`). | The number in the text field uses a comma as the decimal separator (`12,50`).
+@coz Metin alanlarını tırnakla karşılaştırın: `FTIRSIP = '1'`. | Compare text fields with quotes: `FTIRSIP = '1'`.
+@coz Birleştirme için `CONCAT` kullanın; sayıları kendisi metne çevirir. | Use `CONCAT` to join values; it turns numbers into text by itself.
+@coz Sayıya çevirmek zorundaysanız `TRY_CONVERT` kullanın ve virgülü noktaya çevirin. | If you must convert to a number, use `TRY_CONVERT` and replace the comma with a dot.
+@sql Doğru karşılaştırma | Correct comparison
+SELECT COUNT(*) AS {{SATIS_FATURASI|SALES_INVOICES}} FROM TBLFATUIRS WHERE FTIRSIP = '1';
+@sql Virgüllü metni sayıya çevirme | Convert text with a comma to a number
+SELECT TRY_CONVERT(decimal(18, 2), REPLACE('12,50', ',', '.')) AS {{TUTAR|AMOUNT}};
+@not Tırnaksız karşılaştırma hata vermediğinde de zararlıdır: indeks kullanılamaz ve sorgu yavaşlar. | A comparison without quotes is harmful even when it does not fail: the index cannot be used and the query gets slow.
+@bak netsis-ftirsip-kodlari, netsis-kdv-raporu

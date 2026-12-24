@@ -1,0 +1,24 @@
+@program tiger
+@kars Çek ve senet
+@soru Logo Tiger portföydeki çek ve senetler sorgusu | Logo Tiger: checks and notes in the portfolio
+@cevap Çek ve senet kartları `CSCARD` tablosundadır. `DOC` 1 müşteri çeki, 2 müşteri senedi demektir; `CURRSTAT = 1` olanlar hâlâ portföydedir. | Check and note cards are in `CSCARD`. `DOC` 1 is a customer check and 2 a customer note; those with `CURRSTAT = 1` are still in the portfolio.
+@alan LG_XXX_XX_CSCARD: DOC, CURRSTAT, PORTFOYNO, SERINO, BANKNAME, OWING, DUEDATE, AMOUNT, TRCURR, CANCELLED
+@kod `CURRSTAT` kodları | `CURRSTAT` codes
+1 ; Portföyde | In portfolio
+2 ; Ciro edildi | Endorsed
+3 ; Teminata verildi | Given as collateral
+4 ; Tahsile verildi | Sent for collection
+5 ; Protestolu tahsile verildi | Sent for collection with protest
+6 ; İade edildi | Returned
+7 ; Protesto edildi | Protested
+8 ; Tahsil edildi | Collected
+@not Kendi çekleriniz için `DOC = 3`, borç senetleriniz için `DOC = 4` yazın. | Use `DOC = 3` for your own checks and `DOC = 4` for your own notes.
+@not Çeki veren cari kartta yazmaz; giriş bordrosundan bulunur (`CSTRANS`, `CSROLL`). | The card does not show which customer gave the check; find it through the receipt slip (`CSTRANS`, `CSROLL`).
+@not `AMOUNT` yerel para birimindedir; dövizli çekin kendi tutarı `TRNET` alanındadır. | `AMOUNT` is in the local currency; `TRNET` holds the amount in the check's own currency.
+@sql
+SELECT CASE WHEN DOC = 1 THEN '{{Çek|Check}}' ELSE '{{Senet|Note}}' END AS {{TUR|KIND}},
+       PORTFOYNO AS {{PORTFOY_NO|PORTFOLIO_NO}}, SERINO AS {{SERI_NO|SERIAL_NO}}, BANKNAME AS {{BANKA|BANK}}, OWING AS {{BORCLU|DRAWER}},
+       DUEDATE AS {{VADE|DUE_ON}}, AMOUNT AS {{TUTAR|TOTAL}}
+FROM LG_001_01_CSCARD
+WHERE DOC IN (1, 2) AND CURRSTAT = 1 AND CANCELLED = 0
+ORDER BY DUEDATE, PORTFOYNO;

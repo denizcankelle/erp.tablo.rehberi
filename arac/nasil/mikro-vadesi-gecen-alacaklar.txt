@@ -1,0 +1,33 @@
+@program mikro
+@kars Vade ve borç kapama
+@soru Mikro ERP vadesi geçen alacaklar sorgusu | Mikro ERP: overdue receivables query
+@cevap Vade, `CARI_HESAP_HAREKETLERI` tablosundaki `cha_vade` alanındadır ve üç türlü yazılır: YYYYMMDD biçiminde tarih, eksi gün sayısı veya 0 (peşin). Bakiyeden vadesi gelmemiş borçlar düşülünce vadesi geçen tutar kalır. | The due date is in `cha_vade` of `CARI_HESAP_HAREKETLERI` and comes in three forms: a date as YYYYMMDD, a negative number of days, or 0 (cash). Subtract the debts that are not due yet from the balance to get the overdue amount.
+@alan CARI_HESAP_HAREKETLERI: cha_kod, cha_cari_cins, cha_tip, cha_tpoz, cha_meblag, cha_d_kur, cha_vade, cha_tarihi, cha_kasa_hizmet, cha_kasa_hizkod, cha_iptal
+@alan CARI_HESAPLAR: cari_kod, cari_unvan1
+@not Tahsilatların en eski borçtan düşüldüğü varsayılır. | Payments are assumed to close the oldest debt first.
+@not Carinin karşı hesap olduğu hareketler (`cha_kasa_hizkod`) ters yönde eklenir; bunlar atlanırsa bakiye tutmaz. | Transactions where the account is the counter account (`cha_kasa_hizkod`) are added with the opposite sign; without them the balance is wrong.
+@not Tutarlar hareket kuruyla yerel para birimine çevrilir. | Amounts are converted to the local currency with the rate on the transaction.
+@sql
+WITH {{HAREKET|MOVES}} AS (
+    SELECT cha_kod AS CARI, cha_tip AS TIP, cha_meblag * cha_d_kur AS TUTAR, cha_vade AS VADE, cha_tarihi AS TARIH
+    FROM dbo.CARI_HESAP_HAREKETLERI
+    WHERE cha_iptal = 0 AND cha_cari_cins = 0 AND cha_tpoz = 0
+    UNION ALL
+    SELECT cha_kasa_hizkod, 1 - cha_tip, cha_meblag * cha_d_kur, cha_vade, cha_tarihi
+    FROM dbo.CARI_HESAP_HAREKETLERI
+    WHERE cha_iptal = 0 AND cha_kasa_hizmet = 0 AND cha_kasa_hizkod <> ''
+), {{VADELI|WITH_DUE}} AS (
+    SELECT CARI, TIP, TUTAR,
+           CASE WHEN VADE >= 19000101 THEN CONVERT(date, CAST(VADE AS varchar(8)), 112)
+                WHEN VADE < 0 THEN CAST(DATEADD(day, -VADE, TARIH) AS date)
+                ELSE CAST(TARIH AS date) END AS VADE_TARIHI
+    FROM {{HAREKET|MOVES}}
+)
+SELECT c.cari_kod AS {{CARI_KODU|CUSTOMER_CODE}}, c.cari_unvan1 AS {{UNVAN|CUSTOMER_NAME}},
+       SUM(CASE WHEN v.TIP = 0 THEN v.TUTAR ELSE -v.TUTAR END) AS {{TOPLAM_BAKIYE|BALANCE}},
+       SUM(CASE WHEN v.TIP = 1 THEN -v.TUTAR WHEN v.VADE_TARIHI < CAST(GETDATE() AS date) THEN v.TUTAR ELSE 0 END) AS {{VADESI_GECEN|OVERDUE}}
+FROM {{VADELI|WITH_DUE}} v
+JOIN dbo.CARI_HESAPLAR c ON c.cari_kod = v.CARI
+GROUP BY c.cari_kod, c.cari_unvan1
+HAVING SUM(CASE WHEN v.TIP = 1 THEN -v.TUTAR WHEN v.VADE_TARIHI < CAST(GETDATE() AS date) THEN v.TUTAR ELSE 0 END) > 0.01
+ORDER BY {{VADESI_GECEN|OVERDUE}} DESC;

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cannot resolve the collation conflict with Turkish_CI_AS</title>
+<meta name="description" content="The two text fields you compare have different collations. Add COLLATE DATABASE_DEFAULT to one side of the comparison and the query runs.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/hata/collation-conflict.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/hata/collation-conflict.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/hata/collation-conflict.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cannot resolve the collation conflict with Turkish_CI_AS", "description": "The two text fields you compare have different collations. Add COLLATE DATABASE_DEFAULT to one side of the comparison and the query runs.", "inLanguage": "en", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/en/hata/collation-conflict.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Table Guide</a>, <a href="./">SQL error messages</a></p>
+<h1>Cannot resolve the collation conflict with Turkish_CI_AS</h1>
+<p class="m" translate="no">Msg 468: Cannot resolve the collation conflict between &quot;Turkish_CI_AS&quot; and &quot;SQL_Latin1_General_CP1_CI_AS&quot; in the equal to operation.</p>
+<p class="c">The two text fields you compare have different collations. Add <code>COLLATE DATABASE_DEFAULT</code> to one side of the comparison and the query runs.</p>
+<h2>Why does it happen?</h2>
+<ul><li>You join two ERP databases and one uses Turkish rules, the other Latin.</li><li>A temporary table (<code>#table</code>) takes the collation of <code>tempdb</code>; it conflicts if the server was installed with other rules than the ERP database.</li></ul>
+<h2>How to fix it</h2>
+<ol><li>Write <code>COLLATE DATABASE_DEFAULT</code> on one side of the equality in JOIN or WHERE.</li><li>Add <code>COLLATE DATABASE_DEFAULT</code> to text columns when you create a temporary table.</li></ol>
+<h2>Join two databases</h2><div class="s"><button type="button">Copy</button><pre tabindex="0"><code>SELECT n.CARI_KOD, n.CARI_ISIM, m.cari_unvan1
+FROM NETSISDB.dbo.TBLCASABIT n
+JOIN MIKRODB.dbo.CARI_HESAPLAR m
+     ON m.cari_kod = n.CARI_KOD COLLATE DATABASE_DEFAULT;</code></pre></div>
+<h2>Collation of the databases</h2><div class="s"><button type="button">Copy</button><pre tabindex="0"><code>SELECT name AS DATABASE_NAME, collation_name AS COLLATION_NAME FROM sys.databases ORDER BY name;</code></pre></div>
+<h2>Things to watch</h2><ul><li>Do not change the collation of the ERP database; the program and its indexes depend on it.</li><li>In Turkish rules <code>i</code> and <code>I</code> are different letters. Searching <code>LIKE &#x27;%izmir%&#x27;</code> does not find <code>IZMIR</code>.</li></ul>
+<h2>Related pages</h2><ul><li><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/">Search Logo Tiger tables</a></li><li><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/">Search Logo Netsis tables</a></li><li><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/">Search Mikro tables</a></li><li><a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/">Search Nebim V3 tables</a></li></ul>
+<footer>
+<p><a href="../../hata/collation-conflict.html" hreflang="tr" lang="tr">Türkçe</a></p>
+<p>This is not official vendor documentation. Only the database administrator should change permissions and server settings. Product names belong to their owners.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=fix-match.yml">Report an error</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Copied";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

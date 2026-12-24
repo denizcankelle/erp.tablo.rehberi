@@ -1,0 +1,15 @@
+@program tiger
+@soru Logo Tiger'da barkod hangi tabloda? Barkoddan malzeme bulma | Logo Tiger: which table holds barcodes?
+@cevap Barkodlar `UNITBARCODE` tablosundadır. Malzemeye `ITEMREF`, birimine `UNITLINEREF` ile bağlanır; bir malzemenin her birimi için ayrı barkodu olabilir. | Barcodes are in the `UNITBARCODE` table. It joins the item with `ITEMREF` and the unit with `UNITLINEREF`; an item can have a separate barcode for each unit.
+@alan LG_XXX_UNITBARCODE: ITEMREF, UNITLINEREF, LINENR, BARCODE
+@alan LG_XXX_ITEMS: LOGICALREF, CODE, NAME, ACTIVE
+@alan LG_XXX_UNITSETL: LOGICALREF, CODE
+@not `BARCODE` metindir; tırnak içinde yazın, yoksa baştaki sıfırlar kaybolur ve arama yavaşlar. | `BARCODE` is text; write it in quotes, otherwise leading zeros are lost and the search gets slow.
+@not Aynı barkod iki malzemede görünüyorsa kart hatasıdır; sorgu iki satır döndürür. | If one barcode belongs to two items the cards are wrong; the query returns two rows.
+@not `ACTIVE` 1 kullanım dışı malzemedir. | `ACTIVE` 1 means the item is not in use.
+@sql
+SELECT b.BARCODE AS {{BARKOD|ITEM_BARCODE}}, i.CODE AS {{MALZEME_KODU|ITEM_CODE}}, i.NAME AS {{MALZEME_ADI|ITEM_NAME}}, u.CODE AS {{BIRIM|UNIT}}
+FROM LG_001_UNITBARCODE b
+JOIN LG_001_ITEMS i ON i.LOGICALREF = b.ITEMREF
+LEFT JOIN LG_001_UNITSETL u ON u.LOGICALREF = b.UNITLINEREF
+WHERE b.BARCODE = '8690000000001';

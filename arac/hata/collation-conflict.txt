@@ -1,0 +1,18 @@
+@program tiger netsis mikro nebim b1
+@no SQL Server 468
+@mesaj Msg 468: Cannot resolve the collation conflict between "Turkish_CI_AS" and "SQL_Latin1_General_CP1_CI_AS" in the equal to operation.
+@soru Cannot resolve the collation conflict hatası: Turkish_CI_AS nasıl çözülür? | Cannot resolve the collation conflict with Turkish_CI_AS
+@cevap Karşılaştırdığınız iki metin alanının sıralama kuralı (collation) farklı. Karşılaştırmanın bir tarafına `COLLATE DATABASE_DEFAULT` ekleyince sorgu çalışır. | The two text fields you compare have different collations. Add `COLLATE DATABASE_DEFAULT` to one side of the comparison and the query runs.
+@neden İki ayrı ERP veritabanını birleştiriyorsunuz ve biri Türkçe, diğeri Latin kurallı. | You join two ERP databases and one uses Turkish rules, the other Latin.
+@neden Geçici tablo (`#tablo`) `tempdb` veritabanının kuralını alır; sunucu kurulumu ERP veritabanından farklıysa çakışır. | A temporary table (`#table`) takes the collation of `tempdb`; it conflicts if the server was installed with other rules than the ERP database.
+@coz JOIN veya WHERE içindeki eşitliğin bir tarafına `COLLATE DATABASE_DEFAULT` yazın. | Write `COLLATE DATABASE_DEFAULT` on one side of the equality in JOIN or WHERE.
+@coz Geçici tabloyu oluştururken metin alanlarına `COLLATE DATABASE_DEFAULT` ekleyin. | Add `COLLATE DATABASE_DEFAULT` to text columns when you create a temporary table.
+@sql İki veritabanını birleştirme | Join two databases
+SELECT n.CARI_KOD, n.CARI_ISIM, m.cari_unvan1
+FROM NETSISDB.dbo.TBLCASABIT n
+JOIN MIKRODB.dbo.CARI_HESAPLAR m
+     ON m.cari_kod = n.CARI_KOD COLLATE DATABASE_DEFAULT;
+@sql Veritabanlarının sıralama kuralı | Collation of the databases
+SELECT name AS {{VERITABANI|DATABASE_NAME}}, collation_name AS {{KURAL|COLLATION_NAME}} FROM sys.databases ORDER BY name;
+@not ERP veritabanının sıralama kuralını değiştirmeyin; program ve indeksler buna göre kuruludur. | Do not change the collation of the ERP database; the program and its indexes depend on it.
+@not Türkçe kuralda `i` ile `I` farklı harftir. `LIKE '%izmir%'` araması `IZMIR` kaydını bulmaz. | In Turkish rules `i` and `I` are different letters. Searching `LIKE '%izmir%'` does not find `IZMIR`.

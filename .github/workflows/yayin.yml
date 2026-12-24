@@ -1,0 +1,46 @@
+name: Sürüm yayını
+
+# Yeni sürüm açılınca MCP paketini sürüme ekler ve resmî MCP dizinine bildirir.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  mcp:
+    runs-on: ubuntu-latest
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.28
+      GH_TOKEN: ${{ github.token }}
+      ETIKET: ${{ github.event.release.tag_name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Etiket ile paket sürümü aynı mı?
+        run: test "$ETIKET" = "v$(jq -r .version package.json)"
+      - name: Paketi hazırla ve sürüme ekle
+        run: |
+          python arac/mcp_paket.py paket
+          gh release upload "$ETIKET" paket/*.mcpb --clobber
+      - uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+      - name: mcp-publisher aracını indir ve imzasını doğrula
+        run: |
+          set -euo pipefail
+          a=mcp-publisher_linux_amd64.tar.gz
+          u="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl -fsSL -o "$a" "$u/$a"
+          curl -fsSL -o "$a.sigstore.json" "$u/$a.sigstore.json"
+          cosign verify-blob --bundle "$a.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" "$a"
+          tar xzf "$a" mcp-publisher
+      - name: Resmî MCP dizinine bildir
+        working-directory: paket
+        run: |
+          ../mcp-publisher login github-oidc
+          ../mcp-publisher publish

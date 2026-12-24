@@ -7,7 +7,8 @@ On üç ERP programının veritabanı tablolarını tek yerden arama ve karşıl
 - **[On üç programda birden ara](https://denizcankelle.github.io/erp.tablo.rehberi/)**: tablo, alan veya kavram yazın
 - **[Tablo karşılıkları](https://denizcankelle.github.io/erp.tablo.rehberi/karsilastirma.html)**: cari kart Tiger'da `CLCARD`, Netsis'te `TBLCASABIT`, SAP'de `KNA1`
 - **[Geçiş sayfaları](https://denizcankelle.github.io/erp.tablo.rehberi/gecis/)**: ERP değiştirirken hangi alan nereye yazılır? Logo Tiger → SAP Business One, Logo Netsis → Business Central, Mikro → Logo Tiger, SAP ECC → S/4HANA, Logo Netsis → Logo Tiger, Logo GO → Logo Tiger, Logo Tiger → S/4HANA, Mikro → Business Central
-- **[Nasıl yapılır?](https://denizcankelle.github.io/erp.tablo.rehberi/nasil/)**: sık sorulan 35 soru; cari bakiye, stok miktarı, ekstre, fatura satırları ve belge kodları için kısa cevap ve hazır SQL
+- **[Nasıl yapılır?](https://denizcankelle.github.io/erp.tablo.rehberi/nasil/)**: sık sorulan 56 soru; cari bakiye, stok miktarı, ekstre, fatura satırları ve belge kodları için kısa cevap ve hazır SQL
+- **[SQL hata mesajları](https://denizcankelle.github.io/erp.tablo.rehberi/hata/)**: "Invalid object name", "Login failed" gibi 21 hatanın nedeni ve çözümü
 - **[Sorgu oluşturucu](https://denizcankelle.github.io/erp.tablo.rehberi/sorgu.html)**: tabloları seçin, JOIN'leri ve alanlarıyla hazır SQL çıksın
 - **[Kod arama](https://denizcankelle.github.io/erp.tablo.rehberi/kodlar.html)**: `TRCODE 8` veya `STHAR_HTUR L` ne demek?
 - **[Veri sözlüğünü indir](https://denizcankelle.github.io/erp.tablo.rehberi/indir.html)**: her program için tablo, alan, ilişki ve kod listesi, Excel veya CSV

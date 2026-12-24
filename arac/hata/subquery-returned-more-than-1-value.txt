@@ -1,0 +1,18 @@
+@program tiger netsis mikro nebim b1
+@no SQL Server 512
+@mesaj Msg 512: Subquery returned more than 1 value. This is not permitted when the subquery follows =, !=, <, <= , >, >= or when the subquery is used as an expression.
+@soru Subquery returned more than 1 value hatası | Subquery returned more than 1 value
+@cevap Tek değer beklenen yerde yazdığınız iç sorgu birden çok satır döndürdü. Hangi satırı istediğinizi belirtin (`TOP 1` ve `ORDER BY`), toplayın (`SUM`, `MAX`) veya `=` yerine `IN` kullanın. | A subquery returned several rows where one value was expected. Say which row you want (`TOP 1` with `ORDER BY`), aggregate (`SUM`, `MAX`), or use `IN` instead of `=`.
+@neden Bir malzemenin birden çok fiyatı, barkodu veya adresi vardır. | An item has several prices or barcodes, or a customer several addresses.
+@neden İç sorgu ile dış sorgu arasındaki bağ eksiktir; iç sorgu bütün tabloyu döndürür. | The link between the subquery and the outer query is missing, so the subquery returns the whole table.
+@coz Önce iç sorguyu tek başına çalıştırıp kaç satır döndüğüne bakın. | Run the subquery alone first and see how many rows it returns.
+@coz Son kaydı istiyorsanız `TOP 1` yanında mutlaka `ORDER BY` yazın; yoksa rastgele bir satır gelir. | If you want the latest row, always add `ORDER BY` to `TOP 1`; otherwise you get an arbitrary row.
+@sql Son alış fiyatını alma | Get the last purchase price
+SELECT i.CODE, i.NAME,
+       (SELECT TOP 1 s.PRICE
+        FROM LG_001_01_STLINE s
+        WHERE s.STOCKREF = i.LOGICALREF AND s.TRCODE = 1 AND s.LINETYPE = 0 AND s.CANCELLED = 0
+        ORDER BY s.DATE_ DESC, s.LOGICALREF DESC) AS {{SON_ALIS_FIYATI|LAST_PURCHASE_PRICE}}
+FROM LG_001_ITEMS i;
+@not Hatayı yalnızca `TOP 1` ekleyerek susturmak yanlış fiyat veya yanlış cari gösterebilir. Önce neden birden çok satır olduğunu anlayın. | Silencing the error with `TOP 1` alone can show the wrong price or customer. First find out why there are several rows.
+@bak logo-tiger-satis-fiyat-listesi, mikro-barkod-ve-satis-fiyati

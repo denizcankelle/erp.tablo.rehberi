@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mikro ERP: monthly sales query</title>
+<meta name="description" content="Sales are the STOK_HAREKETLERI rows with sth_tip = 1 and sth_normal_iade = 0. For a customer return the goods come back in, so sth_tip = 0 and sth_normal_iade = 1; these are subtracted.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/mikro-aylik-satis.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/mikro-aylik-satis.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/mikro-aylik-satis.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#0f6674}@media(prefers-color-scheme:dark){:root{--a:#6fc7d4}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Mikro ERP: monthly sales query", "description": "Sales are the STOK_HAREKETLERI rows with sth_tip = 1 and sth_normal_iade = 0. For a customer return the goods come back in, so sth_tip = 0 and sth_normal_iade = 1; these are subtracted.", "inLanguage": "en", "about": "Mikro", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/mikro-aylik-satis.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Table Guide</a>, <a href="./">How to</a></p>
+<h1>Mikro ERP: monthly sales query</h1>
+<p class="c">Sales are the <code>STOK_HAREKETLERI</code> rows with <code>sth_tip = 1</code> and <code>sth_normal_iade = 0</code>. For a customer return the goods come back in, so <code>sth_tip = 0</code> and <code>sth_normal_iade = 1</code>; these are subtracted.</p>
+<h2>Ready query</h2>
+<div class="s"><button type="button">Copy the query</button><pre tabindex="0"><code>WITH SALES_LINES AS (
+    SELECT sth_tarih AS TARIH, sth_normal_iade AS IADE,
+           (sth_tutar - sth_iskonto1 - sth_iskonto2 - sth_iskonto3 - sth_iskonto4 - sth_iskonto5 - sth_iskonto6) * sth_har_doviz_kuru AS NET
+    FROM dbo.STOK_HAREKETLERI
+    WHERE sth_iptal = 0 AND sth_cins IN (0, 1, 2, 12)
+      AND ((sth_tip = 1 AND sth_normal_iade = 0 AND sth_evraktip IN (1, 4))
+        OR (sth_tip = 0 AND sth_normal_iade = 1 AND sth_evraktip IN (3, 13)))
+      AND sth_tarih &gt;= &#x27;20260101&#x27; AND sth_tarih &lt; &#x27;20270101&#x27;
+)
+SELECT YEAR(TARIH) AS SALES_YEAR, MONTH(TARIH) AS SALES_MONTH,
+       SUM(CASE WHEN IADE = 0 THEN NET ELSE 0 END) AS SALES,
+       SUM(CASE WHEN IADE = 1 THEN NET ELSE 0 END) AS SALES_RETURNS,
+       SUM(CASE WHEN IADE = 0 THEN NET ELSE -NET END) AS NET_SALES
+FROM SALES_LINES
+GROUP BY YEAR(TARIH), MONTH(TARIH)
+ORDER BY YEAR(TARIH), MONTH(TARIH);
+</code></pre></div>
+<h2>Things to watch</h2><ul><li><code>sth_tutar</code> is before discounts; without subtracting the six discount fields revenue looks too high.</li><li><code>sth_evraktip</code> 1 is a delivery note and 4 a sales invoice; delivery notes that are not invoiced are included.</li><li>Amounts exclude VAT and are in the local currency.</li></ul>
+<h2>Tables and fields used</h2>
+<h3><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/tablo/STOK_HAREKETLERI.html"><code>STOK_HAREKETLERI</code></a> <span>All stock receipt, issue and transfer lines: delivery notes, invoices, production, counts and warehouse slips</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>sth_tarih</code></td><td>Transaction date</td></tr><tr><td><code>sth_tip</code></td><td>0 receipt, 1 issue, 2 warehouse transfer</td></tr><tr><td><code>sth_cins</code></td><td>Movement kind: 0 wholesale, 1 retail, 2 foreign trade, 7 production, 10 stock count, etc.</td></tr><tr><td><code>sth_normal_iade</code></td><td>0 normal, 1 return</td></tr><tr><td><code>sth_evraktip</code></td><td>Document type: 1 outgoing delivery note, 3 incoming invoice, 4 outgoing invoice, 13 incoming delivery note, etc.</td></tr><tr><td><code>sth_tutar</code></td><td>Line amount before discounts, in the movement currency</td></tr><tr><td><code>sth_iskonto1</code></td><td>Amount of discount 1</td></tr><tr><td><code>sth_har_doviz_kuru</code></td><td>Exchange rate of the movement currency</td></tr><tr><td><code>sth_iptal</code></td><td>1 if the record is canceled</td></tr></tbody></table>
+<h2>Related pages</h2><ul><li><a href="mikro-acik-siparisler.html">Mikro ERP: open orders query</a></li><li><a href="mikro-barkod-ve-satis-fiyati.html">Mikro ERP: find the item and sales price by barcode</a></li><li><a href="mikro-cari-bakiye.html">Mikro: customer and vendor balance query</a></li><li><a href="mikro-cek-senet-portfoyu.html">Mikro ERP: checks and notes in the portfolio</a></li><li><a href="mikro-kasa-banka-bakiyesi.html">Mikro ERP: cash and bank balance query</a></li><li><a href="mikro-satis-faturasi-satirlari.html">Mikro: which table holds sales invoice lines?</a></li><li><a href="mikro-stok-miktari.html">Mikro: how is the stock quantity calculated?</a></li><li><a href="mikro-vadesi-gecen-alacaklar.html">Mikro ERP: overdue receivables query</a></li><li><a href="../sorgu.html?p=mikro&amp;t=STOK_HAREKETLERI">Build a new query with these tables</a></li><li><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/?g=sorgular">Other ready queries for Mikro</a></li><li><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/">Search Mikro tables</a></li><li><a href="../karsilastirma.html#inventory-transactions">Where is this in other programs?</a></li></ul>
+<footer>
+<p><a href="../../nasil/mikro-aylik-satis.html" hreflang="tr" lang="tr">Türkçe</a></p>
+<p>This is not official vendor documentation. The queries were tested with made-up data; compare the result with the program's own report on your database. Product names belong to their owners.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=fix-match.yml">Report an error</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Copied";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

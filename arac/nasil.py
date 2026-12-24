@@ -118,7 +118,7 @@ def uret(docs, dil, sayfalar, programlar, aciklama, site, koken, dosya_adi, kavr
         g = [f"<h1>{e(s['soru'][dil])}</h1>", f'<p class="c">{kodlu(s["cevap"][dil])}</p>']
         for bas, satir in s["kod"]:
             g += [f"<h2>{kodlu(bas[dil])}</h2>", tablo(m["kodlar"], [(k, e(a[dil])) for k, a in satir])]
-        g += [f"<h2>{m['sorgu']}</h2>", f'<div class="s"><button type="button" id="k">{m["kopya"]}</button><pre tabindex="0"><code id="q">{e(dilde(s["sql"], dil))}</code></pre></div>']
+        g += [f"<h2>{m['sorgu']}</h2>", f'<div class="s"><button type="button">{m["kopya"]}</button><pre tabindex="0"><code>{e(dilde(s["sql"], dil))}</code></pre></div>']
         g.append(f"<h2>{m['dikkat']}</h2><ul>" + "".join(f"<li>{kodlu(n[dil])}</li>" for n in s["not_"]) + "</ul>")
         g.append(f"<h2>{m['alan']}</h2>")
         for t, fs in s["alan"]:

@@ -1,0 +1,17 @@
+@program tiger netsis mikro nebim b1
+@no SQL Server 8120
+@mesaj Msg 8120: Column 'LG_001_CLCARD.DEFINITION_' is invalid in the select list because it is not contained in either an aggregate function or the GROUP BY clause.
+@soru Not contained in either an aggregate function or the GROUP BY clause hatası | Not contained in either an aggregate function or the GROUP BY clause
+@cevap `SUM` veya `COUNT` kullandığınız sorguda, toplanmayan her alan `GROUP BY` içinde de yazılmalıdır. Eksik alanı `GROUP BY` satırına ekleyin. | In a query with `SUM` or `COUNT`, every field that is not aggregated must also be in `GROUP BY`. Add the missing field to the `GROUP BY` line.
+@neden SELECT içine yeni bir alan eklendi ama `GROUP BY` güncellenmedi. | A new field was added to SELECT but `GROUP BY` was not updated.
+@neden SELECT içinde `YEAR(DATE_)` yazıp `GROUP BY` içine yalnızca `DATE_` yazıldı. | SELECT has `YEAR(DATE_)` but `GROUP BY` has only `DATE_`.
+@coz Hatada adı geçen alanı `GROUP BY` satırına ekleyin. | Add the field named in the error to `GROUP BY`.
+@coz Alan sonucu gereksiz yere bölüyorsa (fatura numarası gibi) onu SELECT'ten çıkarın veya `MAX` ile alın. | If the field splits the result too much (such as an invoice number), remove it from SELECT or take its `MAX`.
+@sql Doğru yazım | Correct form
+SELECT c.CODE, c.DEFINITION_, SUM(f.NETTOTAL) AS {{TOPLAM|TOTAL}}
+FROM LG_001_01_INVOICE f
+JOIN LG_001_CLCARD c ON c.LOGICALREF = f.CLIENTREF
+WHERE f.TRCODE = 8 AND f.CANCELLED = 0
+GROUP BY c.CODE, c.DEFINITION_;
+@not Toplam üzerinden koşul `WHERE` ile değil `HAVING` ile yazılır: `HAVING SUM(f.NETTOTAL) > 1000`. | Conditions on a total go in `HAVING`, not `WHERE`: `HAVING SUM(f.NETTOTAL) > 1000`.
+@bak logo-tiger-aylik-satis, netsis-aylik-satis

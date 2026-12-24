@@ -1,0 +1,20 @@
+@program tiger
+@kars Fatura satırı
+@soru Logo Tiger KDV raporu: orana göre matrah ve KDV | Logo Tiger: VAT report by rate
+@cevap KDV matrahı `STLINE` tablosundaki `VATMATRAH`, KDV tutarı `VATAMNT`, oran `VAT` alanındadır. Faturaya `INVOICEREF` ile bağlanır; `GRPCODE` 1 alış, 2 satış faturasıdır. | The VAT base is in `VATMATRAH`, the VAT amount in `VATAMNT` and the rate in `VAT` of the `STLINE` table. Join the invoice with `INVOICEREF`; `GRPCODE` 1 is a purchase and 2 a sales invoice.
+@alan LG_XXX_XX_INVOICE: LOGICALREF, GRPCODE, TRCODE, DATE_, CANCELLED
+@alan LG_XXX_XX_STLINE: INVOICEREF, LINETYPE, VAT, VATMATRAH, VATAMNT, CANCELLED
+@not `TRCODE` 5 ve 10 proforma faturadır, hariç tutulur. | `TRCODE` 5 and 10 are proforma invoices and are left out.
+@not `LINETYPE` 2 indirim, 3 masraf satırıdır; bunların KDV etkisi malzeme satırına dağıtıldığı için ayrıca toplanmaz. | `LINETYPE` 2 is a discount and 3 an expense line; their VAT effect is already in the item lines, so they are not summed.
+@not Sonuç beyanname yerine geçmez. İade, tevkifat ve istisna satırlarını ayrıca kontrol edin. | The result does not replace the tax return. Check returns, withholding and exemptions separately.
+@sql
+SELECT CASE WHEN f.GRPCODE = 1 THEN '{{Alış|Purchase}}' ELSE '{{Satış|Sales}}' END AS {{GRUP|DIRECTION}}, f.TRCODE,
+       s.VAT AS {{KDV_ORANI|VAT_RATE}}, COUNT(DISTINCT f.LOGICALREF) AS {{FATURA_SAYISI|INVOICE_COUNT}},
+       SUM(s.VATMATRAH) AS {{MATRAH|TAX_BASE}}, SUM(s.VATAMNT) AS {{KDV|VAT_AMOUNT}}
+FROM LG_001_01_INVOICE f
+JOIN LG_001_01_STLINE s ON s.INVOICEREF = f.LOGICALREF
+WHERE f.CANCELLED = 0 AND s.CANCELLED = 0
+  AND f.TRCODE NOT IN (5, 10) AND s.LINETYPE NOT IN (2, 3, 7)
+  AND f.DATE_ >= '20260101' AND f.DATE_ < '20260201'
+GROUP BY f.GRPCODE, f.TRCODE, s.VAT
+ORDER BY f.GRPCODE, f.TRCODE, s.VAT;

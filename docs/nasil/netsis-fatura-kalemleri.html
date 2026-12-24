@@ -24,9 +24,10 @@ p.c{font-size:1.08rem}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--fg);outline-offset:1px}
 code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
-ul{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
 .s{border:1px solid var(--line);background:var(--card);border-radius:6px}
 .s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
 pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
 table{width:100%;border-collapse:collapse;margin:6px 0}
 th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
@@ -42,7 +43,7 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-si
 <h1>Netsis fatura kalemleri hangi tabloda?</h1>
 <p class="c">Fatura başlığı <code>TBLFATUIRS</code>, kalemleri <code>TBLSTHAR</code> tablosundadır. İkisi belge numarası, belge tipi ve şube ile birlikte bağlanır; yalnızca numarayla bağlarsanız alış ve satış belgeleri karışır.</p>
 <h2>Hazır sorgu</h2>
-<div class="s"><button type="button" id="k">Sorguyu kopyala</button><pre tabindex="0"><code id="q">SELECT f.TARIH AS FATURA_TARIHI, f.FATIRS_NO AS FATURA_NO, c.CARI_ISIM AS CARI_ADI,
+<div class="s"><button type="button">Sorguyu kopyala</button><pre tabindex="0"><code>SELECT f.TARIH AS FATURA_TARIHI, f.FATIRS_NO AS FATURA_NO, c.CARI_ISIM AS CARI_ADI,
        h.STOK_KODU AS STOK_KOD, s.STOK_ADI AS STOK_ISMI,
        h.STHAR_GCMIK AS MIKTAR, h.STHAR_NF AS NET_FIYAT,
        h.STHAR_GCMIK * h.STHAR_NF AS TUTAR, h.STHAR_KDV AS KDV_ORANI
@@ -64,7 +65,7 @@ ORDER BY f.TARIH, f.FATIRS_NO;
 <table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>CARI_KOD</code></td><td>Cari kodu</td></tr><tr><td><code>CARI_ISIM</code></td><td>Cari adı / unvanı</td></tr></tbody></table>
 <h3><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLSTSABIT.html"><code>TBLSTSABIT</code></a> <span>Stok kartları</span></h3>
 <table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>STOK_KODU</code></td><td>Stok kodu</td></tr><tr><td><code>STOK_ADI</code></td><td>Stok adı</td></tr></tbody></table>
-<h2>İlgili sayfalar</h2><ul><li><a href="netsis-cari-bakiye.html">Netsis cari bakiye sorgusu</a></li><li><a href="netsis-cari-ekstre.html">Netsis cari ekstre sorgusu (yürüyen bakiyeli)</a></li><li><a href="netsis-ftirsip-kodlari.html">Netsis FTIRSIP kodları: belge tipleri</a></li><li><a href="netsis-stok-bakiyesi.html">Netsis stok bakiyesi hangi tabloda?</a></li><li><a href="../sorgu.html?p=netsis&amp;t=TBLFATUIRS%3BTBLSTHAR%3BTBLCASABIT%3BTBLSTSABIT">Bu tablolarla yeni sorgu oluştur</a></li><li><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/?g=sorgular">Logo Netsis için diğer hazır sorgular</a></li><li><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/">Logo Netsis tablolarında ara</a></li><li><a href="../karsilastirma.html#fatura-satiri">Aynı bilgi diğer programlarda nerede?</a></li></ul>
+<h2>İlgili sayfalar</h2><ul><li><a href="netsis-acik-siparisler.html">Netsis açık siparişler sorgusu (bakiye sipariş)</a></li><li><a href="netsis-aylik-satis.html">Netsis aylık satış raporu sorgusu</a></li><li><a href="netsis-cari-bakiye.html">Netsis cari bakiye sorgusu</a></li><li><a href="netsis-cari-ekstre.html">Netsis cari ekstre sorgusu (yürüyen bakiyeli)</a></li><li><a href="netsis-ftirsip-kodlari.html">Netsis FTIRSIP kodları: belge tipleri</a></li><li><a href="netsis-kasa-bakiyesi.html">Netsis kasa bakiyesi SQL sorgusu</a></li><li><a href="netsis-kdv-raporu.html">Netsis KDV raporu: aylık matrah ve KDV sorgusu</a></li><li><a href="netsis-satis-fiyat-listesi.html">Netsis satış fiyatları hangi tabloda?</a></li><li><a href="netsis-stok-bakiyesi.html">Netsis stok bakiyesi hangi tabloda?</a></li><li><a href="netsis-vadesi-gecen-alacaklar.html">Netsis vadesi geçen alacaklar sorgusu</a></li><li><a href="../sorgu.html?p=netsis&amp;t=TBLFATUIRS%3BTBLSTHAR%3BTBLCASABIT%3BTBLSTSABIT">Bu tablolarla yeni sorgu oluştur</a></li><li><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/?g=sorgular">Logo Netsis için diğer hazır sorgular</a></li><li><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/">Logo Netsis tablolarında ara</a></li><li><a href="../karsilastirma.html#fatura-satiri">Aynı bilgi diğer programlarda nerede?</a></li></ul>
 <footer>
 <p><a href="../en/nasil/netsis-fatura-kalemleri.html" hreflang="en" lang="en">English</a></p>
 <p>Üretici firmaların resmî dokümanı değildir. Sorgular uydurma veriyle denendi; kendi veritabanınızda sonucu programın raporuyla karşılaştırın. Marka adları ilgili sahiplerine aittir.</p>
@@ -72,8 +73,7 @@ ORDER BY f.TARIH, f.FATIRS_NO;
 </footer>
 </main>
 <script>
-const k=document.getElementById("k");
-if(k)k.onclick=async()=>{const q=document.getElementById("q"),y=k.textContent;try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Kopyalandı";setTimeout(()=>k.textContent=y,1500)};
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Kopyalandı";setTimeout(()=>k.textContent=y,1500)});
 </script>
 </body>
 </html>

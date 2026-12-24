@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Logo Tiger stok maliyeti ve ürün kârlılığı sorgusu</title>
+<meta name="description" content="Satılan malın birim maliyeti STLINE tablosundaki OUTCOST alanındadır, iadede RETCOST kullanılır. Kâr, LINENET ile miktar çarpı maliyetin farkıdır.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/logo-tiger-stok-maliyeti-karlilik.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/logo-tiger-stok-maliyeti-karlilik.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/logo-tiger-stok-maliyeti-karlilik.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#1f4fa3}@media(prefers-color-scheme:dark){:root{--a:#8db4f5}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Logo Tiger stok maliyeti ve ürün kârlılığı sorgusu", "description": "Satılan malın birim maliyeti STLINE tablosundaki OUTCOST alanındadır, iadede RETCOST kullanılır. Kâr, LINENET ile miktar çarpı maliyetin farkıdır.", "inLanguage": "tr", "about": "Logo Tiger", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/nasil/logo-tiger-stok-maliyeti-karlilik.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">Nasıl yapılır?</a></p>
+<h1>Logo Tiger stok maliyeti ve ürün kârlılığı sorgusu</h1>
+<p class="c">Satılan malın birim maliyeti <code>STLINE</code> tablosundaki <code>OUTCOST</code> alanındadır, iadede <code>RETCOST</code> kullanılır. Kâr, <code>LINENET</code> ile miktar çarpı maliyetin farkıdır.</p>
+<h2>Hazır sorgu</h2>
+<div class="s"><button type="button">Sorguyu kopyala</button><pre tabindex="0"><code>WITH HAREKET AS (
+    SELECT STOCKREF,
+           CASE WHEN TRCODE IN (7, 8) THEN 1 ELSE -1 END AS YON,
+           AMOUNT * COALESCE(UINFO2 / NULLIF(UINFO1, 0), 1) AS MIKTAR, LINENET,
+           COALESCE(CASE WHEN TRCODE IN (7, 8) THEN OUTCOST ELSE RETCOST END, 0) AS BIRIM_MALIYET
+    FROM LG_001_01_STLINE
+    WHERE TRCODE IN (2, 3, 7, 8) AND LINETYPE = 0 AND CANCELLED = 0 AND BILLED = 1
+      AND DATE_ &gt;= &#x27;20260101&#x27; AND DATE_ &lt; &#x27;20270101&#x27;
+)
+SELECT i.CODE AS MALZEME_KODU, i.NAME AS MALZEME_ADI,
+       SUM(h.YON * h.MIKTAR) AS MIKTAR, SUM(h.YON * h.LINENET) AS NET_SATIS,
+       SUM(h.YON * h.MIKTAR * h.BIRIM_MALIYET) AS MALIYET,
+       SUM(h.YON * (h.LINENET - h.MIKTAR * h.BIRIM_MALIYET)) AS KAR
+FROM HAREKET h
+JOIN LG_001_ITEMS i ON i.LOGICALREF = h.STOCKREF
+GROUP BY i.CODE, i.NAME
+ORDER BY KAR DESC;
+</code></pre></div>
+<h2>Dikkat edilecekler</h2><ul><li>Maliyetler ancak programda maliyetlendirme çalıştırılınca dolar. Çalıştırılmadıysa <code>OUTCOST</code> 0 gelir ve kâr satışa eşit görünür.</li><li>Miktar ana birime <code>UINFO2 / UINFO1</code> ile çevrilir; koli gibi birimlerle satış varsa bu çarpan şarttır.</li><li><code>BILLED = 1</code> yalnızca faturalanmış satırları alır.</li></ul>
+<h2>Kullanılan tablo ve alanlar</h2>
+<h3><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_STLINE.html"><code>LG_XXX_XX_STLINE</code></a> <span>Malzeme hareketleri; fatura, irsaliye ve malzeme fişi satırları</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>STOCKREF</code></td><td>Malzeme Kartı Referansı</td></tr><tr><td><code>TRCODE</code></td><td>Bağlı fişin türü (kodlar STFICHE tablosundaki TRCODE ile aynıdır)</td></tr><tr><td><code>LINETYPE</code></td><td>Satır türü (0: Malzeme; 1: Promosyon; 2: İndirim; 3: Masraf; 4: Hizmet; 5: Depozit; 6: Karma koli; 7: Karma koli satırı; 8: Sabit kıymet; 9: Ek Malzeme; 10: Malzeme sınıfı; 11: Fason)</td></tr><tr><td><code>AMOUNT</code></td><td>Miktar</td></tr><tr><td><code>UINFO1</code></td><td>Çevrim Katsayısı</td></tr><tr><td><code>UINFO2</code></td><td>Çevrim Katsayısı</td></tr><tr><td><code>LINENET</code></td><td>Net Satır Toplamı</td></tr><tr><td><code>OUTCOST</code></td><td>Çıkış fişi maliyeti</td></tr><tr><td><code>RETCOST</code></td><td>İade fişi için iade maliyeti</td></tr><tr><td><code>BILLED</code></td><td>Faturalanmış</td></tr><tr><td><code>CANCELLED</code></td><td>İptal Edilmiş (1: Evet, 0: Hayır)</td></tr><tr><td><code>DATE_</code></td><td>Fiş Tarihi</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_ITEMS.html"><code>LG_XXX_ITEMS</code></a> <span>Malzeme (stok) kartları</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>LOGICALREF</code></td><td>Kayıt numarası</td></tr><tr><td><code>CODE</code></td><td>Malzeme Kartı Kodu</td></tr><tr><td><code>NAME</code></td><td>Malzeme Kartı Açıklaması</td></tr></tbody></table>
+<h2>İlgili sayfalar</h2><ul><li><a href="logo-tiger-acik-siparisler.html">Logo Tiger açık siparişler sorgusu</a></li><li><a href="logo-tiger-aylik-satis.html">Logo Tiger aylık satış raporu sorgusu</a></li><li><a href="logo-tiger-barkod-sorgulama.html">Logo Tiger&#x27;da barkod hangi tabloda? Barkoddan malzeme bulma</a></li><li><a href="logo-tiger-cari-bakiye.html">Logo Tiger cari bakiye sorgusu</a></li><li><a href="logo-tiger-cari-ekstre.html">Logo Tiger cari ekstre sorgusu (yürüyen bakiyeli)</a></li><li><a href="logo-tiger-cek-senet-portfoyu.html">Logo Tiger portföydeki çek ve senetler sorgusu</a></li><li><a href="logo-tiger-hareketsiz-stok.html">Logo Tiger hareketsiz stok sorgusu</a></li><li><a href="logo-tiger-kasa-bakiyesi.html">Logo Tiger kasa bakiyesi SQL sorgusu</a></li><li><a href="logo-tiger-kdv-raporu.html">Logo Tiger KDV raporu: orana göre matrah ve KDV</a></li><li><a href="logo-tiger-satis-faturalari.html">Logo Tiger satış faturaları sorgusu</a></li><li><a href="logo-tiger-satis-fiyat-listesi.html">Logo Tiger satış fiyatları hangi tabloda?</a></li><li><a href="logo-tiger-stok-bakiyesi.html">Logo Tiger stok bakiyesi hangi tabloda?</a></li><li><a href="logo-tiger-trcode-kodlari.html">Logo Tiger TRCODE kodları: fatura ve malzeme fişi türleri</a></li><li><a href="logo-tiger-vadesi-gecen-alacaklar.html">Logo Tiger vadesi geçen alacaklar sorgusu</a></li><li><a href="../sorgu.html?p=tiger&amp;t=LG_XXX_XX_STLINE%3BLG_XXX_ITEMS">Bu tablolarla yeni sorgu oluştur</a></li><li><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/?g=sorgular">Logo Tiger için diğer hazır sorgular</a></li><li><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/">Logo Tiger tablolarında ara</a></li><li><a href="../karsilastirma.html#stok-hareketi">Aynı bilgi diğer programlarda nerede?</a></li></ul>
+<footer>
+<p><a href="../en/nasil/logo-tiger-stok-maliyeti-karlilik.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Sorgular uydurma veriyle denendi; kendi veritabanınızda sonucu programın raporuyla karşılaştırın. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Hata bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Kopyalandı";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+@program tiger netsis mikro nebim b1 bc fo
+@no SQL Server 229
+@mesaj Msg 229: The SELECT permission was denied on the object 'TBLCASABIT', database 'SIRKET2026', schema 'dbo'.
+@soru The SELECT permission was denied hatası: tabloyu okuma yetkisi nasıl verilir? | The SELECT permission was denied: how to grant read access
+@cevap Oturum açtınız ama kullanıcınızın bu tabloyu okuma yetkisi yok. Yetkiyi veritabanı yöneticisi verir; raporlama için yalnızca okuma yetkisi yeterlidir. | You are logged in, but your user may not read this table. The database administrator grants the permission; read access is enough for reports.
+@neden Kullanıcı veritabanında tanımlı ama hiçbir role eklenmemiş. | The user exists in the database but was not added to any role.
+@neden Yetki yeni bir firma veya yıl veritabanı açılınca oraya verilmemiş. | The permission was not given in the new database that was created for a company or year.
+@coz Yöneticinizden raporlama için ayrı bir kullanıcı isteyin. Programın kendi kullanıcısını veya `sa` hesabını raporlamada kullanmayın. | Ask your administrator for a separate reporting user. Do not use the program's own user or `sa` for reports.
+@coz Yönetici aşağıdaki komutu ilgili veritabanında bir kez çalıştırır. | The administrator runs the command below once in the database.
+@sql Yalnızca okuma yetkisi verme (yönetici çalıştırır) | Grant read-only access (run by the administrator)
+ALTER ROLE db_datareader ADD MEMBER [{{rapor_kullanicisi|report_user}}];
+@sql Kendi yetkinizi kontrol etme | Check your own permission
+SELECT HAS_PERMS_BY_NAME('dbo.TBLCASABIT', 'OBJECT', 'SELECT') AS {{OKUYABILIR|CAN_READ}};
+@not `db_datareader` bütün tabloları açar; bordro gibi gizli tablolar varsa yönetici yalnızca gereken tablolara `GRANT SELECT` verebilir. | `db_datareader` opens every table; if there are confidential tables such as payroll, the administrator can grant `SELECT` on the needed tables only.
+@bak netsis-cari-bakiye, netsis-stok-bakiyesi
