@@ -50,6 +50,11 @@ def liste(s):
 def ayir(aciklama):
     """Açıklama → (kısa ad, kodlar)"""
     a = SON.sub("", aciklama or "")
+    m = re.match(r"(.*?) \((`[^`]+` \w.*)\)$", a)   # Belge durumu (`AP` onaylandı, `CL` kapandı)
+    if m:
+        k = [list(x) for x in re.findall(r"`([^`]+)` ((?:(?!, `).)+)", m[2])]
+        if len(k) > 1:
+            return m[1], k
     # En dıştaki parantezler
     bas = []
     for i, c in enumerate(a):
@@ -107,6 +112,7 @@ def sayfadan(metin, alan):
         t, _, f = x.partition(".")
         if f:
             tam = [y for y in alan if y == t or y.endswith("_" + t) or re.sub(r"^(LG_XXX_XX_|LG_XXX_)", "", y) == t]
+            tam.sort(key=lambda y: y != t)
             return [(y, f) for y in tam[:1] if f in alan[y]]
         if len(tek.get(x, [])) == 1:
             return [(tek[x][0], x)]
@@ -145,7 +151,7 @@ def sayfadan(metin, alan):
     return sonuc
 
 
-SAYFA = {k: (f"{k2}/tablolar.md", "en/guide/tables.md") for k, k2 in dict(tiger="tiger", go="go", mikro="mikro", nebim="nebim", sap="sap", r3="r3", b1="b1", bc="bc", odoo="odoo", erpnext="erpnext", fo="fo", ebs="ebs").items()}
+SAYFA = {k: (f"{k2}/tablolar.md", "en/guide/tables.md") for k, k2 in dict(tiger="tiger", go="go", mikro="mikro", nebim="nebim", sap="sap", r3="r3", b1="b1", bc="bc", odoo="odoo", erpnext="erpnext", fo="fo", ebs="ebs", wolvox="wolvox", eta="eta", dolibarr="dolibarr", idempiere="idempiere", ofbiz="ofbiz").items()}
 SAYFA["netsis"] = ("netsis/kod-listeleri.md", "en/guide/code-lists.md")
 
 

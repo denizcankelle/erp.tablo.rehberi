@@ -1,0 +1,18 @@
+@program wolvox
+@kars Sipariş satırı
+@soru Akınsoft Wolvox açık siparişler SQL sorgusu | Akınsoft Wolvox: open orders SQL query
+@cevap Sipariş satırları `SIPARISHR`, başlıkları `SIPARIS` tablosundadır. Kalan miktar, sipariş edilen ile teslim edilen miktarın farkıdır. | Order lines are in `SIPARISHR` and headers in `SIPARIS`. The remaining quantity is ordered minus delivered.
+@alan SIPARIS: SIPARIS_NO, TARIHI, TESLIM_TARIHI, TICARI_UNVANI, BLKODU, SIPARIS_TURU, SILINDI
+@alan SIPARISHR: STOKKODU, STOK_ADI, MIKTARI, MIKTARI_KALAN, MIKTARI_TESLIM, BLMASKODU
+@not Sorgu Firebird ve SQL Server kurulumlarında aynı yazımla çalışacak biçimde yazıldı. | The query is written so that the same text works on Firebird and SQL Server.
+@not Wolvox tablo yapısı açık belgelenmemiştir. Kod değerlerinin kendi verinizdeki dağılımına bakıp sonucu programın raporuyla karşılaştırın. | The Wolvox tables are not publicly documented. Check the code values in your own data and compare the result with the report of the program.
+@sql
+-- {{Teslim edilmemiş satış siparişi satırları. SIPARIS_TURU: 1 satış, 2 alış|Undelivered sales order lines. SIPARIS_TURU: 1 sales, 2 purchase}}
+SELECT s.SIPARIS_NO, s.TARIHI, s.TESLIM_TARIHI, s.TICARI_UNVANI, r.STOKKODU, r.STOK_ADI,
+       r.MIKTARI, COALESCE(r.MIKTARI_TESLIM, 0) AS {{TESLIM|DELIVERED}}, r.MIKTARI_KALAN AS {{KALAN|REMAINING}}
+FROM SIPARIS s
+JOIN SIPARISHR r ON r.BLMASKODU = s.BLKODU
+WHERE s.SIPARIS_TURU = 1
+  AND COALESCE(s.SILINDI, 0) = 0
+  AND r.MIKTARI_KALAN > 0
+ORDER BY s.TESLIM_TARIHI, s.SIPARIS_NO;

@@ -1,0 +1,42 @@
+@program idempiere
+@kars Vade ve borç kapama
+@soru iDempiere ödenmemiş müşteri faturaları SQL sorgusu | iDempiere: unpaid customer invoices SQL query
+@cevap Ödenmemiş faturalar `C_Invoice` tablosunda `IsSOTrx = 'Y'` ve `IsPaid = 'N'` olanlardır. Kalan tutarı bulmak için `C_AllocationLine` tablosundaki kapamaları düşün. | Unpaid customer invoices have `IsSOTrx = 'Y'` and `IsPaid = 'N'` in `C_Invoice`. Deduct the allocations in `C_AllocationLine` for the remaining amount.
+@alan C_BPartner: Value, Name, C_BPartner_ID
+@alan C_Currency: ISO_Code, C_Currency_ID
+@alan C_Invoice: C_BPartner_ID, C_Currency_ID, C_DocType_ID, C_PaymentTerm_ID, GrandTotal, IsPaid, IsSOTrx, DateInvoiced, DocStatus, C_Invoice_ID
+@alan C_DocType: C_DocType_ID, DocBaseType
+@alan C_PaymentTerm: C_PaymentTerm_ID, NetDays
+@alan C_AllocationLine: WriteOffAmt, C_AllocationHdr_ID, Amount, DiscountAmt, C_Invoice_ID
+@alan C_AllocationHdr: C_AllocationHdr_ID, DocStatus
+@not `AD_Client_ID = 1000000` yerine kendi şirket numaranızı yazın. | Replace `AD_Client_ID = 1000000` with your own client number.
+@not Tablolar bulunamazsa önce `SET search_path TO adempiere, public;` çalıştırın. | If the tables are not found, first run `SET search_path TO adempiere, public;`.
+@sql
+-- {{Açık müşteri faturaları ve yaşlandırma. Vade: fatura tarihi + ödeme koşulunun günü|Open customer invoices and ageing. Due date: invoice date + days of the payment term}}
+-- {{Tutarlar faturanın para birimindedir.|Amounts are in the invoice currency.}}
+WITH k AS (
+    SELECT i.C_BPartner_ID, i.C_Currency_ID,
+           DATE '2026-12-31' - (CAST(i.DateInvoiced AS DATE) + CAST(COALESCE(pt.NetDays, 0) AS INTEGER)) AS {{gun|days}},
+           i.GrandTotal * CASE WHEN dt.DocBaseType IN ('ARC', 'APC') THEN -1 ELSE 1 END
+           - COALESCE((SELECT SUM(al.Amount + al.DiscountAmt + al.WriteOffAmt)
+                       FROM C_AllocationLine al
+                       JOIN C_AllocationHdr ah ON ah.C_AllocationHdr_ID = al.C_AllocationHdr_ID
+                       WHERE al.C_Invoice_ID = i.C_Invoice_ID AND ah.DocStatus IN ('CO', 'CL')), 0) AS {{kalan|remaining}}
+    FROM C_Invoice i
+    JOIN C_DocType dt ON dt.C_DocType_ID = i.C_DocType_ID
+    LEFT JOIN C_PaymentTerm pt ON pt.C_PaymentTerm_ID = i.C_PaymentTerm_ID
+    WHERE i.AD_Client_ID = 1000000 AND i.DocStatus IN ('CO', 'CL') AND i.IsSOTrx = 'Y' AND i.IsPaid = 'N'
+)
+SELECT bp.Value AS {{cari_kodu|customer_code}}, bp.Name AS {{musteri|customer}}, c.ISO_Code,
+       SUM(k.{{kalan|remaining}}) AS {{toplam|total}},
+       SUM(CASE WHEN k.{{gun|days}} <= 0 THEN k.{{kalan|remaining}} ELSE 0 END) AS {{vadesi_gelmeyen|not_due}},
+       SUM(CASE WHEN k.{{gun|days}} BETWEEN 1 AND 30 THEN k.{{kalan|remaining}} ELSE 0 END) AS {{gun_1_30|days_1_30}},
+       SUM(CASE WHEN k.{{gun|days}} BETWEEN 31 AND 60 THEN k.{{kalan|remaining}} ELSE 0 END) AS {{gun_31_60|days_31_60}},
+       SUM(CASE WHEN k.{{gun|days}} BETWEEN 61 AND 90 THEN k.{{kalan|remaining}} ELSE 0 END) AS {{gun_61_90|days_61_90}},
+       SUM(CASE WHEN k.{{gun|days}} > 90 THEN k.{{kalan|remaining}} ELSE 0 END) AS {{gun_90_ustu|over_90_days}}
+FROM k
+JOIN C_BPartner bp ON bp.C_BPartner_ID = k.C_BPartner_ID
+JOIN C_Currency c ON c.C_Currency_ID = k.C_Currency_ID
+GROUP BY bp.Value, bp.Name, c.ISO_Code
+HAVING SUM(k.{{kalan|remaining}}) <> 0
+ORDER BY 4 DESC, 1;

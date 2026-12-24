@@ -7,6 +7,7 @@ const KURAL = {
   sap: { lehce: 'hana', sema: 'SAPHANADB', ust: 'MANDT', dil: ['SPRAS', 'T'] }, r3: { lehce: 'ansi', ust: 'MANDT', dil: ['SPRAS', 'T'] },
   b1: { lehce: 'tsql', iptal: ['CANCELED', 'N'] }, bc: { lehce: 'tsql', bc: 1 }, odoo: { lehce: 'pg' }, erpnext: { lehce: 'mysql', onay: 'docstatus' },
   fo: { lehce: 'tsql', sirket: 'DataAreaId' }, ebs: { lehce: 'oracle', dil: ['LANGUAGE', 'TR'] },
+  wolvox: { lehce: 'fb' }, eta: { lehce: 'tsql' }, dolibarr: { lehce: 'mysql' }, idempiere: { lehce: 'pg' }, ofbiz: { lehce: 'pg' },
 };
 const AYRILMIS = new Set('ADD ALL ALTER AND ANY AS ASC BETWEEN BY CASE CHECK COLUMN CREATE CURRENT CURRENT_DATE DATE DEFAULT DELETE DESC DISTINCT DROP ELSE END EXISTS FILE FOR FROM FULL FUNCTION GRANT GROUP HAVING IN INDEX INNER INSERT INTO IS JOIN KEY KEYS LEFT LEVEL LIKE LIMIT MODE NOT NULL NUMBER OF OFFSET ON OPEN OPTION OR ORDER OUTER PERCENT PLAN PRIMARY PROC PUBLIC READ REFERENCES RIGHT ROW ROWS RULE SELECT SESSION SET SIZE TABLE THEN TO TOP TRIGGER UNION UNIQUE UPDATE USER USING VALUE VALUES VIEW WHEN WHERE WITH'.split(' '));
 
@@ -78,7 +79,7 @@ const duz = x => /^[A-Za-z_][A-Za-z0-9_]*$/.test(x);
 function ad(x, l) {
   if (l === 'hanaq') return '"' + x + '"';
   if (duz(x) && !AYRILMIS.has(x.toUpperCase())) return x;
-  return l === 'mysql' ? '`' + x + '`' : l === 'tsql' ? '[' + x + ']' : '"' + x + '"';
+  return l === 'mysql' ? '`' + x + '`' : l === 'tsql' ? '[' + x + ']' : '"' + (l === 'pg' ? x.toLowerCase() : x) + '"';
 }
 const deger = v => typeof v === 'number' ? String(v) : "'" + String(v).replace(/'/g, "''") + "'";
 const bcad = x => x.replace(/[."\\/'%\][]/g, '_');
@@ -93,7 +94,7 @@ function tabloAdi(m, t, a, l) {
 function kisaltma(m, dugum) {
   const g = {};
   return dugum.map(d => {
-    const y = d.t.replace(/^(L[GV]_XXX_XX_|L[GV]_XXX_|LG_|L_|TBL|tab|tr(?=[A-Z])|cd(?=[A-Z])|tb(?=[A-Z])|pr(?=[A-Z]))/, '').replace(/[^A-Za-z]/g, '')[0]?.toLowerCase() || 't';
+    const y = d.t.replace(/^(L[GV]_XXX_XX_|L[GV]_XXX_|llx_|LG_|L_|TBL|tab|tr(?=[A-Z])|cd(?=[A-Z])|tb(?=[A-Z])|pr(?=[A-Z]))/, '').replace(/[^A-Za-z]/g, '')[0]?.toLowerCase() || 't';
     g[y] = (g[y] || 0) + 1;
     return g[y] > 1 ? y + g[y] : y;
   });
@@ -130,7 +131,7 @@ function yaz(m, secim, ayar = {}) {
   sut.forEach((s, i) => { if (b && (b + ', ' + s).length > 92) { satir.push(b + ','); b = s; } else b = b ? b + ', ' + s : s; });
   satir.push(b);
   const n = ayar.sinir === 0 ? 0 : ayar.sinir || 100;
-  let q = 'SELECT ' + (n && l === 'tsql' ? `TOP (${n}) ` : '') + satir.join('\n       ') + '\nFROM ' + tabloAdi(m, dugum[0].t, ayar, l) + ' ' + kis[0];
+  let q = 'SELECT ' + (n && l === 'tsql' ? `TOP (${n}) ` : n && l === 'fb' ? `FIRST ${n} ` : '') + satir.join('\n       ') + '\nFROM ' + tabloAdi(m, dugum[0].t, ayar, l) + ' ' + kis[0];
   const tekil = (i, on) => {   // tabloya özel koşullar
     if (K.ust && var_(i, K.ust) && i === 0) on.push(`${f(i, K.ust)} = '${ayar.ust || '100'}'`);
     if (K.sirket && var_(i, K.sirket) && i === 0) on.push(`${f(i, K.sirket)} = '${ayar.sirket || 'usmf'}'`);
@@ -167,6 +168,7 @@ function yaz(m, secim, ayar = {}) {
   if (n && l === 'oracle') kosul.push(`ROWNUM <= ${n}`);
   if (kosul.length) q += '\nWHERE ' + kosul.join('\n  AND ');
   if (n && ['pg', 'mysql', 'hana', 'hanaq'].includes(l)) q += `\nLIMIT ${n}`;
+  if (n && l === 'fb') uyari.push(tr ? `Firebird yazımıdır. SQL Server kurulumunda FIRST ${n} yerine TOP (${n}) yazın.` : `This is Firebird syntax. On SQL Server write TOP (${n}) instead of FIRST ${n}.`);
   if (n && l === 'ansi') uyari.push(tr ? 'Satır sınırı veritabanına göre değişir: SQL Server TOP (100), Oracle ROWNUM <= 100, DB2 FETCH FIRST 100 ROWS ONLY.' : 'The row limit depends on the database: SQL Server TOP (100), Oracle ROWNUM <= 100, DB2 FETCH FIRST 100 ROWS ONLY.');
   yok.forEach(t => uyari.push(tr ? `${t} için rehberde bağlantı bulunamadı, sorguya eklenmedi.` : `No link to ${t} was found in the guide; it was left out of the query.`));
   dugum.filter(d => d.ara).forEach(d => uyari.push(tr ? `${d.t} bağlantıyı kurmak için eklendi.` : `${d.t} was added to make the connection.`));

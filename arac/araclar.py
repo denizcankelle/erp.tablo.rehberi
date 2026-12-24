@@ -11,6 +11,8 @@ ORNEK = {
     "netsis": "TBLSTHAR TBLFATUIRS TBLCASABIT TBLSTSABIT", "mikro": "STOK_HAREKETLERI STOKLAR CARI_HESAPLAR", "nebim": "trInvoiceLine trInvoiceHeader cdItemDesc",
     "sap": "VBAP VBAK MAKT KNA1", "r3": "EKPO EKKO LFA1 MAKT", "b1": "INV1 OINV OITM", "bc": "Sales Line;Sales Header;Item;Customer", "odoo": "sale_order_line sale_order res_partner product_product",
     "erpnext": "tabSales Invoice Item;tabSales Invoice;tabItem", "fo": "SalesLine SalesTable InventTable CustTable", "ebs": "OE_ORDER_LINES_ALL OE_ORDER_HEADERS_ALL MTL_SYSTEM_ITEMS_B",
+    "wolvox": "FATURAHR FATURA CARI STOK", "eta": "CARHAR CARKART", "dolibarr": "llx_facturedet llx_facture llx_societe llx_product",
+    "idempiere": "C_InvoiceLine C_Invoice C_BPartner M_Product", "ofbiz": "ORDER_ITEM ORDER_HEADER PRODUCT",
 }
 M = {
     "tr": dict(

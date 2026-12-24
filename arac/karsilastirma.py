@@ -22,6 +22,11 @@ PROGRAMLAR = [
     dict(id="erpnext", tur="sap", ad="ERPNext", depo="erpnext.tablo.rehberi", renk=["#1f5fa8", "#8cbcf2"]),
     dict(id="fo", tur="sap", ad="Dynamics 365 F&O", depo="dynamics.fo.tablo.rehberi", renk=["#0f6b5c", "#74d3c1"]),
     dict(id="ebs", tur="sap", ad="Oracle EBS", depo="oracle.ebs.tablo.rehberi", renk=["#a8371f", "#f0a08c"]),
+    dict(id="wolvox", tur="sap", ad="Akınsoft Wolvox", depo="wolvox.tablo.rehberi", renk=["#4d6b12", "#b9d46a"]),
+    dict(id="eta", tur="sap", ad="ETA", depo="eta.tablo.rehberi", renk=["#1a6b8f", "#86cbe8"]),
+    dict(id="dolibarr", tur="sap", ad="Dolibarr", depo="dolibarr.tablo.rehberi", renk=["#7a4b12", "#e0b36a"]),
+    dict(id="idempiere", tur="sap", ad="iDempiere", depo="idempiere.tablo.rehberi", renk=["#8a2b4e", "#ef9ab8"]),
+    dict(id="ofbiz", tur="sap", ad="Apache OFBiz", depo="ofbiz.tablo.rehberi", renk=["#a3431a", "#f2a37e"]),
 ]
 
 BOLUMLER = [

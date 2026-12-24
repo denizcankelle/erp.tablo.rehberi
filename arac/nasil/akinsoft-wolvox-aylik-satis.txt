@@ -1,0 +1,21 @@
+@program wolvox
+@kars Fatura başlığı
+@soru Akınsoft Wolvox aylık satış SQL sorgusu | Akınsoft Wolvox: monthly sales SQL query
+@cevap Faturalar `FATURA` tablosundadır; satış mı alış mı olduğunu `FATURA_DURUMU` alanı gösterir. İptal ve silinen faturaları çıkarın. | Invoices are in `FATURA`; `FATURA_DURUMU` shows whether it is a sale or a purchase. Leave out cancelled and deleted invoices.
+@alan FATURA: TOPLAM_ARA_KPB, TOPLAM_KDV_KPB, TOPLAM_GENEL_KPB, TARIHI, FATURA_DURUMU, IPTAL, SILINDI
+@not Sorgu Firebird ve SQL Server kurulumlarında aynı yazımla çalışacak biçimde yazıldı. | The query is written so that the same text works on Firebird and SQL Server.
+@not Wolvox tablo yapısı açık belgelenmemiştir. Kod değerlerinin kendi verinizdeki dağılımına bakıp sonucu programın raporuyla karşılaştırın. | The Wolvox tables are not publicly documented. Check the code values in your own data and compare the result with the report of the program.
+@sql
+-- {{Aylık satış faturaları. FATURA_DURUMU = 1 satış kabul edildi; önce kodların dağılımına bakın:|Monthly sales invoices. FATURA_DURUMU = 1 is taken as sales; check the codes in your data first:}}
+-- SELECT FATURA_DURUMU, FATURA_TIPI, COUNT(*) FROM FATURA GROUP BY FATURA_DURUMU, FATURA_TIPI
+SELECT DATEDIFF(MONTH, CAST('2026-01-01' AS DATE), f.TARIHI) + 1 AS {{AY|MTH}},
+       COUNT(*) AS {{FATURA_SAYISI|INVOICES}},
+       SUM(COALESCE(f.TOPLAM_ARA_KPB, 0)) AS {{KDV_HARIC|EXCL_VAT}},
+       SUM(COALESCE(f.TOPLAM_KDV_KPB, 0)) AS {{KDV|VAT}},
+       SUM(COALESCE(f.TOPLAM_GENEL_KPB, 0)) AS {{GENEL_TOPLAM|GRAND_TOTAL}}
+FROM FATURA f
+WHERE f.FATURA_DURUMU = 1
+  AND COALESCE(f.SILINDI, 0) = 0 AND COALESCE(f.IPTAL, 0) = 0
+  AND f.TARIHI >= '2026-01-01' AND f.TARIHI < '2027-01-01'
+GROUP BY DATEDIFF(MONTH, CAST('2026-01-01' AS DATE), f.TARIHI) + 1
+ORDER BY 1;

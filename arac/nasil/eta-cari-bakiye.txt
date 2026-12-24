@@ -1,0 +1,19 @@
+@program eta
+@kars Cari hareket
+@soru ETA cari bakiye SQL sorgusu | ETA: account balances SQL query
+@cevap Bakiye, `CARHAR` tablosundaki `CARHARTUTAR` toplamıdır. `CARHARGCFLAG` alanı 1 ise borç, 2 ise alacaktır. | The balance is the sum of `CARHARTUTAR` in `CARHAR`. `CARHARGCFLAG` is 1 for debit and 2 for credit.
+@alan CARKART: CARKOD, CARUNVAN, CARBAKIYE
+@alan CARHAR: CARHARCARKOD, CARHARTUTAR, CARHARGCFLAG
+@not ETA her şirket ve yıl için ayrı veritabanı kullanabilir. Doğru veritabanını seçtiğinizden emin olun. | ETA may use a separate database for each company and year. Make sure you have chosen the right one.
+@not ETA tablo yapısı açık belgelenmemiştir. Sonucu programın raporuyla karşılaştırın. | The ETA tables are not publicly documented. Compare the result with the report of the program.
+@sql
+-- {{Cari bakiyeleri; karttaki bakiyeyle karşılaştırmalı|Account balances, compared with the balance on the card}}
+SELECT k.CARKOD, k.CARUNVAN,
+       SUM(CASE WHEN h.CARHARGCFLAG = 1 THEN h.CARHARTUTAR ELSE 0 END) AS {{BORC|DEBIT}},
+       SUM(CASE WHEN h.CARHARGCFLAG = 2 THEN h.CARHARTUTAR ELSE 0 END) AS {{ALACAK|CREDIT}},
+       SUM(CASE WHEN h.CARHARGCFLAG = 1 THEN h.CARHARTUTAR ELSE -h.CARHARTUTAR END) AS {{BAKIYE|BALANCE}},
+       MAX(k.CARBAKIYE) AS {{KARTTAKI_BAKIYE|CARD_BALANCE}}
+FROM CARKART k
+JOIN CARHAR h ON h.CARHARCARKOD = k.CARKOD
+GROUP BY k.CARKOD, k.CARUNVAN
+ORDER BY 5 DESC, 1;

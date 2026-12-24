@@ -1,0 +1,20 @@
+@program wolvox
+@kars Depo bakiyesi
+@soru Akınsoft Wolvox stok miktarı SQL sorgusu | Akınsoft Wolvox: stock quantity SQL query
+@cevap Eldeki miktar, `STOKHR` tablosundaki giriş (`KPB_GMIK`) ile çıkış (`KPB_CMIK`) farkıdır. Depo bazında almak için `DEPO_ADI` alanını da gruplayın. | The quantity on hand is in (`KPB_GMIK`) minus out (`KPB_CMIK`) in `STOKHR`. Group by `DEPO_ADI` as well for each warehouse.
+@alan STOK: STOKKODU, STOK_ADI, BIRIMI, BLKODU
+@alan STOKHR: DEPO_ADI, BLSTKODU, KPB_GMIK, KPB_CMIK, SILINDI
+@not Sorgu Firebird ve SQL Server kurulumlarında aynı yazımla çalışacak biçimde yazıldı. | The query is written so that the same text works on Firebird and SQL Server.
+@not Wolvox tablo yapısı açık belgelenmemiştir. Kod değerlerinin kendi verinizdeki dağılımına bakıp sonucu programın raporuyla karşılaştırın. | The Wolvox tables are not publicly documented. Check the code values in your own data and compare the result with the report of the program.
+@sql
+-- {{Depo bazında stok miktarı (giren eksi çıkan)|Stock quantity by warehouse (in minus out)}}
+SELECT s.STOKKODU, s.STOK_ADI, h.DEPO_ADI,
+       SUM(COALESCE(h.KPB_GMIK, 0)) AS {{GIREN|QTY_IN}},
+       SUM(COALESCE(h.KPB_CMIK, 0)) AS {{CIKAN|QTY_OUT}},
+       SUM(COALESCE(h.KPB_GMIK, 0) - COALESCE(h.KPB_CMIK, 0)) AS {{KALAN|ON_HAND}}, s.BIRIMI
+FROM STOK s
+JOIN STOKHR h ON h.BLSTKODU = s.BLKODU
+WHERE COALESCE(h.SILINDI, 0) = 0
+GROUP BY s.STOKKODU, s.STOK_ADI, h.DEPO_ADI, s.BIRIMI
+HAVING SUM(COALESCE(h.KPB_GMIK, 0) - COALESCE(h.KPB_CMIK, 0)) <> 0
+ORDER BY 1, 3;

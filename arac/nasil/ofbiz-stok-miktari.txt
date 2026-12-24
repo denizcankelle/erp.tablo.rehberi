@@ -1,0 +1,21 @@
+@program ofbiz
+@kars Depo bakiyesi
+@soru Apache OFBiz stok miktarı SQL sorgusu | Apache OFBiz: stock quantity SQL query
+@cevap Stok `INVENTORY_ITEM` tablosundadır. `QUANTITY_ON_HAND_TOTAL` eldeki, `AVAILABLE_TO_PROMISE_TOTAL` siparişe ayrılanlar düşülmüş miktardır. | Stock is in `INVENTORY_ITEM`. `QUANTITY_ON_HAND_TOTAL` is on hand and `AVAILABLE_TO_PROMISE_TOTAL` excludes what is reserved for orders.
+@alan INVENTORY_ITEM: QUANTITY_ON_HAND_TOTAL, AVAILABLE_TO_PROMISE_TOTAL, PRODUCT_ID, FACILITY_ID, OWNER_PARTY_ID
+@alan PRODUCT: PRODUCT_ID, INTERNAL_NAME
+@alan FACILITY: FACILITY_NAME, FACILITY_ID
+@not `Company` yerine kendi şirketinizin `PARTY_ID` değerini yazın. | Replace `Company` with the `PARTY_ID` of your own company.
+@not Sorgu PostgreSQL yazımıyladır; MySQL'de tarih işlemlerini uyarlayın. | The query is in PostgreSQL syntax; adapt the date arithmetic for MySQL.
+@sql
+-- {{Tesis bazında stok. Kullanılabilir miktar, siparişe ayrılanlar düşülmüş halidir|Stock by facility. The available quantity excludes what is reserved for orders}}
+SELECT f.FACILITY_NAME, p.PRODUCT_ID, p.INTERNAL_NAME,
+       SUM(ii.QUANTITY_ON_HAND_TOTAL) AS {{eldeki|on_hand}},
+       SUM(ii.AVAILABLE_TO_PROMISE_TOTAL) AS {{kullanilabilir|available}}
+FROM INVENTORY_ITEM ii
+JOIN PRODUCT p ON p.PRODUCT_ID = ii.PRODUCT_ID
+JOIN FACILITY f ON f.FACILITY_ID = ii.FACILITY_ID
+WHERE ii.OWNER_PARTY_ID = 'Company'
+GROUP BY f.FACILITY_NAME, p.PRODUCT_ID, p.INTERNAL_NAME
+HAVING SUM(ii.QUANTITY_ON_HAND_TOTAL) <> 0
+ORDER BY 1, 2;

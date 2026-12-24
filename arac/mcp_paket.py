@@ -11,7 +11,7 @@ KOK = Path(__file__).resolve().parents[1]
 DEPO = "https://github.com/denizcankelle/erp.tablo.rehberi"
 P = json.loads((KOK / "package.json").read_text(encoding="utf-8"))
 S = P["version"]
-KISA = "Tables, fields, codes and SQL joins of 13 ERP systems: Logo, Netsis, Mikro, Nebim, SAP, Odoo, D365"
+KISA = "Tables, fields, codes and SQL joins of 18 ERP systems: Logo, Netsis, Mikro, Wolvox, SAP, Odoo, D365"
 assert len(KISA) <= 100
 
 manifest = {

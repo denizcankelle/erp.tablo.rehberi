@@ -1,0 +1,18 @@
+@program wolvox
+@kars Cari hareket
+@soru Akınsoft Wolvox cari ekstre SQL sorgusu | Akınsoft Wolvox: account statement SQL query
+@cevap Carinin hareketleri `CARIHR` tablosundadır. Cari kodu bu tabloda değil, `CARI` tablosundadır; ikisi `BLCRKODU` ve `BLKODU` ile bağlanır. | The movements of an account are in `CARIHR`. The account code is in `CARI`, not in this table; the two are joined by `BLCRKODU` and `BLKODU`.
+@alan CARIHR: TARIHI, VADESI, EVRAK_NO, ACIKLAMA, KPB_BTUT, KPB_ATUT, BLCRKODU, BLKODU, SILINDI
+@alan CARI: BLKODU, CARIKODU
+@not Sorgu Firebird ve SQL Server kurulumlarında aynı yazımla çalışacak biçimde yazıldı. | The query is written so that the same text works on Firebird and SQL Server.
+@not Wolvox tablo yapısı açık belgelenmemiştir. Kod değerlerinin kendi verinizdeki dağılımına bakıp sonucu programın raporuyla karşılaştırın. | The Wolvox tables are not publicly documented. Check the code values in your own data and compare the result with the report of the program.
+@sql
+-- {{Bir carinin hareketleri; cari kodunu ve tarihleri değiştirin|Movements of one account; change the code and the dates}}
+SELECT h.TARIHI, h.VADESI, h.EVRAK_NO, h.ACIKLAMA,
+       COALESCE(h.KPB_BTUT, 0) AS {{BORC|DEBIT}}, COALESCE(h.KPB_ATUT, 0) AS {{ALACAK|CREDIT}}
+FROM CARIHR h
+JOIN CARI c ON c.BLKODU = h.BLCRKODU
+WHERE c.CARIKODU = 'C001'
+  AND h.TARIHI >= '2026-01-01' AND h.TARIHI < '2027-01-01'
+  AND COALESCE(h.SILINDI, 0) = 0
+ORDER BY h.TARIHI, h.BLKODU;

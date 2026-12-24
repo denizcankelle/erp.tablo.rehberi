@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dolibarr: unpaid customer invoices SQL query</title>
+<meta name="description" content="Unpaid invoices have fk_statut = 1 in llx_facture. For the remaining amount deduct both the payments (llx_paiement_facture) and the credit notes and deposits applied (llx_societe_remise_except).">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/dolibarr-musteri-acik-faturalari.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/dolibarr-musteri-acik-faturalari.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/dolibarr-musteri-acik-faturalari.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#7a4b12}@media(prefers-color-scheme:dark){:root{--a:#e0b36a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dolibarr: unpaid customer invoices SQL query", "description": "Unpaid invoices have fk_statut = 1 in llx_facture. For the remaining amount deduct both the payments (llx_paiement_facture) and the credit notes and deposits applied (llx_societe_remise_except).", "inLanguage": "en", "about": "Dolibarr", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/dolibarr-musteri-acik-faturalari.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Table Guide</a>, <a href="./">How to</a></p>
+<h1>Dolibarr: unpaid customer invoices SQL query</h1>
+<p class="c">Unpaid invoices have <code>fk_statut = 1</code> in <code>llx_facture</code>. For the remaining amount deduct both the payments (<code>llx_paiement_facture</code>) and the credit notes and deposits applied (<code>llx_societe_remise_except</code>).</p>
+<h2>Ready query</h2>
+<div class="s"><button type="button">Copy the query</button><pre tabindex="0"><code>-- Unpaid customer invoices and ageing
+-- Payments, applied credit notes and deposits are deducted. fk_statut = 1 is validated and not closed.
+WITH k AS (
+    SELECT f.rowid, f.fk_soc, DATEDIFF(&#x27;2026-12-31&#x27;, f.date_lim_reglement) AS days,
+           f.total_ttc
+           - COALESCE((SELECT SUM(pf.amount) FROM llx_paiement_facture pf WHERE pf.fk_facture = f.rowid), 0)
+           - COALESCE((SELECT SUM(re.amount_ttc) FROM llx_societe_remise_except re WHERE re.fk_facture = f.rowid), 0) AS remaining
+    FROM llx_facture f
+    WHERE f.entity = 1 AND f.fk_statut = 1 AND f.type IN (0, 1, 3, 5)
+)
+SELECT s.code_client, s.nom AS customer,
+       SUM(k.remaining) AS total,
+       SUM(CASE WHEN k.days &lt;= 0 THEN k.remaining ELSE 0 END) AS not_due,
+       SUM(CASE WHEN k.days BETWEEN 1 AND 30 THEN k.remaining ELSE 0 END) AS days_1_30,
+       SUM(CASE WHEN k.days BETWEEN 31 AND 60 THEN k.remaining ELSE 0 END) AS days_31_60,
+       SUM(CASE WHEN k.days BETWEEN 61 AND 90 THEN k.remaining ELSE 0 END) AS days_61_90,
+       SUM(CASE WHEN k.days &gt; 90 THEN k.remaining ELSE 0 END) AS over_90_days
+FROM k
+JOIN llx_societe s ON s.rowid = k.fk_soc
+GROUP BY s.code_client, s.nom
+HAVING SUM(k.remaining) &lt;&gt; 0
+ORDER BY total DESC, s.nom;
+</code></pre></div>
+<h2>Things to watch</h2><ul><li>If your table prefix is not <code>llx_</code>, change it in the query.</li><li><code>entity = 1</code> is the first company; use your own number in a multi-company installation.</li></ul>
+<h2>Tables and fields used</h2>
+<h3><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_societe.html"><code>llx_societe</code></a> <span>Third parties (customers, vendors, prospects)</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>code_client</code></td><td>Customer code</td></tr><tr><td><code>nom</code></td><td>Name of the third party</td></tr><tr><td><code>rowid</code></td><td>Record number (primary key)</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_facture.html"><code>llx_facture</code></a> <span>Customer invoices</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>rowid</code></td><td>Record number (primary key)</td></tr><tr><td><code>fk_soc</code></td><td>Third party</td></tr><tr><td><code>date_lim_reglement</code></td><td>Payment due date</td></tr><tr><td><code>total_ttc</code></td><td>Total including VAT</td></tr><tr><td><code>type</code></td><td>Invoice type (0 standard, 1 replacement, 2 credit note, 3 deposit, 4 proforma, 5 progress billing)</td></tr><tr><td><code>entity</code></td><td>Company number (multi-company use)</td></tr><tr><td><code>fk_statut</code></td><td>Status (0 draft, 1 validated and unpaid, 2 closed, 3 abandoned)</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_societe_remise_except.html"><code>llx_societe_remise_except</code></a> <span>Discounts from deposits and credit notes</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>amount_ttc</code></td><td>Amount including VAT</td></tr><tr><td><code>fk_facture</code></td><td>Customer invoice</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_paiement_facture.html"><code>llx_paiement_facture</code></a> <span>Allocation of a payment to invoices</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>amount</code></td><td>Amount</td></tr><tr><td><code>fk_facture</code></td><td>Customer invoice</td></tr></tbody></table>
+<h2>Related pages</h2><ul><li><a href="dolibarr-mizan.html">Dolibarr: trial balance SQL query</a></li><li><a href="dolibarr-stok-miktari.html">Dolibarr: stock quantity SQL query</a></li><li><a href="../sorgu.html?p=dolibarr&amp;t=llx_societe%3Bllx_facture%3Bllx_societe_remise_except%3Bllx_paiement_facture">Build a new query with these tables</a></li><li><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/?g=sorgular">Other ready queries for Dolibarr</a></li><li><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/">Search Dolibarr tables</a></li><li><a href="../karsilastirma.html#due-dates-and-clearing">Where is this in other programs?</a></li></ul>
+<footer>
+<p><a href="../../nasil/dolibarr-musteri-acik-faturalari.html" hreflang="tr" lang="tr">Türkçe</a></p>
+<p>This is not official vendor documentation. The queries were tested with made-up data; compare the result with the program's own report on your database. Product names belong to their owners.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=fix-match.yml">Report an error</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Copied";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

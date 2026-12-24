@@ -1,0 +1,15 @@
+@program dolibarr
+@kars Mizan
+@soru Dolibarr mizan SQL sorgusu | Dolibarr: trial balance SQL query
+@cevap Mizan `llx_accounting_bookkeeping` tablosundan alınır; hesap kodu `numero_compte`, tutarlar `debit` ve `credit` alanındadır. | The trial balance comes from `llx_accounting_bookkeeping`; the account code is in `numero_compte` and the amounts in `debit` and `credit`.
+@alan llx_accounting_bookkeeping: numero_compte, label_compte, debit, credit, doc_date, entity
+@not Tablo ön ekiniz `llx_` değilse sorguda değiştirin. | If your table prefix is not `llx_`, change it in the query.
+@not `entity = 1` ilk şirkettir; çok şirketli kurulumda kendi numaranızı yazın. | `entity = 1` is the first company; use your own number in a multi-company installation.
+@sql
+-- {{Mizan (muhasebe defteri modülü açıksa dolar)|Trial balance (filled if the accounting module is used)}}
+SELECT b.numero_compte AS {{hesap|account}}, MAX(b.label_compte) AS {{hesap_adi|account_name}},
+       SUM(b.debit) AS {{borc|debit_total}}, SUM(b.credit) AS {{alacak|credit_total}}, SUM(b.debit) - SUM(b.credit) AS {{bakiye|balance}}
+FROM llx_accounting_bookkeeping b
+WHERE b.entity = 1 AND b.doc_date >= '2026-01-01' AND b.doc_date < '2027-01-01'
+GROUP BY b.numero_compte
+ORDER BY b.numero_compte;

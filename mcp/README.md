@@ -2,7 +2,7 @@
 
 [English](#english)
 
-Claude, Cursor veya VS Code gibi yapay zekâ araçları SQL yazarken tablo ve alan adlarını buradan öğrenir, tahmin etmez. 13 programın rehberini, kod listelerini ve tablo bağlantılarını kapsar.
+Claude, Cursor veya VS Code gibi yapay zekâ araçları SQL yazarken tablo ve alan adlarını buradan öğrenir, tahmin etmez. 18 programın rehberini, kod listelerini ve tablo bağlantılarını kapsar.
 
 - Veritabanınıza bağlanmaz, sorgu çalıştırmaz; yalnızca bu sitedeki açık bilgiyi okur.
 - Bağımlılığı yoktur. Elle kurulumda bilgisayarda [Node.js](https://nodejs.org) 18 veya üstü ve Git olmalıdır.
@@ -50,7 +50,7 @@ Bilgiler üretici firmaların resmî dokümanı değildir. Yazılan sorguyu önc
 
 ## English
 
-An MCP server that gives AI tools such as Claude, Cursor or VS Code the table names, fields, codes and joins of 13 ERP programs, so they do not have to guess when writing SQL. It does not connect to your database and has no dependencies. The easiest way in Claude Desktop: download the `erp-tablo-rehberi-….mcpb` file from the [latest release](https://github.com/denizcankelle/erp.tablo.rehberi/releases/latest) and double-click it. For other tools use the configuration above; that way needs Node.js 18 or later and Git. Ask for English with `dil: "en"` or simply write in English.
+An MCP server that gives AI tools such as Claude, Cursor or VS Code the table names, fields, codes and joins of 18 ERP programs, so they do not have to guess when writing SQL. It does not connect to your database and has no dependencies. The easiest way in Claude Desktop: download the `erp-tablo-rehberi-….mcpb` file from the [latest release](https://github.com/denizcankelle/erp.tablo.rehberi/releases/latest) and double-click it. For other tools use the configuration above; that way needs Node.js 18 or later and Git. Ask for English with `dil: "en"` or simply write in English.
 
 | Tool | What it does |
 |---|---|

@@ -16,7 +16,7 @@ function al(u) {
 }
 const en = d => d === 'en' ? 'en/' : '';
 const portal = d => al(PORTAL + en(d) + 'veri.json');
-const ES = { 's/4hana': 'sap', s4hana: 'sap', s4: 'sap', ecc: 'r3', 'sap ecc': 'r3', 'sap r3': 'r3', sapb1: 'b1', 'sap b1': 'b1', 'business one': 'b1', nav: 'bc', 'dynamics nav': 'bc', d365: 'fo', 'd365 f&o': 'fo', ax: 'fo', axapta: 'fo', oracle: 'ebs', logo: 'tiger', 'logo tiger': 'tiger', 'logo go': 'go', 'logo netsis': 'netsis' };
+const ES = { 's/4hana': 'sap', s4hana: 'sap', s4: 'sap', ecc: 'r3', akinsoft: 'wolvox', 'akinsoft erp': 'wolvox', 'eta sql': 'eta', 'eta v.8': 'eta', 'apache ofbiz': 'ofbiz', 'sap ecc': 'r3', 'sap r3': 'r3', sapb1: 'b1', 'sap b1': 'b1', 'business one': 'b1', nav: 'bc', 'dynamics nav': 'bc', d365: 'fo', 'd365 f&o': 'fo', ax: 'fo', axapta: 'fo', oracle: 'ebs', logo: 'tiger', 'logo tiger': 'tiger', 'logo go': 'go', 'logo netsis': 'netsis' };
 async function program(id, d) {
   const P = (await portal(d)).p, a = sade(id || '').trim(), p = P.find(x => x.id === (ES[a] || a) || sade(x.ad) === a);
   if (!p) throw new Error(`Program bulunamadı: ${id}. Geçerli kimlikler: ${P.map(x => x.id).join(', ')}`);
@@ -39,7 +39,7 @@ function tablo(m, ad) {
 }
 const sayfa = (p, d, t) => `${KOKEN}${p.depo}/${en(d)}tablo/${t.replace(/^\/|\/$/g, '').replace(/\W+/g, '_')}.html`;
 
-const PROGRAM = { type: 'string', description: 'Program kimliği: tiger, go, netsis, mikro, nebim, sap (S/4HANA), r3 (SAP ECC), b1 (SAP Business One), bc (Business Central, NAV), odoo, erpnext, fo (Dynamics 365 F&O, AX), ebs (Oracle EBS)' };
+const PROGRAM = { type: 'string', description: 'Program kimliği: tiger, go, netsis, mikro, nebim, sap (S/4HANA), r3 (SAP ECC), b1 (SAP Business One), bc (Business Central, NAV), odoo, erpnext, fo (Dynamics 365 F&O, AX), ebs (Oracle EBS), wolvox (Akınsoft Wolvox), eta (ETA), dolibarr, idempiere, ofbiz (Apache OFBiz)' };
 const DIL = { type: 'string', enum: ['tr', 'en'], description: 'Açıklama dili / description language. Varsayılan: tr' };
 const ARAC = {
   tablo_ara: {

@@ -1,0 +1,18 @@
+@program eta
+@kars Depo bakiyesi
+@soru ETA stok miktarı SQL sorgusu | ETA: stock quantity SQL query
+@cevap Eldeki miktar, `STKHAR` tablosunda giriş (`STKHARGCFLAG = 1`) ile çıkış (`STKHARGCFLAG = 2`) miktarlarının farkıdır. | The quantity on hand is receipts (`STKHARGCFLAG = 1`) minus issues (`STKHARGCFLAG = 2`) in `STKHAR`.
+@alan STKKART: STKKOD, STKCINSI, STKBIRIM
+@alan STKHAR: STKHARSTKKOD, STKHARMIKTAR, STKHARGCFLAG
+@not ETA her şirket ve yıl için ayrı veritabanı kullanabilir. Doğru veritabanını seçtiğinizden emin olun. | ETA may use a separate database for each company and year. Make sure you have chosen the right one.
+@not ETA tablo yapısı açık belgelenmemiştir. Sonucu programın raporuyla karşılaştırın. | The ETA tables are not publicly documented. Compare the result with the report of the program.
+@sql
+-- {{Stok miktarı. STKHARGCFLAG: 1 giriş, 2 çıkış|Stock quantity. STKHARGCFLAG: 1 in, 2 out}}
+SELECT s.STKKOD, s.STKCINSI, s.STKBIRIM,
+       SUM(CASE WHEN h.STKHARGCFLAG = 1 THEN h.STKHARMIKTAR ELSE 0 END) AS {{GIREN|QTY_IN}},
+       SUM(CASE WHEN h.STKHARGCFLAG = 2 THEN h.STKHARMIKTAR ELSE 0 END) AS {{CIKAN|QTY_OUT}},
+       SUM(CASE WHEN h.STKHARGCFLAG = 1 THEN h.STKHARMIKTAR ELSE -h.STKHARMIKTAR END) AS {{KALAN|ON_HAND}}
+FROM STKKART s
+JOIN STKHAR h ON h.STKHARSTKKOD = s.STKKOD
+GROUP BY s.STKKOD, s.STKCINSI, s.STKBIRIM
+ORDER BY 1;

@@ -1,0 +1,16 @@
+@program eta
+@kars Cari hareket
+@soru ETA cari ekstre SQL sorgusu | ETA: account statement SQL query
+@cevap Ekstre `CARHAR` tablosundan alınır; cari kodu `CARHARCARKOD` alanındadır. Yürüyen bakiye için tutar, `CARHARGCFLAG` değerine göre artı veya eksi toplanır. | The statement comes from `CARHAR`; the account code is in `CARHARCARKOD`. For a running balance the amount is added or deducted by `CARHARGCFLAG`.
+@alan CARHAR: CARHARTAR, CARHARVADETAR, CARHAREVRAKNO, CARHARACIKLAMA, CARHARREFNO, CARHARSIRANO, CARHARTUTAR, CARHARGCFLAG, CARHARCARKOD
+@not ETA her şirket ve yıl için ayrı veritabanı kullanabilir. Doğru veritabanını seçtiğinizden emin olun. | ETA may use a separate database for each company and year. Make sure you have chosen the right one.
+@not ETA tablo yapısı açık belgelenmemiştir. Sonucu programın raporuyla karşılaştırın. | The ETA tables are not publicly documented. Compare the result with the report of the program.
+@sql
+-- {{Bir carinin hareketleri ve yürüyen bakiyesi; cari kodunu değiştirin|Movements of one account with a running balance; change the account code}}
+SELECT h.CARHARTAR, h.CARHARVADETAR, h.CARHAREVRAKNO, h.CARHARACIKLAMA,
+       CASE WHEN h.CARHARGCFLAG = 1 THEN h.CARHARTUTAR ELSE 0 END AS {{BORC|DEBIT}},
+       CASE WHEN h.CARHARGCFLAG = 2 THEN h.CARHARTUTAR ELSE 0 END AS {{ALACAK|CREDIT}},
+       SUM(CASE WHEN h.CARHARGCFLAG = 1 THEN h.CARHARTUTAR ELSE -h.CARHARTUTAR END) OVER (ORDER BY h.CARHARTAR, h.CARHARREFNO, h.CARHARSIRANO ROWS UNBOUNDED PRECEDING) AS {{BAKIYE|BALANCE}}
+FROM CARHAR h
+WHERE h.CARHARCARKOD = 'C001' AND h.CARHARTAR >= '2026-01-01' AND h.CARHARTAR < '2027-01-01'
+ORDER BY h.CARHARTAR, h.CARHARREFNO, h.CARHARSIRANO;
