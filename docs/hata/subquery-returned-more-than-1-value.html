@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Subquery returned more than 1 value hatası</title>
+<meta name="description" content="Tek değer beklenen yerde yazdığınız iç sorgu birden çok satır döndürdü. Hangi satırı istediğinizi belirtin (TOP 1 ve ORDER BY), toplayın (SUM, MAX) veya = yerine IN kullanın.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/hata/subquery-returned-more-than-1-value.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/hata/subquery-returned-more-than-1-value.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/hata/subquery-returned-more-than-1-value.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Subquery returned more than 1 value hatası", "description": "Tek değer beklenen yerde yazdığınız iç sorgu birden çok satır döndürdü. Hangi satırı istediğinizi belirtin (TOP 1 ve ORDER BY), toplayın (SUM, MAX) veya = yerine IN kullanın.", "inLanguage": "tr", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/hata/subquery-returned-more-than-1-value.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">SQL hata mesajları</a></p>
+<h1>Subquery returned more than 1 value hatası</h1>
+<p class="m" translate="no">Msg 512: Subquery returned more than 1 value. This is not permitted when the subquery follows =, !=, &lt;, &lt;= , &gt;, &gt;= or when the subquery is used as an expression.</p>
+<p class="c">Tek değer beklenen yerde yazdığınız iç sorgu birden çok satır döndürdü. Hangi satırı istediğinizi belirtin (<code>TOP 1</code> ve <code>ORDER BY</code>), toplayın (<code>SUM</code>, <code>MAX</code>) veya <code>=</code> yerine <code>IN</code> kullanın.</p>
+<h2>Neden olur?</h2>
+<ul><li>Bir malzemenin birden çok fiyatı, barkodu veya adresi vardır.</li><li>İç sorgu ile dış sorgu arasındaki bağ eksiktir; iç sorgu bütün tabloyu döndürür.</li></ul>
+<h2>Nasıl çözülür?</h2>
+<ol><li>Önce iç sorguyu tek başına çalıştırıp kaç satır döndüğüne bakın.</li><li>Son kaydı istiyorsanız <code>TOP 1</code> yanında mutlaka <code>ORDER BY</code> yazın; yoksa rastgele bir satır gelir.</li></ol>
+<h2>Son alış fiyatını alma</h2><div class="s"><button type="button">Kopyala</button><pre tabindex="0"><code>SELECT i.CODE, i.NAME,
+       (SELECT TOP 1 s.PRICE
+        FROM LG_001_01_STLINE s
+        WHERE s.STOCKREF = i.LOGICALREF AND s.TRCODE = 1 AND s.LINETYPE = 0 AND s.CANCELLED = 0
+        ORDER BY s.DATE_ DESC, s.LOGICALREF DESC) AS SON_ALIS_FIYATI
+FROM LG_001_ITEMS i;</code></pre></div>
+<h2>Dikkat edilecekler</h2><ul><li>Hatayı yalnızca <code>TOP 1</code> ekleyerek susturmak yanlış fiyat veya yanlış cari gösterebilir. Önce neden birden çok satır olduğunu anlayın.</li></ul>
+<h2>İlgili sayfalar</h2><ul><li><a href="../nasil/logo-tiger-satis-fiyat-listesi.html">Logo Tiger satış fiyatları hangi tabloda?</a></li><li><a href="../nasil/mikro-barkod-ve-satis-fiyati.html">Mikro ERP barkoddan stok ve satış fiyatı bulma sorgusu</a></li><li><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/">Logo Tiger tablolarında ara</a></li><li><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/">Logo Netsis tablolarında ara</a></li><li><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/">Mikro tablolarında ara</a></li><li><a href="https://denizcankelle.github.io/nebim.tablo.rehberi/">Nebim V3 tablolarında ara</a></li></ul>
+<footer>
+<p><a href="../en/hata/subquery-returned-more-than-1-value.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Yetki ve sunucu ayarlarını yalnızca veritabanı yöneticisi değiştirmelidir. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Hata bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Kopyalandı";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

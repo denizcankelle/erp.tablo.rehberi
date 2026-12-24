@@ -1,0 +1,17 @@
+@program tiger netsis mikro nebim b1
+@no SQL Server 8134
+@mesaj Msg 8134: Divide by zero error encountered.
+@soru Divide by zero error encountered (Sıfıra bölme) hatası | Divide by zero error encountered
+@cevap Bölen, en az bir kayıtta sıfır. Böleni `NULLIF(alan, 0)` içine alın; sıfır olan satırda hata yerine boş sonuç gelir. | The divisor is zero in at least one row. Wrap it in `NULLIF(field, 0)`; those rows return an empty result instead of an error.
+@neden Kâr yüzdesinde satış tutarı sıfırdır: bedelsiz veya numune satırlar. | The sales amount is zero in a profit percentage: free or sample lines.
+@neden Birim fiyat hesabında miktar sıfırdır: fiyat farkı ve hizmet satırları. | The quantity is zero in a unit price calculation: price difference and service lines.
+@neden Logo'da `UINFO1` alanı bazı satırlarda 0 gelir. | In Logo `UINFO1` is 0 on some lines.
+@coz Böleni `NULLIF(..., 0)` ile yazın. | Write the divisor with `NULLIF(..., 0)`.
+@coz Boş yerine 0 görmek istiyorsanız sonucu `COALESCE(..., 0)` içine alın. | If you want 0 instead of empty, wrap the result in `COALESCE(..., 0)`.
+@sql Doğru yazım | Correct form
+SELECT STOCKREF, SUM(LINENET) / NULLIF(SUM(AMOUNT), 0) AS {{ORTALAMA_FIYAT|AVERAGE_PRICE}}
+FROM LG_001_01_STLINE
+WHERE TRCODE = 8 AND LINETYPE = 0 AND CANCELLED = 0
+GROUP BY STOCKREF;
+@not `WHERE AMOUNT <> 0` koşulu her zaman yetmez; SQL Server hesabı koşuldan önce yapabilir. | `WHERE AMOUNT <> 0` is not always enough; SQL Server may calculate before it filters.
+@bak logo-tiger-stok-maliyeti-karlilik

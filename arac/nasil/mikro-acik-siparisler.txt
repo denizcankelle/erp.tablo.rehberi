@@ -1,0 +1,20 @@
+@program mikro
+@kars Sipariş satırı
+@soru Mikro ERP açık siparişler sorgusu | Mikro ERP: open orders query
+@cevap Siparişler `SIPARISLER` tablosunda satır satır durur, ayrı başlık tablosu yoktur. Kalan miktar `sip_miktar` ile `sip_teslim_miktar` farkıdır; `sip_tip = 0` müşteriden alınan sipariştir. | Orders are stored line by line in `SIPARISLER`; there is no header table. The open quantity is `sip_miktar` minus `sip_teslim_miktar`; `sip_tip = 0` is an order from a customer.
+@alan SIPARISLER: sip_tarih, sip_teslim_tarih, sip_tip, sip_cins, sip_evrakno_seri, sip_evrakno_sira, sip_satirno, sip_musteri_kod, sip_stok_kod, sip_miktar, sip_teslim_miktar, sip_kapat_fl, sip_iptal
+@alan CARI_HESAPLAR: cari_kod, cari_unvan1
+@alan STOKLAR: sto_kod, sto_isim
+@not Satıcıya verdiğiniz siparişler için `sip_tip = 1` yazın. | Use `sip_tip = 1` for your orders to vendors.
+@not `sip_kapat_fl = 1` elle kapatılmış satırdır; kalanı beklenmez. | `sip_kapat_fl = 1` is a line closed by hand; the rest is not expected.
+@not `sip_cins = 0` normal sipariştir; konsinye ve fason siparişler başka kodlardadır. | `sip_cins = 0` is a normal order; consignment and subcontracting orders have other codes.
+@sql
+SELECT p.sip_evrakno_seri AS {{SERI|SERIES}}, p.sip_evrakno_sira AS {{SIRA|SEQUENCE_NO}}, p.sip_tarih AS {{SIPARIS_TARIHI|ORDER_DATE}}, p.sip_teslim_tarih AS {{TESLIM_TARIHI|DELIVERY_DATE}},
+       c.cari_unvan1 AS {{MUSTERI|CUSTOMER_NAME}}, p.sip_stok_kod AS {{STOK_KODU|ITEM_CODE}}, s.sto_isim AS {{STOK_ADI|ITEM_NAME}},
+       p.sip_miktar AS {{SIPARIS|ORDERED}}, p.sip_teslim_miktar AS {{TESLIM|DELIVERED}}, p.sip_miktar - p.sip_teslim_miktar AS {{KALAN|OPEN_QTY}}
+FROM dbo.SIPARISLER p
+LEFT JOIN dbo.CARI_HESAPLAR c ON c.cari_kod = p.sip_musteri_kod
+LEFT JOIN dbo.STOKLAR s ON s.sto_kod = p.sip_stok_kod
+WHERE p.sip_iptal = 0 AND p.sip_tip = 0 AND p.sip_cins = 0 AND p.sip_kapat_fl = 0
+  AND p.sip_miktar > p.sip_teslim_miktar
+ORDER BY p.sip_teslim_tarih, p.sip_evrakno_seri, p.sip_evrakno_sira, p.sip_satirno;

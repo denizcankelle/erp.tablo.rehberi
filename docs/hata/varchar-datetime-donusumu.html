@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Varchar to datetime out-of-range value hatası: SQL&#x27;de tarih nasıl yazılır?</title>
+<meta name="description" content="Tarihi SQL Server&#x27;ın dil ayarına göre okunan bir biçimde yazdınız. Tarihi her zaman araya işaret koymadan &#x27;20260131&#x27; (yılaygün) biçiminde yazın; bu biçim her dilde aynı okunur.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/hata/varchar-datetime-donusumu.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/hata/varchar-datetime-donusumu.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/hata/varchar-datetime-donusumu.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Varchar to datetime out-of-range value hatası: SQL'de tarih nasıl yazılır?", "description": "Tarihi SQL Server'ın dil ayarına göre okunan bir biçimde yazdınız. Tarihi her zaman araya işaret koymadan '20260131' (yılaygün) biçiminde yazın; bu biçim her dilde aynı okunur.", "inLanguage": "tr", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/hata/varchar-datetime-donusumu.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">SQL hata mesajları</a></p>
+<h1>Varchar to datetime out-of-range value hatası: SQL&#x27;de tarih nasıl yazılır?</h1>
+<p class="m" translate="no">Msg 242: The conversion of a varchar data type to a datetime data type resulted in an out-of-range value.</p>
+<p class="c">Tarihi SQL Server&#x27;ın dil ayarına göre okunan bir biçimde yazdınız. Tarihi her zaman araya işaret koymadan <code>&#x27;20260131&#x27;</code> (yılaygün) biçiminde yazın; bu biçim her dilde aynı okunur.</p>
+<h2>Neden olur?</h2>
+<ul><li><code>&#x27;31.01.2026&#x27;</code> İngilizce ayarlı oturumda ay ve gün karıştığı için hata verir.</li><li><code>&#x27;2026-01-31&#x27;</code> bile <code>datetime</code> alanlarda Türkçe oturumda yılgünay okunup hata verebilir.</li><li>Metin alanındaki bazı kayıtlar geçerli tarih değildir.</li></ul>
+<h2>Nasıl çözülür?</h2>
+<ol><li>Koşulları <code>&#x27;20260131&#x27;</code> biçiminde yazın.</li><li>Metinden çevirmeniz gerekiyorsa <code>TRY_CONVERT</code> kullanın; 104 numaralı biçim <code>gg.aa.yyyy</code> demektir. Çevrilemeyen değer hata yerine boş döner.</li></ol>
+<h2>Bir ayın kayıtları</h2><div class="s"><button type="button">Kopyala</button><pre tabindex="0"><code>SELECT COUNT(*) AS FATURA_SAYISI
+FROM LG_001_01_INVOICE
+WHERE DATE_ &gt;= &#x27;20260101&#x27; AND DATE_ &lt; &#x27;20260201&#x27;;</code></pre></div>
+<h2>Metni tarihe çevirme</h2><div class="s"><button type="button">Kopyala</button><pre tabindex="0"><code>SELECT TRY_CONVERT(date, &#x27;31.01.2026&#x27;, 104) AS TARIH;</code></pre></div>
+<h2>Dikkat edilecekler</h2><ul><li>Ay sonunu <code>&lt;= &#x27;20260131&#x27;</code> ile kapatmayın; alanda saat varsa son günün kayıtları kaçar. Bunun yerine <code>&lt; &#x27;20260201&#x27;</code> yazın.</li></ul>
+<h2>İlgili sayfalar</h2><ul><li><a href="../nasil/logo-tiger-satis-faturalari.html">Logo Tiger satış faturaları sorgusu</a></li><li><a href="../nasil/netsis-aylik-satis.html">Netsis aylık satış raporu sorgusu</a></li><li><a href="../nasil/mikro-aylik-satis.html">Mikro ERP aylık satış raporu sorgusu</a></li><li><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/">Logo Tiger tablolarında ara</a></li><li><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/">Logo Netsis tablolarında ara</a></li><li><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/">Mikro tablolarında ara</a></li><li><a href="https://denizcankelle.github.io/nebim.tablo.rehberi/">Nebim V3 tablolarında ara</a></li></ul>
+<footer>
+<p><a href="../en/hata/varchar-datetime-donusumu.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Yetki ve sunucu ayarlarını yalnızca veritabanı yöneticisi değiştirmelidir. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Hata bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Kopyalandı";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

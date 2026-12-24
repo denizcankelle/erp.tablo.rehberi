@@ -1,0 +1,15 @@
+@program tiger netsis mikro nebim b1
+@no SQL Server 209
+@mesaj Msg 209: Ambiguous column name 'STOK_KODU'.
+@soru Ambiguous column name hatası nasıl çözülür? | How to fix the Ambiguous column name error
+@cevap Aynı alan adı birleştirdiğiniz iki tabloda da var ve hangisini istediğiniz belli değil. Alanın önüne tablo takma adını yazın: `s.STOK_KODU`. | The same field name exists in two of the tables you joined, so it is not clear which one you want. Write the table alias before the field: `s.STOK_KODU`.
+@neden Netsis'te `STOK_KODU` ve `SUBE_KODU`, Logo'da `LOGICALREF`, `CODE` ve `CANCELLED` birçok tabloda vardır. | `STOK_KODU` and `SUBE_KODU` in Netsis, and `LOGICALREF`, `CODE` and `CANCELLED` in Logo, exist in many tables.
+@coz Her tabloya kısa bir takma ad verin ve bütün alanları onunla yazın. | Give every table a short alias and use it for all fields.
+@coz `ORDER BY` satırını da kontrol edin; hata çoğu zaman orada kalır. | Check the `ORDER BY` line too; the error often hides there.
+@sql Doğru yazım | Correct form
+SELECT s.STOK_KODU, s.STOK_ADI, h.STHAR_TARIH, h.STHAR_GCMIK
+FROM TBLSTHAR h
+JOIN TBLSTSABIT s ON s.STOK_KODU = h.STOK_KODU
+ORDER BY s.STOK_KODU, h.STHAR_TARIH;
+@not Şimdi çalışan sorgu da program güncellenince bu hatayı verebilir; yeni sürüm ikinci tabloya aynı adlı bir alan ekleyebilir. | A query that works today can fail after an update of the program, when a field with the same name is added to the second table.
+@bak netsis-fatura-kalemleri, netsis-stok-bakiyesi

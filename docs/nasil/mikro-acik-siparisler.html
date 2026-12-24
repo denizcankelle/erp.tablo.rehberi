@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mikro ERP açık siparişler sorgusu</title>
+<meta name="description" content="Siparişler SIPARISLER tablosunda satır satır durur, ayrı başlık tablosu yoktur. Kalan miktar sip_miktar ile sip_teslim_miktar farkıdır; sip_tip = 0 müşteriden alınan sipariştir.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/mikro-acik-siparisler.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/mikro-acik-siparisler.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/mikro-acik-siparisler.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#0f6674}@media(prefers-color-scheme:dark){:root{--a:#6fc7d4}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Mikro ERP açık siparişler sorgusu", "description": "Siparişler SIPARISLER tablosunda satır satır durur, ayrı başlık tablosu yoktur. Kalan miktar sip_miktar ile sip_teslim_miktar farkıdır; sip_tip = 0 müşteriden alınan sipariştir.", "inLanguage": "tr", "about": "Mikro", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/nasil/mikro-acik-siparisler.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">Nasıl yapılır?</a></p>
+<h1>Mikro ERP açık siparişler sorgusu</h1>
+<p class="c">Siparişler <code>SIPARISLER</code> tablosunda satır satır durur, ayrı başlık tablosu yoktur. Kalan miktar <code>sip_miktar</code> ile <code>sip_teslim_miktar</code> farkıdır; <code>sip_tip = 0</code> müşteriden alınan sipariştir.</p>
+<h2>Hazır sorgu</h2>
+<div class="s"><button type="button">Sorguyu kopyala</button><pre tabindex="0"><code>SELECT p.sip_evrakno_seri AS SERI, p.sip_evrakno_sira AS SIRA, p.sip_tarih AS SIPARIS_TARIHI, p.sip_teslim_tarih AS TESLIM_TARIHI,
+       c.cari_unvan1 AS MUSTERI, p.sip_stok_kod AS STOK_KODU, s.sto_isim AS STOK_ADI,
+       p.sip_miktar AS SIPARIS, p.sip_teslim_miktar AS TESLIM, p.sip_miktar - p.sip_teslim_miktar AS KALAN
+FROM dbo.SIPARISLER p
+LEFT JOIN dbo.CARI_HESAPLAR c ON c.cari_kod = p.sip_musteri_kod
+LEFT JOIN dbo.STOKLAR s ON s.sto_kod = p.sip_stok_kod
+WHERE p.sip_iptal = 0 AND p.sip_tip = 0 AND p.sip_cins = 0 AND p.sip_kapat_fl = 0
+  AND p.sip_miktar &gt; p.sip_teslim_miktar
+ORDER BY p.sip_teslim_tarih, p.sip_evrakno_seri, p.sip_evrakno_sira, p.sip_satirno;
+</code></pre></div>
+<h2>Dikkat edilecekler</h2><ul><li>Satıcıya verdiğiniz siparişler için <code>sip_tip = 1</code> yazın.</li><li><code>sip_kapat_fl = 1</code> elle kapatılmış satırdır; kalanı beklenmez.</li><li><code>sip_cins = 0</code> normal sipariştir; konsinye ve fason siparişler başka kodlardadır.</li></ul>
+<h2>Kullanılan tablo ve alanlar</h2>
+<h3><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/SIPARISLER.html"><code>SIPARISLER</code></a> <span>Alınan ve verilen siparişlerin satırları; ayrı bir başlık tablosu yoktur</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>sip_tarih</code></td><td>Sipariş tarihi</td></tr><tr><td><code>sip_teslim_tarih</code></td><td>Teslim tarihi</td></tr><tr><td><code>sip_tip</code></td><td>0 talep (müşteriden alınan sipariş), 1 temin (satıcıya verilen sipariş)</td></tr><tr><td><code>sip_cins</code></td><td>Siparişin cinsi: 0 normal; 1 konsinye, 3 dış ticaret, 4 fason *</td></tr><tr><td><code>sip_evrakno_seri</code></td><td>Evrak serisi</td></tr><tr><td><code>sip_evrakno_sira</code></td><td>Evrak sıra numarası</td></tr><tr><td><code>sip_satirno</code></td><td>Evraktaki satır numarası; 0&#x27;dan başlar</td></tr><tr><td><code>sip_musteri_kod</code></td><td>Cari kodu; verilen siparişte satıcının kodudur</td></tr><tr><td><code>sip_stok_kod</code></td><td>Stok kodu</td></tr><tr><td><code>sip_miktar</code></td><td>Sipariş miktarı</td></tr><tr><td><code>sip_teslim_miktar</code></td><td>Teslim edilen miktar</td></tr><tr><td><code>sip_kapat_fl</code></td><td>Sipariş kapatıldıysa 1; kalan miktar artık beklenmez</td></tr><tr><td><code>sip_iptal</code></td><td>Kayıt iptal edildiyse 1</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/CARI_HESAPLAR.html"><code>CARI_HESAPLAR</code></a> <span>Cari hesap kartları: müşteri, satıcı ve diğer cariler</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>cari_kod</code></td><td>Cari kodu; hareket, sipariş ve adres tabloları bu kodla bağlanır</td></tr><tr><td><code>cari_unvan1</code></td><td>Ünvanın ilk satırı</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/STOKLAR.html"><code>STOKLAR</code></a> <span>Stok kartları: ürünlerin adı, birimleri, vergi, grup ve muhasebe bilgileri</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>sto_kod</code></td><td>Stok kodu; hareket, sipariş, barkod ve fiyat tabloları bu kodla bağlanır</td></tr><tr><td><code>sto_isim</code></td><td>Stok adı</td></tr></tbody></table>
+<h2>İlgili sayfalar</h2><ul><li><a href="mikro-aylik-satis.html">Mikro ERP aylık satış raporu sorgusu</a></li><li><a href="mikro-barkod-ve-satis-fiyati.html">Mikro ERP barkoddan stok ve satış fiyatı bulma sorgusu</a></li><li><a href="mikro-cari-bakiye.html">Mikro cari bakiye sorgusu</a></li><li><a href="mikro-cek-senet-portfoyu.html">Mikro ERP portföydeki çek ve senetler sorgusu</a></li><li><a href="mikro-kasa-banka-bakiyesi.html">Mikro ERP kasa ve banka bakiyesi sorgusu</a></li><li><a href="mikro-satis-faturasi-satirlari.html">Mikro satış faturası satırları hangi tabloda?</a></li><li><a href="mikro-stok-miktari.html">Mikro stok miktarı nasıl hesaplanır?</a></li><li><a href="mikro-vadesi-gecen-alacaklar.html">Mikro ERP vadesi geçen alacaklar sorgusu</a></li><li><a href="../sorgu.html?p=mikro&amp;t=SIPARISLER%3BCARI_HESAPLAR%3BSTOKLAR">Bu tablolarla yeni sorgu oluştur</a></li><li><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/?g=sorgular">Mikro için diğer hazır sorgular</a></li><li><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/">Mikro tablolarında ara</a></li><li><a href="../karsilastirma.html#siparis-satiri">Aynı bilgi diğer programlarda nerede?</a></li></ul>
+<footer>
+<p><a href="../en/nasil/mikro-acik-siparisler.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Sorgular uydurma veriyle denendi; kendi veritabanınızda sonucu programın raporuyla karşılaştırın. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Hata bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Kopyalandı";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

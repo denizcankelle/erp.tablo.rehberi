@@ -1,0 +1,18 @@
+@program tiger
+@soru Logo Tiger kasa bakiyesi SQL sorgusu | Logo Tiger: cash balance SQL query
+@cevap Kasa hareketleri `KSLINES`, kasa kartları `KSCARD` tablosundadır. Bakiye, `SIGN` 0 (giriş) olan tutarlardan `SIGN` 1 (çıkış) olanların düşülmesiyle bulunur. | Cash transactions are in `KSLINES` and cash cards in `KSCARD`. The balance is the amounts with `SIGN` 0 (in) minus those with `SIGN` 1 (out).
+@alan LG_XXX_XX_KSLINES: CARDREF, DATE_, TRCODE, SIGN, AMOUNT, CANCELLED
+@alan LG_XXX_KSCARD: LOGICALREF, CODE, NAME
+@not `AMOUNT` yerel para birimindedir. Dövizli kasada `TRNET` alanını `TRCURR` ile gruplayarak toplayın. | `AMOUNT` is in the local currency. For a foreign currency cash box sum `TRNET` grouped by `TRCURR`.
+@not Belirli bir gün için `AND h.DATE_ <= '20261231'` ekleyin. | For the balance at a date add `AND h.DATE_ <= '20261231'`.
+@not İptal edilen hareketler tabloda kalır; `CANCELLED = 0` koşulunu kaldırmayın. | Cancelled transactions stay in the table; keep `CANCELLED = 0`.
+@sql
+SELECT k.CODE AS {{KASA_KODU|CASH_CODE}}, k.NAME AS {{KASA_ADI|CASH_NAME}},
+       SUM(CASE WHEN h.SIGN = 0 THEN h.AMOUNT ELSE 0 END) AS {{GIREN|CASH_IN}},
+       SUM(CASE WHEN h.SIGN = 1 THEN h.AMOUNT ELSE 0 END) AS {{CIKAN|CASH_OUT}},
+       SUM(CASE WHEN h.SIGN = 0 THEN h.AMOUNT ELSE -h.AMOUNT END) AS {{BAKIYE|BALANCE}}
+FROM LG_001_01_KSLINES h
+JOIN LG_001_KSCARD k ON k.LOGICALREF = h.CARDREF
+WHERE h.CANCELLED = 0
+GROUP BY k.CODE, k.NAME
+ORDER BY k.CODE;

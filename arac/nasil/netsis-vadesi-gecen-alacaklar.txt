@@ -1,0 +1,23 @@
+@program netsis
+@kars Vade ve borç kapama
+@soru Netsis vadesi geçen alacaklar sorgusu | Netsis: overdue receivables query
+@cevap Vade `TBLCAHAR` tablosundaki `VADE_TARIHI` alanındadır. Carinin bakiyesinden vadesi gelmemiş borçları düşünce vadesi geçen alacak kalır. | The due date is in `VADE_TARIHI` of the `TBLCAHAR` table. Subtract the debts that are not due yet from the balance; the rest is overdue.
+@alan TBLCAHAR: CARI_KOD, TARIH, VADE_TARIHI, BORC, ALACAK
+@alan TBLCASABIT: CARI_KOD, CARI_ISIM
+@not Tahsilatların en eski borçtan düşüldüğü varsayılır. | Payments are assumed to close the oldest debt first.
+@not Şube kullanıyorsanız `SUBE_KODU` koşulu ekleyin. | Add a `SUBE_KODU` condition if you work with branches.
+@not Boş gelen `BORC` ve `ALACAK` değerleri `ISNULL` ile 0 sayılır; yoksa toplam hatalı çıkar. | Empty `BORC` and `ALACAK` values are counted as 0 with `ISNULL`; otherwise the total is wrong.
+@sql
+WITH {{OZET|TOTALS}} AS (
+    SELECT CARI_KOD,
+           SUM(ISNULL(BORC, 0) - ISNULL(ALACAK, 0)) AS BAKIYE,
+           SUM(CASE WHEN VADE_TARIHI >= CAST(GETDATE() AS DATE) THEN ISNULL(BORC, 0) ELSE 0 END) AS GELMEYEN
+    FROM TBLCAHAR
+    GROUP BY CARI_KOD
+)
+SELECT c.CARI_KOD AS {{CARI_KODU|CUSTOMER_CODE}}, c.CARI_ISIM AS {{UNVAN|CUSTOMER_NAME}}, o.BAKIYE AS {{TOPLAM_BAKIYE|BALANCE}},
+       o.BAKIYE - o.GELMEYEN AS {{VADESI_GECEN|OVERDUE}}
+FROM {{OZET|TOTALS}} o
+JOIN TBLCASABIT c ON c.CARI_KOD = o.CARI_KOD
+WHERE o.BAKIYE - o.GELMEYEN > 0.01
+ORDER BY {{VADESI_GECEN|OVERDUE}} DESC;

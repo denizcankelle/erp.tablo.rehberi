@@ -1,0 +1,25 @@
+@program mikro
+@kars Stok hareketi
+@soru Mikro ERP aylık satış raporu sorgusu | Mikro ERP: monthly sales query
+@cevap Satışlar `STOK_HAREKETLERI` tablosunda `sth_tip = 1`, `sth_normal_iade = 0` satırlarıdır. Müşteri iadesinde mal geri girdiği için `sth_tip = 0`, `sth_normal_iade = 1` olur ve toplamdan düşülür. | Sales are the `STOK_HAREKETLERI` rows with `sth_tip = 1` and `sth_normal_iade = 0`. For a customer return the goods come back in, so `sth_tip = 0` and `sth_normal_iade = 1`; these are subtracted.
+@alan STOK_HAREKETLERI: sth_tarih, sth_tip, sth_cins, sth_normal_iade, sth_evraktip, sth_tutar, sth_iskonto1, sth_har_doviz_kuru, sth_iptal
+@not `sth_tutar` iskontosuz tutardır; altı iskonto alanı düşülmeden ciro yüksek çıkar. | `sth_tutar` is before discounts; without subtracting the six discount fields revenue looks too high.
+@not `sth_evraktip` 1 çıkış irsaliyesi, 4 çıkış faturasıdır; faturalanmamış irsaliyeler de dahildir. | `sth_evraktip` 1 is a delivery note and 4 a sales invoice; delivery notes that are not invoiced are included.
+@not Tutarlar KDV hariç, yerel para birimindedir. | Amounts exclude VAT and are in the local currency.
+@sql
+WITH {{SATIS|SALES_LINES}} AS (
+    SELECT sth_tarih AS TARIH, sth_normal_iade AS IADE,
+           (sth_tutar - sth_iskonto1 - sth_iskonto2 - sth_iskonto3 - sth_iskonto4 - sth_iskonto5 - sth_iskonto6) * sth_har_doviz_kuru AS NET
+    FROM dbo.STOK_HAREKETLERI
+    WHERE sth_iptal = 0 AND sth_cins IN (0, 1, 2, 12)
+      AND ((sth_tip = 1 AND sth_normal_iade = 0 AND sth_evraktip IN (1, 4))
+        OR (sth_tip = 0 AND sth_normal_iade = 1 AND sth_evraktip IN (3, 13)))
+      AND sth_tarih >= '20260101' AND sth_tarih < '20270101'
+)
+SELECT YEAR(TARIH) AS {{YIL|SALES_YEAR}}, MONTH(TARIH) AS {{AY|SALES_MONTH}},
+       SUM(CASE WHEN IADE = 0 THEN NET ELSE 0 END) AS {{BRUT_SATIS|SALES}},
+       SUM(CASE WHEN IADE = 1 THEN NET ELSE 0 END) AS {{IADE_TUTARI|SALES_RETURNS}},
+       SUM(CASE WHEN IADE = 0 THEN NET ELSE -NET END) AS {{NET_SATIS|NET_SALES}}
+FROM {{SATIS|SALES_LINES}}
+GROUP BY YEAR(TARIH), MONTH(TARIH)
+ORDER BY YEAR(TARIH), MONTH(TARIH);

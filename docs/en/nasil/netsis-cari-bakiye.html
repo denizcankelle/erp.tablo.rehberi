@@ -24,9 +24,10 @@ p.c{font-size:1.08rem}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--fg);outline-offset:1px}
 code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
-ul{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
 .s{border:1px solid var(--line);background:var(--card);border-radius:6px}
 .s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
 pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
 table{width:100%;border-collapse:collapse;margin:6px 0}
 th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
@@ -42,7 +43,7 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-si
 <h1>Netsis: customer and vendor balance query</h1>
 <p class="c">Partner transactions are in <code>TBLCAHAR</code>; the balance is the sum of <code>BORC</code> (debit) minus the sum of <code>ALACAK</code> (credit). The name is <code>CARI_ISIM</code> in <code>TBLCASABIT</code>.</p>
 <h2>Ready query</h2>
-<div class="s"><button type="button" id="k">Copy the query</button><pre tabindex="0"><code id="q">SELECT h.CARI_KOD AS ACCOUNT_CODE, c.CARI_ISIM AS ACCOUNT_NAME,
+<div class="s"><button type="button">Copy the query</button><pre tabindex="0"><code>SELECT h.CARI_KOD AS ACCOUNT_CODE, c.CARI_ISIM AS ACCOUNT_NAME,
        SUM(ISNULL(h.BORC, 0)) AS TOTAL_DEBIT, SUM(ISNULL(h.ALACAK, 0)) AS TOTAL_CREDIT,
        SUM(ISNULL(h.BORC, 0) - ISNULL(h.ALACAK, 0)) AS BALANCE
 FROM TBLCAHAR h
@@ -57,7 +58,7 @@ ORDER BY BALANCE DESC;
 <table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>CARI_KOD</code></td><td>Account code</td></tr><tr><td><code>TARIH</code></td><td>Transaction date</td></tr><tr><td><code>BORC</code></td><td>Debit amount</td></tr><tr><td><code>ALACAK</code></td><td>Credit amount</td></tr><tr><td><code>SUBE_KODU</code></td><td>Branch code</td></tr></tbody></table>
 <h3><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLCASABIT.html"><code>TBLCASABIT</code></a> <span>Customer/vendor account cards</span></h3>
 <table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>CARI_KOD</code></td><td>Account code</td></tr><tr><td><code>CARI_ISIM</code></td><td>Account name / title</td></tr><tr><td><code>CM_BORCT</code></td><td>Total debit</td></tr><tr><td><code>CM_ALACT</code></td><td>Total credit</td></tr></tbody></table>
-<h2>Related pages</h2><ul><li><a href="netsis-cari-ekstre.html">Netsis: account statement query with running balance</a></li><li><a href="netsis-fatura-kalemleri.html">Netsis: which table holds invoice lines?</a></li><li><a href="netsis-ftirsip-kodlari.html">Netsis FTIRSIP codes: document types</a></li><li><a href="netsis-stok-bakiyesi.html">Netsis: which table holds the stock balance?</a></li><li><a href="../sorgu.html?p=netsis&amp;t=TBLCAHAR%3BTBLCASABIT">Build a new query with these tables</a></li><li><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/?g=sorgular">Other ready queries for Logo Netsis</a></li><li><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/">Search Logo Netsis tables</a></li><li><a href="../karsilastirma.html#customer-and-vendor-transactions">Where is this in other programs?</a></li></ul>
+<h2>Related pages</h2><ul><li><a href="netsis-acik-siparisler.html">Netsis: open orders query</a></li><li><a href="netsis-aylik-satis.html">Netsis: monthly sales query</a></li><li><a href="netsis-cari-ekstre.html">Netsis: account statement query with running balance</a></li><li><a href="netsis-fatura-kalemleri.html">Netsis: which table holds invoice lines?</a></li><li><a href="netsis-ftirsip-kodlari.html">Netsis FTIRSIP codes: document types</a></li><li><a href="netsis-kasa-bakiyesi.html">Netsis: cash balance SQL query</a></li><li><a href="netsis-kdv-raporu.html">Netsis: monthly VAT report query</a></li><li><a href="netsis-satis-fiyat-listesi.html">Netsis: which table holds sales prices?</a></li><li><a href="netsis-stok-bakiyesi.html">Netsis: which table holds the stock balance?</a></li><li><a href="netsis-vadesi-gecen-alacaklar.html">Netsis: overdue receivables query</a></li><li><a href="../sorgu.html?p=netsis&amp;t=TBLCAHAR%3BTBLCASABIT">Build a new query with these tables</a></li><li><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/?g=sorgular">Other ready queries for Logo Netsis</a></li><li><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/">Search Logo Netsis tables</a></li><li><a href="../karsilastirma.html#customer-and-vendor-transactions">Where is this in other programs?</a></li></ul>
 <footer>
 <p><a href="../../nasil/netsis-cari-bakiye.html" hreflang="tr" lang="tr">Türkçe</a></p>
 <p>This is not official vendor documentation. The queries were tested with made-up data; compare the result with the program's own report on your database. Product names belong to their owners.</p>
@@ -65,8 +66,7 @@ ORDER BY BALANCE DESC;
 </footer>
 </main>
 <script>
-const k=document.getElementById("k");
-if(k)k.onclick=async()=>{const q=document.getElementById("q"),y=k.textContent;try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Copied";setTimeout(()=>k.textContent=y,1500)};
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Copied";setTimeout(()=>k.textContent=y,1500)});
 </script>
 </body>
 </html>

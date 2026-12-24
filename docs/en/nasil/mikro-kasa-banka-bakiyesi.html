@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mikro ERP: cash and bank balance query</title>
+<meta name="description" content="Mikro has no separate cash transaction table; cash and bank transactions are also in CARI_HESAP_HAREKETLERI. Account kind 2 is a bank and 4 a cash box. The cash box is usually the counter account, with the opposite direction.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/mikro-kasa-banka-bakiyesi.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/mikro-kasa-banka-bakiyesi.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/mikro-kasa-banka-bakiyesi.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#0f6674}@media(prefers-color-scheme:dark){:root{--a:#6fc7d4}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Mikro ERP: cash and bank balance query", "description": "Mikro has no separate cash transaction table; cash and bank transactions are also in CARI_HESAP_HAREKETLERI. Account kind 2 is a bank and 4 a cash box. The cash box is usually the counter account, with the opposite direction.", "inLanguage": "en", "about": "Mikro", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/mikro-kasa-banka-bakiyesi.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Table Guide</a>, <a href="./">How to</a></p>
+<h1>Mikro ERP: cash and bank balance query</h1>
+<p class="c">Mikro has no separate cash transaction table; cash and bank transactions are also in <code>CARI_HESAP_HAREKETLERI</code>. Account kind 2 is a bank and 4 a cash box. The cash box is usually the counter account, with the opposite direction.</p>
+<h2>Ready query</h2>
+<div class="s"><button type="button">Copy the query</button><pre tabindex="0"><code>WITH MOVES AS (
+    SELECT cha_cari_cins AS CINS, cha_kod AS KOD, CASE WHEN cha_tip = 0 THEN 1 ELSE -1 END * cha_meblag * cha_d_kur AS TUTAR
+    FROM dbo.CARI_HESAP_HAREKETLERI
+    WHERE cha_iptal = 0 AND cha_cari_cins IN (2, 4)
+    UNION ALL
+    SELECT cha_kasa_hizmet, cha_kasa_hizkod, CASE WHEN cha_tip = 1 THEN 1 ELSE -1 END * cha_meblag * cha_d_kur
+    FROM dbo.CARI_HESAP_HAREKETLERI
+    WHERE cha_iptal = 0 AND cha_kasa_hizmet IN (2, 4) AND cha_kasa_hizkod &lt;&gt; &#x27;&#x27;
+)
+SELECT CASE WHEN h.CINS = 2 THEN &#x27;Bank&#x27; ELSE &#x27;Cash&#x27; END AS KIND, h.KOD AS ACCOUNT_CODE,
+       COALESCE(b.ban_ismi, k.kas_isim) AS ACCOUNT_NAME, SUM(h.TUTAR) AS BALANCE
+FROM MOVES h
+LEFT JOIN dbo.BANKALAR b ON h.CINS = 2 AND b.ban_kod = h.KOD
+LEFT JOIN dbo.KASALAR k ON h.CINS = 4 AND k.kas_kod = h.KOD
+GROUP BY h.CINS, h.KOD, COALESCE(b.ban_ismi, k.kas_isim)
+ORDER BY h.CINS, h.KOD;
+</code></pre></div>
+<h2>Things to watch</h2><ul><li>Check, note and card boxes are also in <code>KASALAR</code>; filter the cash box by its code.</li><li>Amounts are in the local currency at the rate of the transaction date.</li><li>For the balance at a date add <code>AND cha_tarihi &lt;= &#x27;20261231&#x27;</code> to both parts.</li></ul>
+<h2>Tables and fields used</h2>
+<h3><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/tablo/CARI_HESAP_HAREKETLERI.html"><code>CARI_HESAP_HAREKETLERI</code></a> <span>All transactions of customer/vendor, cash, bank, service and expense accounts: invoice headers, receipts, payments, debit/credit memos, checks and promissory notes</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>cha_cari_cins</code></td><td>What kind of code cha_kod holds: 0 customer/vendor, 2 bank, 3 service, 4 cash, 5 expense, etc.</td></tr><tr><td><code>cha_kod</code></td><td>Code of the account the transaction is posted to; cha_cari_cins determines its kind</td></tr><tr><td><code>cha_tip</code></td><td>0 debit, 1 credit</td></tr><tr><td><code>cha_meblag</code></td><td>Total amount of the transaction, in the transaction currency</td></tr><tr><td><code>cha_d_kur</code></td><td>Exchange rate from the transaction currency to the main currency</td></tr><tr><td><code>cha_kasa_hizmet</code></td><td>Kind of the offset account; same codes as cha_cari_cins</td></tr><tr><td><code>cha_kasa_hizkod</code></td><td>Code of the offset account (cash, bank, service, expense)</td></tr><tr><td><code>cha_iptal</code></td><td>1 if the record is canceled</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/tablo/KASALAR.html"><code>KASALAR</code></a> <span>Cash accounts; besides cash, check, promissory note and card holdings are also kept here</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>kas_kod</code></td><td>Cash account code</td></tr><tr><td><code>kas_isim</code></td><td>Cash account name</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/tablo/BANKALAR.html"><code>BANKALAR</code></a> <span>Bank account cards</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>ban_kod</code></td><td>Code of the bank account</td></tr><tr><td><code>ban_ismi</code></td><td>Name of the bank account</td></tr></tbody></table>
+<h2>Related pages</h2><ul><li><a href="mikro-acik-siparisler.html">Mikro ERP: open orders query</a></li><li><a href="mikro-aylik-satis.html">Mikro ERP: monthly sales query</a></li><li><a href="mikro-barkod-ve-satis-fiyati.html">Mikro ERP: find the item and sales price by barcode</a></li><li><a href="mikro-cari-bakiye.html">Mikro: customer and vendor balance query</a></li><li><a href="mikro-cek-senet-portfoyu.html">Mikro ERP: checks and notes in the portfolio</a></li><li><a href="mikro-satis-faturasi-satirlari.html">Mikro: which table holds sales invoice lines?</a></li><li><a href="mikro-stok-miktari.html">Mikro: how is the stock quantity calculated?</a></li><li><a href="mikro-vadesi-gecen-alacaklar.html">Mikro ERP: overdue receivables query</a></li><li><a href="../sorgu.html?p=mikro&amp;t=CARI_HESAP_HAREKETLERI%3BKASALAR%3BBANKALAR">Build a new query with these tables</a></li><li><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/?g=sorgular">Other ready queries for Mikro</a></li><li><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/">Search Mikro tables</a></li></ul>
+<footer>
+<p><a href="../../nasil/mikro-kasa-banka-bakiyesi.html" hreflang="tr" lang="tr">Türkçe</a></p>
+<p>This is not official vendor documentation. The queries were tested with made-up data; compare the result with the program's own report on your database. Product names belong to their owners.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=fix-match.yml">Report an error</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Copied";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

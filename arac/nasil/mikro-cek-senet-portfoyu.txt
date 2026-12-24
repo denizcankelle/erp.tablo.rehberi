@@ -1,0 +1,17 @@
+@program mikro
+@kars Çek ve senet
+@soru Mikro ERP portföydeki çek ve senetler sorgusu | Mikro ERP: checks and notes in the portfolio
+@cevap Çek ve senetler `ODEME_EMIRLERI` tablosundadır. `sck_tip` 0 müşteri çeki, 1 müşteri senedi; `sck_sonpoz = 0` portföyde demektir. | Checks and notes are in the `ODEME_EMIRLERI` table. `sck_tip` 0 is a customer check and 1 a customer note; `sck_sonpoz = 0` means it is in the portfolio.
+@alan ODEME_EMIRLERI: sck_tip, sck_sonpoz, sck_refno, sck_no, sck_sahip_cari_kodu, sck_sahip_cari_cins, sck_borclu, sck_banka_adres1, sck_vade, sck_tutar, sck_odenen, sck_doviz, sck_iptal
+@alan CARI_HESAPLAR: cari_kod, cari_unvan1
+@not Tahsile verilenler için `sck_sonpoz = 2`, teminattakiler için 3 yazın. | Use `sck_sonpoz = 2` for those sent for collection and 3 for those given as collateral.
+@not Kendi çekleriniz `sck_tip = 2`, senetleriniz 3 kodludur. | Your own checks have `sck_tip = 2` and your own notes 3.
+@not Aynı tabloda kredi kartı kayıtları da vardır; `sck_kredi_karti_no` alanını raporlara almayın. | The table also has credit card records; do not put `sck_kredi_karti_no` in reports.
+@sql
+SELECT CASE WHEN e.sck_tip = 0 THEN '{{Çek|Check}}' ELSE '{{Senet|Note}}' END AS {{TUR|KIND}}, e.sck_refno AS {{REFERANS|REFERENCE_NO}}, e.sck_no AS {{BELGE_NO|DOCUMENT_NO}},
+       c.cari_unvan1 AS {{VEREN|GIVEN_BY}}, e.sck_borclu AS {{BORCLU|DRAWER}}, e.sck_banka_adres1 AS {{BANKA|BANK}},
+       e.sck_vade AS {{VADE|DUE_ON}}, e.sck_tutar - e.sck_odenen AS {{KALAN|OPEN_AMOUNT}}, e.sck_doviz AS {{DOVIZ|CURRENCY_NO}}
+FROM dbo.ODEME_EMIRLERI e
+LEFT JOIN dbo.CARI_HESAPLAR c ON c.cari_kod = e.sck_sahip_cari_kodu AND e.sck_sahip_cari_cins = 0
+WHERE e.sck_iptal = 0 AND e.sck_tip IN (0, 1) AND e.sck_sonpoz = 0
+ORDER BY e.sck_vade, e.sck_refno;

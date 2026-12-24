@@ -1,0 +1,21 @@
+@program tiger netsis mikro nebim b1
+@no -
+@mesaj SUM(f.NETTOTAL) = 3 x beklenen tutar
+@soru JOIN yapınca toplamlar neden iki üç katına çıkıyor? | Why do totals double or triple after a JOIN?
+@cevap Başlık tablosunu satır tablosuyla bağlayınca başlık, satır sayısı kadar tekrarlanır. Başlıktaki tutarı toplarsanız fatura tutarı satır sayısıyla çarpılmış olur. | When you join a header table with its lines, the header repeats once per line. If you sum the amount on the header, the invoice total is multiplied by the number of lines.
+@neden Fatura toplamı (`INVOICE.NETTOTAL`), satırlar (`STLINE`) bağlıyken toplanıyor. | The invoice total (`INVOICE.NETTOTAL`) is summed while the lines (`STLINE`) are joined.
+@neden Bağlantı koşulu eksik. Netsis'te `FISNO` yanında `STHAR_FTIRSIP` ve `SUBE_KODU` da gerekir. | The join condition is incomplete. In Netsis you need `STHAR_FTIRSIP` and `SUBE_KODU` besides `FISNO`.
+@neden Karşı tabloda bir kayıt için birden çok satır var: birden çok barkod, adres, fiyat veya para birimi. | The other table has several rows for one record: several barcodes, addresses, prices or currencies.
+@coz Başlık toplamı istiyorsanız satır tablosunu hiç bağlamayın. | If you want header totals, do not join the line table at all.
+@coz İkisi de gerekiyorsa satırları önce kendi içinde toplayın, sonra başlığa bağlayın. | If you need both, sum the lines first and then join the result to the header.
+@coz Hangi tablonun çoğalttığını bulmak için tabloları tek tek ekleyip `COUNT(*)` ile satır sayısına bakın. | To find the table that multiplies rows, add the tables one by one and check the row count with `COUNT(*)`.
+@sql Satırları önce toplayıp sonra bağlama | Sum the lines first, then join
+SELECT f.FICHENO, f.NETTOTAL, s.SATIR_SAYISI, s.MIKTAR
+FROM LG_001_01_INVOICE f
+JOIN (SELECT INVOICEREF, COUNT(*) AS SATIR_SAYISI, SUM(AMOUNT) AS MIKTAR
+      FROM LG_001_01_STLINE
+      WHERE LINETYPE = 0 AND CANCELLED = 0
+      GROUP BY INVOICEREF) s ON s.INVOICEREF = f.LOGICALREF
+WHERE f.TRCODE = 8 AND f.CANCELLED = 0;
+@not `SELECT DISTINCT` sorunu çözmez; tutarı aynı olan iki gerçek satırı da teke indirir. | `SELECT DISTINCT` is not a fix; it also merges two real lines that have the same amount.
+@bak logo-tiger-satis-faturalari, netsis-fatura-kalemleri, mikro-satis-faturasi-satirlari

@@ -1,0 +1,18 @@
+@program sap b1
+@no SAP HANA 259
+@mesaj SAP DBTech JDBC: [259]: invalid table name: Could not find table/view VBAK in schema RAPOR
+@soru SAP HANA invalid table name (259) hatası: Could not find table/view | SAP HANA invalid table name (259): Could not find table/view
+@cevap HANA tabloyu kendi kullanıcınızın şemasında aradı. Tablo adının önüne SAP'nin şemasını yazın: S/4HANA'da çoğu zaman `SAPHANADB.VBAK`, Business One'da şirket veritabanının adı. | HANA looked for the table in the schema of your own user. Write the SAP schema before the table name: usually `SAPHANADB.VBAK` in S/4HANA, and the company database name in Business One.
+@neden Şema adı yazılmamış. | The schema name is missing.
+@neden Business One'da tablo ve alan adları büyük küçük harfe duyarlıdır; çift tırnak gerekir: `"OCRD"."CardCode"`. | In Business One table and field names are case-sensitive and need double quotes: `"OCRD"."CardCode"`.
+@neden Kullanıcının şemada okuma yetkisi yoktur. | The user may not read the schema.
+@coz Aşağıdaki sorguyla tablonun şemasını bulun. | Find the schema of the table with the query below.
+@coz Oturum boyunca aynı şemada çalışacaksanız `SET SCHEMA SAPHANADB;` yazın. | If you work in one schema, run `SET SCHEMA SAPHANADB;` for the session.
+@sql Tablonun şemasını bulma | Find the schema of a table
+SELECT SCHEMA_NAME, TABLE_NAME, RECORD_COUNT
+FROM M_TABLES
+WHERE TABLE_NAME = 'VBAK';
+@sql Business One HANA örneği | Business One on HANA
+SELECT "CardCode", "CardName", "Balance" FROM "SBODEMOTR"."OCRD";
+@not S/4HANA'da eski stok ve finans tablolarının bir kısmı artık görünümdür; `M_TABLES` listesinde yoksa `VIEWS` listesine bakın. | In S/4HANA some old stock and finance tables are now views; if it is not in `M_TABLES`, look in `VIEWS`.
+@bak sap-s4hana-malzeme-stoku, sap-business-one-cari-bakiye

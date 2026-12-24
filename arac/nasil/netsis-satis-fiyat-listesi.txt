@@ -1,0 +1,16 @@
+@program netsis
+@kars Fiyat
+@soru Netsis satış fiyatları hangi tabloda? | Netsis: which table holds sales prices?
+@cevap Stok kartındaki dört satış fiyatı `TBLSTSABIT` tablosunda `SATIS_FIAT1` ile `SATIS_FIAT4` alanlarındadır. Tarihli ve fiyat gruplu liste `TBLSTOKFIAT` tablosundadır; `A_S = 'S'` satış fiyatıdır. | The four sales prices on the item card are in `SATIS_FIAT1` to `SATIS_FIAT4` of `TBLSTSABIT`. The price list with dates and price groups is in `TBLSTOKFIAT`; `A_S = 'S'` is a sales price.
+@alan TBLSTSABIT: STOK_KODU, STOK_ADI, SATIS_FIAT1, SATIS_FIAT2, SATIS_FIAT3, SATIS_FIAT4, KDV_ORANI
+@alan TBLSTOKFIAT: STOKKODU, A_S, FIYAT1, FIYATDOVIZTIPI, FIYATGRUBU, BASTAR, BITTAR
+@not Fiyat listesi kullanılmıyorsa `LISTE_FIYATI` sütunu boş gelir. | `LIST_PRICE` stays empty if the price list is not used.
+@not Bir stokun birden çok fiyat grubu varsa her grup için ayrı satır döner; tek grup için `f.FIYATGRUBU` koşulu ekleyin. | An item with several price groups returns one row per group; add an `f.FIYATGRUBU` condition for a single group.
+@not `BITTAR` boş bırakılmışsa fiyat süresiz sayılır. | An empty `BITTAR` means the price has no end date.
+@sql
+SELECT s.STOK_KODU AS {{STOK|ITEM_CODE}}, s.STOK_ADI AS {{STOK_ISMI|ITEM_NAME}}, s.SATIS_FIAT1 AS {{KART_FIYATI|CARD_PRICE}},
+       f.FIYATGRUBU AS {{FIYAT_GRUBU|PRICE_GROUP}}, f.FIYAT1 AS {{LISTE_FIYATI|LIST_PRICE}}, f.FIYATDOVIZTIPI AS {{DOVIZ|CURRENCY_NO}}, s.KDV_ORANI AS {{KDV|VAT_RATE}}
+FROM TBLSTSABIT s
+LEFT JOIN TBLSTOKFIAT f ON f.STOKKODU = s.STOK_KODU AND f.A_S = 'S'
+     AND f.BASTAR <= CAST(GETDATE() AS DATE) AND (f.BITTAR IS NULL OR f.BITTAR >= CAST(GETDATE() AS DATE))
+ORDER BY s.STOK_KODU, f.FIYATGRUBU;

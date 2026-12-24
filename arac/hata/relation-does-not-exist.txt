@@ -1,0 +1,17 @@
+@program odoo
+@no PostgreSQL 42P01
+@mesaj ERROR: relation "sale.order" does not exist
+@soru Odoo relation does not exist hatası (PostgreSQL) | Odoo: relation does not exist (PostgreSQL)
+@cevap Odoo model adındaki nokta, veritabanında alt çizgi olur: `sale.order` modeli `sale_order` tablosudur. | The dot in an Odoo model name becomes an underscore in the database: the model `sale.order` is the table `sale_order`.
+@neden Model adı tablo adı yerine yazılmıştır. | The model name was used instead of the table name.
+@neden Modülü kurulu değildir; örneğin `sale` modülü yoksa `sale_order` tablosu da yoktur. | The module is not installed; without the `sale` module there is no `sale_order` table.
+@neden Bağlantı `postgres` veritabanındadır, Odoo'nun kendi veritabanında değil. | You are connected to the `postgres` database, not to the Odoo one.
+@coz Noktaları alt çizgiye çevirin. | Replace the dots with underscores.
+@coz Aşağıdaki sorguyla tabloyu arayın. | Search for the table with the query below.
+@sql Tablo arama | Search for a table
+SELECT table_name
+FROM information_schema.tables
+WHERE table_schema = 'public' AND table_name LIKE '%sale%'
+ORDER BY table_name;
+@not Hesaplanan alanlar kaydedilmiyorsa (`store=False`) tabloda bulunmaz; o durumda `column does not exist` hatası alırsınız. | Computed fields that are not stored (`store=False`) are not in the table; you then get a `column does not exist` error.
+@bak odoo-stok-miktari

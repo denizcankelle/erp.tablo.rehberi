@@ -1,0 +1,31 @@
+@program tiger
+@kars Vade ve borç kapama
+@soru Logo Tiger vadesi geçen alacaklar sorgusu | Logo Tiger: overdue receivables query
+@cevap Vade tarihleri `PAYTRANS` tablosundaki `DATE_` alanındadır. Carinin bakiyesinden vadesi henüz gelmemiş borçlar düşülür; kalan tutar vadesi geçen alacaktır. | Due dates are in `DATE_` of the `PAYTRANS` table. Subtract the debts that are not due yet from the customer balance; what is left is overdue.
+@alan LG_XXX_XX_CLFLINE: CLIENTREF, SIGN, AMOUNT, CANCELLED
+@alan LG_XXX_XX_PAYTRANS: CARDREF, DATE_, MODULENR, SIGN, TOTAL, PAID, CANCELLED
+@alan LG_XXX_CLCARD: LOGICALREF, CODE, DEFINITION_
+@not Tahsilatların en eski borçtan başlayarak düşüldüğü varsayılır; borç takip (kapama) yapmayan firmalarda da doğru çalışır. | Payments are assumed to close the oldest debt first, so it also works for companies that do not match payments with invoices.
+@not `MODULENR` 4 fatura, 5 cari hesap fişidir. Çek ve senetlerin vadesi bu sorguda yoktur; çek portföyüne ayrıca bakın. | `MODULENR` 4 is an invoice and 5 an account slip. Due dates of checks and notes are not included; look at the check portfolio for those.
+@not Yıl devrinde vade bilgisi yeni döneme taşınmadıysa devir fişinin tarihi vade sayılır. | If due dates were not carried into the new period, the date of the opening slip counts as the due date.
+@sql
+WITH {{BAKIYE|BAL}} AS (
+    SELECT CLIENTREF, SUM(CASE WHEN SIGN = 0 THEN AMOUNT ELSE -AMOUNT END) AS TUTAR
+    FROM LG_001_01_CLFLINE
+    WHERE CANCELLED = 0
+    GROUP BY CLIENTREF
+), {{GELMEYEN|NOT_DUE}} AS (
+    SELECT CARDREF, SUM(TOTAL) AS TUTAR
+    FROM LG_001_01_PAYTRANS
+    WHERE CANCELLED = 0 AND SIGN = 0 AND MODULENR IN (4, 5)
+      AND DATE_ >= CAST(GETDATE() AS DATE)
+    GROUP BY CARDREF
+)
+SELECT c.CODE AS {{CARI_KODU|CUSTOMER_CODE}}, c.DEFINITION_ AS {{UNVAN|CUSTOMER_NAME}},
+       b.TUTAR AS {{TOPLAM_BAKIYE|BALANCE}},
+       b.TUTAR - COALESCE(g.TUTAR, 0) AS {{VADESI_GECEN|OVERDUE}}
+FROM {{BAKIYE|BAL}} b
+JOIN LG_001_CLCARD c ON c.LOGICALREF = b.CLIENTREF
+LEFT JOIN {{GELMEYEN|NOT_DUE}} g ON g.CARDREF = b.CLIENTREF
+WHERE b.TUTAR - COALESCE(g.TUTAR, 0) > 0.01
+ORDER BY {{VADESI_GECEN|OVERDUE}} DESC;

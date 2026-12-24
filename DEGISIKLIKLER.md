@@ -1,5 +1,12 @@
 # Değişiklikler
 
+## 1.9.0 (2026-12-24)
+
+- 21 yeni soru: Logo Tiger, Netsis ve Mikro için vadesi geçen alacaklar, KDV raporu, aylık satış, kasa bakiyesi, çek portföyü, açık siparişler, fiyat ve barkod gibi; toplam 56
+- SQL hata mesajları: sık görülen 21 hatanın nedeni ve çözümü
+- MCP sunucusu Claude Desktop'a çift tıklayarak kurulan paket olarak da veriliyor
+- Nebim rehberine eklenen 77 tablo ve 12 kod listesi aramaya alındı
+
 ## 1.8.0 (2026-12-23)
 
 - Sorgu oluşturucu: seçilen tabloları rehberdeki bağlantılarla birleştirip SELECT yazar; 13 program, SQL Server, HANA, Oracle, PostgreSQL ve MariaDB yazımı

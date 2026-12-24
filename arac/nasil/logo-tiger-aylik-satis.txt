@@ -1,0 +1,18 @@
+@program tiger
+@kars Fatura başlığı
+@soru Logo Tiger aylık satış raporu sorgusu | Logo Tiger: monthly sales query
+@cevap Satış faturaları `INVOICE` tablosunda `TRCODE` 7 (perakende), 8 (toptan) ve 9 (verilen hizmet) kodludur. İadeler 2 ve 3 kodludur ve toplamdan düşülür. | Sales invoices are in the `INVOICE` table with `TRCODE` 7 (retail), 8 (wholesale) and 9 (service). Returns have codes 2 and 3 and are subtracted.
+@alan LG_XXX_XX_INVOICE: DATE_, TRCODE, NETTOTAL, TOTALVAT, CANCELLED
+@not `NETTOTAL` KDV dahil tutardır; KDV hariç satış için `TOTALVAT` düşülür. | `NETTOTAL` includes VAT; subtract `TOTALVAT` for sales without VAT.
+@not İade tutarları tabloda artı durur. Eksiye çevirmezseniz ciro olduğundan yüksek çıkar. | Returns are stored as positive amounts. If you do not subtract them, revenue looks too high.
+@not Faturalanmamış irsaliyeler bu rapora girmez. | Delivery notes that are not invoiced are not included.
+@sql
+SELECT YEAR(DATE_) AS {{YIL|SALES_YEAR}}, MONTH(DATE_) AS {{AY|SALES_MONTH}},
+       SUM(CASE WHEN TRCODE IN (7, 8, 9) THEN NETTOTAL - TOTALVAT ELSE 0 END) AS {{SATIS|SALES}},
+       SUM(CASE WHEN TRCODE IN (2, 3) THEN NETTOTAL - TOTALVAT ELSE 0 END) AS {{IADE|SALES_RETURNS}},
+       SUM(CASE WHEN TRCODE IN (7, 8, 9) THEN 1 ELSE -1 END * (NETTOTAL - TOTALVAT)) AS {{NET_SATIS|NET_SALES}}
+FROM LG_001_01_INVOICE
+WHERE TRCODE IN (2, 3, 7, 8, 9) AND CANCELLED = 0
+  AND DATE_ >= '20260101' AND DATE_ < '20270101'
+GROUP BY YEAR(DATE_), MONTH(DATE_)
+ORDER BY YEAR(DATE_), MONTH(DATE_);

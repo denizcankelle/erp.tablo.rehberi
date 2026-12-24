@@ -1,0 +1,18 @@
+@program tiger netsis mikro nebim b1
+@no SQL Server 241, 242
+@mesaj Msg 242: The conversion of a varchar data type to a datetime data type resulted in an out-of-range value.
+@soru Varchar to datetime out-of-range value hatası: SQL'de tarih nasıl yazılır? | Conversion of varchar to datetime, out-of-range value: how to write dates in SQL
+@cevap Tarihi SQL Server'ın dil ayarına göre okunan bir biçimde yazdınız. Tarihi her zaman araya işaret koymadan `'20260131'` (yılaygün) biçiminde yazın; bu biçim her dilde aynı okunur. | You wrote the date in a format that depends on the language setting of SQL Server. Always write dates as `'20260131'` (yearmonthday) without separators; it is read the same way in every language.
+@neden `'31.01.2026'` İngilizce ayarlı oturumda ay ve gün karıştığı için hata verir. | `'31.01.2026'` fails in an English session because month and day are swapped.
+@neden `'2026-01-31'` bile `datetime` alanlarda Türkçe oturumda yılgünay okunup hata verebilir. | Even `'2026-01-31'` can fail for `datetime` fields in a Turkish session, where it is read as year-day-month.
+@neden Metin alanındaki bazı kayıtlar geçerli tarih değildir. | Some rows of a text field are not valid dates.
+@coz Koşulları `'20260131'` biçiminde yazın. | Write conditions as `'20260131'`.
+@coz Metinden çevirmeniz gerekiyorsa `TRY_CONVERT` kullanın; 104 numaralı biçim `gg.aa.yyyy` demektir. Çevrilemeyen değer hata yerine boş döner. | If you have to convert text, use `TRY_CONVERT`; style 104 means `dd.mm.yyyy`. Values that cannot be converted return empty instead of an error.
+@sql Bir ayın kayıtları | Rows of one month
+SELECT COUNT(*) AS {{FATURA_SAYISI|INVOICE_COUNT}}
+FROM LG_001_01_INVOICE
+WHERE DATE_ >= '20260101' AND DATE_ < '20260201';
+@sql Metni tarihe çevirme | Convert text to a date
+SELECT TRY_CONVERT(date, '31.01.2026', 104) AS {{TARIH|DATE_VALUE}};
+@not Ay sonunu `<= '20260131'` ile kapatmayın; alanda saat varsa son günün kayıtları kaçar. Bunun yerine `< '20260201'` yazın. | Do not close the month with `<= '20260131'`; if the field has a time, rows of the last day are lost. Write `< '20260201'` instead.
+@bak logo-tiger-satis-faturalari, netsis-aylik-satis, mikro-aylik-satis

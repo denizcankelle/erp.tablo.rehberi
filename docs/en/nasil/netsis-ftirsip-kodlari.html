@@ -24,9 +24,10 @@ p.c{font-size:1.08rem}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--fg);outline-offset:1px}
 code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
-ul{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
 .s{border:1px solid var(--line);background:var(--card);border-radius:6px}
 .s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
 pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
 table{width:100%;border-collapse:collapse;margin:6px 0}
 th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
@@ -46,7 +47,7 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-si
 <h2>Invoice kind (TBLFATUIRS.TIPI)</h2>
 <table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>1</code></td><td>Closed (paid) invoice</td></tr><tr><td><code>2</code></td><td>Open invoice</td></tr><tr><td><code>3</code></td><td>Miscellaneous invoice</td></tr><tr><td><code>4</code></td><td>Return invoice</td></tr><tr><td><code>5</code></td><td>Damaged goods return</td></tr><tr><td><code>6</code></td><td>Foreign (export, import)</td></tr></tbody></table>
 <h2>Ready query</h2>
-<div class="s"><button type="button" id="k">Copy the query</button><pre tabindex="0"><code id="q">SELECT FTIRSIP, TIPI, COUNT(*) AS DOCUMENT_COUNT, SUM(GENELTOPLAM) AS TOTAL_AMOUNT
+<div class="s"><button type="button">Copy the query</button><pre tabindex="0"><code>SELECT FTIRSIP, TIPI, COUNT(*) AS DOCUMENT_COUNT, SUM(GENELTOPLAM) AS TOTAL_AMOUNT
 FROM TBLFATUIRS
 GROUP BY FTIRSIP, TIPI
 ORDER BY FTIRSIP, TIPI;
@@ -55,7 +56,7 @@ ORDER BY FTIRSIP, TIPI;
 <h2>Tables and fields used</h2>
 <h3><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLFATUIRS.html"><code>TBLFATUIRS</code></a> <span>Invoice and delivery note headers</span></h3>
 <table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>FTIRSIP</code></td><td>Document type (1 sales inv., 2 purchase inv., 3 sales del. note, 4 purchase del. note, 6 sales order, 7 purchase order)</td></tr><tr><td><code>TIPI</code></td><td>Invoice type (1 closed, 2 open, 3 miscellaneous, 4 return, 5 return of lost goods, 6 import/export)</td></tr><tr><td><code>GENELTOPLAM</code></td><td>Document grand total</td></tr></tbody></table>
-<h2>Related pages</h2><ul><li><a href="netsis-cari-bakiye.html">Netsis: customer and vendor balance query</a></li><li><a href="netsis-cari-ekstre.html">Netsis: account statement query with running balance</a></li><li><a href="netsis-fatura-kalemleri.html">Netsis: which table holds invoice lines?</a></li><li><a href="netsis-stok-bakiyesi.html">Netsis: which table holds the stock balance?</a></li><li><a href="../sorgu.html?p=netsis&amp;t=TBLFATUIRS">Build a new query with these tables</a></li><li><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/?g=sorgular">Other ready queries for Logo Netsis</a></li><li><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/">Search Logo Netsis tables</a></li><li><a href="../karsilastirma.html#invoice-header">Where is this in other programs?</a></li></ul>
+<h2>Related pages</h2><ul><li><a href="netsis-acik-siparisler.html">Netsis: open orders query</a></li><li><a href="netsis-aylik-satis.html">Netsis: monthly sales query</a></li><li><a href="netsis-cari-bakiye.html">Netsis: customer and vendor balance query</a></li><li><a href="netsis-cari-ekstre.html">Netsis: account statement query with running balance</a></li><li><a href="netsis-fatura-kalemleri.html">Netsis: which table holds invoice lines?</a></li><li><a href="netsis-kasa-bakiyesi.html">Netsis: cash balance SQL query</a></li><li><a href="netsis-kdv-raporu.html">Netsis: monthly VAT report query</a></li><li><a href="netsis-satis-fiyat-listesi.html">Netsis: which table holds sales prices?</a></li><li><a href="netsis-stok-bakiyesi.html">Netsis: which table holds the stock balance?</a></li><li><a href="netsis-vadesi-gecen-alacaklar.html">Netsis: overdue receivables query</a></li><li><a href="../sorgu.html?p=netsis&amp;t=TBLFATUIRS">Build a new query with these tables</a></li><li><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/?g=sorgular">Other ready queries for Logo Netsis</a></li><li><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/">Search Logo Netsis tables</a></li><li><a href="../karsilastirma.html#invoice-header">Where is this in other programs?</a></li></ul>
 <footer>
 <p><a href="../../nasil/netsis-ftirsip-kodlari.html" hreflang="tr" lang="tr">Türkçe</a></p>
 <p>This is not official vendor documentation. The queries were tested with made-up data; compare the result with the program's own report on your database. Product names belong to their owners.</p>
@@ -63,8 +64,7 @@ ORDER BY FTIRSIP, TIPI;
 </footer>
 </main>
 <script>
-const k=document.getElementById("k");
-if(k)k.onclick=async()=>{const q=document.getElementById("q"),y=k.textContent;try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Copied";setTimeout(()=>k.textContent=y,1500)};
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Copied";setTimeout(()=>k.textContent=y,1500)});
 </script>
 </body>
 </html>

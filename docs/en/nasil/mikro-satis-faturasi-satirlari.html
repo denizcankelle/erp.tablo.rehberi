@@ -24,9 +24,10 @@ p.c{font-size:1.08rem}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--fg);outline-offset:1px}
 code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
-ul{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
 .s{border:1px solid var(--line);background:var(--card);border-radius:6px}
 .s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
 pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
 table{width:100%;border-collapse:collapse;margin:6px 0}
 th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
@@ -42,7 +43,7 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-si
 <h1>Mikro: which table holds sales invoice lines?</h1>
 <p class="c">In Mikro invoice lines are in <code>STOK_HAREKETLERI</code>. A sales invoice line is an issue (<code>sth_tip = 1</code>), not a return (<code>sth_normal_iade = 0</code>), with the document type issue invoice (<code>sth_evraktip = 4</code>). The partner side of the invoice is in <code>CARI_HESAP_HAREKETLERI</code> with <code>cha_evrak_tip = 63</code>.</p>
 <h2>Ready query</h2>
-<div class="s"><button type="button" id="k">Copy the query</button><pre tabindex="0"><code id="q">SELECT h.sth_tarih AS INVOICE_DATE, h.sth_evrakno_seri AS SERIES, h.sth_evrakno_sira AS NUMBER_IN_SERIES,
+<div class="s"><button type="button">Copy the query</button><pre tabindex="0"><code>SELECT h.sth_tarih AS INVOICE_DATE, h.sth_evrakno_seri AS SERIES, h.sth_evrakno_sira AS NUMBER_IN_SERIES,
        h.sth_cari_kodu AS ACCOUNT_CODE, c.cari_unvan1 AS ACCOUNT_NAME,
        h.sth_stok_kod AS ITEM_CODE, s.sto_isim AS ITEM_NAME, h.sth_miktar AS QUANTITY,
        h.sth_tutar - (h.sth_iskonto1 + h.sth_iskonto2 + h.sth_iskonto3 + h.sth_iskonto4 + h.sth_iskonto5 + h.sth_iskonto6) AS NET_AMOUNT,
@@ -62,7 +63,7 @@ ORDER BY h.sth_tarih, h.sth_evrakno_seri, h.sth_evrakno_sira;
 <table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>sto_kod</code></td><td>Stock code; movement, order, barcode and price tables link through this code</td></tr><tr><td><code>sto_isim</code></td><td>Stock name</td></tr></tbody></table>
 <h3><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/tablo/CARI_HESAPLAR.html"><code>CARI_HESAPLAR</code></a> <span>Customer/vendor account cards: customers, vendors and other accounts</span></h3>
 <table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>cari_kod</code></td><td>Account code; transaction, order and address tables link through this code</td></tr><tr><td><code>cari_unvan1</code></td><td>First line of the company name</td></tr></tbody></table>
-<h2>Related pages</h2><ul><li><a href="mikro-cari-bakiye.html">Mikro: customer and vendor balance query</a></li><li><a href="mikro-stok-miktari.html">Mikro: how is the stock quantity calculated?</a></li><li><a href="../sorgu.html?p=mikro&amp;t=STOK_HAREKETLERI%3BSTOKLAR%3BCARI_HESAPLAR">Build a new query with these tables</a></li><li><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/?g=sorgular">Other ready queries for Mikro</a></li><li><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/">Search Mikro tables</a></li><li><a href="../karsilastirma.html#invoice-line">Where is this in other programs?</a></li></ul>
+<h2>Related pages</h2><ul><li><a href="mikro-acik-siparisler.html">Mikro ERP: open orders query</a></li><li><a href="mikro-aylik-satis.html">Mikro ERP: monthly sales query</a></li><li><a href="mikro-barkod-ve-satis-fiyati.html">Mikro ERP: find the item and sales price by barcode</a></li><li><a href="mikro-cari-bakiye.html">Mikro: customer and vendor balance query</a></li><li><a href="mikro-cek-senet-portfoyu.html">Mikro ERP: checks and notes in the portfolio</a></li><li><a href="mikro-kasa-banka-bakiyesi.html">Mikro ERP: cash and bank balance query</a></li><li><a href="mikro-stok-miktari.html">Mikro: how is the stock quantity calculated?</a></li><li><a href="mikro-vadesi-gecen-alacaklar.html">Mikro ERP: overdue receivables query</a></li><li><a href="../sorgu.html?p=mikro&amp;t=STOK_HAREKETLERI%3BSTOKLAR%3BCARI_HESAPLAR">Build a new query with these tables</a></li><li><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/?g=sorgular">Other ready queries for Mikro</a></li><li><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/">Search Mikro tables</a></li><li><a href="../karsilastirma.html#invoice-line">Where is this in other programs?</a></li></ul>
 <footer>
 <p><a href="../../nasil/mikro-satis-faturasi-satirlari.html" hreflang="tr" lang="tr">Türkçe</a></p>
 <p>This is not official vendor documentation. The queries were tested with made-up data; compare the result with the program's own report on your database. Product names belong to their owners.</p>
@@ -70,8 +71,7 @@ ORDER BY h.sth_tarih, h.sth_evrakno_seri, h.sth_evrakno_sira;
 </footer>
 </main>
 <script>
-const k=document.getElementById("k");
-if(k)k.onclick=async()=>{const q=document.getElementById("q"),y=k.textContent;try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Copied";setTimeout(()=>k.textContent=y,1500)};
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Copied";setTimeout(()=>k.textContent=y,1500)});
 </script>
 </body>
 </html>

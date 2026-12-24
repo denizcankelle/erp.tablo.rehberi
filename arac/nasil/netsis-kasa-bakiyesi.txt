@@ -1,0 +1,17 @@
+@program netsis
+@soru Netsis kasa bakiyesi SQL sorgusu | Netsis: cash balance SQL query
+@cevap Kasa hareketleri `TBLKASA`, kasa kartları `TBLKASAMAS` tablosundadır. `IO` alanı yönü gösterir: `G` gelir, `C` gider. | Cash transactions are in `TBLKASA` and cash cards in `TBLKASAMAS`. `IO` gives the direction: `G` in, `C` out.
+@alan TBLKASA: KSMAS_KOD, TARIH, IO, TUTAR, CARI_MUH, KOD, SUBE_KODU
+@alan TBLKASAMAS: KSMAS_KOD, KSMAS_NAME
+@not Dövizli kasada `DOVIZTUT` alanını toplayın. | For a foreign currency cash box sum `DOVIZTUT`.
+@not Yıl devrinde bakiye devir fişiyle taşınır; devir yapılmadıysa sorgu yalnızca o yılın hareketini gösterir. | The balance is carried to the new year with an opening slip; without it the query shows only that year's transactions.
+@not Hareketin hangi cari veya hesapla ilgili olduğu `CARI_MUH` ve `KOD` alanlarındadır. | `CARI_MUH` and `KOD` show which account the transaction is about.
+@sql
+SELECT h.KSMAS_KOD AS {{KASA_KODU|CASH_CODE}}, k.KSMAS_NAME AS {{KASA_ADI|CASH_NAME}},
+       SUM(CASE WHEN h.IO = 'G' THEN h.TUTAR ELSE 0 END) AS {{GIREN|CASH_IN}},
+       SUM(CASE WHEN h.IO = 'C' THEN h.TUTAR ELSE 0 END) AS {{CIKAN|CASH_OUT}},
+       SUM(CASE WHEN h.IO = 'G' THEN h.TUTAR ELSE -h.TUTAR END) AS {{BAKIYE|BALANCE}}
+FROM TBLKASA h
+JOIN TBLKASAMAS k ON k.KSMAS_KOD = h.KSMAS_KOD
+GROUP BY h.KSMAS_KOD, k.KSMAS_NAME
+ORDER BY h.KSMAS_KOD;

@@ -1,0 +1,27 @@
+@program tiger
+@kars Stok hareketi
+@soru Logo Tiger stok maliyeti ve ürün kârlılığı sorgusu | Logo Tiger: item cost and profitability query
+@cevap Satılan malın birim maliyeti `STLINE` tablosundaki `OUTCOST` alanındadır, iadede `RETCOST` kullanılır. Kâr, `LINENET` ile miktar çarpı maliyetin farkıdır. | The unit cost of goods sold is in `OUTCOST` of the `STLINE` table; returns use `RETCOST`. Profit is `LINENET` minus quantity times cost.
+@alan LG_XXX_XX_STLINE: STOCKREF, TRCODE, LINETYPE, AMOUNT, UINFO1, UINFO2, LINENET, OUTCOST, RETCOST, BILLED, CANCELLED, DATE_
+@alan LG_XXX_ITEMS: LOGICALREF, CODE, NAME
+@not Maliyetler ancak programda maliyetlendirme çalıştırılınca dolar. Çalıştırılmadıysa `OUTCOST` 0 gelir ve kâr satışa eşit görünür. | Costs are filled only after the costing run in the program. Without it `OUTCOST` is 0 and profit looks equal to sales.
+@not Miktar ana birime `UINFO2 / UINFO1` ile çevrilir; koli gibi birimlerle satış varsa bu çarpan şarttır. | The quantity is converted to the main unit with `UINFO2 / UINFO1`; you need this factor when you sell in boxes and similar units.
+@not `BILLED = 1` yalnızca faturalanmış satırları alır. | `BILLED = 1` keeps invoiced lines only.
+@sql
+WITH {{HAREKET|MOVES}} AS (
+    SELECT STOCKREF,
+           CASE WHEN TRCODE IN (7, 8) THEN 1 ELSE -1 END AS YON,
+           AMOUNT * COALESCE(UINFO2 / NULLIF(UINFO1, 0), 1) AS MIKTAR, LINENET,
+           COALESCE(CASE WHEN TRCODE IN (7, 8) THEN OUTCOST ELSE RETCOST END, 0) AS BIRIM_MALIYET
+    FROM LG_001_01_STLINE
+    WHERE TRCODE IN (2, 3, 7, 8) AND LINETYPE = 0 AND CANCELLED = 0 AND BILLED = 1
+      AND DATE_ >= '20260101' AND DATE_ < '20270101'
+)
+SELECT i.CODE AS {{MALZEME_KODU|ITEM_CODE}}, i.NAME AS {{MALZEME_ADI|ITEM_NAME}},
+       SUM(h.YON * h.MIKTAR) AS {{MIKTAR|QTY}}, SUM(h.YON * h.LINENET) AS {{NET_SATIS|NET_SALES}},
+       SUM(h.YON * h.MIKTAR * h.BIRIM_MALIYET) AS {{MALIYET|TOTAL_COST}},
+       SUM(h.YON * (h.LINENET - h.MIKTAR * h.BIRIM_MALIYET)) AS {{KAR|PROFIT}}
+FROM {{HAREKET|MOVES}} h
+JOIN LG_001_ITEMS i ON i.LOGICALREF = h.STOCKREF
+GROUP BY i.CODE, i.NAME
+ORDER BY {{KAR|PROFIT}} DESC;

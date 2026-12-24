@@ -1,0 +1,23 @@
+@program tiger netsis mikro nebim b1 bc fo
+@no SQL Server 207
+@mesaj Msg 207: Invalid column name 'VATAMNT'.
+@soru Invalid column name (Geçersiz sütun adı) hatası nasıl çözülür? | How to fix the Invalid column name error
+@cevap Tablo bulundu ama içinde bu adda bir alan yok. Alan adı yanlış yazılmıştır, başka bir tablodadır veya programın sizdeki sürümünde bulunmaz. | The table was found but it has no field with this name. The name is misspelled, the field is in another table, or your version of the program does not have it.
+@neden Alan başka tablodadır. Örneğin cari unvanı hareket tablosunda değil, cari kart tablosundadır. | The field is in another table. For example the customer name is on the customer card, not in the transaction table.
+@neden Takma ad (alias) yanlış tabloya aittir: `f.` fatura, `s.` satır gibi. | The alias belongs to the wrong table, such as `f.` for the invoice and `s.` for the line.
+@neden Metin değeri çift tırnakla yazılmıştır. SQL Server çift tırnağı alan adı sayar; metin tek tırnakla yazılır. | A text value is in double quotes. SQL Server reads double quotes as a field name; use single quotes for text.
+@neden SELECT içinde verdiğiniz takma adı WHERE içinde kullandınız. WHERE daha önce çalıştığı için bu adı tanımaz. | You used a SELECT alias in WHERE. WHERE runs earlier, so it does not know the name.
+@coz Aşağıdaki sorguyla tablonun bütün alanlarını listeleyin. | List all fields of the table with the query below.
+@coz Alanın hangi tabloda olduğunu bilmiyorsanız ikinci sorguyu kullanın veya programın tablo rehberinde arayın. | If you do not know which table has the field, use the second query or search the table guide of the program.
+@sql Tablonun alanlarını listeleme | List the fields of a table
+SELECT COLUMN_NAME, DATA_TYPE, CHARACTER_MAXIMUM_LENGTH
+FROM INFORMATION_SCHEMA.COLUMNS
+WHERE TABLE_NAME = 'LG_001_01_STLINE'
+ORDER BY ORDINAL_POSITION;
+@sql Alanın hangi tablolarda olduğunu bulma | Find the tables that have the field
+SELECT TABLE_NAME, COLUMN_NAME, DATA_TYPE
+FROM INFORMATION_SCHEMA.COLUMNS
+WHERE COLUMN_NAME LIKE '%VATAMNT%'
+ORDER BY TABLE_NAME;
+@not Veritabanı büyük küçük harfe duyarlı kurulduysa `vatamnt` ile `VATAMNT` farklı sayılır. | If the database is case-sensitive, `vatamnt` and `VATAMNT` are different names.
+@bak logo-tiger-kdv-raporu, netsis-fatura-kalemleri, mikro-satis-faturasi-satirlari

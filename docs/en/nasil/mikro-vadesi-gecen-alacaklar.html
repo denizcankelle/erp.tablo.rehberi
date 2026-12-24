@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mikro ERP: overdue receivables query</title>
+<meta name="description" content="The due date is in cha_vade of CARI_HESAP_HAREKETLERI and comes in three forms: a date as YYYYMMDD, a negative number of days, or 0 (cash). Subtract the debts that are not due yet from the balance to get the overdue amount.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/mikro-vadesi-gecen-alacaklar.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/mikro-vadesi-gecen-alacaklar.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/mikro-vadesi-gecen-alacaklar.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#0f6674}@media(prefers-color-scheme:dark){:root{--a:#6fc7d4}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Mikro ERP: overdue receivables query", "description": "The due date is in cha_vade of CARI_HESAP_HAREKETLERI and comes in three forms: a date as YYYYMMDD, a negative number of days, or 0 (cash). Subtract the debts that are not due yet from the balance to get the overdue amount.", "inLanguage": "en", "about": "Mikro", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/mikro-vadesi-gecen-alacaklar.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Table Guide</a>, <a href="./">How to</a></p>
+<h1>Mikro ERP: overdue receivables query</h1>
+<p class="c">The due date is in <code>cha_vade</code> of <code>CARI_HESAP_HAREKETLERI</code> and comes in three forms: a date as YYYYMMDD, a negative number of days, or 0 (cash). Subtract the debts that are not due yet from the balance to get the overdue amount.</p>
+<h2>Ready query</h2>
+<div class="s"><button type="button">Copy the query</button><pre tabindex="0"><code>WITH MOVES AS (
+    SELECT cha_kod AS CARI, cha_tip AS TIP, cha_meblag * cha_d_kur AS TUTAR, cha_vade AS VADE, cha_tarihi AS TARIH
+    FROM dbo.CARI_HESAP_HAREKETLERI
+    WHERE cha_iptal = 0 AND cha_cari_cins = 0 AND cha_tpoz = 0
+    UNION ALL
+    SELECT cha_kasa_hizkod, 1 - cha_tip, cha_meblag * cha_d_kur, cha_vade, cha_tarihi
+    FROM dbo.CARI_HESAP_HAREKETLERI
+    WHERE cha_iptal = 0 AND cha_kasa_hizmet = 0 AND cha_kasa_hizkod &lt;&gt; &#x27;&#x27;
+), WITH_DUE AS (
+    SELECT CARI, TIP, TUTAR,
+           CASE WHEN VADE &gt;= 19000101 THEN CONVERT(date, CAST(VADE AS varchar(8)), 112)
+                WHEN VADE &lt; 0 THEN CAST(DATEADD(day, -VADE, TARIH) AS date)
+                ELSE CAST(TARIH AS date) END AS VADE_TARIHI
+    FROM MOVES
+)
+SELECT c.cari_kod AS CUSTOMER_CODE, c.cari_unvan1 AS CUSTOMER_NAME,
+       SUM(CASE WHEN v.TIP = 0 THEN v.TUTAR ELSE -v.TUTAR END) AS BALANCE,
+       SUM(CASE WHEN v.TIP = 1 THEN -v.TUTAR WHEN v.VADE_TARIHI &lt; CAST(GETDATE() AS date) THEN v.TUTAR ELSE 0 END) AS OVERDUE
+FROM WITH_DUE v
+JOIN dbo.CARI_HESAPLAR c ON c.cari_kod = v.CARI
+GROUP BY c.cari_kod, c.cari_unvan1
+HAVING SUM(CASE WHEN v.TIP = 1 THEN -v.TUTAR WHEN v.VADE_TARIHI &lt; CAST(GETDATE() AS date) THEN v.TUTAR ELSE 0 END) &gt; 0.01
+ORDER BY OVERDUE DESC;
+</code></pre></div>
+<h2>Things to watch</h2><ul><li>Payments are assumed to close the oldest debt first.</li><li>Transactions where the account is the counter account (<code>cha_kasa_hizkod</code>) are added with the opposite sign; without them the balance is wrong.</li><li>Amounts are converted to the local currency with the rate on the transaction.</li></ul>
+<h2>Tables and fields used</h2>
+<h3><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/tablo/CARI_HESAP_HAREKETLERI.html"><code>CARI_HESAP_HAREKETLERI</code></a> <span>All transactions of customer/vendor, cash, bank, service and expense accounts: invoice headers, receipts, payments, debit/credit memos, checks and promissory notes</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>cha_kod</code></td><td>Code of the account the transaction is posted to; cha_cari_cins determines its kind</td></tr><tr><td><code>cha_cari_cins</code></td><td>What kind of code cha_kod holds: 0 customer/vendor, 2 bank, 3 service, 4 cash, 5 expense, etc.</td></tr><tr><td><code>cha_tip</code></td><td>0 debit, 1 credit</td></tr><tr><td><code>cha_tpoz</code></td><td>0 open (posted to the customer/vendor account), 1 closed (paid at once, posted to the offset account)</td></tr><tr><td><code>cha_meblag</code></td><td>Total amount of the transaction, in the transaction currency</td></tr><tr><td><code>cha_d_kur</code></td><td>Exchange rate from the transaction currency to the main currency</td></tr><tr><td><code>cha_vade</code></td><td>Due date: a date in YYYYMMDD format or a negative number of days</td></tr><tr><td><code>cha_tarihi</code></td><td>Transaction date</td></tr><tr><td><code>cha_kasa_hizmet</code></td><td>Kind of the offset account; same codes as cha_cari_cins</td></tr><tr><td><code>cha_kasa_hizkod</code></td><td>Code of the offset account (cash, bank, service, expense)</td></tr><tr><td><code>cha_iptal</code></td><td>1 if the record is canceled</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/tablo/CARI_HESAPLAR.html"><code>CARI_HESAPLAR</code></a> <span>Customer/vendor account cards: customers, vendors and other accounts</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>cari_kod</code></td><td>Account code; transaction, order and address tables link through this code</td></tr><tr><td><code>cari_unvan1</code></td><td>First line of the company name</td></tr></tbody></table>
+<h2>Related pages</h2><ul><li><a href="mikro-acik-siparisler.html">Mikro ERP: open orders query</a></li><li><a href="mikro-aylik-satis.html">Mikro ERP: monthly sales query</a></li><li><a href="mikro-barkod-ve-satis-fiyati.html">Mikro ERP: find the item and sales price by barcode</a></li><li><a href="mikro-cari-bakiye.html">Mikro: customer and vendor balance query</a></li><li><a href="mikro-cek-senet-portfoyu.html">Mikro ERP: checks and notes in the portfolio</a></li><li><a href="mikro-kasa-banka-bakiyesi.html">Mikro ERP: cash and bank balance query</a></li><li><a href="mikro-satis-faturasi-satirlari.html">Mikro: which table holds sales invoice lines?</a></li><li><a href="mikro-stok-miktari.html">Mikro: how is the stock quantity calculated?</a></li><li><a href="../sorgu.html?p=mikro&amp;t=CARI_HESAP_HAREKETLERI%3BCARI_HESAPLAR">Build a new query with these tables</a></li><li><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/?g=sorgular">Other ready queries for Mikro</a></li><li><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/">Search Mikro tables</a></li><li><a href="../karsilastirma.html#due-dates-and-clearing">Where is this in other programs?</a></li></ul>
+<footer>
+<p><a href="../../nasil/mikro-vadesi-gecen-alacaklar.html" hreflang="tr" lang="tr">Türkçe</a></p>
+<p>This is not official vendor documentation. The queries were tested with made-up data; compare the result with the program's own report on your database. Product names belong to their owners.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=fix-match.yml">Report an error</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Copied";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

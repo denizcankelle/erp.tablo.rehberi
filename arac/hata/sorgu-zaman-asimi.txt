@@ -1,0 +1,17 @@
+@program tiger netsis mikro nebim b1
+@no SQL Server -2
+@mesaj Timeout expired. The timeout period elapsed prior to completion of the operation or the server is not responding.
+@soru Timeout expired (Execution Timeout Expired) hatası: ERP sorgusu neden uzun sürüyor? | Timeout expired: why does the ERP query take so long?
+@cevap Sorgu, programın veya raporlama aracının beklediği süreden (çoğu zaman 30 saniye) uzun sürdü. Süreyi uzatmadan önce sorguyu daraltın: tarih koşulu ekleyin ve yalnızca gereken alanları seçin. | The query took longer than the program or reporting tool waits (often 30 seconds). Before raising the limit, narrow the query: add a date condition and select only the fields you need.
+@neden Tarih koşulu yok; yılların bütün hareketi okunuyor. | There is no date condition, so years of transactions are read.
+@neden Koşulda alan bir fonksiyonun içinde: `YEAR(DATE_) = 2026`. İndeks kullanılamaz. | The field is inside a function in the condition: `YEAR(DATE_) = 2026`. The index cannot be used.
+@neden Başka bir kullanıcının işlemi tabloyu kilitlemiş, sorgu sırada bekliyor. | Another user's transaction has locked the table and your query is waiting.
+@coz `DATE_ >= '20260101' AND DATE_ < '20270101'` biçiminde aralık yazın. | Write a range such as `DATE_ >= '20260101' AND DATE_ < '20270101'`.
+@coz Kilit olup olmadığını aşağıdaki sorguyla görün. | Check for locks with the query below.
+@coz Her gün çalışan ağır raporları mesai dışına alın veya veritabanının bir kopyasında çalıştırın. | Run heavy daily reports outside working hours or on a copy of the database.
+@sql Bekleyen ve bekleten oturumlar | Blocked and blocking sessions
+SELECT session_id AS {{OTURUM|SESSION}}, blocking_session_id AS {{BEKLETEN|BLOCKED_BY}}, wait_type AS {{BEKLEME|WAIT_KIND}}, wait_time / 1000 AS {{SANIYE|SECONDS}}
+FROM sys.dm_exec_requests
+WHERE blocking_session_id <> 0;
+@not Raporda anlık kesinlik gerekmiyorsa sorgunun başına `SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;` yazılabilir. Sorgu beklemez ama henüz kaydı tamamlanmamış satırları da gösterebilir; resmî rapor için kullanmayın. | If the report need not be exact to the second, you can start it with `SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;`. The query does not wait, but it may show rows that are not saved yet; do not use it for official reports.
+@not ERP tablolarına kendi başınıza indeks eklemeyin; program güncellemesinde sorun çıkarabilir. Önce program destek ekibine danışın. | Do not add indexes to ERP tables on your own; they can cause trouble in program updates. Ask the support team first.

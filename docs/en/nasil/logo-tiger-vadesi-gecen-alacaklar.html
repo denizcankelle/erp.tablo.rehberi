@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Logo Tiger: overdue receivables query</title>
+<meta name="description" content="Due dates are in DATE_ of the PAYTRANS table. Subtract the debts that are not due yet from the customer balance; what is left is overdue.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/logo-tiger-vadesi-gecen-alacaklar.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/logo-tiger-vadesi-gecen-alacaklar.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/logo-tiger-vadesi-gecen-alacaklar.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#1f4fa3}@media(prefers-color-scheme:dark){:root{--a:#8db4f5}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Logo Tiger: overdue receivables query", "description": "Due dates are in DATE_ of the PAYTRANS table. Subtract the debts that are not due yet from the customer balance; what is left is overdue.", "inLanguage": "en", "about": "Logo Tiger", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/logo-tiger-vadesi-gecen-alacaklar.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Table Guide</a>, <a href="./">How to</a></p>
+<h1>Logo Tiger: overdue receivables query</h1>
+<p class="c">Due dates are in <code>DATE_</code> of the <code>PAYTRANS</code> table. Subtract the debts that are not due yet from the customer balance; what is left is overdue.</p>
+<h2>Ready query</h2>
+<div class="s"><button type="button">Copy the query</button><pre tabindex="0"><code>WITH BAL AS (
+    SELECT CLIENTREF, SUM(CASE WHEN SIGN = 0 THEN AMOUNT ELSE -AMOUNT END) AS TUTAR
+    FROM LG_001_01_CLFLINE
+    WHERE CANCELLED = 0
+    GROUP BY CLIENTREF
+), NOT_DUE AS (
+    SELECT CARDREF, SUM(TOTAL) AS TUTAR
+    FROM LG_001_01_PAYTRANS
+    WHERE CANCELLED = 0 AND SIGN = 0 AND MODULENR IN (4, 5)
+      AND DATE_ &gt;= CAST(GETDATE() AS DATE)
+    GROUP BY CARDREF
+)
+SELECT c.CODE AS CUSTOMER_CODE, c.DEFINITION_ AS CUSTOMER_NAME,
+       b.TUTAR AS BALANCE,
+       b.TUTAR - COALESCE(g.TUTAR, 0) AS OVERDUE
+FROM BAL b
+JOIN LG_001_CLCARD c ON c.LOGICALREF = b.CLIENTREF
+LEFT JOIN NOT_DUE g ON g.CARDREF = b.CLIENTREF
+WHERE b.TUTAR - COALESCE(g.TUTAR, 0) &gt; 0.01
+ORDER BY OVERDUE DESC;
+</code></pre></div>
+<h2>Things to watch</h2><ul><li>Payments are assumed to close the oldest debt first, so it also works for companies that do not match payments with invoices.</li><li><code>MODULENR</code> 4 is an invoice and 5 an account slip. Due dates of checks and notes are not included; look at the check portfolio for those.</li><li>If due dates were not carried into the new period, the date of the opening slip counts as the due date.</li></ul>
+<h2>Tables and fields used</h2>
+<h3><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_XX_CLFLINE.html"><code>LG_XXX_XX_CLFLINE</code></a> <span>Customer/vendor account transactions</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>CLIENTREF</code></td><td>Customer/vendor account reference</td></tr><tr><td><code>SIGN</code></td><td>Debit/credit sign (0: Debit, 1: Credit)</td></tr><tr><td><code>AMOUNT</code></td><td>Amount</td></tr><tr><td><code>CANCELLED</code></td><td>Canceled</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_XX_PAYTRANS.html"><code>LG_XXX_XX_PAYTRANS</code></a> <span>Payment/collection transactions and debt closing information</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>CARDREF</code></td><td>Customer/vendor account card reference</td></tr><tr><td><code>DATE_</code></td><td>Date</td></tr><tr><td><code>MODULENR</code></td><td>Card module number (4: Invoice, 5: Customer/vendor account, 6: Check/note, 7: Bank, 10: Cash desk transaction, 61-62: Check/note - customer/vendor account transaction)</td></tr><tr><td><code>SIGN</code></td><td>Debit/credit sign</td></tr><tr><td><code>TOTAL</code></td><td>Total</td></tr><tr><td><code>PAID</code></td><td>Amount paid</td></tr><tr><td><code>CANCELLED</code></td><td>Canceled</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_CLCARD.html"><code>LG_XXX_CLCARD</code></a> <span>Customer/vendor account cards</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>LOGICALREF</code></td><td>Record number</td></tr><tr><td><code>CODE</code></td><td>Customer/vendor account code</td></tr><tr><td><code>DEFINITION_</code></td><td>Customer/vendor account title</td></tr></tbody></table>
+<h2>Related pages</h2><ul><li><a href="logo-tiger-acik-siparisler.html">Logo Tiger: open orders query</a></li><li><a href="logo-tiger-aylik-satis.html">Logo Tiger: monthly sales query</a></li><li><a href="logo-tiger-barkod-sorgulama.html">Logo Tiger: which table holds barcodes?</a></li><li><a href="logo-tiger-cari-bakiye.html">Logo Tiger: customer and vendor balance query</a></li><li><a href="logo-tiger-cari-ekstre.html">Logo Tiger: account statement query with running balance</a></li><li><a href="logo-tiger-cek-senet-portfoyu.html">Logo Tiger: checks and notes in the portfolio</a></li><li><a href="logo-tiger-hareketsiz-stok.html">Logo Tiger: slow-moving stock query</a></li><li><a href="logo-tiger-kasa-bakiyesi.html">Logo Tiger: cash balance SQL query</a></li><li><a href="logo-tiger-kdv-raporu.html">Logo Tiger: VAT report by rate</a></li><li><a href="logo-tiger-satis-faturalari.html">Logo Tiger: sales invoice query</a></li><li><a href="logo-tiger-satis-fiyat-listesi.html">Logo Tiger: which table holds sales prices?</a></li><li><a href="logo-tiger-stok-bakiyesi.html">Logo Tiger: which table holds the stock balance?</a></li><li><a href="logo-tiger-stok-maliyeti-karlilik.html">Logo Tiger: item cost and profitability query</a></li><li><a href="logo-tiger-trcode-kodlari.html">Logo Tiger TRCODE list: invoice and material slip types</a></li><li><a href="../sorgu.html?p=tiger&amp;t=LG_XXX_XX_CLFLINE%3BLG_XXX_XX_PAYTRANS%3BLG_XXX_CLCARD">Build a new query with these tables</a></li><li><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/?g=sorgular">Other ready queries for Logo Tiger</a></li><li><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/">Search Logo Tiger tables</a></li><li><a href="../karsilastirma.html#due-dates-and-clearing">Where is this in other programs?</a></li></ul>
+<footer>
+<p><a href="../../nasil/logo-tiger-vadesi-gecen-alacaklar.html" hreflang="tr" lang="tr">Türkçe</a></p>
+<p>This is not official vendor documentation. The queries were tested with made-up data; compare the result with the program's own report on your database. Product names belong to their owners.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=fix-match.yml">Report an error</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Copied";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

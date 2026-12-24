@@ -24,9 +24,10 @@ p.c{font-size:1.08rem}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--fg);outline-offset:1px}
 code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
-ul{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
 .s{border:1px solid var(--line);background:var(--card);border-radius:6px}
 .s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
 pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
 table{width:100%;border-collapse:collapse;margin:6px 0}
 th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
@@ -42,7 +43,7 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-si
 <h1>Logo Tiger satış faturaları sorgusu</h1>
 <p class="c">Fatura başlıkları <code>LG_XXX_XX_INVOICE</code> tablosundadır. Satış faturaları <code>TRCODE</code> 7 (perakende), 8 (toptan) ve 9 (verilen hizmet) olan kayıtlardır; KDV dahil tutar <code>NETTOTAL</code> alanındadır.</p>
 <h2>Hazır sorgu</h2>
-<div class="s"><button type="button" id="k">Sorguyu kopyala</button><pre tabindex="0"><code id="q">SELECT f.DATE_ AS TARIH, f.FICHENO AS FATURA_NO,
+<div class="s"><button type="button">Sorguyu kopyala</button><pre tabindex="0"><code>SELECT f.DATE_ AS TARIH, f.FICHENO AS FATURA_NO,
        CASE f.TRCODE WHEN 7 THEN &#x27;Perakende satış&#x27; WHEN 8 THEN &#x27;Toptan satış&#x27; ELSE &#x27;Verilen hizmet&#x27; END AS TUR,
        c.CODE AS CARI_KODU, c.DEFINITION_ AS CARI_UNVANI,
        f.NETTOTAL - f.TOTALVAT AS KDV_HARIC, f.TOTALVAT AS KDV, f.NETTOTAL AS KDV_DAHIL
@@ -59,7 +60,7 @@ ORDER BY f.DATE_, f.FICHENO;
 <table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>DATE_</code></td><td>Tarih</td></tr><tr><td><code>FICHENO</code></td><td>Fatura Numarası</td></tr><tr><td><code>TRCODE</code></td><td>Fatura türü (1: Mal alım faturası, 2: Perakende satış iade faturası, 3: Toptan satış iade faturası, 4: Alınan hizmet faturası, 5: Alınan proforma fatura, 6: alım iade faturası, 7: Perakende satış faturası, 8: Toptan satış faturası, 9: Verilen hizmet faturası, 10: Verilen proforma fatura, 13: Alınan Fiyat farkı faturası, 14: Verilen fiyat farkı faturası, 26: Müstahsil makbuzu)</td></tr><tr><td><code>CLIENTREF</code></td><td>Cari Hesap referansı</td></tr><tr><td><code>TOTALVAT</code></td><td>Toplam KDV</td></tr><tr><td><code>NETTOTAL</code></td><td>Net Toplam</td></tr><tr><td><code>CANCELLED</code></td><td>İptal Edilmiş</td></tr></tbody></table>
 <h3><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_CLCARD.html"><code>LG_XXX_CLCARD</code></a> <span>Cari hesap kartları (alıcı ve satıcılar)</span></h3>
 <table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>LOGICALREF</code></td><td>Kayıt numarası</td></tr><tr><td><code>CODE</code></td><td>Cari Hesap Kodu</td></tr><tr><td><code>DEFINITION_</code></td><td>Cari Hesap Ünvanı</td></tr></tbody></table>
-<h2>İlgili sayfalar</h2><ul><li><a href="logo-tiger-acik-siparisler.html">Logo Tiger açık siparişler sorgusu</a></li><li><a href="logo-tiger-cari-bakiye.html">Logo Tiger cari bakiye sorgusu</a></li><li><a href="logo-tiger-cari-ekstre.html">Logo Tiger cari ekstre sorgusu (yürüyen bakiyeli)</a></li><li><a href="logo-tiger-stok-bakiyesi.html">Logo Tiger stok bakiyesi hangi tabloda?</a></li><li><a href="logo-tiger-trcode-kodlari.html">Logo Tiger TRCODE kodları: fatura ve malzeme fişi türleri</a></li><li><a href="../sorgu.html?p=tiger&amp;t=LG_XXX_XX_INVOICE%3BLG_XXX_CLCARD">Bu tablolarla yeni sorgu oluştur</a></li><li><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/?g=sorgular">Logo Tiger için diğer hazır sorgular</a></li><li><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/">Logo Tiger tablolarında ara</a></li><li><a href="../karsilastirma.html#fatura-basligi">Aynı bilgi diğer programlarda nerede?</a></li></ul>
+<h2>İlgili sayfalar</h2><ul><li><a href="logo-tiger-acik-siparisler.html">Logo Tiger açık siparişler sorgusu</a></li><li><a href="logo-tiger-aylik-satis.html">Logo Tiger aylık satış raporu sorgusu</a></li><li><a href="logo-tiger-barkod-sorgulama.html">Logo Tiger&#x27;da barkod hangi tabloda? Barkoddan malzeme bulma</a></li><li><a href="logo-tiger-cari-bakiye.html">Logo Tiger cari bakiye sorgusu</a></li><li><a href="logo-tiger-cari-ekstre.html">Logo Tiger cari ekstre sorgusu (yürüyen bakiyeli)</a></li><li><a href="logo-tiger-cek-senet-portfoyu.html">Logo Tiger portföydeki çek ve senetler sorgusu</a></li><li><a href="logo-tiger-hareketsiz-stok.html">Logo Tiger hareketsiz stok sorgusu</a></li><li><a href="logo-tiger-kasa-bakiyesi.html">Logo Tiger kasa bakiyesi SQL sorgusu</a></li><li><a href="logo-tiger-kdv-raporu.html">Logo Tiger KDV raporu: orana göre matrah ve KDV</a></li><li><a href="logo-tiger-satis-fiyat-listesi.html">Logo Tiger satış fiyatları hangi tabloda?</a></li><li><a href="logo-tiger-stok-bakiyesi.html">Logo Tiger stok bakiyesi hangi tabloda?</a></li><li><a href="logo-tiger-stok-maliyeti-karlilik.html">Logo Tiger stok maliyeti ve ürün kârlılığı sorgusu</a></li><li><a href="logo-tiger-trcode-kodlari.html">Logo Tiger TRCODE kodları: fatura ve malzeme fişi türleri</a></li><li><a href="logo-tiger-vadesi-gecen-alacaklar.html">Logo Tiger vadesi geçen alacaklar sorgusu</a></li><li><a href="../sorgu.html?p=tiger&amp;t=LG_XXX_XX_INVOICE%3BLG_XXX_CLCARD">Bu tablolarla yeni sorgu oluştur</a></li><li><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/?g=sorgular">Logo Tiger için diğer hazır sorgular</a></li><li><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/">Logo Tiger tablolarında ara</a></li><li><a href="../karsilastirma.html#fatura-basligi">Aynı bilgi diğer programlarda nerede?</a></li></ul>
 <footer>
 <p><a href="../en/nasil/logo-tiger-satis-faturalari.html" hreflang="en" lang="en">English</a></p>
 <p>Üretici firmaların resmî dokümanı değildir. Sorgular uydurma veriyle denendi; kendi veritabanınızda sonucu programın raporuyla karşılaştırın. Marka adları ilgili sahiplerine aittir.</p>
@@ -67,8 +68,7 @@ ORDER BY f.DATE_, f.FICHENO;
 </footer>
 </main>
 <script>
-const k=document.getElementById("k");
-if(k)k.onclick=async()=>{const q=document.getElementById("q"),y=k.textContent;try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Kopyalandı";setTimeout(()=>k.textContent=y,1500)};
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Kopyalandı";setTimeout(()=>k.textContent=y,1500)});
 </script>
 </body>
 </html>

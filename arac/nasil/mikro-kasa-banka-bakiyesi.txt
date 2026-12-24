@@ -1,0 +1,26 @@
+@program mikro
+@soru Mikro ERP kasa ve banka bakiyesi sorgusu | Mikro ERP: cash and bank balance query
+@cevap Mikro'da ayrı kasa hareketi tablosu yoktur; kasa ve banka hareketleri de `CARI_HESAP_HAREKETLERI` tablosundadır. Hesap cinsi 2 banka, 4 kasadır. Kasa çoğu zaman hareketin karşı hesabıdır ve yönü terstir. | Mikro has no separate cash transaction table; cash and bank transactions are also in `CARI_HESAP_HAREKETLERI`. Account kind 2 is a bank and 4 a cash box. The cash box is usually the counter account, with the opposite direction.
+@alan CARI_HESAP_HAREKETLERI: cha_cari_cins, cha_kod, cha_tip, cha_meblag, cha_d_kur, cha_kasa_hizmet, cha_kasa_hizkod, cha_iptal
+@alan KASALAR: kas_kod, kas_isim
+@alan BANKALAR: ban_kod, ban_ismi
+@not Çek, senet ve kart kasaları da `KASALAR` tablosundadır; nakit kasayı koduyla süzün. | Check, note and card boxes are also in `KASALAR`; filter the cash box by its code.
+@not Tutarlar hareket günündeki kurla yerel para birimindedir. | Amounts are in the local currency at the rate of the transaction date.
+@not Belirli bir gün için iki parçaya da `AND cha_tarihi <= '20261231'` ekleyin. | For the balance at a date add `AND cha_tarihi <= '20261231'` to both parts.
+@sql
+WITH {{HAREKET|MOVES}} AS (
+    SELECT cha_cari_cins AS CINS, cha_kod AS KOD, CASE WHEN cha_tip = 0 THEN 1 ELSE -1 END * cha_meblag * cha_d_kur AS TUTAR
+    FROM dbo.CARI_HESAP_HAREKETLERI
+    WHERE cha_iptal = 0 AND cha_cari_cins IN (2, 4)
+    UNION ALL
+    SELECT cha_kasa_hizmet, cha_kasa_hizkod, CASE WHEN cha_tip = 1 THEN 1 ELSE -1 END * cha_meblag * cha_d_kur
+    FROM dbo.CARI_HESAP_HAREKETLERI
+    WHERE cha_iptal = 0 AND cha_kasa_hizmet IN (2, 4) AND cha_kasa_hizkod <> ''
+)
+SELECT CASE WHEN h.CINS = 2 THEN '{{Banka|Bank}}' ELSE '{{Kasa|Cash}}' END AS {{TUR|KIND}}, h.KOD AS {{HESAP_KODU|ACCOUNT_CODE}},
+       COALESCE(b.ban_ismi, k.kas_isim) AS {{HESAP_ADI|ACCOUNT_NAME}}, SUM(h.TUTAR) AS {{BAKIYE|BALANCE}}
+FROM {{HAREKET|MOVES}} h
+LEFT JOIN dbo.BANKALAR b ON h.CINS = 2 AND b.ban_kod = h.KOD
+LEFT JOIN dbo.KASALAR k ON h.CINS = 4 AND k.kas_kod = h.KOD
+GROUP BY h.CINS, h.KOD, COALESCE(b.ban_ismi, k.kas_isim)
+ORDER BY h.CINS, h.KOD;

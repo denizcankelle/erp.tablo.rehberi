@@ -1,0 +1,17 @@
+@program netsis
+@kars Fatura başlığı
+@soru Netsis aylık satış raporu sorgusu | Netsis: monthly sales query
+@cevap Satış faturaları `TBLFATUIRS` tablosunda `FTIRSIP = '1'` satırlarıdır. Satıştan iade ise alış faturası (`FTIRSIP = '2'`) olarak durur ve `TIPI` 4 veya 5'tir; toplamdan düşülür. | Sales invoices are the `TBLFATUIRS` rows with `FTIRSIP = '1'`. Sales returns are stored as purchase invoices (`FTIRSIP = '2'`) with `TIPI` 4 or 5 and are subtracted.
+@alan TBLFATUIRS: FTIRSIP, TIPI, TARIH, KDV, GENELTOPLAM
+@not İade tipli satış faturası (`FTIRSIP = '1'`, `TIPI` 4 veya 5) satıcıya iadedir; satış sayılmaz. | A sales invoice of return type (`FTIRSIP = '1'`, `TIPI` 4 or 5) is a return to a vendor; it is not a sale.
+@not Tutarlar KDV hariçtir. | Amounts exclude VAT.
+@sql
+SELECT YEAR(TARIH) AS {{YIL|SALES_YEAR}}, MONTH(TARIH) AS {{AY|SALES_MONTH}},
+       SUM(CASE WHEN FTIRSIP = '1' THEN GENELTOPLAM - KDV ELSE 0 END) AS {{SATIS|SALES}},
+       SUM(CASE WHEN FTIRSIP = '2' THEN GENELTOPLAM - KDV ELSE 0 END) AS {{IADE|SALES_RETURNS}},
+       SUM(CASE WHEN FTIRSIP = '1' THEN GENELTOPLAM - KDV ELSE KDV - GENELTOPLAM END) AS {{NET_SATIS|NET_SALES}}
+FROM TBLFATUIRS
+WHERE TARIH >= '20260101' AND TARIH < '20270101'
+  AND ((FTIRSIP = '1' AND ISNULL(TIPI, 0) NOT IN (4, 5)) OR (FTIRSIP = '2' AND TIPI IN (4, 5)))
+GROUP BY YEAR(TARIH), MONTH(TARIH)
+ORDER BY YEAR(TARIH), MONTH(TARIH);

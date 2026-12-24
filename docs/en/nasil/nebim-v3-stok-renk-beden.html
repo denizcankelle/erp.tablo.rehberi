@@ -24,9 +24,10 @@ p.c{font-size:1.08rem}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--fg);outline-offset:1px}
 code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
-ul{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
 .s{border:1px solid var(--line);background:var(--card);border-radius:6px}
 .s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
 pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
 table{width:100%;border-collapse:collapse;margin:6px 0}
 th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
@@ -42,7 +43,7 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-si
 <h1>Nebim V3: stock by color and size</h1>
 <p class="c">Stock movements are in <code>trStock</code>; the quantity on hand is the sum of <code>In_Qty1</code> minus the sum of <code>Out_Qty1</code>. The color is in <code>ColorCode</code> and the size in <code>ItemDim1Code</code>, so every variant of a product gets its own row.</p>
 <h2>Ready query</h2>
-<div class="s"><button type="button" id="k">Copy the query</button><pre tabindex="0"><code id="q">SELECT s.WarehouseCode AS WAREHOUSE_CODE, s.ItemCode AS ITEM_CODE, u.ItemDescription AS ITEM_NAME,
+<div class="s"><button type="button">Copy the query</button><pre tabindex="0"><code>SELECT s.WarehouseCode AS WAREHOUSE_CODE, s.ItemCode AS ITEM_CODE, u.ItemDescription AS ITEM_NAME,
        s.ColorCode AS COLOR, s.ItemDim1Code AS ITEM_SIZE,
        SUM(s.In_Qty1 - s.Out_Qty1) AS ON_HAND
 FROM dbo.trStock s
@@ -66,8 +67,7 @@ ORDER BY WAREHOUSE_CODE, ITEM_CODE, COLOR, ITEM_SIZE;
 </footer>
 </main>
 <script>
-const k=document.getElementById("k");
-if(k)k.onclick=async()=>{const q=document.getElementById("q"),y=k.textContent;try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Copied";setTimeout(()=>k.textContent=y,1500)};
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Copied";setTimeout(()=>k.textContent=y,1500)});
 </script>
 </body>
 </html>

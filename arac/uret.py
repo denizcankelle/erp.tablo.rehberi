@@ -18,6 +18,7 @@ import gecis
 import iliski
 import ingilizce as en
 import kodlar
+import hata
 import nasil
 from karsilastirma import BOLUMLER, PROGRAMLAR
 
@@ -197,11 +198,13 @@ def main():
     hatalar += h
     sorular, h = nasil.hazirla(alan)
     hatalar += h + [f"{s['ad']}: {s['kars']} kavramı yok" for s in sorular if s["kars"] and s["kars"] not in en.KAVRAM]
+    mesajlar, h = hata.hazirla(PROGRAMLAR, sorular)
+    hatalar += h
     if hatalar:
         print("\n".join("HATA " + h for h in hatalar))
         sys.exit(f"{len(hatalar)} sorun bulundu.")
     if a.denetle:
-        print(f"{len(gorulen)} kavram, {len(sayfalar)} geçiş sayfası ({sum(s['say'] for s in sayfalar)} eşleşme) ve {len(sorular)} soru rehberlerle uyumlu.")
+        print(f"{len(gorulen)} kavram, {len(sayfalar)} geçiş sayfası ({sum(s['say'] for s in sayfalar)} eşleşme) ve {len(sorular)} soru rehberlerle uyumlu, {len(mesajlar)} hata sayfası tamam.")
         return
     veriler = {p["id"]: veri_oku(p, a.yerel) for p in PROGRAMLAR}
     ing = {p["id"]: veri_oku(p, a.yerel, "en/") for p in PROGRAMLAR}
@@ -218,13 +221,15 @@ def main():
                 v = veri_oku(p, a.yerel, "en/" if dil == "en" else "")
                 aciklama[p["id"]] = {t[0]: (t[2], {x[0]: x[5 if p["tur"] == "netsis" else 3] for x in (t[4] if p["tur"] == "netsis" else t[3])}) for t in v["t"]}
         nasil.uret(DOCS, dil, sorular, PROGRAMLAR, aciklama, SITE, KOKEN, dosya_adi, {"tr": {k: capa(k) for k in en.KAVRAM}, "en": {k: capa(x[0]) for k, x in en.KAVRAM.items()}})
+        hata.uret(DOCS, dil, mesajlar, sorular, PROGRAMLAR, SITE, KOKEN)
     adres = ["", "karsilastirma.html", "sorgu.html", "kodlar.html", "indir.html"] + (["en/", "en/karsilastirma.html", "en/sorgu.html", "en/kodlar.html", "en/indir.html"] if (DOCS / "en").exists() else [])
     adres += [f"{x}gecis/{y}" for x in ("", "en/") for y in [""] + [s["ad"] + ".html" for s in sayfalar]]
     adres += [f"{x}nasil/{y}" for x in ("", "en/") for y in [""] + [s["ad"] + ".html" for s in sorular]]
+    adres += [f"{x}hata/{y}" for x in ("", "en/") for y in [""] + [s["ad"] + ".html" for s in mesajlar]]
     (DOCS / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + "".join(f"<url><loc>{SITE}{x}</loc></url>\n" for x in adres) + "</urlset>\n", encoding="utf-8", newline="\n")
-    print(f"{len(gorulen)} kavram, {len(PROGRAMLAR)} program, {len(sayfalar)} geçiş sayfası, {len(sorular)} soru yazıldı.")
+    print(f"{len(gorulen)} kavram, {len(PROGRAMLAR)} program, {len(sayfalar)} geçiş sayfası, {len(sorular)} soru, {len(mesajlar)} hata sayfası yazıldı.")
 
 
 if __name__ == "__main__":
