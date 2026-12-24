@@ -1,0 +1,22 @@
+@program idempiere
+@kars Depo bakiyesi
+@soru iDempiere stok miktarı SQL sorgusu | iDempiere: stock quantity SQL query
+@cevap Eldeki miktar `M_StorageOnHand` tablosundaki `QtyOnHand` alanıdır. Tablo raf ve parti bazında satır tutar; depo toplamı için `M_Locator` üzerinden `M_Warehouse` tablosuna bağlanıp toplayın. | The quantity on hand is `QtyOnHand` in `M_StorageOnHand`. The table has a row per locator and lot; join `M_Warehouse` through `M_Locator` and add up for the warehouse total.
+@alan M_StorageOnHand: QtyOnHand, M_Locator_ID, M_Product_ID
+@alan M_Locator: M_Locator_ID, M_Warehouse_ID
+@alan M_Warehouse: Name, M_Warehouse_ID
+@alan M_Product: Value, Name, M_Product_ID
+@not `AD_Client_ID = 1000000` yerine kendi şirket numaranızı yazın. | Replace `AD_Client_ID = 1000000` with your own client number.
+@not Tablolar bulunamazsa önce `SET search_path TO adempiere, public;` çalıştırın. | If the tables are not found, first run `SET search_path TO adempiere, public;`.
+@sql
+-- {{Depo bazında eldeki stok|Stock on hand by warehouse}}
+SELECT w.Name AS {{depo|warehouse}}, p.Value AS {{urun_kodu|product_code}}, p.Name AS {{urun|product}},
+       SUM(s.QtyOnHand) AS {{eldeki|on_hand}}
+FROM M_StorageOnHand s
+JOIN M_Locator l ON l.M_Locator_ID = s.M_Locator_ID
+JOIN M_Warehouse w ON w.M_Warehouse_ID = l.M_Warehouse_ID
+JOIN M_Product p ON p.M_Product_ID = s.M_Product_ID
+WHERE s.AD_Client_ID = 1000000
+GROUP BY w.Name, p.Value, p.Name
+HAVING SUM(s.QtyOnHand) <> 0
+ORDER BY 1, 2;

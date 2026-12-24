@@ -2,9 +2,9 @@
 
 [English](en/README.md)
 
-On üç ERP programının veritabanı tablolarını tek yerden arama ve karşılaştırma: Logo Tiger, Logo GO, Logo Netsis, Mikro, Nebim V3, SAP S/4HANA, SAP R/3 (ECC), SAP Business One, Business Central, Odoo, ERPNext, Dynamics 365 F&O ve Oracle EBS.
+On sekiz ERP programının veritabanı tablolarını tek yerden arama ve karşılaştırma: Logo Tiger, Logo GO, Logo Netsis, Mikro, Nebim V3, SAP S/4HANA, SAP R/3 (ECC), SAP Business One, Business Central, Odoo, ERPNext, Dynamics 365 F&O, Oracle EBS, Akınsoft Wolvox, ETA, Dolibarr, iDempiere ve Apache OFBiz.
 
-- **[On üç programda birden ara](https://denizcankelle.github.io/erp.tablo.rehberi/)**: tablo, alan veya kavram yazın
+- **[On sekiz programda birden ara](https://denizcankelle.github.io/erp.tablo.rehberi/)**: tablo, alan veya kavram yazın
 - **[Tablo karşılıkları](https://denizcankelle.github.io/erp.tablo.rehberi/karsilastirma.html)**: cari kart Tiger'da `CLCARD`, Netsis'te `TBLCASABIT`, SAP'de `KNA1`
 - **[Geçiş sayfaları](https://denizcankelle.github.io/erp.tablo.rehberi/gecis/)**: ERP değiştirirken hangi alan nereye yazılır? Logo Tiger → SAP Business One, Logo Netsis → Business Central, Mikro → Logo Tiger, SAP ECC → S/4HANA, Logo Netsis → Logo Tiger, Logo GO → Logo Tiger, Logo Tiger → S/4HANA, Mikro → Business Central
 - **[Nasıl yapılır?](https://denizcankelle.github.io/erp.tablo.rehberi/nasil/)**: sık sorulan 56 soru; cari bakiye, stok miktarı, ekstre, fatura satırları ve belge kodları için kısa cevap ve hazır SQL
@@ -31,6 +31,11 @@ On üç ERP programının veritabanı tablolarını tek yerden arama ve karşıl
 | ERPNext | [arama](https://denizcankelle.github.io/erpnext.tablo.rehberi/) | [erpnext.tablo.rehberi](https://github.com/denizcankelle/erpnext.tablo.rehberi) |
 | Dynamics 365 F&O | [arama](https://denizcankelle.github.io/dynamics.fo.tablo.rehberi/) | [dynamics.fo.tablo.rehberi](https://github.com/denizcankelle/dynamics.fo.tablo.rehberi) |
 | Oracle EBS | [arama](https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/) | [oracle.ebs.tablo.rehberi](https://github.com/denizcankelle/oracle.ebs.tablo.rehberi) |
+| Akınsoft Wolvox | [arama](https://denizcankelle.github.io/wolvox.tablo.rehberi/) | [wolvox.tablo.rehberi](https://github.com/denizcankelle/wolvox.tablo.rehberi) |
+| ETA | [arama](https://denizcankelle.github.io/eta.tablo.rehberi/) | [eta.tablo.rehberi](https://github.com/denizcankelle/eta.tablo.rehberi) |
+| Dolibarr | [arama](https://denizcankelle.github.io/dolibarr.tablo.rehberi/) | [dolibarr.tablo.rehberi](https://github.com/denizcankelle/dolibarr.tablo.rehberi) |
+| iDempiere | [arama](https://denizcankelle.github.io/idempiere.tablo.rehberi/) | [idempiere.tablo.rehberi](https://github.com/denizcankelle/idempiere.tablo.rehberi) |
+| Apache OFBiz | [arama](https://denizcankelle.github.io/ofbiz.tablo.rehberi/) | [ofbiz.tablo.rehberi](https://github.com/denizcankelle/ofbiz.tablo.rehberi) |
 
 > **Not:** Karşılıklar kavram düzeyindedir; tablolar birebir aynı yapıda değildir. İçerik yapay zekâ yardımıyla hazırlanmıştır, üretici firmaların resmî dokümanı değildir. Kullanmadan önce kendi veritabanınızda kontrol edin.
 

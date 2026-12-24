@@ -1,5 +1,12 @@
 # Değişiklikler
 
+## 1.10.0 (2026-12-25)
+
+- Beş yeni program: Akınsoft Wolvox (374 tablo), ETA (119), Dolibarr (314), iDempiere (504) ve Apache OFBiz (832). Arama, karşılaştırma, sorgu oluşturucu, kod arama, veri sözlüğü ve MCP sunucusu bunları da kapsıyor; toplam 18 program
+- Bu programlar için 19 yeni soru: cari bakiye, cari ekstre, stok miktarı, aylık satış, mizan, açık siparişler; toplam 75
+- Sorgu oluşturucuya Firebird yazımı eklendi
+- Kod aramada ERPNext'in 304 kod listesi de var
+
 ## 1.9.0 (2026-12-24)
 
 - 21 yeni soru: Logo Tiger, Netsis ve Mikro için vadesi geçen alacaklar, KDV raporu, aylık satış, kasa bakiyesi, çek portföyü, açık siparişler, fiyat ve barkod gibi; toplam 56

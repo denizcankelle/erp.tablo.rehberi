@@ -1,0 +1,33 @@
+@program dolibarr
+@kars Vade ve borç kapama
+@soru Dolibarr ödenmemiş müşteri faturaları SQL sorgusu | Dolibarr: unpaid customer invoices SQL query
+@cevap Ödenmemiş faturalar `llx_facture` tablosunda `fk_statut = 1` olanlardır. Kalan tutar için hem ödemeleri (`llx_paiement_facture`) hem faturaya uygulanan iade ve avansları (`llx_societe_remise_except`) düşün. | Unpaid invoices have `fk_statut = 1` in `llx_facture`. For the remaining amount deduct both the payments (`llx_paiement_facture`) and the credit notes and deposits applied (`llx_societe_remise_except`).
+@alan llx_societe: code_client, nom, rowid
+@alan llx_facture: rowid, fk_soc, date_lim_reglement, total_ttc, type, entity, fk_statut
+@alan llx_societe_remise_except: amount_ttc, fk_facture
+@alan llx_paiement_facture: amount, fk_facture
+@not Tablo ön ekiniz `llx_` değilse sorguda değiştirin. | If your table prefix is not `llx_`, change it in the query.
+@not `entity = 1` ilk şirkettir; çok şirketli kurulumda kendi numaranızı yazın. | `entity = 1` is the first company; use your own number in a multi-company installation.
+@sql
+-- {{Ödenmemiş müşteri faturaları ve yaşlandırma|Unpaid customer invoices and ageing}}
+-- {{Ödemeler ve faturaya uygulanan iade ile avanslar düşülür. fk_statut = 1 onaylı ve kapanmamış faturadır.|Payments, applied credit notes and deposits are deducted. fk_statut = 1 is validated and not closed.}}
+WITH k AS (
+    SELECT f.rowid, f.fk_soc, DATEDIFF('2026-12-31', f.date_lim_reglement) AS {{gun|days}},
+           f.total_ttc
+           - COALESCE((SELECT SUM(pf.amount) FROM llx_paiement_facture pf WHERE pf.fk_facture = f.rowid), 0)
+           - COALESCE((SELECT SUM(re.amount_ttc) FROM llx_societe_remise_except re WHERE re.fk_facture = f.rowid), 0) AS {{kalan|remaining}}
+    FROM llx_facture f
+    WHERE f.entity = 1 AND f.fk_statut = 1 AND f.type IN (0, 1, 3, 5)
+)
+SELECT s.code_client, s.nom AS {{musteri|customer}},
+       SUM(k.{{kalan|remaining}}) AS {{toplam|total}},
+       SUM(CASE WHEN k.{{gun|days}} <= 0 THEN k.{{kalan|remaining}} ELSE 0 END) AS {{vadesi_gelmeyen|not_due}},
+       SUM(CASE WHEN k.{{gun|days}} BETWEEN 1 AND 30 THEN k.{{kalan|remaining}} ELSE 0 END) AS {{gun_1_30|days_1_30}},
+       SUM(CASE WHEN k.{{gun|days}} BETWEEN 31 AND 60 THEN k.{{kalan|remaining}} ELSE 0 END) AS {{gun_31_60|days_31_60}},
+       SUM(CASE WHEN k.{{gun|days}} BETWEEN 61 AND 90 THEN k.{{kalan|remaining}} ELSE 0 END) AS {{gun_61_90|days_61_90}},
+       SUM(CASE WHEN k.{{gun|days}} > 90 THEN k.{{kalan|remaining}} ELSE 0 END) AS {{gun_90_ustu|over_90_days}}
+FROM k
+JOIN llx_societe s ON s.rowid = k.fk_soc
+GROUP BY s.code_client, s.nom
+HAVING SUM(k.{{kalan|remaining}}) <> 0
+ORDER BY {{toplam|total}} DESC, s.nom;

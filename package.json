@@ -1,7 +1,7 @@
 {
   "name": "erp-tablo-rehberi",
-  "version": "1.9.0",
-  "description": "ERP Tablo Rehberi MCP sunucusu: 13 ERP programının tablo, alan, kod ve bağlantı bilgisi",
+  "version": "1.10.0",
+  "description": "ERP Tablo Rehberi MCP sunucusu: 18 ERP programının tablo, alan, kod ve bağlantı bilgisi",
   "mcpName": "io.github.denizcankelle/erp-tablo-rehberi",
   "license": "Apache-2.0",
   "repository": "github:denizcankelle/erp.tablo.rehberi",

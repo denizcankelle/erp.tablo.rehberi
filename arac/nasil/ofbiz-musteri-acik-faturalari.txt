@@ -1,0 +1,40 @@
+@program ofbiz
+@kars Vade ve borç kapama
+@soru Apache OFBiz ödenmemiş müşteri faturaları SQL sorgusu | Apache OFBiz: unpaid customer invoices SQL query
+@cevap Fatura toplamı `INVOICE` tablosunda yazmaz; `INVOICE_ITEM` satırlarından hesaplanır. Ödenen kısım `PAYMENT_APPLICATION` tablosundaki `AMOUNT_APPLIED` toplamıdır. | The invoice total is not in `INVOICE`; it is worked out from the lines in `INVOICE_ITEM`. The paid part is the sum of `AMOUNT_APPLIED` in `PAYMENT_APPLICATION`.
+@alan PARTY_GROUP: GROUP_NAME, PARTY_ID
+@alan PERSON: PARTY_ID, FIRST_NAME, LAST_NAME
+@alan INVOICE: PARTY_ID, CURRENCY_UOM_ID, STATUS_ID, DUE_DATE, INVOICE_DATE, PARTY_ID_FROM, INVOICE_TYPE_ID, INVOICE_ID
+@alan INVOICE_ITEM: INVOICE_ID, AMOUNT, QUANTITY
+@alan PAYMENT_APPLICATION: AMOUNT_APPLIED, PAYMENT_ID, INVOICE_ID
+@alan PAYMENT: PAYMENT_ID, STATUS_ID
+@not `Company` yerine kendi şirketinizin `PARTY_ID` değerini yazın. | Replace `Company` with the `PARTY_ID` of your own company.
+@not Sorgu PostgreSQL yazımıyladır; MySQL'de tarih işlemlerini uyarlayın. | The query is in PostgreSQL syntax; adapt the date arithmetic for MySQL.
+@sql
+-- {{Açık satış faturaları ve yaşlandırma. Vade yoksa fatura tarihi alınır|Open sales invoices and ageing. The invoice date is used when there is no due date}}
+WITH k AS (
+    SELECT i.PARTY_ID, i.CURRENCY_UOM_ID,
+           DATE '2026-12-31' - CAST(COALESCE(i.DUE_DATE, i.INVOICE_DATE) AS DATE) AS {{gun|days}},
+           COALESCE((SELECT SUM(ROUND(COALESCE(ii.QUANTITY, 1) * ii.AMOUNT, 2)) FROM INVOICE_ITEM ii WHERE ii.INVOICE_ID = i.INVOICE_ID), 0)
+           - COALESCE((SELECT SUM(pa.AMOUNT_APPLIED)
+                       FROM PAYMENT_APPLICATION pa
+                       LEFT JOIN PAYMENT p ON p.PAYMENT_ID = pa.PAYMENT_ID
+                       WHERE pa.INVOICE_ID = i.INVOICE_ID
+                         AND (p.PAYMENT_ID IS NULL OR p.STATUS_ID IN ('PMNT_RECEIVED', 'PMNT_SENT', 'PMNT_CONFIRMED'))), 0) AS {{kalan|remaining}}
+    FROM INVOICE i
+    WHERE i.PARTY_ID_FROM = 'Company' AND i.INVOICE_TYPE_ID = 'SALES_INVOICE'
+      AND i.STATUS_ID IN ('INVOICE_READY', 'INVOICE_SENT', 'INVOICE_RECEIVED')
+)
+SELECT k.PARTY_ID AS {{cari_kodu|customer_code}}, COALESCE(pg.GROUP_NAME, TRIM(CONCAT(pr.FIRST_NAME, ' ', pr.LAST_NAME))) AS {{musteri|customer}}, k.CURRENCY_UOM_ID,
+       SUM(k.{{kalan|remaining}}) AS {{toplam|total}},
+       SUM(CASE WHEN k.{{gun|days}} <= 0 THEN k.{{kalan|remaining}} ELSE 0 END) AS {{vadesi_gelmeyen|not_due}},
+       SUM(CASE WHEN k.{{gun|days}} BETWEEN 1 AND 30 THEN k.{{kalan|remaining}} ELSE 0 END) AS {{gun_1_30|days_1_30}},
+       SUM(CASE WHEN k.{{gun|days}} BETWEEN 31 AND 60 THEN k.{{kalan|remaining}} ELSE 0 END) AS {{gun_31_60|days_31_60}},
+       SUM(CASE WHEN k.{{gun|days}} BETWEEN 61 AND 90 THEN k.{{kalan|remaining}} ELSE 0 END) AS {{gun_61_90|days_61_90}},
+       SUM(CASE WHEN k.{{gun|days}} > 90 THEN k.{{kalan|remaining}} ELSE 0 END) AS {{gun_90_ustu|over_90_days}}
+FROM k
+LEFT JOIN PARTY_GROUP pg ON pg.PARTY_ID = k.PARTY_ID
+LEFT JOIN PERSON pr ON pr.PARTY_ID = k.PARTY_ID
+GROUP BY k.PARTY_ID, COALESCE(pg.GROUP_NAME, TRIM(CONCAT(pr.FIRST_NAME, ' ', pr.LAST_NAME))), k.CURRENCY_UOM_ID
+HAVING SUM(k.{{kalan|remaining}}) <> 0
+ORDER BY 4 DESC, 1;

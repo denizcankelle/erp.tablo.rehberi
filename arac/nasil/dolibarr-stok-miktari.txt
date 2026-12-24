@@ -1,0 +1,18 @@
+@program dolibarr
+@kars Depo bakiyesi
+@soru Dolibarr stok miktarı SQL sorgusu | Dolibarr: stock quantity SQL query
+@cevap Depo bazında stok `llx_product_stock` tablosundaki `reel` alanındadır. Depo adı `llx_entrepot`, ürün `llx_product` tablosundan gelir. | Stock by warehouse is in `reel` of `llx_product_stock`. The warehouse comes from `llx_entrepot` and the product from `llx_product`.
+@alan llx_product_stock: reel, fk_product, fk_entrepot
+@alan llx_product: ref, label, pmp, rowid
+@alan llx_entrepot: ref, rowid
+@not Tablo ön ekiniz `llx_` değilse sorguda değiştirin. | If your table prefix is not `llx_`, change it in the query.
+@not `entity = 1` ilk şirkettir; çok şirketli kurulumda kendi numaranızı yazın. | `entity = 1` is the first company; use your own number in a multi-company installation.
+@sql
+-- {{Depo bazında stok ve değeri|Stock by warehouse and its value}}
+SELECT e.ref AS {{depo|warehouse}}, p.ref, p.label, ps.reel AS {{miktar|quantity}}, p.pmp AS {{ortalama_maliyet|average_cost}},
+       ps.reel * p.pmp AS {{deger|stock_value}}
+FROM llx_product_stock ps
+JOIN llx_product p ON p.rowid = ps.fk_product
+JOIN llx_entrepot e ON e.rowid = ps.fk_entrepot
+WHERE ps.reel <> 0
+ORDER BY e.ref, p.ref;

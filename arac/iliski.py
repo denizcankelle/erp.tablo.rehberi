@@ -59,6 +59,9 @@ def coz(tur, kaynak, alanlar, hedef, kosul, S, H, anahtar):
             if not sabit:
                 return None
         return [[af[0], "LOGICALREF"]], sabit
+    if k.endswith(" birlikte eşleşir"):
+        af = k[:-17].split(", ")
+        return ([[x, x] for x in af], []) if all(x in S and x in H for x in af) else None
     if tur == "odoo":
         m = re.search(r"\.(\w+) alanına eşit$", k)
         return ([[af[0], m[1]]], []) if m and "jsonb" not in k else None
@@ -135,7 +138,7 @@ NEBIM_KART = [   # iki alanlı kartlar: rehberde yalnızca bazı tabloların ili
     (("WarehouseCode",), ("cdWarehouse", "cdWarehouseDesc")), (("ColorCode",), ("cdColor", "cdColorDesc")),
 ]
 
-TUR = {"tiger": "logo", "go": "logo", "sap": "sap", "r3": "sap", "b1": "b1", "bc": "bc", "odoo": "odoo", "nebim": "nebim", "mikro": "mikro", "erpnext": "erpnext", "fo": "fo", "ebs": "ebs"}
+TUR = {"tiger": "logo", "go": "logo", "sap": "sap", "r3": "sap", "b1": "b1", "bc": "bc", "odoo": "odoo", "nebim": "nebim", "mikro": "mikro", "erpnext": "erpnext", "fo": "fo", "ebs": "ebs", "wolvox": "mikro", "eta": "mikro", "dolibarr": "mikro", "idempiere": "mikro", "ofbiz": "mikro"}
 
 
 def cikar(pid, v, alan):

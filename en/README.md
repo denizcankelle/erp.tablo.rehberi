@@ -2,7 +2,7 @@
 
 [Türkçe](../README.md)
 
-Search and compare the database tables of thirteen ERP programs in one place: Logo Tiger, Logo GO, Logo Netsis, Mikro, Nebim V3, SAP S/4HANA, SAP R/3 (ECC), SAP Business One, Business Central, Odoo, ERPNext, Dynamics 365 F&O and Oracle EBS.
+Search and compare the database tables of eighteen ERP programs in one place: Logo Tiger, Logo GO, Logo Netsis, Mikro, Nebim V3, SAP S/4HANA, SAP R/3 (ECC), SAP Business One, Business Central, Odoo, ERPNext, Dynamics 365 F&O, Oracle EBS, Akınsoft Wolvox, ETA, Dolibarr, iDempiere and Apache OFBiz.
 
 - **[Search all programs at once](https://denizcankelle.github.io/erp.tablo.rehberi/en/)**: type a table, field or concept
 - **[Table equivalents](https://denizcankelle.github.io/erp.tablo.rehberi/en/karsilastirma.html)**: the customer record is `CLCARD` in Tiger, `TBLCASABIT` in Netsis and `KNA1` in SAP
@@ -31,6 +31,11 @@ Search and compare the database tables of thirteen ERP programs in one place: Lo
 | ERPNext | [search](https://denizcankelle.github.io/erpnext.tablo.rehberi/en/) | [erpnext.tablo.rehberi](https://github.com/denizcankelle/erpnext.tablo.rehberi/tree/main/en) |
 | Dynamics 365 F&O | [search](https://denizcankelle.github.io/dynamics.fo.tablo.rehberi/en/) | [dynamics.fo.tablo.rehberi](https://github.com/denizcankelle/dynamics.fo.tablo.rehberi/tree/main/en) |
 | Oracle EBS | [search](https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/) | [oracle.ebs.tablo.rehberi](https://github.com/denizcankelle/oracle.ebs.tablo.rehberi/tree/main/en) |
+| Akınsoft Wolvox | [search](https://denizcankelle.github.io/wolvox.tablo.rehberi/en/) | [wolvox.tablo.rehberi](https://github.com/denizcankelle/wolvox.tablo.rehberi/tree/main/en) |
+| ETA | [search](https://denizcankelle.github.io/eta.tablo.rehberi/en/) | [eta.tablo.rehberi](https://github.com/denizcankelle/eta.tablo.rehberi/tree/main/en) |
+| Dolibarr | [search](https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/) | [dolibarr.tablo.rehberi](https://github.com/denizcankelle/dolibarr.tablo.rehberi/tree/main/en) |
+| iDempiere | [search](https://denizcankelle.github.io/idempiere.tablo.rehberi/en/) | [idempiere.tablo.rehberi](https://github.com/denizcankelle/idempiere.tablo.rehberi/tree/main/en) |
+| Apache OFBiz | [search](https://denizcankelle.github.io/ofbiz.tablo.rehberi/en/) | [ofbiz.tablo.rehberi](https://github.com/denizcankelle/ofbiz.tablo.rehberi/tree/main/en) |
 
 > **Note:** Tables are matched by concept; their structures are not identical. The content was prepared with the help of AI and is not official vendor documentation. Check it against your own database before you use it.
 

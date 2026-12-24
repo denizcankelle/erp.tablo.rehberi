@@ -20,7 +20,7 @@ from gecis import ikili
 e = html.escape
 KLASOR = Path(__file__).resolve().parent / "nasil"
 SABLON = Path(__file__).resolve().parent / "nasil-sablon.html"
-SIRA = "tiger go netsis mikro nebim b1 sap r3 bc fo odoo erpnext ebs".split()
+SIRA = "tiger go netsis mikro nebim b1 sap r3 bc fo odoo erpnext ebs wolvox eta dolibarr idempiere ofbiz".split()
 
 M = {
     "tr": dict(liste="Nasıl yapılır?", giris="ERP veritabanında sık sorulan sorular: kısa cevap, hazır SQL sorgusu ve kullanılan alanların açıklaması. Sorgular yalnızca okuma yapar.",

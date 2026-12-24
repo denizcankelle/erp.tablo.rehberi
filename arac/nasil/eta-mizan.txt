@@ -1,0 +1,19 @@
+@program eta
+@kars Mizan
+@soru ETA mizan SQL sorgusu | ETA: trial balance SQL query
+@cevap Mizan, `MUHHAR` tablosundaki fiş satırlarının hesap bazında toplamıdır. Hesap adı `MUHHESAP` tablosundadır. | The trial balance adds up the entry lines in `MUHHAR` by account. The account names are in `MUHHESAP`.
+@alan MUHHAR: MUHHARMUHKOD, MUHHARTAR, MUHHARTUTAR, MUHHARBATIPI
+@alan MUHHESAP: MUHKOD, MUHADI1
+@not ETA her şirket ve yıl için ayrı veritabanı kullanabilir. Doğru veritabanını seçtiğinizden emin olun. | ETA may use a separate database for each company and year. Make sure you have chosen the right one.
+@not ETA tablo yapısı açık belgelenmemiştir. Sonucu programın raporuyla karşılaştırın. | The ETA tables are not publicly documented. Compare the result with the report of the program.
+@sql
+-- {{Mizan. MUHHARBATIPI: 1 borç, 2 alacak|Trial balance. MUHHARBATIPI: 1 debit, 2 credit}}
+SELECT m.MUHKOD, m.MUHADI1,
+       SUM(CASE WHEN h.MUHHARBATIPI = 1 THEN h.MUHHARTUTAR ELSE 0 END) AS {{BORC|DEBIT}},
+       SUM(CASE WHEN h.MUHHARBATIPI = 2 THEN h.MUHHARTUTAR ELSE 0 END) AS {{ALACAK|CREDIT}},
+       SUM(CASE WHEN h.MUHHARBATIPI = 1 THEN h.MUHHARTUTAR ELSE -h.MUHHARTUTAR END) AS {{BAKIYE|BALANCE}}
+FROM MUHHAR h
+JOIN MUHHESAP m ON m.MUHKOD = h.MUHHARMUHKOD
+WHERE h.MUHHARTAR >= '2026-01-01' AND h.MUHHARTAR < '2027-01-01'
+GROUP BY m.MUHKOD, m.MUHADI1
+ORDER BY 1;

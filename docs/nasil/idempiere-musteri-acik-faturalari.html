@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>iDempiere ödenmemiş müşteri faturaları SQL sorgusu</title>
+<meta name="description" content="Ödenmemiş faturalar C_Invoice tablosunda IsSOTrx = &#x27;Y&#x27; ve IsPaid = &#x27;N&#x27; olanlardır. Kalan tutarı bulmak için C_AllocationLine tablosundaki kapamaları düşün.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/idempiere-musteri-acik-faturalari.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/idempiere-musteri-acik-faturalari.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/idempiere-musteri-acik-faturalari.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#8a2b4e}@media(prefers-color-scheme:dark){:root{--a:#ef9ab8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "iDempiere ödenmemiş müşteri faturaları SQL sorgusu", "description": "Ödenmemiş faturalar C_Invoice tablosunda IsSOTrx = 'Y' ve IsPaid = 'N' olanlardır. Kalan tutarı bulmak için C_AllocationLine tablosundaki kapamaları düşün.", "inLanguage": "tr", "about": "iDempiere", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/nasil/idempiere-musteri-acik-faturalari.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">Nasıl yapılır?</a></p>
+<h1>iDempiere ödenmemiş müşteri faturaları SQL sorgusu</h1>
+<p class="c">Ödenmemiş faturalar <code>C_Invoice</code> tablosunda <code>IsSOTrx = &#x27;Y&#x27;</code> ve <code>IsPaid = &#x27;N&#x27;</code> olanlardır. Kalan tutarı bulmak için <code>C_AllocationLine</code> tablosundaki kapamaları düşün.</p>
+<h2>Hazır sorgu</h2>
+<div class="s"><button type="button">Sorguyu kopyala</button><pre tabindex="0"><code>-- Açık müşteri faturaları ve yaşlandırma. Vade: fatura tarihi + ödeme koşulunun günü
+-- Tutarlar faturanın para birimindedir.
+WITH k AS (
+    SELECT i.C_BPartner_ID, i.C_Currency_ID,
+           DATE &#x27;2026-12-31&#x27; - (CAST(i.DateInvoiced AS DATE) + CAST(COALESCE(pt.NetDays, 0) AS INTEGER)) AS gun,
+           i.GrandTotal * CASE WHEN dt.DocBaseType IN (&#x27;ARC&#x27;, &#x27;APC&#x27;) THEN -1 ELSE 1 END
+           - COALESCE((SELECT SUM(al.Amount + al.DiscountAmt + al.WriteOffAmt)
+                       FROM C_AllocationLine al
+                       JOIN C_AllocationHdr ah ON ah.C_AllocationHdr_ID = al.C_AllocationHdr_ID
+                       WHERE al.C_Invoice_ID = i.C_Invoice_ID AND ah.DocStatus IN (&#x27;CO&#x27;, &#x27;CL&#x27;)), 0) AS kalan
+    FROM C_Invoice i
+    JOIN C_DocType dt ON dt.C_DocType_ID = i.C_DocType_ID
+    LEFT JOIN C_PaymentTerm pt ON pt.C_PaymentTerm_ID = i.C_PaymentTerm_ID
+    WHERE i.AD_Client_ID = 1000000 AND i.DocStatus IN (&#x27;CO&#x27;, &#x27;CL&#x27;) AND i.IsSOTrx = &#x27;Y&#x27; AND i.IsPaid = &#x27;N&#x27;
+)
+SELECT bp.Value AS cari_kodu, bp.Name AS musteri, c.ISO_Code,
+       SUM(k.kalan) AS toplam,
+       SUM(CASE WHEN k.gun &lt;= 0 THEN k.kalan ELSE 0 END) AS vadesi_gelmeyen,
+       SUM(CASE WHEN k.gun BETWEEN 1 AND 30 THEN k.kalan ELSE 0 END) AS gun_1_30,
+       SUM(CASE WHEN k.gun BETWEEN 31 AND 60 THEN k.kalan ELSE 0 END) AS gun_31_60,
+       SUM(CASE WHEN k.gun BETWEEN 61 AND 90 THEN k.kalan ELSE 0 END) AS gun_61_90,
+       SUM(CASE WHEN k.gun &gt; 90 THEN k.kalan ELSE 0 END) AS gun_90_ustu
+FROM k
+JOIN C_BPartner bp ON bp.C_BPartner_ID = k.C_BPartner_ID
+JOIN C_Currency c ON c.C_Currency_ID = k.C_Currency_ID
+GROUP BY bp.Value, bp.Name, c.ISO_Code
+HAVING SUM(k.kalan) &lt;&gt; 0
+ORDER BY 4 DESC, 1;
+</code></pre></div>
+<h2>Dikkat edilecekler</h2><ul><li><code>AD_Client_ID = 1000000</code> yerine kendi şirket numaranızı yazın.</li><li>Tablolar bulunamazsa önce <code>SET search_path TO adempiere, public;</code> çalıştırın.</li></ul>
+<h2>Kullanılan tablo ve alanlar</h2>
+<h3><a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/C_BPartner.html"><code>C_BPartner</code></a> <span>Cariler (müşteri, satıcı, çalışan)</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>Value</code></td><td>Arama kodu</td></tr><tr><td><code>Name</code></td><td>Ad</td></tr><tr><td><code>C_BPartner_ID</code></td><td>Kaydın numarası (birincil anahtar)</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/C_Currency.html"><code>C_Currency</code></a> <span>Para birimleri</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>ISO_Code</code></td><td>ISO para birimi kodu</td></tr><tr><td><code>C_Currency_ID</code></td><td>Kaydın numarası (birincil anahtar)</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/C_Invoice.html"><code>C_Invoice</code></a> <span>Satış ve alış faturaları</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>C_BPartner_ID</code></td><td>Cari</td></tr><tr><td><code>C_Currency_ID</code></td><td>Para birimi</td></tr><tr><td><code>C_DocType_ID</code></td><td>Belge tipi</td></tr><tr><td><code>C_PaymentTerm_ID</code></td><td>Ödeme koşulu</td></tr><tr><td><code>GrandTotal</code></td><td>Genel toplam</td></tr><tr><td><code>IsPaid</code></td><td>Ödendi mi? (<code>Y</code> tamamen kapandı)</td></tr><tr><td><code>IsSOTrx</code></td><td>Satış işlemi mi? (<code>Y</code> satış, <code>N</code> alış)</td></tr><tr><td><code>DateInvoiced</code></td><td>Fatura tarihi</td></tr><tr><td><code>DocStatus</code></td><td>Belge durumu (<code>??</code> bilinmiyor, <code>AP</code> onaylandı, <code>CL</code> kapandı, <code>CO</code> tamamlandı, <code>DR</code> taslak, <code>IN</code> geçersiz, <code>IP</code> işlemde, <code>NA</code> onaylanmadı, <code>RE</code> ters çevrildi, <code>VO</code> iptal edildi, <code>WC</code> onay bekliyor, <code>WP</code> ödeme bekliyor)</td></tr><tr><td><code>C_Invoice_ID</code></td><td>Kaydın numarası (birincil anahtar)</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/C_DocType.html"><code>C_DocType</code></a> <span>Belge tipleri</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>C_DocType_ID</code></td><td>Kaydın numarası (birincil anahtar)</td></tr><tr><td><code>DocBaseType</code></td><td>Temel belge türü (<code>SOO</code> satış siparişi, <code>POO</code> satınalma siparişi, <code>ARI</code> satış faturası, <code>ARC</code> satış iadesi, <code>API</code> alış faturası, <code>APC</code> alış iadesi, <code>ARR</code> tahsilat, <code>APP</code> ödeme, <code>MMS</code> sevkiyat, <code>MMR</code> mal kabul, <code>MMI</code> sayım, <code>MMM</code> transfer, <code>GLJ</code> yevmiye fişi)</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/C_PaymentTerm.html"><code>C_PaymentTerm</code></a> <span>Ödeme koşulları</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>C_PaymentTerm_ID</code></td><td>Kaydın numarası (birincil anahtar)</td></tr><tr><td><code>NetDays</code></td><td>Vade günü</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/C_AllocationLine.html"><code>C_AllocationLine</code></a> <span>Eşleştirme satırları</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>WriteOffAmt</code></td><td>Silinen (küçük fark) tutar</td></tr><tr><td><code>C_AllocationHdr_ID</code></td><td>Eşleştirme</td></tr><tr><td><code>Amount</code></td><td>Tutar</td></tr><tr><td><code>DiscountAmt</code></td><td>İskonto tutarı</td></tr><tr><td><code>C_Invoice_ID</code></td><td>Fatura</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/C_AllocationHdr.html"><code>C_AllocationHdr</code></a> <span>Fatura ve ödeme eşleştirmeleri</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>C_AllocationHdr_ID</code></td><td>Kaydın numarası (birincil anahtar)</td></tr><tr><td><code>DocStatus</code></td><td>Belge durumu (<code>??</code> bilinmiyor, <code>AP</code> onaylandı, <code>CL</code> kapandı, <code>CO</code> tamamlandı, <code>DR</code> taslak, <code>IN</code> geçersiz, <code>IP</code> işlemde, <code>NA</code> onaylanmadı, <code>RE</code> ters çevrildi, <code>VO</code> iptal edildi, <code>WC</code> onay bekliyor, <code>WP</code> ödeme bekliyor)</td></tr></tbody></table>
+<h2>İlgili sayfalar</h2><ul><li><a href="idempiere-mizan.html">iDempiere mizan SQL sorgusu</a></li><li><a href="idempiere-stok-miktari.html">iDempiere stok miktarı SQL sorgusu</a></li><li><a href="../sorgu.html?p=idempiere&amp;t=C_BPartner%3BC_Currency%3BC_Invoice%3BC_DocType%3BC_PaymentTerm%3BC_AllocationLine%3BC_AllocationHdr">Bu tablolarla yeni sorgu oluştur</a></li><li><a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/?g=sorgular">iDempiere için diğer hazır sorgular</a></li><li><a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/">iDempiere tablolarında ara</a></li><li><a href="../karsilastirma.html#vade-ve-borc-kapama">Aynı bilgi diğer programlarda nerede?</a></li></ul>
+<footer>
+<p><a href="../en/nasil/idempiere-musteri-acik-faturalari.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Sorgular uydurma veriyle denendi; kendi veritabanınızda sonucu programın raporuyla karşılaştırın. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Hata bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Kopyalandı";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

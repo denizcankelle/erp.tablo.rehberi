@@ -1,0 +1,20 @@
+@program idempiere
+@kars Mizan
+@soru iDempiere mizan SQL sorgusu | iDempiere: trial balance SQL query
+@cevap Mizan `Fact_Acct` tablosundan alınır. `PostingType = 'A'` gerçekleşen kayıttır; birden çok muhasebe şeması varsa tek `C_AcctSchema_ID` seçin, yoksa tutarlar katlanır. | The trial balance comes from `Fact_Acct`. `PostingType = 'A'` is actual; with several accounting schemas choose one `C_AcctSchema_ID`, otherwise the amounts are multiplied.
+@alan Fact_Acct: AmtAcctDr, AmtAcctCr, Account_ID, DateAcct, C_AcctSchema_ID, PostingType
+@alan C_ElementValue: Value, Name, C_ElementValue_ID
+@alan C_AcctSchema: C_AcctSchema_ID
+@not `AD_Client_ID = 1000000` yerine kendi şirket numaranızı yazın. | Replace `AD_Client_ID = 1000000` with your own client number.
+@not Tablolar bulunamazsa önce `SET search_path TO adempiere, public;` çalıştırın. | If the tables are not found, first run `SET search_path TO adempiere, public;`.
+@sql
+-- {{Mizan. PostingType A gerçekleşen kayıttır; birden çok muhasebe şeması varsa birini seçin|Trial balance. PostingType A is actual; choose one accounting schema if there are several}}
+SELECT ev.Value AS {{hesap|account}}, ev.Name AS {{hesap_adi|account_name}},
+       SUM(f.AmtAcctDr) AS {{borc|debit}}, SUM(f.AmtAcctCr) AS {{alacak|credit}}, SUM(f.AmtAcctDr - f.AmtAcctCr) AS {{bakiye|balance}}
+FROM Fact_Acct f
+JOIN C_ElementValue ev ON ev.C_ElementValue_ID = f.Account_ID
+WHERE f.AD_Client_ID = 1000000 AND f.PostingType = 'A'
+  AND f.C_AcctSchema_ID = (SELECT MIN(C_AcctSchema_ID) FROM C_AcctSchema WHERE AD_Client_ID = 1000000)
+  AND f.DateAcct >= DATE '2026-01-01' AND f.DateAcct < DATE '2027-01-01'
+GROUP BY ev.Value, ev.Name
+ORDER BY 1;

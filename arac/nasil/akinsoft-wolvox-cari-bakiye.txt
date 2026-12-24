@@ -1,0 +1,20 @@
+@program wolvox
+@kars Cari hareket
+@soru Akınsoft Wolvox cari bakiye SQL sorgusu | Akınsoft Wolvox: account balances SQL query
+@cevap Bakiye, `CARIHR` tablosundaki borç (`KPB_BTUT`) ile alacak (`KPB_ATUT`) farkıdır. Hareket cari karta `BLCRKODU` ile bağlanır; silinen hareketleri `SILINDI = 0` ile dışarıda bırakın. | The balance is debit (`KPB_BTUT`) minus credit (`KPB_ATUT`) in `CARIHR`. Movements are joined to the account by `BLCRKODU`; leave out deleted ones with `SILINDI = 0`.
+@alan CARI: CARIKODU, TICARI_UNVANI, BLKODU, SILINDI
+@alan CARIHR: BLCRKODU, KPB_BTUT, KPB_ATUT, SILINDI
+@not Sorgu Firebird ve SQL Server kurulumlarında aynı yazımla çalışacak biçimde yazıldı. | The query is written so that the same text works on Firebird and SQL Server.
+@not Wolvox tablo yapısı açık belgelenmemiştir. Kod değerlerinin kendi verinizdeki dağılımına bakıp sonucu programın raporuyla karşılaştırın. | The Wolvox tables are not publicly documented. Check the code values in your own data and compare the result with the report of the program.
+@sql
+-- {{Cari bakiyeleri; artı bakiye carinin size borcudur|Account balances; a positive balance is owed to you}}
+SELECT c.CARIKODU, c.TICARI_UNVANI,
+       SUM(COALESCE(h.KPB_BTUT, 0)) AS {{BORC|DEBIT}},
+       SUM(COALESCE(h.KPB_ATUT, 0)) AS {{ALACAK|CREDIT}},
+       SUM(COALESCE(h.KPB_BTUT, 0) - COALESCE(h.KPB_ATUT, 0)) AS {{BAKIYE|BALANCE}}
+FROM CARI c
+JOIN CARIHR h ON h.BLCRKODU = c.BLKODU
+WHERE COALESCE(h.SILINDI, 0) = 0 AND COALESCE(c.SILINDI, 0) = 0
+GROUP BY c.CARIKODU, c.TICARI_UNVANI
+HAVING SUM(COALESCE(h.KPB_BTUT, 0) - COALESCE(h.KPB_ATUT, 0)) <> 0
+ORDER BY 5 DESC, 1;
