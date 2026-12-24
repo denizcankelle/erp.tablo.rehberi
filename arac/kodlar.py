@@ -53,6 +53,7 @@ def ayir(aciklama):
     m = re.match(r"(.*?) \((`[^`]+` \w.*)\)$", a)   # Belge durumu (`AP` onaylandı, `CL` kapandı)
     if m:
         k = [list(x) for x in re.findall(r"`([^`]+)` ((?:(?!, `).)+)", m[2])]
+        k[-1:] = [[k[-1][0], re.sub(r" (?:ve|and) \d+ (?:kod daha|more(?: codes)?)$", "", k[-1][1])]]
         if len(k) > 1:
             return m[1], k
     # En dıştaki parantezler
