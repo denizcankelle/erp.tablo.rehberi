@@ -44,5 +44,9 @@
  "Proje": [["Job", "No., Description, Status"], ["Job Task", "Job No., Job Task No."]],
  "Kullanıcı": [["User", "User Name, Full Name, State"], ["User Setup", "User ID, Allow Posting From, Allow Posting To"]],
  "Çalışan": [["Employee", "No., First Name, Last Name"]],
- "Kaydı kim oluşturdu": [["Change Log Entry", "Date and Time, User ID, Table No., Old Value, New Value"], ["G/L Register", "Creation Date, User ID"]]
+ "Kaydı kim oluşturdu": [["Change Log Entry", "Date and Time, User ID, Table No., Old Value, New Value"], ["G/L Register", "Creation Date, User ID"]],
+ "Puantaj ve çalışma saati": [["Time Sheet Header", "No., Resource No., Starting Date"], ["Time Sheet Detail", "Time Sheet No., Date, Quantity"]],
+ "İzin ve devamsızlık": [["Employee Absence", "Employee No., From Date, To Date, Quantity"]],
+ "e-Belge durumu": [["E-Document Service Status", "E-Document Entry No, E-Document Service Code, Status"]],
+ "Gelen e-Fatura": [["E-Document Purchase Header", "E-Document Entry No., Sales Invoice No., Vendor Company Name, Total"]]
 }

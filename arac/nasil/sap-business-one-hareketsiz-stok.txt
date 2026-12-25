@@ -1,0 +1,28 @@
+@program b1
+@kars Stok hareketi
+@soru SAP Business One hareketsiz stok SQL sorgusu | SAP Business One: slow-moving stock SQL query
+@cevap Stok hareketleri `OINM` tablosundadır. Son çıkış, `TransType` 13 fatura, 15 teslimat ve 60 stok çıkışı olan satırların en yeni tarihidir. | Stock movements are in `OINM`. The last issue is the newest date of rows with `TransType` 13 invoice, 15 delivery or 60 goods issue.
+@alan OITM: ItemCode, ItemName, InvntryUom, OnHand, StockValue, InvntItem
+@alan OINM: ItemCode, DocDate, OutQty, TransType
+@not Sorgu SQL Server içindir; HANA sürümü hazır sorgular sayfasındadır. | The query is for SQL Server; the ready queries page has a HANA version.
+@sql
+-- {{Hareketsiz stoklar: GUN_SINIRI gündür satışı veya çıkışı olmayan kalemler|Slow-moving stock: items with no sale or issue for DAY_LIMIT days}}
+-- {{Çıkış sayılanlar: fatura (13), teslimat (15), stok çıkışı ve üretime çıkış (60). Depo transferi ve sayım sayılmaz.|Counted as an issue: invoice (13), delivery (15), goods issue and issue for production (60). Inventory transfers and counting are not counted.}}
+-- {{Hiç çıkışı olmayan kalemde SON_CIKIS boş gelir ve kalem listede kalır.|For items that never had an issue, LAST_ISSUE is empty and the item stays in the list.}}
+WITH P AS (
+    SELECT CAST(GETDATE() AS date) AS {{TARIH|AS_OF_DATE}}, 180 AS {{GUN_SINIRI|DAY_LIMIT}}
+), {{CIKIS|ISSUES}} AS (
+    SELECT h.ItemCode, MAX(h.DocDate) AS {{SON_CIKIS|LAST_ISSUE}}
+    FROM [OINM] h
+    WHERE h.OutQty > 0 AND h.TransType IN (13, 15, 60)
+    GROUP BY h.ItemCode
+)
+SELECT i.ItemCode AS {{KALEM_KODU|ITEM_CODE}}, i.ItemName AS {{KALEM_ADI|ITEM_NAME}}, i.InvntryUom AS {{BIRIM|UOM}},
+       i.OnHand AS {{ELDEKI|IN_STOCK}}, i.StockValue AS {{STOK_DEGERI|STOCK_VALUE}}, c.{{SON_CIKIS|LAST_ISSUE}},
+       DATEDIFF(day, c.{{SON_CIKIS|LAST_ISSUE}}, p.{{TARIH|AS_OF_DATE}}) AS {{GECEN_GUN|DAYS_SINCE}}
+FROM [OITM] i
+CROSS JOIN P p
+LEFT JOIN {{CIKIS|ISSUES}} c ON c.ItemCode = i.ItemCode
+WHERE i.InvntItem = 'Y' AND i.OnHand > 0
+  AND (c.{{SON_CIKIS|LAST_ISSUE}} IS NULL OR DATEDIFF(day, c.{{SON_CIKIS|LAST_ISSUE}}, p.{{TARIH|AS_OF_DATE}}) > p.{{GUN_SINIRI|DAY_LIMIT}})
+ORDER BY {{STOK_DEGERI|STOCK_VALUE}} DESC, {{KALEM_KODU|ITEM_CODE}};

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAP S/4HANA: goods receipt and invoice difference query (EKBE)</title>
+<meta name="description" content="The order history is in EKBE: VGABE 1 is a goods receipt and 2 an invoice receipt. If the two quantities differ, the goods or the invoice is missing.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/sap-s4hana-mal-girisi-fatura-farki.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/sap-s4hana-mal-girisi-fatura-farki.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/sap-s4hana-mal-girisi-fatura-farki.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#8a3b12}@media(prefers-color-scheme:dark){:root{--a:#f0a878}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SAP S/4HANA: goods receipt and invoice difference query (EKBE)", "description": "The order history is in EKBE: VGABE 1 is a goods receipt and 2 an invoice receipt. If the two quantities differ, the goods or the invoice is missing.", "inLanguage": "en", "about": "SAP S/4HANA", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/sap-s4hana-mal-girisi-fatura-farki.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Table Guide</a>, <a href="./">How to</a></p>
+<h1>SAP S/4HANA: goods receipt and invoice difference query (EKBE)</h1>
+<p class="c">The order history is in <code>EKBE</code>: <code>VGABE</code> 1 is a goods receipt and 2 an invoice receipt. If the two quantities differ, the goods or the invoice is missing.</p>
+<h2>Ready query</h2>
+<div class="s"><button type="button">Copy the query</button><pre tabindex="0"><code>-- Quantity difference between goods receipts and invoices (by purchase order item)
+-- Positive difference: goods received, invoice missing. Negative difference: invoice received, goods missing.
+-- Source: EKBE. VGABE 1 is goods receipt, 2 is invoice receipt; rows with SHKZG H (reversals, returns) are subtracted.
+-- Quantities are in the unit of EKBE.MENGE, not in the order unit; account-assigned items cleared by the invoice alone are not shown.
+WITH P AS (
+    SELECT &#x27;100&#x27; AS MANDT, &#x27;1000&#x27; AS BUKRS FROM DUMMY
+), PO_HISTORY AS (
+    SELECT e.MANDT, e.EBELN, e.EBELP,
+           SUM(CASE WHEN e.VGABE = &#x27;1&#x27; THEN CASE WHEN e.SHKZG = &#x27;S&#x27; THEN e.MENGE ELSE -e.MENGE END ELSE 0 END) AS RECEIVED,
+           SUM(CASE WHEN e.VGABE = &#x27;2&#x27; THEN CASE WHEN e.SHKZG = &#x27;S&#x27; THEN e.MENGE ELSE -e.MENGE END ELSE 0 END) AS INVOICED,
+           MAX(e.BUDAT) AS LAST_POSTING
+    FROM SAPHANADB.EKBE e
+    JOIN P ON P.MANDT = e.MANDT
+    WHERE e.VGABE IN (&#x27;1&#x27;, &#x27;2&#x27;)
+    GROUP BY e.MANDT, e.EBELN, e.EBELP
+)
+SELECT g.EBELN AS PURCHASE_ORDER, g.EBELP AS ITEM, h.LIFNR AS VENDOR, l.NAME1 AS VENDOR_NAME,
+       i.MATNR AS MATERIAL, i.TXZ01 AS DESCRIPTION, g.RECEIVED, g.INVOICED, g.RECEIVED - g.INVOICED AS DIFFERENCE, g.LAST_POSTING
+FROM PO_HISTORY g
+JOIN SAPHANADB.EKKO h ON h.MANDT = g.MANDT AND h.EBELN = g.EBELN
+JOIN P ON P.BUKRS = h.BUKRS
+JOIN SAPHANADB.EKPO i ON i.MANDT = g.MANDT AND i.EBELN = g.EBELN AND i.EBELP = g.EBELP
+LEFT JOIN SAPHANADB.LFA1 l ON l.MANDT = h.MANDT AND l.LIFNR = h.LIFNR
+WHERE g.RECEIVED &lt;&gt; g.INVOICED
+  AND i.WEPOS = &#x27;X&#x27;
+  AND i.REPOS = &#x27;X&#x27;
+ORDER BY g.LAST_POSTING, g.EBELN, g.EBELP;
+</code></pre></div>
+<h2>Things to watch</h2><ul><li><code>100</code> is the client number; change the client and the company code to your own.</li></ul>
+<h2>Tables and fields used</h2>
+<h3><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/EKKO.html"><code>EKKO</code></a> <span>Purchasing document header</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>LIFNR</code></td><td>Vendor number</td></tr><tr><td><code>BUKRS</code></td><td>Company code</td></tr><tr><td><code>MANDT</code></td><td>Client</td></tr><tr><td><code>EBELN</code></td><td>Purchasing document number</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/EKPO.html"><code>EKPO</code></a> <span>Purchasing document item</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>MATNR</code></td><td>Material number</td></tr><tr><td><code>TXZ01</code></td><td>Short text</td></tr><tr><td><code>EBELP</code></td><td>Purchasing document item</td></tr><tr><td><code>REPOS</code></td><td>Invoice is expected (X)</td></tr><tr><td><code>MANDT</code></td><td>Client</td></tr><tr><td><code>EBELN</code></td><td>Purchasing document number</td></tr><tr><td><code>WEPOS</code></td><td>Goods receipt is expected (X)</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/LFA1.html"><code>LFA1</code></a> <span>Vendor master (general)</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>NAME1</code></td><td>Name 1</td></tr><tr><td><code>MANDT</code></td><td>Client</td></tr><tr><td><code>LIFNR</code></td><td>Vendor number</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/EKBE.html"><code>EKBE</code></a> <span>Purchasing document history</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>MANDT</code></td><td>Client</td></tr><tr><td><code>EBELN</code></td><td>Purchasing document number</td></tr><tr><td><code>EBELP</code></td><td>Purchasing document item</td></tr><tr><td><code>BUDAT</code></td><td>Posting date</td></tr><tr><td><code>VGABE</code></td><td>Transaction type (1: Goods receipt, 2: Invoice receipt)</td></tr><tr><td><code>MENGE</code></td><td>Quantity</td></tr><tr><td><code>SHKZG</code></td><td>Debit/credit indicator (S: Increases, H: Decreases)</td></tr></tbody></table>
+<h2>Related pages</h2><ul><li><a href="sap-izin-bakiyesi.html">SAP HR: leave balance SQL query (PA2006)</a></li><li><a href="sap-s4hana-acik-satinalma-siparisleri.html">SAP S/4HANA: open purchase orders SQL query</a></li><li><a href="sap-s4hana-acik-satis-siparisleri.html">SAP S/4HANA: open sales orders SQL query</a></li><li><a href="sap-s4hana-aylik-satis.html">SAP S/4HANA: monthly sales SQL query (VBRK, VBRP)</a></li><li><a href="sap-s4hana-hareketsiz-stok.html">SAP S/4HANA: slow-moving stock SQL query (MATDOC)</a></li><li><a href="sap-s4hana-malzeme-stoku.html">SAP S/4HANA: which table holds material stock?</a></li><li><a href="sap-s4hana-mizan.html">SAP S/4HANA: trial balance SQL query (ACDOCA)</a></li><li><a href="sap-s4hana-satici-acik-kalemler.html">SAP S/4HANA: vendor open items SQL query (BSIK)</a></li><li><a href="sap-s4hana-vadesi-gecen-alacaklar.html">SAP S/4HANA: overdue receivables SQL query (BSID)</a></li><li><a href="../sorgu.html?p=sap&amp;t=EKKO%3BEKPO%3BLFA1%3BEKBE">Build a new query with these tables</a></li><li><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/?g=sorgular">Other ready queries for SAP S/4HANA</a></li><li><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/">Search SAP S/4HANA tables</a></li><li><a href="../karsilastirma.html#order-line">Where is this in other programs?</a></li></ul>
+<footer>
+<p><a href="../../nasil/sap-s4hana-mal-girisi-fatura-farki.html" hreflang="tr" lang="tr">Türkçe</a></p>
+<p>This is not official vendor documentation. The queries were tested with made-up data; compare the result with the program's own report on your database. Product names belong to their owners.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=fix-match.yml">Report an error</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Copied";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

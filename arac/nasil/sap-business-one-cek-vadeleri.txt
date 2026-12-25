@@ -1,0 +1,34 @@
+@program b1
+@kars Çek ve senet
+@soru SAP Business One vadesi gelen çekler SQL sorgusu | SAP Business One: cheques due soon SQL query
+@cevap Alınan çekler `OCHH`, verilen çekler `VPM1` tablosundadır. Portföydeki çekte `Deposited` N ve `Canceled` N olur. | Received cheques are in `OCHH` and issued ones in `VPM1`. A cheque on hand has `Deposited` N and `Canceled` N.
+@alan OCRD: CardName, CardCode
+@alan OCHH: CheckNum, CardCode, BankCode, Currency, CheckDate, CheckSum, Deposited, Canceled, Converted
+@alan VPM1: CheckNum, DueDate, BankCode, CheckSum, Currency, DocNum
+@alan OVPM: CardCode, DocEntry, Canceled
+@not Sorgu SQL Server içindir; HANA sürümü hazır sorgular sayfasındadır. | The query is for SQL Server; the ready queries page has a HANA version.
+@sql
+-- {{Vadesi gelen çekler: bugünden başlayarak GUN gün içinde vadesi dolanlar|Checks coming due: due within DAYS days from today}}
+-- {{ALINAN: bankaya yatırılmamış, ciro ve iptal edilmemiş müşteri çekleri. VERILEN: iptal edilmemiş ödemelerdeki çekler.|RECEIVED: customer checks not deposited, endorsed or canceled. ISSUED: checks in outgoing payments that are not canceled.}}
+-- {{Verilen çekin bankadan ödenip ödenmediği burada görünmez; banka ekstresiyle karşılaştırın.|Whether the bank has paid an issued check is not shown here; compare with the bank statement.}}
+WITH P AS (
+    SELECT CAST(GETDATE() AS date) AS {{TARIH|AS_OF_DATE}}, 30 AS {{GUN|DAYS}}
+), {{CEK|CHECKS}} AS (
+    SELECT {{'ALINAN'|'RECEIVED'}} AS {{YON|DIRECTION}}, c.CheckNum, c.CheckDate AS {{VADE|DUE_DATE}}, c.CardCode, c.BankCode,
+           c.CheckSum AS {{TUTAR|AMOUNT}}, c.Currency
+    FROM [OCHH] c
+    WHERE c.Deposited = 'N' AND c.Canceled = 'N' AND COALESCE(c.Converted, 'N') <> 'Y'
+    UNION ALL
+    SELECT {{'VERILEN'|'ISSUED'}}, v.CheckNum, v.DueDate, o.CardCode, v.BankCode, v.CheckSum, v.Currency
+    FROM [VPM1] v
+    JOIN [OVPM] o ON o.DocEntry = v.DocNum
+    WHERE o.Canceled = 'N'
+)
+SELECT k.{{YON|DIRECTION}}, k.CheckNum AS {{CEK_NO|CHECK_NO}}, k.{{VADE|DUE_DATE}}, k.CardCode AS {{CARI_KODU|PARTNER_CODE}}, m.CardName AS {{CARI_ADI|PARTNER_NAME}},
+       k.BankCode AS {{BANKA|BANK}}, k.{{TUTAR|AMOUNT}}, k.Currency AS {{PARA_BIRIMI|CURRENCY}},
+       DATEDIFF(day, p.{{TARIH|AS_OF_DATE}}, k.{{VADE|DUE_DATE}}) AS {{KALAN_GUN|DAYS_LEFT}}
+FROM {{CEK|CHECKS}} k
+CROSS JOIN P p
+LEFT JOIN [OCRD] m ON m.CardCode = k.CardCode
+WHERE DATEDIFF(day, p.{{TARIH|AS_OF_DATE}}, k.{{VADE|DUE_DATE}}) BETWEEN 0 AND p.{{GUN|DAYS}}
+ORDER BY k.{{VADE|DUE_DATE}}, k.{{YON|DIRECTION}}, {{CEK_NO|CHECK_NO}};

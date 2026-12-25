@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAP R/3 (ECC) codes: document type, status and direction</title>
+<meta name="description" content="The 20 most used code fields in the SAP R/3 (ECC) database and their meanings: SHKZG, VBTYP, DRCRK, BSTYP, BWART, LOEKZ, VGABE.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/kod/sap-ecc.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/kod/sap-ecc.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/kod/sap-ecc.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#9b1c3a}@media(prefers-color-scheme:dark){:root{--a:#f29bb0}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SAP R/3 (ECC) codes: document type, status and direction", "description": "The 20 most used code fields in the SAP R/3 (ECC) database and their meanings: SHKZG, VBTYP, DRCRK, BSTYP, BWART, LOEKZ, VGABE.", "inLanguage": "en", "about": "SAP R/3 (ECC)", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/en/kod/sap-ecc.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Table Guide</a>, <a href="./">Most used codes</a></p>
+<h1>SAP R/3 (ECC) codes: document type, status and direction</h1>
+<p class="c">The 20 code fields that appear most in the ready queries, with their meanings.</p>
+<ul>
+<li><a href="#k0">Debit/credit indicator</a>: <code>SHKZG</code> (BSEG)</li>
+<li><a href="#k1">Document category</a>: <code>VBTYP</code> (VBAK)</li>
+<li><a href="#k2">Debit/credit indicator</a>: <code>DRCRK</code> (GLT0)</li>
+<li><a href="#k3">Document category</a>: <code>BSTYP</code> (EBAN)</li>
+<li><a href="#k4">External movement type</a>: <code>BWART</code> (LIPS)</li>
+<li><a href="#k5">Deletion indicator</a>: <code>LOEKZ</code> (EKPO)</li>
+<li><a href="#k6">Transaction type</a>: <code>VGABE</code> (EKBE)</li>
+<li><a href="#k7">Value type</a>: <code>WRTTP</code> (COEP)</li>
+<li><a href="#k8">Value type</a>: <code>WRTTP</code> (COEP)</li>
+<li><a href="#k9">Price control</a>: <code>VPRSV</code> (BSEG)</li>
+<li><a href="#k10">Document type</a>: <code>BLART</code> (BKPF)</li>
+<li><a href="#k11">Record type</a>: <code>RRCTY</code> (FAGLFLEXT)</li>
+<li><a href="#k12">Material type</a>: <code>MTART</code> (LIPS)</li>
+<li><a href="#k13">Overall status</a>: <code>GBSTK</code> (VBUK)</li>
+<li><a href="#k14">Delivery status</a>: <code>LFSTA</code> (VBUP)</li>
+<li><a href="#k15">Item category</a>: <code>PSTYP</code> (EBAN)</li>
+<li><a href="#k16">Application</a>: <code>KAPPL</code> (CSKS)</li>
+<li><a href="#k17">Special stock indicator</a>: <code>SOBKZ</code> (VBAP)</li>
+<li><a href="#k18">Partner function</a>: <code>PARVW</code> (KNVP)</li>
+<li><a href="#k19">Status of the record</a>: <code>STATUS</code> (CATSDB)</li>
+</ul>
+<h2 id="k0"><code>SHKZG</code> Debit/credit indicator</h2>
+<p>Table: <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/BSEG.html"><code>BSEG</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/BSIS.html"><code>BSIS</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/BSID.html"><code>BSID</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/BSAD.html"><code>BSAD</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>H</code></td><td>Credit. Decrease in stock and in purchase order history</td></tr><tr><td><code>S</code></td><td>Debit. Increase in stock and in purchase order history</td></tr></tbody></table>
+<h2 id="k1"><code>VBTYP</code> Document category</h2>
+<p>Table: <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/VBAK.html"><code>VBAK</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/LIKP.html"><code>LIKP</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/VBRK.html"><code>VBRK</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/VKMI.html"><code>VKMI</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>A</code></td><td>Inquiry</td></tr><tr><td><code>B</code></td><td>Quotation</td></tr><tr><td><code>C</code></td><td>Sales order</td></tr><tr><td><code>E</code></td><td>Scheduling agreement</td></tr><tr><td><code>G</code></td><td>Contract</td></tr><tr><td><code>H</code></td><td>Returns</td></tr><tr><td><code>I</code></td><td>Order without charge</td></tr><tr><td><code>J</code></td><td>Delivery</td></tr><tr><td><code>K</code></td><td>Credit memo request</td></tr><tr><td><code>L</code></td><td>Debit memo request</td></tr><tr><td><code>M</code></td><td>Invoice</td></tr><tr><td><code>N</code></td><td>Invoice cancellation</td></tr><tr><td><code>O</code></td><td>Credit memo</td></tr><tr><td><code>P</code></td><td>Debit memo</td></tr><tr><td><code>R</code></td><td>Goods movement</td></tr><tr><td><code>S</code></td><td>Credit memo cancellation</td></tr><tr><td><code>T</code></td><td>Returns delivery</td></tr><tr><td><code>U</code></td><td>Pro forma invoice</td></tr></tbody></table>
+<h2 id="k2"><code>DRCRK</code> Debit/credit indicator</h2>
+<p>Table: <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/GLT0.html"><code>GLT0</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/FAGLFLEXT.html"><code>FAGLFLEXT</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/FAGLFLEXA.html"><code>FAGLFLEXA</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/FAGLFLEXP.html"><code>FAGLFLEXP</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>H</code></td><td>Credit. Decrease in stock and in purchase order history</td></tr><tr><td><code>S</code></td><td>Debit. Increase in stock and in purchase order history</td></tr></tbody></table>
+<h2 id="k3"><code>BSTYP</code> Document category</h2>
+<p>Table: <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/EBAN.html"><code>EBAN</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/EKKO.html"><code>EKKO</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/EKPO.html"><code>EKPO</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/VBEP.html"><code>VBEP</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>A</code></td><td>Request for quotation</td></tr><tr><td><code>B</code></td><td>Purchase requisition</td></tr><tr><td><code>F</code></td><td>Purchase order</td></tr><tr><td><code>K</code></td><td>Contract</td></tr><tr><td><code>L</code></td><td>Scheduling agreement</td></tr></tbody></table>
+<h2 id="k4"><code>BWART</code> External movement type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/LIPS.html"><code>LIPS</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/MSEG.html"><code>MSEG</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/QALS.html"><code>QALS</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/ACCTIT.html"><code>ACCTIT</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>101</code></td><td>Goods receipt for a purchase or production order</td></tr><tr><td><code>102</code></td><td>Goods receipt for a purchase or production order, reversal</td></tr><tr><td><code>122</code></td><td>Return delivery to vendor</td></tr><tr><td><code>161</code></td><td>Return to vendor with a returns purchase order</td></tr><tr><td><code>201</code></td><td>Issue to a cost center</td></tr><tr><td><code>202</code></td><td>Issue to a cost center, reversal</td></tr><tr><td><code>221</code></td><td>Issue to a project</td></tr><tr><td><code>222</code></td><td>Issue to a project, reversal</td></tr><tr><td><code>261</code></td><td>Issue to an order (production, maintenance)</td></tr><tr><td><code>262</code></td><td>Issue to an order (production, maintenance), reversal</td></tr><tr><td><code>301</code></td><td>Transfer between plants, one step</td></tr><tr><td><code>309</code></td><td>Transfer from material to material</td></tr><tr><td><code>311</code></td><td>Transfer between storage locations, one step</td></tr><tr><td><code>321</code></td><td>From quality inspection to unrestricted-use stock</td></tr><tr><td><code>351</code></td><td>Issue for a stock transport order</td></tr><tr><td><code>501</code></td><td>Goods receipt without a purchase order</td></tr><tr><td><code>502</code></td><td>Goods receipt without a purchase order, reversal</td></tr><tr><td><code>551</code></td><td>Scrapping</td></tr><tr><td><code>552</code></td><td>Scrapping, reversal</td></tr><tr><td><code>561</code></td><td>Initial entry of stock</td></tr><tr><td><code>562</code></td><td>Initial entry of stock, reversal</td></tr><tr><td><code>601</code></td><td>Issue to a customer by delivery</td></tr><tr><td><code>602</code></td><td>Issue to a customer by delivery, reversal</td></tr><tr><td><code>641</code></td><td>Issue by delivery for a stock transport order</td></tr><tr><td><code>651</code></td><td>Customer return, to returns stock</td></tr><tr><td><code>701</code></td><td>Inventory difference, surplus</td></tr><tr><td><code>702</code></td><td>Inventory difference, surplus, shortage</td></tr></tbody></table>
+<h2 id="k5"><code>LOEKZ</code> Deletion indicator</h2>
+<p>Table: <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/EKPO.html"><code>EKPO</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>L</code></td><td>Deleted</td></tr><tr><td><code>S</code></td><td>Blocked</td></tr></tbody></table>
+<h2 id="k6"><code>VGABE</code> Transaction type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/EKBE.html"><code>EKBE</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>1</code></td><td>Goods receipt</td></tr><tr><td><code>2</code></td><td>Invoice receipt</td></tr><tr><td><code>3</code></td><td>Subsequent debit/credit</td></tr><tr><td><code>6</code></td><td>Goods issue for a stock transfer</td></tr><tr><td><code>9</code></td><td>Service entry</td></tr></tbody></table>
+<h2 id="k7"><code>WRTTP</code> Value type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/COEP.html"><code>COEP</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/COSP.html"><code>COSP</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/COSS.html"><code>COSS</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/COVP.html"><code>COVP</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>01</code></td><td>Plan</td></tr><tr><td><code>04</code></td><td>Actual</td></tr><tr><td><code>11</code></td><td>Statistical actual</td></tr><tr><td><code>41</code></td><td>Budget</td></tr></tbody></table>
+<h2 id="k8"><code>WRTTP</code> Value type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/COEP.html"><code>COEP</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/COSP.html"><code>COSP</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/COSS.html"><code>COSS</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/COVP.html"><code>COVP</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>50</code></td><td>Purchase requisition</td></tr><tr><td><code>51</code></td><td>Purchase order</td></tr><tr><td><code>52</code></td><td>Travel commitment</td></tr><tr><td><code>54</code></td><td>Invoice</td></tr><tr><td><code>57</code></td><td>Payment</td></tr><tr><td><code>58</code></td><td>Down payment request</td></tr><tr><td><code>61</code></td><td>Down payment</td></tr><tr><td><code>65</code></td><td>Funds commitment</td></tr><tr><td><code>66</code></td><td>Transfer posting</td></tr><tr><td><code>81</code></td><td>Funds reservation</td></tr><tr><td><code>82</code></td><td>Funds precommitment</td></tr><tr><td><code>83</code></td><td>Revenue forecast</td></tr></tbody></table>
+<h2 id="k9"><code>VPRSV</code> Price control</h2>
+<p>Table: <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/BSEG.html"><code>BSEG</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/MSEG.html"><code>MSEG</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/MBEW.html"><code>MBEW</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/MBEWH.html"><code>MBEWH</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>S</code></td><td>Standard price</td></tr><tr><td><code>V</code></td><td>Moving average</td></tr></tbody></table>
+<h2 id="k10"><code>BLART</code> Document type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/BKPF.html"><code>BKPF</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/BSIS.html"><code>BSIS</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/BSID.html"><code>BSID</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/BSAD.html"><code>BSAD</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>AA</code></td><td>Asset posting</td></tr><tr><td><code>AB</code></td><td>General document, clearing</td></tr><tr><td><code>AF</code></td><td>Depreciation posting</td></tr><tr><td><code>DG</code></td><td>Customer credit memo</td></tr><tr><td><code>DR</code></td><td>Customer invoice</td></tr><tr><td><code>DZ</code></td><td>Customer payment</td></tr><tr><td><code>KG</code></td><td>Vendor credit memo</td></tr><tr><td><code>KR</code></td><td>Vendor invoice</td></tr><tr><td><code>KZ</code></td><td>Vendor payment</td></tr><tr><td><code>ML</code></td><td>Material ledger</td></tr><tr><td><code>PR</code></td><td>Price change</td></tr><tr><td><code>RE</code></td><td>Vendor invoice from logistics</td></tr><tr><td><code>RV</code></td><td>Billing document transfer</td></tr><tr><td><code>SA</code></td><td>G/L account document</td></tr><tr><td><code>WA</code></td><td>Goods issue</td></tr><tr><td><code>WE</code></td><td>Goods receipt</td></tr><tr><td><code>WL</code></td><td>Goods issue by delivery</td></tr><tr><td><code>ZP</code></td><td>Payment program posting</td></tr></tbody></table>
+<h2 id="k11"><code>RRCTY</code> Record type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/FAGLFLEXT.html"><code>FAGLFLEXT</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>Actual</td></tr><tr><td><code>1</code></td><td>Plan</td></tr></tbody></table>
+<h2 id="k12"><code>MTART</code> Material type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/LIPS.html"><code>LIPS</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/EKPO.html"><code>EKPO</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/MARA.html"><code>MARA</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/WBRP.html"><code>WBRP</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>ROH</code></td><td>Raw material</td></tr><tr><td><code>HALB</code></td><td>Semifinished product</td></tr><tr><td><code>FERT</code></td><td>Finished product</td></tr><tr><td><code>HIBE</code></td><td>Operating supplies</td></tr></tbody></table>
+<h2 id="k13"><code>GBSTK</code> Overall status</h2>
+<p>Table: <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/VBUK.html"><code>VBUK</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>A</code></td><td>Not processed</td></tr><tr><td><code>B</code></td><td>Partially processed</td></tr><tr><td><code>C</code></td><td>Completed</td></tr></tbody></table>
+<h2 id="k14"><code>LFSTA</code> Delivery status</h2>
+<p>Table: <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/VBUP.html"><code>VBUP</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>A</code></td><td>Not processed</td></tr><tr><td><code>B</code></td><td>Partially processed</td></tr><tr><td><code>C</code></td><td>Completed</td></tr></tbody></table>
+<h2 id="k15"><code>PSTYP</code> Item category</h2>
+<p>Table: <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/EBAN.html"><code>EBAN</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/EKPO.html"><code>EKPO</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/RSEG.html"><code>RSEG</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/QALS.html"><code>QALS</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>Standard</td></tr><tr><td><code>1</code></td><td>Limit</td></tr><tr><td><code>2</code></td><td>Consignment</td></tr><tr><td><code>3</code></td><td>Subcontracting</td></tr><tr><td><code>5</code></td><td>Third-party</td></tr><tr><td><code>7</code></td><td>Stock transfer</td></tr><tr><td><code>9</code></td><td>Service</td></tr></tbody></table>
+<h2 id="k16"><code>KAPPL</code> Application</h2>
+<p>Table: <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/CSKS.html"><code>CSKS</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/VBRK.html"><code>VBRK</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/KONP.html"><code>KONP</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/PRPS.html"><code>PRPS</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>V</code></td><td>Sales</td></tr><tr><td><code>M</code></td><td>Purchasing</td></tr></tbody></table>
+<h2 id="k17"><code>SOBKZ</code> Special stock indicator</h2>
+<p>Table: <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/VBAP.html"><code>VBAP</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/LIPS.html"><code>LIPS</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/EKPO.html"><code>EKPO</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/MSEG.html"><code>MSEG</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>E</code></td><td>Sales order</td></tr><tr><td><code>K</code></td><td>Vendor consignment</td></tr><tr><td><code>O</code></td><td>At subcontractor</td></tr><tr><td><code>Q</code></td><td>Project</td></tr><tr><td><code>W</code></td><td>Customer consignment</td></tr></tbody></table>
+<h2 id="k18"><code>PARVW</code> Partner function</h2>
+<p>Table: <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/KNVP.html"><code>KNVP</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/WYT3.html"><code>WYT3</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/T024P.html"><code>T024P</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/VBPA.html"><code>VBPA</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>AG</code></td><td>Sold-to party</td></tr><tr><td><code>WE</code></td><td>Ship-to party</td></tr><tr><td><code>RE</code></td><td>Bill-to party</td></tr><tr><td><code>RG</code></td><td>Payer</td></tr></tbody></table>
+<h2 id="k19"><code>STATUS</code> Status of the record</h2>
+<p>Table: <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/CATSDB.html"><code>CATSDB</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>10</code></td><td>Saved</td></tr><tr><td><code>20</code></td><td>Released for approval</td></tr><tr><td><code>30</code></td><td>Approved</td></tr><tr><td><code>40</code></td><td>Rejected</td></tr><tr><td><code>50</code></td><td>Changed after approval</td></tr><tr><td><code>60</code></td><td>Canceled</td></tr></tbody></table>
+<h2>Related pages</h2><ul><li><a href="../kodlar.html">Search all codes</a></li><li><a href="../nasil/">See the How to questions</a></li><li><a href="../sema/sap-ecc.html">Table relationship diagram</a></li><li><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/">Search SAP R/3 (ECC) tables</a></li></ul>
+<footer>
+<p><a href="../../kod/sap-ecc.html" hreflang="tr" lang="tr">Türkçe</a></p>
+<p>This is not official vendor documentation. Codes can change by version and setup; check them against a known record. Product names belong to their owners.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=fix-match.yml">Report an error</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

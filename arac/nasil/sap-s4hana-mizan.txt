@@ -1,0 +1,31 @@
+@program sap
+@kars Mizan
+@soru SAP S/4HANA mizan SQL sorgusu (ACDOCA) | SAP S/4HANA: trial balance SQL query (ACDOCA)
+@cevap S/4HANA'da bütün muhasebe satırları `ACDOCA` tablosundadır. Tutar `HSL` alanında işaretli durur: borç artı, alacak eksidir. `RLDNR` ile tek defter seçmezseniz tutarlar katlanır. | In S/4HANA every accounting line is in `ACDOCA`. The amount in `HSL` is signed: debits are positive and credits negative. Without choosing one ledger in `RLDNR` the amounts multiply.
+@alan ACDOCA: RACCT, RHCUR, HSL, POPER, GJAHR, RCLNT, RBUKRS, RLDNR, DRCRK
+@alan T001: MANDT, BUKRS, KTOPL
+@alan SKAT: TXT50, SAKNR, KTOPL, MANDT, SPRAS
+@not `100` üst birim (client) numarasıdır; şirket kodunu ve üst birimi kendinize göre değiştirin. | `100` is the client number; change the client and the company code to your own.
+@sql
+-- {{Mizan (ana hesap bazında)|Trial balance (by G/L account)}}
+-- {{Kaynak: ACDOCA. RLDNR filtresi şarttır; 0L çoğunlukla öndeki defterdir (FINSC_LEDGER.XLEADING = 'X').|Source: ACDOCA. The RLDNR filter is required; 0L is usually the leading ledger (FINSC_LEDGER.XLEADING = 'X').}}
+-- {{HSL işaretlidir: borç artı, alacak eksi. DEVIR, seçilen ilk dönemden önceki bütün dönemleri ve yıl devrini (000) içerir.|HSL is signed: debit is positive, credit is negative. OPENING_BALANCE covers all periods before the first selected period and the balance carryforward (000).}}
+-- {{Yıl devri kapanışta çalıştırılmadıysa DEVIR eksik olur.|If the balance carryforward was not run at year-end closing, OPENING_BALANCE is incomplete.}}
+WITH P AS (
+    SELECT '100' AS MANDT, '1000' AS BUKRS, '0L' AS RLDNR,
+           '2026' AS {{YIL|FISCAL_YEAR}}, '001' AS {{ILK_DONEM|FIRST_PERIOD}}, '012' AS {{SON_DONEM|LAST_PERIOD}}, {{'T'|'E'}} AS {{DIL|TEXT_LANGUAGE}}
+    FROM DUMMY
+)
+SELECT a.RACCT AS {{HESAP|GL_ACCOUNT}}, t.TXT50 AS {{HESAP_ADI|GL_ACCOUNT_NAME}},
+       SUM(CASE WHEN a.POPER < P.{{ILK_DONEM|FIRST_PERIOD}} THEN a.HSL ELSE 0 END) AS {{DEVIR|OPENING_BALANCE}},
+       SUM(CASE WHEN a.POPER >= P.{{ILK_DONEM|FIRST_PERIOD}} AND a.DRCRK = 'S' THEN a.HSL ELSE 0 END) AS {{BORC|DEBIT}},
+       -SUM(CASE WHEN a.POPER >= P.{{ILK_DONEM|FIRST_PERIOD}} AND a.DRCRK = 'H' THEN a.HSL ELSE 0 END) AS {{ALACAK|CREDIT}},
+       SUM(a.HSL) AS {{BAKIYE|BALANCE}},
+       a.RHCUR AS {{PARA_BIRIMI|CURRENCY}}
+FROM SAPHANADB.ACDOCA a
+JOIN P ON P.MANDT = a.RCLNT AND P.BUKRS = a.RBUKRS AND P.RLDNR = a.RLDNR AND P.{{YIL|FISCAL_YEAR}} = a.GJAHR
+LEFT JOIN SAPHANADB.T001 s ON s.MANDT = a.RCLNT AND s.BUKRS = a.RBUKRS
+LEFT JOIN SAPHANADB.SKAT t ON t.MANDT = a.RCLNT AND t.SPRAS = P.{{DIL|TEXT_LANGUAGE}} AND t.KTOPL = s.KTOPL AND t.SAKNR = a.RACCT
+WHERE a.POPER <= P.{{SON_DONEM|LAST_PERIOD}}
+GROUP BY a.RACCT, t.TXT50, a.RHCUR
+ORDER BY a.RACCT;

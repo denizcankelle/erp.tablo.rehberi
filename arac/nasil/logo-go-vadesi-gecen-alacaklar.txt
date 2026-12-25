@@ -1,0 +1,37 @@
+@program go
+@kars Vade ve borç kapama
+@soru Logo GO vadesi geçen alacaklar SQL sorgusu | Logo GO: overdue receivables SQL query
+@cevap Cari bakiyesi `CLFLINE`, vade tarihleri `PAYTRANS` tablosundadır. Bakiyeden vadesi gelmemiş borçlar düşülünce vadesi geçen tutar kalır. | The account balance is in `CLFLINE` and the due dates in `PAYTRANS`. Deduct the debts that are not due yet from the balance to get the overdue amount.
+@alan LG_XXX_CLCARD: CODE, DEFINITION_, LOGICALREF
+@alan LG_XXX_XX_CLFLINE: CLIENTREF, CANCELLED, DATE_, AMOUNT, MODULENR, SIGN
+@alan LG_XXX_XX_PAYTRANS: CARDREF, CANCELLED, TOTAL, DATE_, MODULENR, SIGN
+@not `001` firma, `01` dönem numarasıdır; kendinize göre değiştirin. | `001` is the company and `01` the period number; change them to your own.
+@sql
+-- {{Vadesi geçen alacaklar|Overdue receivables}}
+-- {{Bakiyeden, vadesi henüz gelmemiş fatura ve cari hesap borçları düşülür.|Invoice and account debts that are not due yet are deducted from the balance.}}
+-- {{Vade tarihi PAYTRANS tablosundaki DATE_ alanıdır (MODULENR 4: fatura, 5: cari hesap).|The due date is the DATE_ field of the PAYTRANS table (MODULENR 4: invoice, 5: customer/vendor account).}}
+DECLARE @{{BUGUN|TODAY}} DATE = CAST(GETDATE() AS DATE);
+
+WITH {{BAKIYE|BALANCE}} AS (
+    SELECT CLIENTREF, SUM(CASE WHEN SIGN = 0 THEN AMOUNT ELSE -AMOUNT END) AS {{TUTAR|AMT}}
+    FROM LG_001_01_CLFLINE
+    WHERE CANCELLED = 0
+    GROUP BY CLIENTREF
+), {{GELMEYEN|NOT_YET_DUE}} AS (
+    SELECT CARDREF, SUM(TOTAL) AS {{TUTAR|AMT}}
+    FROM LG_001_01_PAYTRANS
+    WHERE CANCELLED = 0
+      AND SIGN = 0
+      AND MODULENR IN (4, 5)
+      AND DATE_ >= @{{BUGUN|TODAY}}
+    GROUP BY CARDREF
+)
+SELECT c.CODE AS {{CARI_KODU|ACCOUNT_CODE}}, c.DEFINITION_ AS {{CARI_UNVANI|ACCOUNT_TITLE}},
+       b.{{TUTAR|AMT}} AS {{BAKIYE|BALANCE}},
+       COALESCE(g.{{TUTAR|AMT}}, 0) AS {{VADESI_GELMEYEN|NOT_DUE}},
+       b.{{TUTAR|AMT}} - COALESCE(g.{{TUTAR|AMT}}, 0) AS {{VADESI_GECEN|OVERDUE}}
+FROM {{BAKIYE|BALANCE}} b
+JOIN LG_001_CLCARD c ON c.LOGICALREF = b.CLIENTREF
+LEFT JOIN {{GELMEYEN|NOT_YET_DUE}} g ON g.CARDREF = b.CLIENTREF
+WHERE b.{{TUTAR|AMT}} - COALESCE(g.{{TUTAR|AMT}}, 0) > 0.01
+ORDER BY {{VADESI_GECEN|OVERDUE}} DESC;

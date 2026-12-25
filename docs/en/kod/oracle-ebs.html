@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oracle EBS codes: document type, status and direction</title>
+<meta name="description" content="The 20 most used code fields in the Oracle EBS database and their meanings: APPLICATION_ID, TRANSACTION_ACTION_ID, STATUS, ACTUAL_FLAG, STATUS_TYPE.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/kod/oracle-ebs.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/kod/oracle-ebs.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/kod/oracle-ebs.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#a8371f}@media(prefers-color-scheme:dark){:root{--a:#f0a08c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Oracle EBS codes: document type, status and direction", "description": "The 20 most used code fields in the Oracle EBS database and their meanings: APPLICATION_ID, TRANSACTION_ACTION_ID, STATUS, ACTUAL_FLAG, STATUS_TYPE.", "inLanguage": "en", "about": "Oracle EBS", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/en/kod/oracle-ebs.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Table Guide</a>, <a href="./">Most used codes</a></p>
+<h1>Oracle EBS codes: document type, status and direction</h1>
+<p class="c">The 20 code fields that appear most in the ready queries, with their meanings.</p>
+<ul>
+<li><a href="#k0">Application</a>: <code>APPLICATION_ID</code> (FND_ID_FLEX_SEGMENTS)</li>
+<li><a href="#k1">Transaction action</a>: <code>TRANSACTION_ACTION_ID</code> (MTL_MATERIAL_TRANSACTIONS)</li>
+<li><a href="#k2">Status</a>: <code>STATUS</code> (GL_JE_HEADERS)</li>
+<li><a href="#k3">Status</a>: <code>STATUS</code> (HZ_PARTIES)</li>
+<li><a href="#k4">Entry type: actual, budget or encumbrance</a>: <code>ACTUAL_FLAG</code> (GL_JE_HEADERS)</li>
+<li><a href="#k5">Status</a>: <code>STATUS_TYPE</code> (WIP_DISCRETE_JOBS)</li>
+<li><a href="#k6">Status</a>: <code>STATUS</code> (AR_PAYMENT_SCHEDULES_ALL)</li>
+<li><a href="#k7">Transaction source type</a>: <code>TRANSACTION_SOURCE_TYPE_ID</code> (MTL_MATERIAL_TRANSACTIONS)</li>
+<li><a href="#k8">Transaction class</a>: <code>CLASS</code> (AR_PAYMENT_SCHEDULES_ALL)</li>
+<li><a href="#k9">Shipping status</a>: <code>RELEASED_STATUS</code> (WSH_DELIVERY_DETAILS)</li>
+<li><a href="#k10">Status</a>: <code>STATUS_CODE</code> (WSH_NEW_DELIVERIES)</li>
+<li><a href="#k11">Status</a>: <code>STATUS</code> (AR_RECEIVABLE_APPLICATIONS_ALL)</li>
+<li><a href="#k12">Period status</a>: <code>CLOSING_STATUS</code> (GL_PERIOD_STATUSES)</li>
+<li><a href="#k13">Phase</a>: <code>PHASE_CODE</code> (FND_CONCURRENT_REQUESTS)</li>
+<li><a href="#k14">Outcome</a>: <code>STATUS_CODE</code> (FND_CONCURRENT_REQUESTS)</li>
+<li><a href="#k15">Payment status</a>: <code>PAYMENT_STATUS_FLAG</code> (AP_INVOICES_ALL)</li>
+<li><a href="#k16">Primary cost method</a>: <code>PRIMARY_COST_METHOD</code> (MTL_PARAMETERS)</li>
+<li><a href="#k17">Shipment direction</a>: <code>SHIPMENT_DIRECTION</code> (WSH_NEW_DELIVERIES)</li>
+<li><a href="#k18">Is it costed?</a>: <code>COSTED_FLAG</code> (MTL_MATERIAL_TRANSACTIONS)</li>
+<li><a href="#k19">Entity type</a>: <code>ENTITY_TYPE</code> (WIP_ENTITIES)</li>
+</ul>
+<h2 id="k0"><code>APPLICATION_ID</code> Application</h2>
+<p>Table: <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/tablo/FND_ID_FLEX_SEGMENTS.html"><code>FND_ID_FLEX_SEGMENTS</code></a>, <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/tablo/GL_PERIOD_STATUSES.html"><code>GL_PERIOD_STATUSES</code></a>, <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/tablo/XLA_TRANSACTION_ENTITIES.html"><code>XLA_TRANSACTION_ENTITIES</code></a>, <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/tablo/XLA_EVENTS.html"><code>XLA_EVENTS</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>101</code></td><td>General Ledger (GL)</td></tr><tr><td><code>140</code></td><td>Assets (FA)</td></tr><tr><td><code>200</code></td><td>Payables (AP)</td></tr><tr><td><code>201</code></td><td>Purchasing (PO)</td></tr><tr><td><code>222</code></td><td>Receivables (AR)</td></tr><tr><td><code>260</code></td><td>Cash Management (CE)</td></tr><tr><td><code>275</code></td><td>Projects (PA)</td></tr><tr><td><code>401</code></td><td>Inventory (INV)</td></tr><tr><td><code>660</code></td><td>Order Management (OM)</td></tr><tr><td><code>707</code></td><td>Cost Management (CST)</td></tr></tbody></table>
+<h2 id="k1"><code>TRANSACTION_ACTION_ID</code> Transaction action</h2>
+<p>Table: <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/tablo/MTL_MATERIAL_TRANSACTIONS.html"><code>MTL_MATERIAL_TRANSACTIONS</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>1</code></td><td>Issue from stores</td></tr><tr><td><code>2</code></td><td>Subinventory transfer</td></tr><tr><td><code>3</code></td><td>Direct organization transfer</td></tr><tr><td><code>12</code></td><td>Intransit receipt</td></tr><tr><td><code>21</code></td><td>Intransit shipment</td></tr><tr><td><code>24</code></td><td>Cost update</td></tr><tr><td><code>27</code></td><td>Receipt into stores</td></tr><tr><td><code>31</code></td><td>Assembly completion</td></tr><tr><td><code>32</code></td><td>Assembly return</td></tr></tbody></table>
+<h2 id="k2"><code>STATUS</code> Status</h2>
+<p>Table: <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/tablo/GL_JE_HEADERS.html"><code>GL_JE_HEADERS</code></a>, <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/tablo/GL_JE_LINES.html"><code>GL_JE_LINES</code></a>, <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/tablo/GL_JE_BATCHES.html"><code>GL_JE_BATCHES</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>P</code></td><td>posted</td></tr><tr><td><code>U</code></td><td>unposted</td></tr></tbody></table>
+<h2 id="k3"><code>STATUS</code> Status</h2>
+<p>Table: <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/tablo/HZ_PARTIES.html"><code>HZ_PARTIES</code></a>, <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/tablo/HZ_CUST_ACCOUNTS.html"><code>HZ_CUST_ACCOUNTS</code></a>, <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/tablo/HZ_CUST_SITE_USES_ALL.html"><code>HZ_CUST_SITE_USES_ALL</code></a>, <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/tablo/JTF_RS_SALESREPS.html"><code>JTF_RS_SALESREPS</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>A</code></td><td>active</td></tr><tr><td><code>I</code></td><td>inactive</td></tr></tbody></table>
+<h2 id="k4"><code>ACTUAL_FLAG</code> Entry type: actual, budget or encumbrance</h2>
+<p>Table: <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/tablo/GL_JE_HEADERS.html"><code>GL_JE_HEADERS</code></a>, <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/tablo/GL_BALANCES.html"><code>GL_BALANCES</code></a>, <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/tablo/GL_DAILY_BALANCES.html"><code>GL_DAILY_BALANCES</code></a>, <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/tablo/GL_INTERFACE.html"><code>GL_INTERFACE</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>A</code></td><td>Actual</td></tr><tr><td><code>B</code></td><td>Budget</td></tr><tr><td><code>E</code></td><td>Encumbrance</td></tr></tbody></table>
+<h2 id="k5"><code>STATUS_TYPE</code> Status</h2>
+<p>Table: <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/tablo/WIP_DISCRETE_JOBS.html"><code>WIP_DISCRETE_JOBS</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>1</code></td><td>Unreleased</td></tr><tr><td><code>3</code></td><td>Released</td></tr><tr><td><code>4</code></td><td>Complete</td></tr><tr><td><code>5</code></td><td>Complete, no charges</td></tr><tr><td><code>6</code></td><td>On hold</td></tr><tr><td><code>7</code></td><td>Cancelled</td></tr><tr><td><code>12</code></td><td>Closed</td></tr><tr><td><code>14</code></td><td>Pending close, failed close</td></tr><tr><td><code>15</code></td><td>Pending close, failed close</td></tr></tbody></table>
+<h2 id="k6"><code>STATUS</code> Status</h2>
+<p>Table: <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/tablo/AR_PAYMENT_SCHEDULES_ALL.html"><code>AR_PAYMENT_SCHEDULES_ALL</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>OP</code></td><td>open</td></tr><tr><td><code>CL</code></td><td>closed</td></tr></tbody></table>
+<h2 id="k7"><code>TRANSACTION_SOURCE_TYPE_ID</code> Transaction source type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/tablo/MTL_MATERIAL_TRANSACTIONS.html"><code>MTL_MATERIAL_TRANSACTIONS</code></a>, <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/tablo/MTL_MATERIAL_TRANSACTIONS_TEMP.html"><code>MTL_MATERIAL_TRANSACTIONS_TEMP</code></a>, <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/tablo/MTL_TRANSACTIONS_INTERFACE.html"><code>MTL_TRANSACTIONS_INTERFACE</code></a>, <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/tablo/MTL_TRANSACTION_TYPES.html"><code>MTL_TRANSACTION_TYPES</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>1</code></td><td>purchase order</td></tr><tr><td><code>2</code></td><td>sales order</td></tr><tr><td><code>5</code></td><td>job</td></tr><tr><td><code>6</code></td><td>account alias</td></tr><tr><td><code>8</code></td><td>internal order</td></tr><tr><td><code>13</code></td><td>inventory</td></tr></tbody></table>
+<h2 id="k8"><code>CLASS</code> Transaction class</h2>
+<p>Table: <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/tablo/AR_PAYMENT_SCHEDULES_ALL.html"><code>AR_PAYMENT_SCHEDULES_ALL</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>CB</code></td><td>Chargeback</td></tr><tr><td><code>CM</code></td><td>Credit memo</td></tr><tr><td><code>DEP</code></td><td>Deposit, guarantee</td></tr><tr><td><code>DM</code></td><td>Debit memo</td></tr><tr><td><code>GUAR</code></td><td>Deposit, guarantee</td></tr><tr><td><code>INV</code></td><td>Invoice</td></tr><tr><td><code>PMT</code></td><td>Receipt</td></tr></tbody></table>
+<h2 id="k9"><code>RELEASED_STATUS</code> Shipping status</h2>
+<p>Table: <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/tablo/WSH_DELIVERY_DETAILS.html"><code>WSH_DELIVERY_DETAILS</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>B</code></td><td>Backordered</td></tr><tr><td><code>C</code></td><td>Shipped</td></tr><tr><td><code>D</code></td><td>Cancelled</td></tr><tr><td><code>N</code></td><td>Not ready to release</td></tr><tr><td><code>R</code></td><td>Ready to release</td></tr><tr><td><code>S</code></td><td>Released to warehouse</td></tr><tr><td><code>Y</code></td><td>Staged</td></tr></tbody></table>
+<h2 id="k10"><code>STATUS_CODE</code> Status</h2>
+<p>Table: <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/tablo/WSH_NEW_DELIVERIES.html"><code>WSH_NEW_DELIVERIES</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>OP</code></td><td>open</td></tr><tr><td><code>CO</code></td><td>confirmed</td></tr><tr><td><code>IT</code></td><td>in transit</td></tr><tr><td><code>CL</code></td><td>closed</td></tr></tbody></table>
+<h2 id="k11"><code>STATUS</code> Status</h2>
+<p>Table: <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/tablo/AR_RECEIVABLE_APPLICATIONS_ALL.html"><code>AR_RECEIVABLE_APPLICATIONS_ALL</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>ACC</code></td><td>On account</td></tr><tr><td><code>APP</code></td><td>Applied to an invoice</td></tr><tr><td><code>UNAPP</code></td><td>Unapplied</td></tr><tr><td><code>UNID</code></td><td>Unidentified</td></tr></tbody></table>
+<h2 id="k12"><code>CLOSING_STATUS</code> Period status</h2>
+<p>Table: <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/tablo/GL_PERIOD_STATUSES.html"><code>GL_PERIOD_STATUSES</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>C</code></td><td>Closed</td></tr><tr><td><code>F</code></td><td>Future</td></tr><tr><td><code>N</code></td><td>Never opened</td></tr><tr><td><code>O</code></td><td>Open</td></tr><tr><td><code>P</code></td><td>Permanently closed</td></tr><tr><td><code>W</code></td><td>Close pending</td></tr></tbody></table>
+<h2 id="k13"><code>PHASE_CODE</code> Phase</h2>
+<p>Table: <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/tablo/FND_CONCURRENT_REQUESTS.html"><code>FND_CONCURRENT_REQUESTS</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>P</code></td><td>pending</td></tr><tr><td><code>R</code></td><td>running</td></tr><tr><td><code>C</code></td><td>completed</td></tr><tr><td><code>I</code></td><td>inactive</td></tr></tbody></table>
+<h2 id="k14"><code>STATUS_CODE</code> Outcome</h2>
+<p>Table: <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/tablo/FND_CONCURRENT_REQUESTS.html"><code>FND_CONCURRENT_REQUESTS</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>C</code></td><td>normal</td></tr><tr><td><code>G</code></td><td>warning</td></tr><tr><td><code>E</code></td><td>error</td></tr><tr><td><code>X</code></td><td>terminated</td></tr><tr><td><code>D</code></td><td>cancelled</td></tr><tr><td><code>H</code></td><td>on hold</td></tr><tr><td><code>W</code></td><td>paused</td></tr></tbody></table>
+<h2 id="k15"><code>PAYMENT_STATUS_FLAG</code> Payment status</h2>
+<p>Table: <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/tablo/AP_INVOICES_ALL.html"><code>AP_INVOICES_ALL</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>N</code></td><td>Not paid</td></tr><tr><td><code>P</code></td><td>Partially paid</td></tr><tr><td><code>Y</code></td><td>Paid</td></tr></tbody></table>
+<h2 id="k16"><code>PRIMARY_COST_METHOD</code> Primary cost method</h2>
+<p>Table: <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/tablo/MTL_PARAMETERS.html"><code>MTL_PARAMETERS</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>1</code></td><td>Standard</td></tr><tr><td><code>2</code></td><td>Average</td></tr><tr><td><code>5</code></td><td>FIFO</td></tr><tr><td><code>6</code></td><td>LIFO</td></tr></tbody></table>
+<h2 id="k17"><code>SHIPMENT_DIRECTION</code> Shipment direction</h2>
+<p>Table: <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/tablo/WSH_NEW_DELIVERIES.html"><code>WSH_NEW_DELIVERIES</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>O</code></td><td>outbound</td></tr><tr><td><code>I</code></td><td>inbound</td></tr></tbody></table>
+<h2 id="k18"><code>COSTED_FLAG</code> Is it costed?</h2>
+<p>Table: <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/tablo/MTL_MATERIAL_TRANSACTIONS.html"><code>MTL_MATERIAL_TRANSACTIONS</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>N</code></td><td>no</td></tr><tr><td><code>E</code></td><td>error, null yes</td></tr></tbody></table>
+<h2 id="k19"><code>ENTITY_TYPE</code> Entity type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/tablo/WIP_ENTITIES.html"><code>WIP_ENTITIES</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>1</code></td><td>discrete job</td></tr><tr><td><code>2</code></td><td>repetitive</td></tr><tr><td><code>3</code></td><td>closed job</td></tr><tr><td><code>4</code></td><td>flow schedule</td></tr><tr><td><code>6</code></td><td>maintenance</td></tr></tbody></table>
+<h2>Related pages</h2><ul><li><a href="../kodlar.html">Search all codes</a></li><li><a href="../nasil/">See the How to questions</a></li><li><a href="../sema/oracle-ebs.html">Table relationship diagram</a></li><li><a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/">Search Oracle EBS tables</a></li></ul>
+<footer>
+<p><a href="../../kod/oracle-ebs.html" hreflang="tr" lang="tr">Türkçe</a></p>
+<p>This is not official vendor documentation. Codes can change by version and setup; check them against a known record. Product names belong to their owners.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=fix-match.yml">Report an error</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

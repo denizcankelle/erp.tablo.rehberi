@@ -1,0 +1,81 @@
+@program r3
+@kars Masraf merkezi
+@soru SAP ECC masraf yeri giderleri SQL sorgusu (COSP, COSS) | SAP ECC: cost center expenses SQL query (COSP, COSS)
+@cevap Masraf yerinin birincil giderleri `COSP`, dağıtım ve iç faaliyetleri `COSS` tablosundadır. `WRTTP` 04 fiili, 01 plan tutardır; masraf yerine `OBJNR` ile bağlanılır. | Primary costs of a cost center are in `COSP`, and allocations and internal activities in `COSS`. `WRTTP` 04 is actual and 01 plan; `OBJNR` links to the cost center.
+@alan TKA01: WAERS, MANDT, KOKRS, KTOPL
+@alan CSKT: KTEXT, DATBI, MANDT, KOSTL, KOKRS, SPRAS
+@alan CSKU: KTEXT, KSTAR, MANDT, KTOPL, SPRAS
+@alan T000: MANDT
+@alan CSKS: MANDT, KOKRS, KOSTL, DATBI, OBJNR, DATAB
+@alan COSP: MANDT, OBJNR, KSTAR, WRTTP, GJAHR, WKG016, LEDNR, VERSN, WKG015
+@alan COSS: MANDT, OBJNR, KSTAR, WRTTP, GJAHR, WKG016, LEDNR, VERSN, WKG015
+@not `100` üst birim (client) numarasıdır; şirket kodunu ve üst birimi kendinize göre değiştirin. | `100` is the client number; change the client and the company code to your own.
+@sql
+-- {{Masraf yeri giderleri: fiili ve plan (masraf çeşidi bazında)|Cost center expenses: actual and plan (by cost element)}}
+-- {{Kaynak: COSP (birincil maliyetler) ve COSS (ikincil: dağıtım, iç faaliyet). Tutarlar kontrol alanı para birimindedir.|Source: COSP (primary costs) and COSS (secondary: allocations, internal activities). Amounts are in controlling area currency.}}
+-- {{WRTTP 04 fiili, 01 plan. DONEM raporun son dönemidir. Tutarlar işaretlidir; masraf yerinden çıkan dağıtımlar eksidir.|WRTTP 04 is actual, 01 is plan. LAST_PERIOD is the last period of the report. Amounts are signed; allocations leaving the cost center are negative.}}
+WITH P AS (
+    SELECT MANDT, '1000' AS KOKRS, '2026' AS {{YIL|FISCAL_YEAR}}, 12 AS {{DONEM|LAST_PERIOD}}, '20261231' AS {{TARIH|KEY_DATE}}
+    FROM T000 WHERE MANDT = '100'
+), {{DEGER|AMOUNTS}} AS (
+    SELECT c.OBJNR, c.KSTAR, c.WRTTP,
+            CASE WHEN P.{{DONEM|LAST_PERIOD}} >= 1 THEN c.WKG001 ELSE 0 END
+          + CASE WHEN P.{{DONEM|LAST_PERIOD}} >= 2 THEN c.WKG002 ELSE 0 END
+          + CASE WHEN P.{{DONEM|LAST_PERIOD}} >= 3 THEN c.WKG003 ELSE 0 END
+          + CASE WHEN P.{{DONEM|LAST_PERIOD}} >= 4 THEN c.WKG004 ELSE 0 END
+          + CASE WHEN P.{{DONEM|LAST_PERIOD}} >= 5 THEN c.WKG005 ELSE 0 END
+          + CASE WHEN P.{{DONEM|LAST_PERIOD}} >= 6 THEN c.WKG006 ELSE 0 END
+          + CASE WHEN P.{{DONEM|LAST_PERIOD}} >= 7 THEN c.WKG007 ELSE 0 END
+          + CASE WHEN P.{{DONEM|LAST_PERIOD}} >= 8 THEN c.WKG008 ELSE 0 END
+          + CASE WHEN P.{{DONEM|LAST_PERIOD}} >= 9 THEN c.WKG009 ELSE 0 END
+          + CASE WHEN P.{{DONEM|LAST_PERIOD}} >= 10 THEN c.WKG010 ELSE 0 END
+          + CASE WHEN P.{{DONEM|LAST_PERIOD}} >= 11 THEN c.WKG011 ELSE 0 END
+          + CASE WHEN P.{{DONEM|LAST_PERIOD}} >= 12 THEN c.WKG012 ELSE 0 END
+          + CASE WHEN P.{{DONEM|LAST_PERIOD}} >= 13 THEN c.WKG013 ELSE 0 END
+          + CASE WHEN P.{{DONEM|LAST_PERIOD}} >= 14 THEN c.WKG014 ELSE 0 END
+          + CASE WHEN P.{{DONEM|LAST_PERIOD}} >= 15 THEN c.WKG015 ELSE 0 END
+          + CASE WHEN P.{{DONEM|LAST_PERIOD}} >= 16 THEN c.WKG016 ELSE 0 END AS {{TUTAR|AMOUNT}}
+    FROM COSP c
+    JOIN P ON P.MANDT = c.MANDT AND P.{{YIL|FISCAL_YEAR}} = c.GJAHR
+    WHERE c.LEDNR = '00'
+      AND c.VERSN = '000'
+      AND c.WRTTP IN ('01', '04')
+    UNION ALL
+    SELECT c.OBJNR, c.KSTAR, c.WRTTP,
+            CASE WHEN P.{{DONEM|LAST_PERIOD}} >= 1 THEN c.WKG001 ELSE 0 END
+          + CASE WHEN P.{{DONEM|LAST_PERIOD}} >= 2 THEN c.WKG002 ELSE 0 END
+          + CASE WHEN P.{{DONEM|LAST_PERIOD}} >= 3 THEN c.WKG003 ELSE 0 END
+          + CASE WHEN P.{{DONEM|LAST_PERIOD}} >= 4 THEN c.WKG004 ELSE 0 END
+          + CASE WHEN P.{{DONEM|LAST_PERIOD}} >= 5 THEN c.WKG005 ELSE 0 END
+          + CASE WHEN P.{{DONEM|LAST_PERIOD}} >= 6 THEN c.WKG006 ELSE 0 END
+          + CASE WHEN P.{{DONEM|LAST_PERIOD}} >= 7 THEN c.WKG007 ELSE 0 END
+          + CASE WHEN P.{{DONEM|LAST_PERIOD}} >= 8 THEN c.WKG008 ELSE 0 END
+          + CASE WHEN P.{{DONEM|LAST_PERIOD}} >= 9 THEN c.WKG009 ELSE 0 END
+          + CASE WHEN P.{{DONEM|LAST_PERIOD}} >= 10 THEN c.WKG010 ELSE 0 END
+          + CASE WHEN P.{{DONEM|LAST_PERIOD}} >= 11 THEN c.WKG011 ELSE 0 END
+          + CASE WHEN P.{{DONEM|LAST_PERIOD}} >= 12 THEN c.WKG012 ELSE 0 END
+          + CASE WHEN P.{{DONEM|LAST_PERIOD}} >= 13 THEN c.WKG013 ELSE 0 END
+          + CASE WHEN P.{{DONEM|LAST_PERIOD}} >= 14 THEN c.WKG014 ELSE 0 END
+          + CASE WHEN P.{{DONEM|LAST_PERIOD}} >= 15 THEN c.WKG015 ELSE 0 END
+          + CASE WHEN P.{{DONEM|LAST_PERIOD}} >= 16 THEN c.WKG016 ELSE 0 END AS {{TUTAR|AMOUNT}}
+    FROM COSS c
+    JOIN P ON P.MANDT = c.MANDT AND P.{{YIL|FISCAL_YEAR}} = c.GJAHR
+    WHERE c.LEDNR = '00'
+      AND c.VERSN = '000'
+      AND c.WRTTP IN ('01', '04')
+), {{YER|COST_CENTERS}} AS (
+    SELECT s.MANDT, s.KOKRS, s.KOSTL, s.DATBI, s.OBJNR
+    FROM CSKS s
+    JOIN P ON P.MANDT = s.MANDT AND P.KOKRS = s.KOKRS AND P.{{TARIH|KEY_DATE}} BETWEEN s.DATAB AND s.DATBI
+)
+SELECT y.KOSTL AS {{MASRAF_YERI|COST_CENTER}}, a.KTEXT AS {{MASRAF_YERI_ADI|COST_CENTER_NAME}}, d.KSTAR AS {{MASRAF_CESIDI|COST_ELEMENT}}, u.KTEXT AS {{MASRAF_CESIDI_ADI|COST_ELEMENT_NAME}},
+       SUM(CASE WHEN d.WRTTP = '04' THEN d.{{TUTAR|AMOUNT}} ELSE 0 END) AS {{FIILI|ACTUAL}},
+       SUM(CASE WHEN d.WRTTP = '01' THEN d.{{TUTAR|AMOUNT}} ELSE 0 END) AS {{PLANLANAN|PLANNED}},
+       SUM(CASE WHEN d.WRTTP = '04' THEN d.{{TUTAR|AMOUNT}} ELSE -d.{{TUTAR|AMOUNT}} END) AS {{FARK|DIFFERENCE}}, k.WAERS AS {{PARA_BIRIMI|CURRENCY}}
+FROM {{DEGER|AMOUNTS}} d
+JOIN {{YER|COST_CENTERS}} y ON y.OBJNR = d.OBJNR
+JOIN TKA01 k ON k.MANDT = y.MANDT AND k.KOKRS = y.KOKRS
+LEFT JOIN CSKT a ON a.MANDT = y.MANDT AND a.SPRAS = {{'T'|'E'}} AND a.KOKRS = y.KOKRS AND a.KOSTL = y.KOSTL AND a.DATBI = y.DATBI
+LEFT JOIN CSKU u ON u.MANDT = y.MANDT AND u.SPRAS = {{'T'|'E'}} AND u.KTOPL = k.KTOPL AND u.KSTAR = d.KSTAR
+GROUP BY y.KOSTL, a.KTEXT, d.KSTAR, u.KTEXT, k.WAERS
+ORDER BY y.KOSTL, d.KSTAR;

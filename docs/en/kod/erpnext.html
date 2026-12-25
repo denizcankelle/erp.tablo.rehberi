@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ERPNext codes: document type, status and direction</title>
+<meta name="description" content="The 19 most used code fields in the ERPNext database and their meanings: docstatus, status, account_type, root_type.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/kod/erpnext.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/kod/erpnext.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/kod/erpnext.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#1f5fa8}@media(prefers-color-scheme:dark){:root{--a:#8cbcf2}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ERPNext codes: document type, status and direction", "description": "The 19 most used code fields in the ERPNext database and their meanings: docstatus, status, account_type, root_type.", "inLanguage": "en", "about": "ERPNext", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/en/kod/erpnext.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Table Guide</a>, <a href="./">Most used codes</a></p>
+<h1>ERPNext codes: document type, status and direction</h1>
+<p class="c">The 19 code fields that appear most in the ready queries, with their meanings.</p>
+<ul>
+<li><a href="#k0">Approval status</a>: <code>docstatus</code> (tabJournal Entry)</li>
+<li><a href="#k1">Status</a>: <code>status</code> (tabSales Order)</li>
+<li><a href="#k2">Status</a>: <code>status</code> (tabPurchase Order)</li>
+<li><a href="#k3">Account Type</a>: <code>account_type</code> (tabAccount)</li>
+<li><a href="#k4">Account Type</a>: <code>account_type</code> (tabPayment Ledger Entry)</li>
+<li><a href="#k5">Root Type</a>: <code>root_type</code> (tabAccount)</li>
+<li><a href="#k6">Status</a>: <code>status</code> (tabWork Order)</li>
+<li><a href="#k7">Entry Type</a>: <code>voucher_type</code> (tabJournal Entry)</li>
+<li><a href="#k8">Payment Type</a>: <code>payment_type</code> (tabPayment Entry)</li>
+<li><a href="#k9">Type</a>: <code>type</code> (tabMode of Payment)</li>
+<li><a href="#k10">Status</a>: <code>status</code> (tabQuotation)</li>
+<li><a href="#k11">Purpose</a>: <code>purpose</code> (tabStock Entry)</li>
+<li><a href="#k12">Purpose</a>: <code>material_request_type</code> (tabMaterial Request)</li>
+<li><a href="#k13">Status</a>: <code>status</code> (tabMaterial Request)</li>
+<li><a href="#k14">Status</a>: <code>status</code> (tabSerial No)</li>
+<li><a href="#k15">Status</a>: <code>status</code> (tabQuality Inspection)</li>
+<li><a href="#k16">Status</a>: <code>status</code> (tabAsset Depreciation Schedule)</li>
+<li><a href="#k17">Status</a>: <code>status</code> (tabProject)</li>
+<li><a href="#k18">Status</a>: <code>status</code> (tabEmployee)</li>
+</ul>
+<h2 id="k0"><code>docstatus</code> Approval status</h2>
+<p>Table: <a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/en/tablo/tabJournal_Entry.html"><code>tabJournal Entry</code></a>, <a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/en/tablo/tabSales_Invoice.html"><code>tabSales Invoice</code></a>, <a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/en/tablo/tabPurchase_Invoice.html"><code>tabPurchase Invoice</code></a>, <a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/en/tablo/tabPayment_Entry.html"><code>tabPayment Entry</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>draft</td></tr><tr><td><code>1</code></td><td>submitted</td></tr><tr><td><code>2</code></td><td>cancelled</td></tr></tbody></table>
+<h2 id="k1"><code>status</code> Status</h2>
+<p>Table: <a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/en/tablo/tabSales_Order.html"><code>tabSales Order</code></a></p>
+<p><code>Draft</code>, <code>On Hold</code>, <code>To Pay</code>, <code>To Deliver and Bill</code>, <code>To Bill</code>, <code>To Deliver</code>, <code>Completed</code>, <code>Cancelled</code>, <code>Closed</code></p>
+<h2 id="k2"><code>status</code> Status</h2>
+<p>Table: <a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/en/tablo/tabPurchase_Order.html"><code>tabPurchase Order</code></a></p>
+<p><code>Draft</code>, <code>On Hold</code>, <code>To Pay</code>, <code>To Receive and Bill</code>, <code>To Bill</code>, <code>To Receive</code>, <code>Completed</code>, <code>Cancelled</code>, <code>Closed</code>, <code>Delivered</code></p>
+<h2 id="k3"><code>account_type</code> Account Type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/en/tablo/tabAccount.html"><code>tabAccount</code></a></p>
+<p><code>Accumulated Depreciation</code>, <code>Asset Received But Not Billed</code>, <code>Bank</code>, <code>Cash</code>, <code>Chargeable</code>, <code>Capital Work in Progress</code>, <code>Cost of Goods Sold</code>, <code>Current Asset</code>, <code>Current Liability</code>, <code>Depreciation</code>, <code>Direct Expense</code>, <code>Direct Income</code></p>
+<h2 id="k4"><code>account_type</code> Account Type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/en/tablo/tabPayment_Ledger_Entry.html"><code>tabPayment Ledger Entry</code></a></p>
+<p><code>Receivable</code>, <code>Payable</code></p>
+<h2 id="k5"><code>root_type</code> Root Type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/en/tablo/tabAccount.html"><code>tabAccount</code></a>, <a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/en/tablo/tabAccount_Category.html"><code>tabAccount Category</code></a>, <a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/en/tablo/tabLedger_Merge.html"><code>tabLedger Merge</code></a></p>
+<p><code>Asset</code>, <code>Liability</code>, <code>Income</code>, <code>Expense</code>, <code>Equity</code></p>
+<h2 id="k6"><code>status</code> Status</h2>
+<p>Table: <a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/en/tablo/tabWork_Order.html"><code>tabWork Order</code></a></p>
+<p><code>Draft</code>, <code>Submitted</code>, <code>Not Started</code>, <code>In Process</code>, <code>Stock Reserved</code>, <code>Stock Partially Reserved</code>, <code>Completed</code>, <code>Stopped</code>, <code>Closed</code>, <code>Cancelled</code></p>
+<h2 id="k7"><code>voucher_type</code> Entry Type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/en/tablo/tabJournal_Entry.html"><code>tabJournal Entry</code></a></p>
+<p><code>Journal Entry</code>, <code>Inter Company Journal Entry</code>, <code>Bank Entry</code>, <code>Cash Entry</code>, <code>Credit Card Entry</code>, <code>Debit Note</code>, <code>Credit Note</code>, <code>Contra Entry</code>, <code>Excise Entry</code>, <code>Write Off Entry</code>, <code>Opening Entry</code>, <code>Depreciation Entry</code></p>
+<h2 id="k8"><code>payment_type</code> Payment Type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/en/tablo/tabPayment_Entry.html"><code>tabPayment Entry</code></a></p>
+<p><code>Receive</code>, <code>Pay</code>, <code>Internal Transfer</code></p>
+<h2 id="k9"><code>type</code> Type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/en/tablo/tabMode_of_Payment.html"><code>tabMode of Payment</code></a></p>
+<p><code>Cash</code>, <code>Bank</code>, <code>General</code>, <code>Phone</code></p>
+<h2 id="k10"><code>status</code> Status</h2>
+<p>Table: <a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/en/tablo/tabQuotation.html"><code>tabQuotation</code></a></p>
+<p><code>Draft</code>, <code>Open</code>, <code>Replied</code>, <code>Partially Ordered</code>, <code>Ordered</code>, <code>Lost</code>, <code>Cancelled</code>, <code>Expired</code></p>
+<h2 id="k11"><code>purpose</code> Purpose</h2>
+<p>Table: <a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/en/tablo/tabStock_Entry.html"><code>tabStock Entry</code></a>, <a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/en/tablo/tabStock_Entry_Type.html"><code>tabStock Entry Type</code></a></p>
+<p><code>Material Issue</code>, <code>Material Receipt</code>, <code>Material Transfer</code>, <code>Material Transfer for Manufacture</code>, <code>Material Consumption for Manufacture</code>, <code>Manufacture</code>, <code>Repack</code>, <code>Send to Subcontractor</code>, <code>Disassemble</code>, <code>Receive from Customer</code>, <code>Return Raw Material to Customer</code>, <code>Subcontracting Delivery</code>, <code>Subcontracting Return</code></p>
+<h2 id="k12"><code>material_request_type</code> Purpose</h2>
+<p>Table: <a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/en/tablo/tabMaterial_Request.html"><code>tabMaterial Request</code></a>, <a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/en/tablo/tabMaterial_Request_Plan_Item.html"><code>tabMaterial Request Plan Item</code></a></p>
+<p><code>Purchase</code>, <code>Material Transfer</code>, <code>Material Issue</code>, <code>Manufacture</code>, <code>Subcontracting</code>, <code>Customer Provided</code></p>
+<h2 id="k13"><code>status</code> Status</h2>
+<p>Table: <a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/en/tablo/tabMaterial_Request.html"><code>tabMaterial Request</code></a></p>
+<p><code>Draft</code>, <code>Submitted</code>, <code>Stopped</code>, <code>Cancelled</code>, <code>Pending</code>, <code>Partially Ordered</code>, <code>Partially Received</code>, <code>Ordered</code>, <code>Issued</code>, <code>Transferred</code>, <code>Received</code></p>
+<h2 id="k14"><code>status</code> Status</h2>
+<p>Table: <a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/en/tablo/tabSerial_No.html"><code>tabSerial No</code></a></p>
+<p><code>Active</code>, <code>Inactive</code>, <code>Consumed</code>, <code>Delivered</code>, <code>Expired</code></p>
+<h2 id="k15"><code>status</code> Status</h2>
+<p>Table: <a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/en/tablo/tabQuality_Inspection.html"><code>tabQuality Inspection</code></a></p>
+<p><code>Accepted</code>, <code>Rejected</code>, <code>Cancelled</code></p>
+<h2 id="k16"><code>status</code> Status</h2>
+<p>Table: <a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/en/tablo/tabAsset_Depreciation_Schedule.html"><code>tabAsset Depreciation Schedule</code></a></p>
+<p><code>Draft</code>, <code>Active</code>, <code>Cancelled</code></p>
+<h2 id="k17"><code>status</code> Status</h2>
+<p>Table: <a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/en/tablo/tabProject.html"><code>tabProject</code></a></p>
+<p><code>Open</code>, <code>On hold</code>, <code>Completed</code>, <code>Cancelled</code></p>
+<h2 id="k18"><code>status</code> Status</h2>
+<p>Table: <a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/en/tablo/tabEmployee.html"><code>tabEmployee</code></a></p>
+<p><code>Active</code>, <code>Inactive</code>, <code>Suspended</code>, <code>Left</code></p>
+<h2>Related pages</h2><ul><li><a href="../kodlar.html">Search all codes</a></li><li><a href="../nasil/">See the How to questions</a></li><li><a href="../sema/erpnext.html">Table relationship diagram</a></li><li><a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/en/">Search ERPNext tables</a></li></ul>
+<footer>
+<p><a href="../../kod/erpnext.html" hreflang="tr" lang="tr">Türkçe</a></p>
+<p>This is not official vendor documentation. Codes can change by version and setup; check them against a known record. Product names belong to their owners.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=fix-match.yml">Report an error</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

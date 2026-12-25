@@ -1,0 +1,41 @@
+@program go
+@kars Fatura satırı
+@soru Logo GO KDV listesi SQL sorgusu | Logo GO: VAT list SQL query
+@cevap KDV satır bazında `STLINE` tablosundadır: `VATMATRAH` matrah, `VATAMNT` KDV tutarı, `VAT` orandır. Fatura türü `INVOICE.TRCODE` alanından gelir. | VAT is kept by line in `STLINE`: `VATMATRAH` is the base, `VATAMNT` the VAT amount and `VAT` the rate. The invoice type comes from `INVOICE.TRCODE`.
+@alan LG_XXX_XX_INVOICE: TRCODE, LOGICALREF, DATE_, CANCELLED
+@alan LG_XXX_XX_STLINE: VAT, VATMATRAH, VATAMNT, INVOICEREF, LINETYPE, CANCELLED
+@not `001` firma, `01` dönem numarasıdır; kendinize göre değiştirin. | `001` is the company and `01` the period number; change them to your own.
+@sql
+-- {{KDV listesi|VAT list}}
+-- {{Fatura türü ve KDV oranına göre matrah ve KDV toplamı. Proforma faturalar (5, 10) hariçtir.|VAT base and VAT total by invoice type and VAT rate. Proforma invoices (5, 10) are excluded.}}
+-- {{Beyanname yerine geçmez. Tevkifat, istisna ve ek vergi ayrıca kontrol edilmelidir.|Not a substitute for the VAT return. Check VAT withholding, exemptions and additional tax separately.}}
+DECLARE @{{BAS|START_DATE}} DATE = '20260101', @{{BIT|END_DATE}} DATE = '20260201';
+
+SELECT CASE WHEN f.TRCODE IN (1, 4, 6, 13, 26) THEN {{'Alış'|'Purchase'}} ELSE {{'Satış'|'Sales'}} END AS {{GRUP|INVOICE_GROUP}},
+       CASE f.TRCODE
+            WHEN 1 THEN {{'Mal alım'|'Purchase'}}
+            WHEN 2 THEN {{'Perakende satış iade'|'Retail sales return'}}
+            WHEN 3 THEN {{'Toptan satış iade'|'Wholesale return'}}
+            WHEN 4 THEN {{'Alınan hizmet'|'Service received'}}
+            WHEN 6 THEN {{'Alım iade'|'Purchase return'}}
+            WHEN 7 THEN {{'Perakende satış'|'Retail sales'}}
+            WHEN 8 THEN {{'Toptan satış'|'Wholesale'}}
+            WHEN 9 THEN {{'Verilen hizmet'|'Service issued'}}
+            WHEN 13 THEN {{'Alınan fiyat farkı'|'Price difference received'}}
+            WHEN 14 THEN {{'Verilen fiyat farkı'|'Price difference issued'}}
+            WHEN 26 THEN {{'Müstahsil makbuzu'|'Farmer receipt'}}
+            ELSE {{'Diğer'|'Other'}}
+       END AS {{FATURA_TURU|INVOICE_TYPE}},
+       s.VAT AS {{KDV_ORANI|VAT_RATE}},
+       COUNT(DISTINCT f.LOGICALREF) AS {{FATURA_SAYISI|INVOICE_COUNT}},
+       SUM(s.VATMATRAH) AS {{MATRAH|VAT_BASE}},
+       SUM(s.VATAMNT) AS {{KDV|VAT_AMOUNT}}
+FROM LG_001_01_INVOICE f
+JOIN LG_001_01_STLINE s ON s.INVOICEREF = f.LOGICALREF
+WHERE f.CANCELLED = 0
+  AND s.CANCELLED = 0
+  AND f.TRCODE NOT IN (5, 10)
+  AND s.LINETYPE NOT IN (2, 3, 7) -- {{indirim|discount}}, {{masraf|expense}} {{ve|and}} {{karma|mixed}} {{koli|package}} {{alt satırları|sublines}}
+  AND f.DATE_ >= @{{BAS|START_DATE}} AND f.DATE_ < @{{BIT|END_DATE}}
+GROUP BY f.TRCODE, s.VAT
+ORDER BY f.TRCODE, s.VAT;

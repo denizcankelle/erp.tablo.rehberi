@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Business Central codes: document type, status and direction</title>
+<meta name="description" content="The 20 most used code fields in the Business Central database and their meanings: Entry Type, Document Type, Type, Account Type, Item Ledger Entry Type...">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/kod/business-central.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/kod/business-central.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/kod/business-central.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#0b5c8a}@media(prefers-color-scheme:dark){:root{--a:#7cc4ea}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Business Central codes: document type, status and direction", "description": "The 20 most used code fields in the Business Central database and their meanings: Entry Type, Document Type, Type, Account Type, Item Ledger Entry Type, Status.", "inLanguage": "en", "about": "Business Central", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/en/kod/business-central.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Table Guide</a>, <a href="./">Most used codes</a></p>
+<h1>Business Central codes: document type, status and direction</h1>
+<p class="c">The 20 code fields that appear most in the ready queries, with their meanings.</p>
+<ul>
+<li><a href="#k0">Entry type</a>: <code>Entry Type</code> (Item Ledger Entry)</li>
+<li><a href="#k1">Type of document the record belongs to</a>: <code>Document Type</code> (G/L Entry)</li>
+<li><a href="#k2">Kind of record</a>: <code>Type</code> (Sales Line)</li>
+<li><a href="#k3">Account type</a>: <code>Account Type</code> (Gen. Journal Line)</li>
+<li><a href="#k4">Item ledger entry type</a>: <code>Item Ledger Entry Type</code> (Value Entry)</li>
+<li><a href="#k5">Entry type</a>: <code>Entry Type</code> (Value Entry)</li>
+<li><a href="#k6">Stage the record is in</a>: <code>Status</code> (Approval Entry)</li>
+<li><a href="#k7">VAT calculation type</a>: <code>VAT Calculation Type</code> (Gen. Journal Line)</li>
+<li><a href="#k8">Depreciation method</a>: <code>Depreciation Method</code> (FA Ledger Entry)</li>
+<li><a href="#k9">Type of record it comes from</a>: <code>Source Type</code> (G/L Entry)</li>
+<li><a href="#k10">Reference type</a>: <code>Reference Type</code> (Item Reference)</li>
+<li><a href="#k11">Fixed asset posting type</a>: <code>FA Posting Type</code> (FA Ledger Entry)</li>
+<li><a href="#k12">Stage the record is in</a>: <code>State</code> (User)</li>
+<li><a href="#k13">Income statement or balance sheet account</a>: <code>Income/Balance</code> (G/L Account)</li>
+<li><a href="#k14">Type of change</a>: <code>Type of Change</code> (Change Log Entry)</li>
+<li><a href="#k15">General posting type</a>: <code>Gen. Posting Type</code> (G/L Account)</li>
+<li><a href="#k16">Balancing account type</a>: <code>Bal. Account Type</code> (G/L Entry)</li>
+<li><a href="#k17">Type of the document to apply to</a>: <code>Applies-to Doc. Type</code> (Gen. Journal Line)</li>
+<li><a href="#k18">Intercompany direction</a>: <code>IC Direction</code> (Gen. Journal Line)</li>
+<li><a href="#k19">Job queue status</a>: <code>Job Queue Status</code> (Gen. Journal Line)</li>
+</ul>
+<h2 id="k0"><code>Entry Type</code> Entry type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Item_Ledger_Entry.html"><code>Item Ledger Entry</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Item_Journal_Line.html"><code>Item Journal Line</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Standard_Item_Journal_Line.html"><code>Standard Item Journal Line</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Phys_Inventory_Ledger_Entry.html"><code>Phys. Inventory Ledger Entry</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>Purchase</td></tr><tr><td><code>1</code></td><td>Sale</td></tr><tr><td><code>2</code></td><td>Positive Adjmt.</td></tr><tr><td><code>3</code></td><td>Negative Adjmt.</td></tr><tr><td><code>4</code></td><td>Transfer</td></tr><tr><td><code>5</code></td><td>Consumption</td></tr><tr><td><code>6</code></td><td>Output</td></tr><tr><td><code>7</code></td><td>blank</td></tr><tr><td><code>8</code></td><td>Assembly Consumption</td></tr><tr><td><code>9</code></td><td>Assembly Output</td></tr></tbody></table>
+<h2 id="k1"><code>Document Type</code> Type of document the record belongs to</h2>
+<p>Table: <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/G_L_Entry.html"><code>G/L Entry</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Gen_Journal_Line.html"><code>Gen. Journal Line</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Cust_Ledger_Entry.html"><code>Cust. Ledger Entry</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Detailed_Cust_Ledg_Entry.html"><code>Detailed Cust. Ledg. Entry</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>blank</td></tr><tr><td><code>1</code></td><td>Payment</td></tr><tr><td><code>2</code></td><td>Invoice</td></tr><tr><td><code>3</code></td><td>Credit Memo</td></tr><tr><td><code>4</code></td><td>Finance Charge Memo</td></tr><tr><td><code>5</code></td><td>Reminder</td></tr><tr><td><code>6</code></td><td>Refund</td></tr></tbody></table>
+<h2 id="k2"><code>Type</code> Kind of record</h2>
+<p>Table: <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Sales_Line.html"><code>Sales Line</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Sales_Shipment_Line.html"><code>Sales Shipment Line</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Sales_Invoice_Line.html"><code>Sales Invoice Line</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Sales_Cr_Memo_Line.html"><code>Sales Cr.Memo Line</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>blank</td></tr><tr><td><code>1</code></td><td>G/L Account</td></tr><tr><td><code>2</code></td><td>Item</td></tr><tr><td><code>3</code></td><td>Resource</td></tr><tr><td><code>4</code></td><td>Fixed Asset</td></tr><tr><td><code>5</code></td><td>Charge (Item)</td></tr><tr><td><code>10</code></td><td>Allocation Account</td></tr><tr><td><code>8000</code></td><td>Subscription</td></tr></tbody></table>
+<h2 id="k3"><code>Account Type</code> Account type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Gen_Journal_Line.html"><code>Gen. Journal Line</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Bank_Acc_Reconciliation_Line.html"><code>Bank Acc. Reconciliation Line</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Posted_Gen_Journal_Line.html"><code>Posted Gen. Journal Line</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Standard_General_Journal_Line.html"><code>Standard General Journal Line</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>G/L Account</td></tr><tr><td><code>1</code></td><td>Customer</td></tr><tr><td><code>2</code></td><td>Vendor</td></tr><tr><td><code>3</code></td><td>Bank Account</td></tr><tr><td><code>4</code></td><td>Fixed Asset</td></tr><tr><td><code>5</code></td><td>IC Partner</td></tr><tr><td><code>6</code></td><td>Employee</td></tr><tr><td><code>10</code></td><td>Allocation Account</td></tr></tbody></table>
+<h2 id="k4"><code>Item Ledger Entry Type</code> Item ledger entry type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Value_Entry.html"><code>Value Entry</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Item_Analysis_View_Entry.html"><code>Item Analysis View Entry</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Sustainability_Value_Entry.html"><code>Sustainability Value Entry</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>Purchase</td></tr><tr><td><code>1</code></td><td>Sale</td></tr><tr><td><code>2</code></td><td>Positive Adjmt.</td></tr><tr><td><code>3</code></td><td>Negative Adjmt.</td></tr><tr><td><code>4</code></td><td>Transfer</td></tr><tr><td><code>5</code></td><td>Consumption</td></tr><tr><td><code>6</code></td><td>Output</td></tr><tr><td><code>7</code></td><td>blank</td></tr><tr><td><code>8</code></td><td>Assembly Consumption</td></tr><tr><td><code>9</code></td><td>Assembly Output</td></tr></tbody></table>
+<h2 id="k5"><code>Entry Type</code> Entry type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Value_Entry.html"><code>Value Entry</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Item_Analysis_View_Entry.html"><code>Item Analysis View Entry</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Sustainability_Value_Entry.html"><code>Sustainability Value Entry</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>Direct Cost</td></tr><tr><td><code>1</code></td><td>Revaluation</td></tr><tr><td><code>2</code></td><td>Rounding</td></tr><tr><td><code>3</code></td><td>Indirect Cost</td></tr><tr><td><code>4</code></td><td>Variance</td></tr><tr><td><code>5</code></td><td>Total</td></tr><tr><td><code>10</code></td><td>Direct Cost - Non Inventory</td></tr></tbody></table>
+<h2 id="k6"><code>Status</code> Stage the record is in</h2>
+<p>Table: <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Approval_Entry.html"><code>Approval Entry</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Posted_Approval_Entry.html"><code>Posted Approval Entry</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>Created</td></tr><tr><td><code>1</code></td><td>Open</td></tr><tr><td><code>2</code></td><td>Canceled</td></tr><tr><td><code>3</code></td><td>Rejected</td></tr><tr><td><code>4</code></td><td>Approved</td></tr><tr><td><code>5</code></td><td>blank</td></tr></tbody></table>
+<h2 id="k7"><code>VAT Calculation Type</code> VAT calculation type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Gen_Journal_Line.html"><code>Gen. Journal Line</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Sales_Line.html"><code>Sales Line</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Sales_Shipment_Line.html"><code>Sales Shipment Line</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Sales_Invoice_Line.html"><code>Sales Invoice Line</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>Normal VAT</td></tr><tr><td><code>1</code></td><td>Reverse Charge VAT</td></tr><tr><td><code>2</code></td><td>Full VAT</td></tr><tr><td><code>3</code></td><td>Sales Tax</td></tr><tr><td><code>4</code></td><td>No Taxable VAT</td></tr></tbody></table>
+<h2 id="k8"><code>Depreciation Method</code> Depreciation method</h2>
+<p>Table: <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/FA_Ledger_Entry.html"><code>FA Ledger Entry</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/FA_Depreciation_Book.html"><code>FA Depreciation Book</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>Straight-Line</td></tr><tr><td><code>1</code></td><td>Declining-Balance 1</td></tr><tr><td><code>2</code></td><td>Declining-Balance 2</td></tr><tr><td><code>3</code></td><td>DB1/SL</td></tr><tr><td><code>4</code></td><td>DB2/SL</td></tr><tr><td><code>5</code></td><td>User-Defined</td></tr><tr><td><code>6</code></td><td>Manual</td></tr></tbody></table>
+<h2 id="k9"><code>Source Type</code> Type of record it comes from</h2>
+<p>Table: <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/G_L_Entry.html"><code>G/L Entry</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Gen_Journal_Line.html"><code>Gen. Journal Line</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Posted_Gen_Journal_Line.html"><code>Posted Gen. Journal Line</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Reversal_Entry.html"><code>Reversal Entry</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>blank</td></tr><tr><td><code>1</code></td><td>Customer</td></tr><tr><td><code>2</code></td><td>Vendor</td></tr><tr><td><code>3</code></td><td>Bank Account</td></tr><tr><td><code>4</code></td><td>Fixed Asset</td></tr><tr><td><code>5</code></td><td>IC Partner</td></tr><tr><td><code>6</code></td><td>Employee</td></tr></tbody></table>
+<h2 id="k10"><code>Reference Type</code> Reference type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Item_Reference.html"><code>Item Reference</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>blank</td></tr><tr><td><code>1</code></td><td>Customer</td></tr><tr><td><code>2</code></td><td>Vendor</td></tr><tr><td><code>3</code></td><td>Bar Code</td></tr></tbody></table>
+<h2 id="k11"><code>FA Posting Type</code> Fixed asset posting type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/FA_Ledger_Entry.html"><code>FA Ledger Entry</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>Acquisition Cost</td></tr><tr><td><code>1</code></td><td>Depreciation</td></tr><tr><td><code>2</code></td><td>Write-Down</td></tr><tr><td><code>3</code></td><td>Appreciation</td></tr><tr><td><code>4</code></td><td>Custom 1</td></tr><tr><td><code>5</code></td><td>Custom 2</td></tr><tr><td><code>6</code></td><td>Proceeds on Disposal</td></tr><tr><td><code>7</code></td><td>Salvage Value</td></tr><tr><td><code>8</code></td><td>Gain/Loss</td></tr><tr><td><code>9</code></td><td>Book Value on Disposal</td></tr><tr><td><code>11</code></td><td>Bonus Depreciation</td></tr><tr><td><code>14</code></td><td>Derogatory</td></tr></tbody></table>
+<h2 id="k12"><code>State</code> Stage the record is in</h2>
+<p>Table: <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/User.html"><code>User</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/AAD_Application.html"><code>AAD Application</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>Enabled</td></tr><tr><td><code>1</code></td><td>Disabled</td></tr></tbody></table>
+<h2 id="k13"><code>Income/Balance</code> Income statement or balance sheet account</h2>
+<p>Table: <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/G_L_Account.html"><code>G/L Account</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/G_L_Account_Category.html"><code>G/L Account Category</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/IC_G_L_Account.html"><code>IC G/L Account</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Consolidation_Account.html"><code>Consolidation Account</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>Income Statement</td></tr><tr><td><code>1</code></td><td>Balance Sheet</td></tr></tbody></table>
+<h2 id="k14"><code>Type of Change</code> Type of change</h2>
+<p>Table: <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Change_Log_Entry.html"><code>Change Log Entry</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>Insertion</td></tr><tr><td><code>1</code></td><td>Modification</td></tr><tr><td><code>2</code></td><td>Deletion</td></tr></tbody></table>
+<h2 id="k15"><code>Gen. Posting Type</code> General posting type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/G_L_Account.html"><code>G/L Account</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/G_L_Entry.html"><code>G/L Entry</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Gen_Journal_Line.html"><code>Gen. Journal Line</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/FA_Ledger_Entry.html"><code>FA Ledger Entry</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>blank</td></tr><tr><td><code>1</code></td><td>Purchase</td></tr><tr><td><code>2</code></td><td>Sale</td></tr><tr><td><code>3</code></td><td>Settlement</td></tr></tbody></table>
+<h2 id="k16"><code>Bal. Account Type</code> Balancing account type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/G_L_Entry.html"><code>G/L Entry</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Gen_Journal_Line.html"><code>Gen. Journal Line</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Cust_Ledger_Entry.html"><code>Cust. Ledger Entry</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Vendor_Ledger_Entry.html"><code>Vendor Ledger Entry</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>G/L Account</td></tr><tr><td><code>1</code></td><td>Customer</td></tr><tr><td><code>2</code></td><td>Vendor</td></tr><tr><td><code>3</code></td><td>Bank Account</td></tr><tr><td><code>4</code></td><td>Fixed Asset</td></tr><tr><td><code>5</code></td><td>IC Partner</td></tr><tr><td><code>6</code></td><td>Employee</td></tr><tr><td><code>10</code></td><td>Allocation Account</td></tr></tbody></table>
+<h2 id="k17"><code>Applies-to Doc. Type</code> Type of the document to apply to</h2>
+<p>Table: <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Gen_Journal_Line.html"><code>Gen. Journal Line</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Cust_Ledger_Entry.html"><code>Cust. Ledger Entry</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Vendor_Ledger_Entry.html"><code>Vendor Ledger Entry</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Sales_Header.html"><code>Sales Header</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>blank</td></tr><tr><td><code>1</code></td><td>Payment</td></tr><tr><td><code>2</code></td><td>Invoice</td></tr><tr><td><code>3</code></td><td>Credit Memo</td></tr><tr><td><code>4</code></td><td>Finance Charge Memo</td></tr><tr><td><code>5</code></td><td>Reminder</td></tr><tr><td><code>6</code></td><td>Refund</td></tr></tbody></table>
+<h2 id="k18"><code>IC Direction</code> Intercompany direction</h2>
+<p>Table: <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Gen_Journal_Line.html"><code>Gen. Journal Line</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Sales_Header.html"><code>Sales Header</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Purchase_Header.html"><code>Purchase Header</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Posted_Gen_Journal_Line.html"><code>Posted Gen. Journal Line</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>Outgoing</td></tr><tr><td><code>1</code></td><td>Incoming</td></tr></tbody></table>
+<h2 id="k19"><code>Job Queue Status</code> Job queue status</h2>
+<p>Table: <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Gen_Journal_Line.html"><code>Gen. Journal Line</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Sales_Header.html"><code>Sales Header</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Purchase_Header.html"><code>Purchase Header</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Posted_Gen_Journal_Line.html"><code>Posted Gen. Journal Line</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>blank</td></tr><tr><td><code>1</code></td><td>Scheduled for Posting</td></tr><tr><td><code>2</code></td><td>Error</td></tr><tr><td><code>3</code></td><td>Posting</td></tr></tbody></table>
+<h2>Related pages</h2><ul><li><a href="../kodlar.html">Search all codes</a></li><li><a href="../nasil/">See the How to questions</a></li><li><a href="../sema/business-central.html">Table relationship diagram</a></li><li><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/">Search Business Central tables</a></li></ul>
+<footer>
+<p><a href="../../kod/business-central.html" hreflang="tr" lang="tr">Türkçe</a></p>
+<p>This is not official vendor documentation. Codes can change by version and setup; check them against a known record. Product names belong to their owners.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=fix-match.yml">Report an error</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

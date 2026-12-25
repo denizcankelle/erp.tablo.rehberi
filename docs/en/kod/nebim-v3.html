@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nebim V3 codes: document type, status and direction</title>
+<meta name="description" content="The 8 most used code fields in the Nebim V3 database and their meanings: ProcessCode, ItemTypeCode, IsReturn, CurrAccTypeCode, IsBlocked, nGirisCikis...">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/kod/nebim-v3.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/kod/nebim-v3.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/kod/nebim-v3.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#a01f5c}@media(prefers-color-scheme:dark){:root{--a:#f291bd}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Nebim V3 codes: document type, status and direction", "description": "The 8 most used code fields in the Nebim V3 database and their meanings: ProcessCode, ItemTypeCode, IsReturn, CurrAccTypeCode, IsBlocked, nGirisCikis, InnerProcessCode.", "inLanguage": "en", "about": "Nebim V3", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/en/kod/nebim-v3.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Table Guide</a>, <a href="./">Most used codes</a></p>
+<h1>Nebim V3 codes: document type, status and direction</h1>
+<p class="c">The 8 code fields that appear most in the ready queries, with their meanings.</p>
+<ul>
+<li><a href="#k0">Process code</a>: <code>ProcessCode</code> (trOrderHeader)</li>
+<li><a href="#k1">Item type</a>: <code>ItemTypeCode</code> (cdItem)</li>
+<li><a href="#k2">Is it a return?</a>: <code>IsReturn</code> (trShipmentHeader)</li>
+<li><a href="#k3">Account type</a>: <code>CurrAccTypeCode</code> (cdCurrAcc)</li>
+<li><a href="#k4">Is it blocked?</a>: <code>IsBlocked</code> (cdCurrAcc)</li>
+<li><a href="#k5">Direction of the transaction</a>: <code>nGirisCikis</code> (tbStokFisiDetayi)</li>
+<li><a href="#k6">Internal process code</a>: <code>InnerProcessCode</code> (trStock)</li>
+<li><a href="#k7">Direction</a>: <code>TransTypeCode</code> (trStock)</li>
+</ul>
+<h2 id="k0"><code>ProcessCode</code> Process code</h2>
+<p>Table: <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/trOrderHeader.html"><code>trOrderHeader</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/trShipmentHeader.html"><code>trShipmentHeader</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/trInvoiceHeader.html"><code>trInvoiceHeader</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/AllInvoices.html"><code>AllInvoices</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>BP</code></td><td>Wholesale purchase</td></tr><tr><td><code>CP</code></td><td>Consignment purchase</td></tr><tr><td><code>CS</code></td><td>Consignment sale</td></tr><tr><td><code>DS</code></td><td>Dealer sale</td></tr><tr><td><code>EP</code></td><td>Expense purchase</td></tr><tr><td><code>ES</code></td><td>Export sale</td></tr><tr><td><code>EXS</code></td><td>Expense sale</td></tr><tr><td><code>IP</code></td><td>Import</td></tr><tr><td><code>R</code></td><td>Retail (cash) sale</td></tr><tr><td><code>RI</code></td><td>Installment sale</td></tr><tr><td><code>RSD</code></td><td>Cash sale, delivered later</td></tr><tr><td><code>S</code></td><td>Transfer to a store</td></tr><tr><td><code>SS</code></td><td>Service sale</td></tr><tr><td><code>WS</code></td><td>Wholesale</td></tr></tbody></table>
+<h2 id="k1"><code>ItemTypeCode</code> Item type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/cdItem.html"><code>cdItem</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/cdItemDesc.html"><code>cdItemDesc</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/prItemVariant.html"><code>prItemVariant</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/prItemBarcode.html"><code>prItemBarcode</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>1</code></td><td>Product</td></tr><tr><td><code>4</code></td><td>Expense</td></tr><tr><td><code>5</code></td><td>Service</td></tr></tbody></table>
+<h2 id="k2"><code>IsReturn</code> Is it a return?</h2>
+<p>Table: <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/trShipmentHeader.html"><code>trShipmentHeader</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/trInvoiceHeader.html"><code>trInvoiceHeader</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/AllInvoices.html"><code>AllInvoices</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/trStock.html"><code>trStock</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>no</td></tr><tr><td><code>1</code></td><td>yes</td></tr></tbody></table>
+<h2 id="k3"><code>CurrAccTypeCode</code> Account type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/cdCurrAcc.html"><code>cdCurrAcc</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/cdCurrAccDesc.html"><code>cdCurrAccDesc</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/prCurrAccPostalAddress.html"><code>prCurrAccPostalAddress</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/trOrderHeader.html"><code>trOrderHeader</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>1</code></td><td>Vendor</td></tr><tr><td><code>3</code></td><td>Wholesale customer</td></tr><tr><td><code>4</code></td><td>Retail customer</td></tr><tr><td><code>5</code></td><td>Store</td></tr></tbody></table>
+<h2 id="k4"><code>IsBlocked</code> Is it blocked?</h2>
+<p>Table: <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/cdCurrAcc.html"><code>cdCurrAcc</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/cdItem.html"><code>cdItem</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/prItemVariant.html"><code>prItemVariant</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/cdWarehouse.html"><code>cdWarehouse</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>active</td></tr><tr><td><code>1</code></td><td>blocked</td></tr></tbody></table>
+<h2 id="k5"><code>nGirisCikis</code> Direction of the transaction</h2>
+<p>Table: <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/tbStokFisiDetayi.html"><code>tbStokFisiDetayi</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/tbAlisveris.html"><code>tbAlisveris</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>3</code></td><td>sale</td></tr><tr><td><code>4</code></td><td>return</td></tr></tbody></table>
+<h2 id="k6"><code>InnerProcessCode</code> Internal process code</h2>
+<p>Table: <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/trStock.html"><code>trStock</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/rpTransferApproved.html"><code>rpTransferApproved</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/trInnerHeader.html"><code>trInnerHeader</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/bsInnerProcessDesc.html"><code>bsInnerProcessDesc</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>CI</code></td><td>Stock count adjustment documents</td></tr><tr><td><code>CO</code></td><td>Stock count adjustment documents</td></tr><tr><td><code>WT</code></td><td>Transfer between office warehouses</td></tr></tbody></table>
+<h2 id="k7"><code>TransTypeCode</code> Direction</h2>
+<p>Table: <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/trStock.html"><code>trStock</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/trInnerHeader.html"><code>trInnerHeader</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>1</code></td><td>in</td></tr><tr><td><code>2</code></td><td>out</td></tr></tbody></table>
+<h2>Related pages</h2><ul><li><a href="../kodlar.html">Search all codes</a></li><li><a href="../nasil/">See the How to questions</a></li><li><a href="../sema/nebim-v3.html">Table relationship diagram</a></li><li><a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/">Search Nebim V3 tables</a></li></ul>
+<footer>
+<p><a href="../../kod/nebim-v3.html" hreflang="tr" lang="tr">Türkçe</a></p>
+<p>This is not official vendor documentation. Codes can change by version and setup; check them against a known record. Product names belong to their owners.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=fix-match.yml">Report an error</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

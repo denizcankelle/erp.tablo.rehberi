@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAP ECC aylık satış SQL sorgusu (VBRK, VBRP)</title>
+<meta name="description" content="Satış faturalarının başlığı VBRK, kalemleri VBRP tablosundadır. Faturalar toplanır, VBTYP O olan alacak dekontları düşülür, FKSTO X olan iptaller alınmaz.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/sap-ecc-aylik-satis.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/sap-ecc-aylik-satis.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/sap-ecc-aylik-satis.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#9b1c3a}@media(prefers-color-scheme:dark){:root{--a:#f29bb0}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SAP ECC aylık satış SQL sorgusu (VBRK, VBRP)", "description": "Satış faturalarının başlığı VBRK, kalemleri VBRP tablosundadır. Faturalar toplanır, VBTYP O olan alacak dekontları düşülür, FKSTO X olan iptaller alınmaz.", "inLanguage": "tr", "about": "SAP R/3 (ECC)", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/nasil/sap-ecc-aylik-satis.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">Nasıl yapılır?</a></p>
+<h1>SAP ECC aylık satış SQL sorgusu (VBRK, VBRP)</h1>
+<p class="c">Satış faturalarının başlığı <code>VBRK</code>, kalemleri <code>VBRP</code> tablosundadır. Faturalar toplanır, <code>VBTYP</code> O olan alacak dekontları düşülür, <code>FKSTO</code> X olan iptaller alınmaz.</p>
+<h2>Hazır sorgu</h2>
+<div class="s"><button type="button">Sorguyu kopyala</button><pre tabindex="0"><code>-- Aylık satış (KDV hariç, şirket kodu para biriminde)
+-- M: fatura ve P: borç dekontu eklenir, O: alacak dekontu (iade faturaları dahil) düşülür.
+-- İptal edilmiş faturalar (FKSTO = &#x27;X&#x27;) ve iptal belgeleri (N, S) hesaba girmez; proforma (U) ve şirketler arası (5, 6) alınmaz.
+-- KURRF eksiyse dolaylı kotasyondur: tutar kura bölünür. Çarpanı 1 olmayan para birimlerinde (TCURF) sonucu kontrol edin.
+WITH P AS (
+    SELECT MANDT, &#x27;1000&#x27; AS VKORG, &#x27;20260101&#x27; AS BAS, &#x27;20261231&#x27; AS BIT
+    FROM T000 WHERE MANDT = &#x27;100&#x27;
+), KALEM AS (
+    SELECT FLOOR(CAST(h.FKDAT AS INTEGER) / 100) AS AY, h.VBTYP, h.VBELN, s.WAERS,
+           CASE WHEN h.KURRF &lt; 0 THEN i.NETWR / ABS(h.KURRF)
+                WHEN h.KURRF &gt; 0 THEN i.NETWR * h.KURRF
+                ELSE i.NETWR END AS TUTAR
+    FROM VBRK h
+    JOIN P ON P.MANDT = h.MANDT AND P.VKORG = h.VKORG
+    JOIN VBRP i ON i.MANDT = h.MANDT AND i.VBELN = h.VBELN
+    JOIN T001 s ON s.MANDT = h.MANDT AND s.BUKRS = h.BUKRS
+    WHERE h.FKDAT BETWEEN P.BAS AND P.BIT
+      AND h.FKSTO = &#x27; &#x27;
+      AND h.VBTYP IN (&#x27;M&#x27;, &#x27;O&#x27;, &#x27;P&#x27;)
+)
+SELECT AY,
+       COUNT(DISTINCT VBELN) AS BELGE_SAYISI,
+       ROUND(SUM(CASE WHEN VBTYP IN (&#x27;M&#x27;, &#x27;P&#x27;) THEN TUTAR ELSE 0 END), 2) AS SATIS,
+       ROUND(SUM(CASE WHEN VBTYP = &#x27;O&#x27; THEN TUTAR ELSE 0 END), 2) AS IADE_VE_ALACAK_DEKONTU,
+       ROUND(SUM(CASE WHEN VBTYP = &#x27;O&#x27; THEN -TUTAR ELSE TUTAR END), 2) AS NET_SATIS,
+       WAERS AS PARA_BIRIMI
+FROM KALEM
+GROUP BY AY, WAERS
+ORDER BY AY;
+</code></pre></div>
+<h2>Dikkat edilecekler</h2><ul><li><code>100</code> üst birim (client) numarasıdır; şirket kodunu ve üst birimi kendinize göre değiştirin.</li></ul>
+<h2>Kullanılan tablo ve alanlar</h2>
+<h3><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/T000.html"><code>T000</code></a> <span>Üst birimler (client)</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>MANDT</code></td><td>Üst birim numarası (anahtar)</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/VBRK.html"><code>VBRK</code></a> <span>Satış faturası başlığı</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>VBELN</code></td><td>Satış ve dağıtım belge numarası</td></tr><tr><td><code>MANDT</code></td><td>Üst birim (client)</td></tr><tr><td><code>VBTYP</code></td><td>Belge kategorisi (M: Fatura, N: Fatura iptali, O: Alacak dekontu, P: Borç dekontu, S: Alacak dekontu iptali, U: Proforma, 5 ve 6: Şirketler arası)</td></tr><tr><td><code>VKORG</code></td><td>Satış organizasyonu</td></tr><tr><td><code>BUKRS</code></td><td>Şirket kodu</td></tr><tr><td><code>FKDAT</code></td><td>Fatura tarihi</td></tr><tr><td><code>KURRF</code></td><td>Muhasebe kuru; eksi değer dolaylı kotasyon demektir</td></tr><tr><td><code>FKSTO</code></td><td>İptal edilmiş fatura (X)</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/VBRP.html"><code>VBRP</code></a> <span>Satış faturası kalemi</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>VBELN</code></td><td>Satış ve dağıtım belge numarası</td></tr><tr><td><code>MANDT</code></td><td>Üst birim (client)</td></tr><tr><td><code>NETWR</code></td><td>Net tutar (belge para birimi)</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/T001.html"><code>T001</code></a> <span>Şirket kodları</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>WAERS</code></td><td>Şirket kodu para birimi</td></tr><tr><td><code>MANDT</code></td><td>Üst birim (client)</td></tr><tr><td><code>BUKRS</code></td><td>Şirket kodu</td></tr></tbody></table>
+<h2>İlgili sayfalar</h2><ul><li><a href="sap-ecc-acik-satinalma-siparisleri.html">SAP ECC açık satınalma siparişleri sorgusu (EKKO, EKPO, EKET)</a></li><li><a href="sap-ecc-acik-satis-siparisleri.html">SAP ECC açık satış siparişleri SQL sorgusu (VBAK, VBAP, VBUP)</a></li><li><a href="sap-ecc-duran-varlik-listesi.html">SAP ECC duran varlık listesi SQL sorgusu (ANLA, ANLC)</a></li><li><a href="sap-ecc-mal-girisi-fatura-farki.html">SAP ECC mal girişi ve fatura farkı sorgusu (EKBE)</a></li><li><a href="sap-ecc-malzeme-hareketleri.html">SAP ECC malzeme hareketleri SQL sorgusu (MKPF, MSEG)</a></li><li><a href="sap-ecc-malzeme-stoku.html">SAP ECC&#x27;de malzeme stoku hangi tabloda? (MARD)</a></li><li><a href="sap-ecc-masraf-yeri-giderleri.html">SAP ECC masraf yeri giderleri SQL sorgusu (COSP, COSS)</a></li><li><a href="sap-ecc-mizan.html">SAP ECC mizan SQL sorgusu (FAGLFLEXT)</a></li><li><a href="sap-ecc-musteri-acik-kalemler.html">SAP ECC müşteri açık kalemleri sorgusu (BSID)</a></li><li><a href="sap-ecc-stok-degeri.html">SAP ECC stok değeri SQL sorgusu (MBEW)</a></li><li><a href="../sorgu.html?p=r3&amp;t=T000%3BVBRK%3BVBRP%3BT001">Bu tablolarla yeni sorgu oluştur</a></li><li><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/?g=sorgular">SAP R/3 (ECC) için diğer hazır sorgular</a></li><li><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/">SAP R/3 (ECC) tablolarında ara</a></li><li><a href="../karsilastirma.html#fatura-satiri">Aynı bilgi diğer programlarda nerede?</a></li></ul>
+<footer>
+<p><a href="../en/nasil/sap-ecc-aylik-satis.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Sorgular uydurma veriyle denendi; kendi veritabanınızda sonucu programın raporuyla karşılaştırın. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Hata bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Kopyalandı";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

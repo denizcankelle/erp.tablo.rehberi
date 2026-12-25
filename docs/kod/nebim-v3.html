@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nebim V3 kodları: belge türü, durum ve yön</title>
+<meta name="description" content="Nebim V3 veritabanında en çok kullanılan 8 kod alanı ve anlamları: ProcessCode, ItemTypeCode, IsReturn, CurrAccTypeCode, IsBlocked, nGirisCikis...">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/kod/nebim-v3.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/kod/nebim-v3.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/kod/nebim-v3.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#a01f5c}@media(prefers-color-scheme:dark){:root{--a:#f291bd}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Nebim V3 kodları: belge türü, durum ve yön", "description": "Nebim V3 veritabanında en çok kullanılan 8 kod alanı ve anlamları: ProcessCode, ItemTypeCode, IsReturn, CurrAccTypeCode, IsBlocked, nGirisCikis, InnerProcessCode.", "inLanguage": "tr", "about": "Nebim V3", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/kod/nebim-v3.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">En çok kullanılan kodlar</a></p>
+<h1>Nebim V3 kodları: belge türü, durum ve yön</h1>
+<p class="c">Hazır sorgularda en çok geçen 8 kod alanı, anlamlarıyla.</p>
+<ul>
+<li><a href="#k0">Süreç kodu</a>: <code>ProcessCode</code> (trOrderHeader)</li>
+<li><a href="#k1">Madde tipi</a>: <code>ItemTypeCode</code> (cdItem)</li>
+<li><a href="#k2">İade mi?</a>: <code>IsReturn</code> (trShipmentHeader)</li>
+<li><a href="#k3">Cari tipi</a>: <code>CurrAccTypeCode</code> (cdCurrAcc)</li>
+<li><a href="#k4">Kullanıma kapalı mı?</a>: <code>IsBlocked</code> (cdCurrAcc)</li>
+<li><a href="#k5">Hareketin yönü</a>: <code>nGirisCikis</code> (tbStokFisiDetayi)</li>
+<li><a href="#k6">Dahili işlem kodu</a>: <code>InnerProcessCode</code> (trStock)</li>
+<li><a href="#k7">Hareket yönü</a>: <code>TransTypeCode</code> (trStock)</li>
+</ul>
+<h2 id="k0"><code>ProcessCode</code> Süreç kodu</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/tablo/trOrderHeader.html"><code>trOrderHeader</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/tablo/trShipmentHeader.html"><code>trShipmentHeader</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/tablo/trInvoiceHeader.html"><code>trInvoiceHeader</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/tablo/AllInvoices.html"><code>AllInvoices</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>BP</code></td><td>Toptan alış</td></tr><tr><td><code>CP</code></td><td>Konsinye alış</td></tr><tr><td><code>CS</code></td><td>Konsinye satış</td></tr><tr><td><code>DS</code></td><td>Bayi satışı</td></tr><tr><td><code>EP</code></td><td>Masraf alışı</td></tr><tr><td><code>ES</code></td><td>İhracat satışı</td></tr><tr><td><code>EXS</code></td><td>Masraf satışı</td></tr><tr><td><code>IP</code></td><td>İthalat</td></tr><tr><td><code>R</code></td><td>Perakende (peşin) satış</td></tr><tr><td><code>RI</code></td><td>Taksitli satış</td></tr><tr><td><code>RSD</code></td><td>Peşin satış, sonra teslim</td></tr><tr><td><code>S</code></td><td>Mağazaya transfer</td></tr><tr><td><code>SS</code></td><td>Servis satışı</td></tr><tr><td><code>WS</code></td><td>Toptan satış</td></tr></tbody></table>
+<h2 id="k1"><code>ItemTypeCode</code> Madde tipi</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/tablo/cdItem.html"><code>cdItem</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/tablo/cdItemDesc.html"><code>cdItemDesc</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/tablo/prItemVariant.html"><code>prItemVariant</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/tablo/prItemBarcode.html"><code>prItemBarcode</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>1</code></td><td>Ürün</td></tr><tr><td><code>4</code></td><td>Masraf</td></tr><tr><td><code>5</code></td><td>Hizmet (servis)</td></tr></tbody></table>
+<h2 id="k2"><code>IsReturn</code> İade mi?</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/tablo/trShipmentHeader.html"><code>trShipmentHeader</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/tablo/trInvoiceHeader.html"><code>trInvoiceHeader</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/tablo/AllInvoices.html"><code>AllInvoices</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/tablo/trStock.html"><code>trStock</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>hayır</td></tr><tr><td><code>1</code></td><td>evet</td></tr></tbody></table>
+<h2 id="k3"><code>CurrAccTypeCode</code> Cari tipi</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/tablo/cdCurrAcc.html"><code>cdCurrAcc</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/tablo/cdCurrAccDesc.html"><code>cdCurrAccDesc</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/tablo/prCurrAccPostalAddress.html"><code>prCurrAccPostalAddress</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/tablo/trOrderHeader.html"><code>trOrderHeader</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>1</code></td><td>Tedarikçi (satıcı)</td></tr><tr><td><code>3</code></td><td>Toptan müşteri</td></tr><tr><td><code>4</code></td><td>Perakende müşteri</td></tr><tr><td><code>5</code></td><td>Mağaza</td></tr></tbody></table>
+<h2 id="k4"><code>IsBlocked</code> Kullanıma kapalı mı?</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/tablo/cdCurrAcc.html"><code>cdCurrAcc</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/tablo/cdItem.html"><code>cdItem</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/tablo/prItemVariant.html"><code>prItemVariant</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/tablo/cdWarehouse.html"><code>cdWarehouse</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>açık</td></tr><tr><td><code>1</code></td><td>kapalı</td></tr></tbody></table>
+<h2 id="k5"><code>nGirisCikis</code> Hareketin yönü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/tablo/tbStokFisiDetayi.html"><code>tbStokFisiDetayi</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/tablo/tbAlisveris.html"><code>tbAlisveris</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>3</code></td><td>satış</td></tr><tr><td><code>4</code></td><td>iade</td></tr></tbody></table>
+<h2 id="k6"><code>InnerProcessCode</code> Dahili işlem kodu</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/tablo/trStock.html"><code>trStock</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/tablo/rpTransferApproved.html"><code>rpTransferApproved</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/tablo/trInnerHeader.html"><code>trInnerHeader</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/tablo/bsInnerProcessDesc.html"><code>bsInnerProcessDesc</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>CI</code></td><td>Sayım eşitleme fişleri</td></tr><tr><td><code>CO</code></td><td>Sayım eşitleme fişleri</td></tr><tr><td><code>WT</code></td><td>Ofis depoları arası transfer</td></tr></tbody></table>
+<h2 id="k7"><code>TransTypeCode</code> Hareket yönü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/tablo/trStock.html"><code>trStock</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/tablo/trInnerHeader.html"><code>trInnerHeader</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>1</code></td><td>giriş</td></tr><tr><td><code>2</code></td><td>çıkış</td></tr></tbody></table>
+<h2>İlgili sayfalar</h2><ul><li><a href="../kodlar.html">Bütün kodlarda ara</a></li><li><a href="../nasil/">Nasıl yapılır? sorularına bak</a></li><li><a href="../sema/nebim-v3.html">Tablo ilişki şeması</a></li><li><a href="https://denizcankelle.github.io/nebim.tablo.rehberi/">Nebim V3 tablolarında ara</a></li></ul>
+<footer>
+<p><a href="../en/kod/nebim-v3.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Kodlar sürüme ve kuruluma göre değişebilir; bilinen bir kayıtla kontrol edin. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Hata bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

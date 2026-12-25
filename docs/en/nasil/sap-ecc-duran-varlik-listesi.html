@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAP ECC: fixed asset list SQL query (ANLA, ANLC)</title>
+<meta name="description" content="The asset master is in ANLA and the yearly values in ANLC. The net book value is the acquisition value plus the depreciation, which has a negative sign.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/sap-ecc-duran-varlik-listesi.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/sap-ecc-duran-varlik-listesi.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/sap-ecc-duran-varlik-listesi.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#9b1c3a}@media(prefers-color-scheme:dark){:root{--a:#f29bb0}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SAP ECC: fixed asset list SQL query (ANLA, ANLC)", "description": "The asset master is in ANLA and the yearly values in ANLC. The net book value is the acquisition value plus the depreciation, which has a negative sign.", "inLanguage": "en", "about": "SAP R/3 (ECC)", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/sap-ecc-duran-varlik-listesi.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Table Guide</a>, <a href="./">How to</a></p>
+<h1>SAP ECC: fixed asset list SQL query (ANLA, ANLC)</h1>
+<p class="c">The asset master is in <code>ANLA</code> and the yearly values in <code>ANLC</code>. The net book value is the acquisition value plus the depreciation, which has a negative sign.</p>
+<h2>Ready query</h2>
+<div class="s"><button type="button">Copy the query</button><pre tabindex="0"><code>-- Fixed asset list: acquisition value, accumulated depreciation and net book value
+-- Source: ANLA and ANLC. AFABE 01 is the book depreciation area. Deactivated assets are left out.
+-- Depreciation fields are negative. Only posted depreciation (NAFAG, SAFAG, AAFAG) is taken as the depreciation of the year.
+-- The result can differ from AW01N for assets with a partial retirement or transfer during the year and in systems that use revaluation.
+WITH P AS (
+    SELECT MANDT, &#x27;1000&#x27; AS BUKRS, &#x27;2026&#x27; AS FISCAL_YEAR, &#x27;01&#x27; AS DEPRECIATION_AREA, &#x27;20261231&#x27; AS KEY_DATE
+    FROM T000 WHERE MANDT = &#x27;100&#x27;
+), AMOUNTS AS (
+    SELECT c.MANDT, c.BUKRS, c.ANLN1, c.ANLN2,
+           SUM(c.KANSW + c.ANSWL) AS ACQUISITION,
+           SUM(c.KNAFA + c.KSAFA + c.KAAFA) AS PRIOR_YEARS,
+           SUM(c.NAFAG + c.SAFAG + c.AAFAG) AS CURRENT_YEAR
+    FROM ANLC c
+    JOIN P ON P.MANDT = c.MANDT AND P.BUKRS = c.BUKRS AND P.FISCAL_YEAR = c.GJAHR AND P.DEPRECIATION_AREA = c.AFABE
+    GROUP BY c.MANDT, c.BUKRS, c.ANLN1, c.ANLN2
+)
+SELECT a.ANLN1 AS ASSET, a.ANLN2 AS SUBNUMBER, a.TXT50 AS DESCRIPTION, a.ANLKL AS ASSET_CLASS, t.TXK20 AS ASSET_CLASS_NAME,
+       a.AKTIV AS CAPITALIZED_ON, z.KOSTL AS COST_CENTER,
+       d.ACQUISITION AS ACQUISITION_VALUE, d.PRIOR_YEARS AS PRIOR_YEARS_DEPRECIATION, d.CURRENT_YEAR AS YEAR_DEPRECIATION,
+       d.ACQUISITION + d.PRIOR_YEARS + d.CURRENT_YEAR AS NET_BOOK_VALUE, s.WAERS AS CURRENCY
+FROM ANLA a
+JOIN P ON P.MANDT = a.MANDT AND P.BUKRS = a.BUKRS
+JOIN AMOUNTS d ON d.MANDT = a.MANDT AND d.BUKRS = a.BUKRS AND d.ANLN1 = a.ANLN1 AND d.ANLN2 = a.ANLN2
+JOIN T001 s ON s.MANDT = a.MANDT AND s.BUKRS = a.BUKRS
+LEFT JOIN ANKT t ON t.MANDT = a.MANDT AND t.SPRAS = &#x27;E&#x27; AND t.ANLKL = a.ANLKL
+LEFT JOIN ANLZ z ON z.MANDT = a.MANDT AND z.BUKRS = a.BUKRS AND z.ANLN1 = a.ANLN1 AND z.ANLN2 = a.ANLN2
+                       AND P.KEY_DATE BETWEEN z.ADATU AND z.BDATU
+WHERE a.DEAKT = &#x27;00000000&#x27;
+ORDER BY a.ANLKL, a.ANLN1, a.ANLN2;
+</code></pre></div>
+<h2>Things to watch</h2><ul><li><code>100</code> is the client number; change the client and the company code to your own.</li></ul>
+<h2>Tables and fields used</h2>
+<h3><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/ANLA.html"><code>ANLA</code></a> <span>Asset master record</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>ANLN1</code></td><td>Main asset number</td></tr><tr><td><code>ANLN2</code></td><td>Asset subnumber</td></tr><tr><td><code>TXT50</code></td><td>Asset description 1</td></tr><tr><td><code>ANLKL</code></td><td>Asset class</td></tr><tr><td><code>AKTIV</code></td><td>Capitalization date</td></tr><tr><td><code>DEAKT</code></td><td>Deactivation date</td></tr><tr><td><code>MANDT</code></td><td>Client</td></tr><tr><td><code>BUKRS</code></td><td>Company code</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/T001.html"><code>T001</code></a> <span>Company codes</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>WAERS</code></td><td>Company code currency</td></tr><tr><td><code>MANDT</code></td><td>Client</td></tr><tr><td><code>BUKRS</code></td><td>Company code</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/ANKT.html"><code>ANKT</code></a> <span>Asset class names</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>TXK20</code></td><td>Short name</td></tr><tr><td><code>ANLKL</code></td><td>Asset class</td></tr><tr><td><code>MANDT</code></td><td>Client</td></tr><tr><td><code>SPRAS</code></td><td>Language key (Turkish: T)</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/ANLZ.html"><code>ANLZ</code></a> <span>Time-dependent assignments of the asset</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>KOSTL</code></td><td>Cost center</td></tr><tr><td><code>ADATU</code></td><td>Validity start</td></tr><tr><td><code>BDATU</code></td><td>Validity end</td></tr><tr><td><code>MANDT</code></td><td>Client</td></tr><tr><td><code>ANLN2</code></td><td>Asset subnumber</td></tr><tr><td><code>ANLN1</code></td><td>Main asset number</td></tr><tr><td><code>BUKRS</code></td><td>Company code</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/T000.html"><code>T000</code></a> <span>Clients</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>MANDT</code></td><td>Client number (key)</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/ANLC.html"><code>ANLC</code></a> <span>Annual values of the asset</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>MANDT</code></td><td>Client</td></tr><tr><td><code>BUKRS</code></td><td>Company code</td></tr><tr><td><code>ANLN1</code></td><td>Main asset number</td></tr><tr><td><code>ANLN2</code></td><td>Asset subnumber</td></tr><tr><td><code>KANSW</code></td><td>Accumulated acquisition value at the start of the year</td></tr><tr><td><code>ANSWL</code></td><td>Acquisition value transactions during the year</td></tr><tr><td><code>KAAFA</code></td><td>Accumulated unplanned depreciation</td></tr><tr><td><code>AAFAG</code></td><td>Unplanned depreciation posted for the year</td></tr><tr><td><code>AFABE</code></td><td>Depreciation area</td></tr></tbody></table>
+<h2>Related pages</h2><ul><li><a href="sap-ecc-acik-satinalma-siparisleri.html">SAP ECC: open purchase orders query (EKKO, EKPO, EKET)</a></li><li><a href="sap-ecc-acik-satis-siparisleri.html">SAP ECC: open sales orders SQL query (VBAK, VBAP, VBUP)</a></li><li><a href="sap-ecc-aylik-satis.html">SAP ECC: monthly sales SQL query (VBRK, VBRP)</a></li><li><a href="sap-ecc-mal-girisi-fatura-farki.html">SAP ECC: goods receipt and invoice difference query (EKBE)</a></li><li><a href="sap-ecc-malzeme-hareketleri.html">SAP ECC: material movements SQL query (MKPF, MSEG)</a></li><li><a href="sap-ecc-malzeme-stoku.html">SAP ECC: which table holds material stock? (MARD)</a></li><li><a href="sap-ecc-masraf-yeri-giderleri.html">SAP ECC: cost center expenses SQL query (COSP, COSS)</a></li><li><a href="sap-ecc-mizan.html">SAP ECC: trial balance SQL query (FAGLFLEXT)</a></li><li><a href="sap-ecc-musteri-acik-kalemler.html">SAP ECC: customer open items query (BSID)</a></li><li><a href="sap-ecc-stok-degeri.html">SAP ECC: stock value SQL query (MBEW)</a></li><li><a href="../sorgu.html?p=r3&amp;t=ANLA%3BT001%3BANKT%3BANLZ%3BT000%3BANLC">Build a new query with these tables</a></li><li><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/?g=sorgular">Other ready queries for SAP R/3 (ECC)</a></li><li><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/">Search SAP R/3 (ECC) tables</a></li><li><a href="../karsilastirma.html#fixed-asset">Where is this in other programs?</a></li></ul>
+<footer>
+<p><a href="../../nasil/sap-ecc-duran-varlik-listesi.html" hreflang="tr" lang="tr">Türkçe</a></p>
+<p>This is not official vendor documentation. The queries were tested with made-up data; compare the result with the program's own report on your database. Product names belong to their owners.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=fix-match.yml">Report an error</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Copied";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

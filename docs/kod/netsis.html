@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Logo Netsis kodları: belge türü, durum ve yön</title>
+<meta name="description" content="Logo Netsis veritabanında en çok kullanılan 17 kod alanı ve anlamları: STHAR_GCKOD, FTIRSIP, STHAR_FTIRSIP, TIPI, STHAR_HTUR, IO, HESAPTIPI.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/kod/netsis.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/kod/netsis.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/kod/netsis.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#0b6b4f}@media(prefers-color-scheme:dark){:root{--a:#5cc9a1}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Logo Netsis kodları: belge türü, durum ve yön", "description": "Logo Netsis veritabanında en çok kullanılan 17 kod alanı ve anlamları: STHAR_GCKOD, FTIRSIP, STHAR_FTIRSIP, TIPI, STHAR_HTUR, IO, HESAPTIPI.", "inLanguage": "tr", "about": "Logo Netsis", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/kod/netsis.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">En çok kullanılan kodlar</a></p>
+<h1>Logo Netsis kodları: belge türü, durum ve yön</h1>
+<p class="c">Hazır sorgularda en çok geçen 17 kod alanı, anlamlarıyla.</p>
+<ul>
+<li><a href="#k0">Yön</a>: <code>STHAR_GCKOD</code> (TBLSTHAR)</li>
+<li><a href="#k1">Belge tipi</a>: <code>FTIRSIP</code> (TBLFATUIRS)</li>
+<li><a href="#k2">Belge tipi</a>: <code>STHAR_FTIRSIP</code> (TBLSTHAR)</li>
+<li><a href="#k3">Fatura tipi</a>: <code>TIPI</code> (TBLFATUIRS)</li>
+<li><a href="#k4">Hareket türü</a>: <code>STHAR_HTUR</code> (TBLSTHAR)</li>
+<li><a href="#k5">Yön</a>: <code>IO</code> (TBLKASA)</li>
+<li><a href="#k6">Hesap tipi</a>: <code>HESAPTIPI</code> (TBLBNKHESSABIT)</li>
+<li><a href="#k7">Kaynak belge</a>: <code>STHAR_BGTIP</code> (TBLSTHAR)</li>
+<li><a href="#k8">E-Fatura senaryosu</a>: <code>PROFILEID</code> (TBLEFATMAS)</li>
+<li><a href="#k9">Hareket türü kodu</a>: <code>HAREKET_TURU</code> (TBLCAHAR)</li>
+<li><a href="#k10">Çalışma tipi</a>: <code>CALISMATIPI</code> (TBLCARIPLASIYER)</li>
+<li><a href="#k11">Hesap tutma şekli</a>: <code>HESAPTUTMASEKLI</code> (TBLCASABIT)</li>
+<li><a href="#k12">Yön</a>: <code>GCKOD</code> (TBLSERITRA)</li>
+<li><a href="#k13">Karşı hesap türü</a>: <code>CARI_MUH</code> (TBLKASA)</li>
+<li><a href="#k14">Yöntem</a>: <code>YONTEM</code> (TBLMUHFIS)</li>
+<li><a href="#k15">Kayıt şekli</a>: <code>KAYITSEKLI</code> (TBLMUHFIS)</li>
+<li><a href="#k16">Kaynak tipi</a>: <code>KAYNAK_TIPI</code> (TBLMRPISCI)</li>
+</ul>
+<h2 id="k0"><code>STHAR_GCKOD</code> Yön</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLSTHAR.html"><code>TBLSTHAR</code></a>, <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLSIPATRA.html"><code>TBLSIPATRA</code></a>, <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLTEKLIFTRA.html"><code>TBLTEKLIFTRA</code></a>, <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLKKMAS.html"><code>TBLKKMAS</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>G</code></td><td>giriş</td></tr><tr><td><code>C</code></td><td>çıkış</td></tr></tbody></table>
+<h2 id="k1"><code>FTIRSIP</code> Belge tipi</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLFATUIRS.html"><code>TBLFATUIRS</code></a>, <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLSIPAMAS.html"><code>TBLSIPAMAS</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>1</code></td><td>Satış faturası</td></tr><tr><td><code>2</code></td><td>Alış faturası</td></tr><tr><td><code>3</code></td><td>Satış irsaliyesi</td></tr><tr><td><code>4</code></td><td>Alış irsaliyesi</td></tr><tr><td><code>6</code></td><td>Müşteri siparişi</td></tr><tr><td><code>7</code></td><td>Satıcı siparişi</td></tr><tr><td><code>8</code></td><td>Depolar arası transfer, ambar çıkış</td></tr><tr><td><code>9</code></td><td>Ambar giriş</td></tr><tr><td><code>A</code></td><td>Faturalaşmış satış irsaliyesi</td></tr><tr><td><code>B</code></td><td>Faturalaşmış alış irsaliyesi</td></tr><tr><td><code>E</code></td><td>Parçalı satış irsaliyesi</td></tr><tr><td><code>F</code></td><td>Parçalı alış irsaliyesi</td></tr></tbody></table>
+<h2 id="k2"><code>STHAR_FTIRSIP</code> Belge tipi</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLSTHAR.html"><code>TBLSTHAR</code></a>, <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLSIPATRA.html"><code>TBLSIPATRA</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>1</code></td><td>Satış faturası</td></tr><tr><td><code>2</code></td><td>Alış faturası</td></tr><tr><td><code>3</code></td><td>Satış irsaliyesi</td></tr><tr><td><code>4</code></td><td>Alış irsaliyesi</td></tr><tr><td><code>6</code></td><td>Müşteri siparişi</td></tr><tr><td><code>7</code></td><td>Satıcı siparişi</td></tr><tr><td><code>8</code></td><td>Depolar arası transfer, ambar çıkış</td></tr><tr><td><code>9</code></td><td>Ambar giriş</td></tr><tr><td><code>A</code></td><td>Faturalaşmış satış irsaliyesi</td></tr><tr><td><code>B</code></td><td>Faturalaşmış alış irsaliyesi</td></tr><tr><td><code>E</code></td><td>Parçalı satış irsaliyesi</td></tr><tr><td><code>F</code></td><td>Parçalı alış irsaliyesi</td></tr></tbody></table>
+<h2 id="k3"><code>TIPI</code> Fatura tipi</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLFATUIRS.html"><code>TBLFATUIRS</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>1</code></td><td>Kapalı fatura</td></tr><tr><td><code>2</code></td><td>Açık fatura</td></tr><tr><td><code>3</code></td><td>Muhtelif fatura</td></tr><tr><td><code>4</code></td><td>İade faturası</td></tr><tr><td><code>5</code></td><td>Zayi iade faturası</td></tr><tr><td><code>6</code></td><td>Yurt dışı (ihracat/ithalat)</td></tr></tbody></table>
+<h2 id="k4"><code>STHAR_HTUR</code> Hareket türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLSTHAR.html"><code>TBLSTHAR</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>A</code></td><td>Devir</td></tr><tr><td><code>B</code></td><td>Depolar arası transfer</td></tr><tr><td><code>C</code></td><td>Üretim</td></tr><tr><td><code>D</code></td><td>Muhtelif</td></tr><tr><td><code>E</code></td><td>Maliyet</td></tr><tr><td><code>F</code></td><td>Konsinye</td></tr><tr><td><code>G</code></td><td>Müstahsil</td></tr><tr><td><code>H</code></td><td>İrsaliye</td></tr><tr><td><code>I</code></td><td>Kapalı fatura</td></tr><tr><td><code>J</code></td><td>Fatura</td></tr><tr><td><code>K</code></td><td>Muhtelif müşteri faturası</td></tr><tr><td><code>L</code></td><td>İade</td></tr><tr><td><code>M</code></td><td>Zayi iade</td></tr><tr><td><code>N</code></td><td>Faturalaşmış irsaliye</td></tr></tbody></table>
+<h2 id="k5"><code>IO</code> Yön</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLKASA.html"><code>TBLKASA</code></a>, <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLKASANUM.html"><code>TBLKASANUM</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>G</code></td><td>gelir</td></tr><tr><td><code>C</code></td><td>gider</td></tr></tbody></table>
+<h2 id="k6"><code>HESAPTIPI</code> Hesap tipi</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLBNKHESSABIT.html"><code>TBLBNKHESSABIT</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>Vadesiz mevduat</td></tr><tr><td><code>1</code></td><td>Vadeli mevduat</td></tr><tr><td><code>2</code></td><td>Repo</td></tr><tr><td><code>3</code></td><td>Teminat çekleri</td></tr><tr><td><code>4</code></td><td>Teminat senetleri</td></tr><tr><td><code>5</code></td><td>Tahsil çekleri</td></tr><tr><td><code>6</code></td><td>Tahsil senetleri</td></tr><tr><td><code>7</code></td><td>Nakit kredi: rotatif</td></tr><tr><td><code>8</code></td><td>Nakit kredi: spot</td></tr><tr><td><code>9</code></td><td>Nakit kredi: iskonto</td></tr><tr><td><code>10</code></td><td>Gayri nakdi: teminat mektubu</td></tr><tr><td><code>11</code></td><td>Gayri nakdi: harici garanti</td></tr><tr><td><code>12</code></td><td>Gayri nakdi: ihracat akreditifi</td></tr><tr><td><code>13</code></td><td>Gayri nakdi: kabul ve aval</td></tr><tr><td><code>14</code></td><td>Kredi kartı hesabı</td></tr><tr><td><code>17</code></td><td>Borç çeki</td></tr></tbody></table>
+<h2 id="k7"><code>STHAR_BGTIP</code> Kaynak belge</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLSTHAR.html"><code>TBLSTHAR</code></a>, <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLSIPATRA.html"><code>TBLSIPATRA</code></a>, <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLTEKLIFTRA.html"><code>TBLTEKLIFTRA</code></a>, <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLTMPDISSIPATRA.html"><code>TBLTMPDISSIPATRA</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>F</code></td><td>fatura</td></tr><tr><td><code>I</code></td><td>irsaliye</td></tr></tbody></table>
+<h2 id="k8"><code>PROFILEID</code> E-Fatura senaryosu</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLEFATMAS.html"><code>TBLEFATMAS</code></a>, <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLEIRSMAS.html"><code>TBLEIRSMAS</code></a>, <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLFATUEK.html"><code>TBLFATUEK</code></a>, <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLEFATZARF.html"><code>TBLEFATZARF</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>temel</td></tr><tr><td><code>1</code></td><td>ticari</td></tr></tbody></table>
+<h2 id="k9"><code>HAREKET_TURU</code> Hareket türü kodu</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLCAHAR.html"><code>TBLCAHAR</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>A</code></td><td>Devir</td></tr><tr><td><code>B</code></td><td>Fatura</td></tr><tr><td><code>C</code></td><td>İade faturası</td></tr><tr><td><code>D</code></td><td>Kasa</td></tr><tr><td><code>E</code></td><td>Müşteri senedi</td></tr><tr><td><code>F</code></td><td>Borç senedi</td></tr><tr><td><code>G</code></td><td>Müşteri çeki</td></tr><tr><td><code>H</code></td><td>Borç çeki</td></tr><tr><td><code>I</code></td><td>Protestolu senet</td></tr><tr><td><code>J</code></td><td>Karşılıksız çek</td></tr><tr><td><code>K</code></td><td>Dekont</td></tr><tr><td><code>L</code></td><td>Muhtelif</td></tr></tbody></table>
+<h2 id="k10"><code>CALISMATIPI</code> Çalışma tipi</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLCARIPLASIYER.html"><code>TBLCARIPLASIYER</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>H</code></td><td>sıcak satış</td></tr><tr><td><code>P</code></td><td>ön satış</td></tr><tr><td><code>K</code></td><td>karma</td></tr><tr><td><code>T</code></td><td>teslimat</td></tr></tbody></table>
+<h2 id="k11"><code>HESAPTUTMASEKLI</code> Hesap tutma şekli</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLCASABIT.html"><code>TBLCASABIT</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>Y</code></td><td>yaşlandırma</td></tr><tr><td><code>K</code></td><td>özel kapatma</td></tr></tbody></table>
+<h2 id="k12"><code>GCKOD</code> Yön</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLSERITRA.html"><code>TBLSERITRA</code></a>, <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLSAYIMSERI.html"><code>TBLSAYIMSERI</code></a>, <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLDEPSAYIMSERI.html"><code>TBLDEPSAYIMSERI</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>G</code></td><td>giriş</td></tr><tr><td><code>C</code></td><td>çıkış</td></tr></tbody></table>
+<h2 id="k13"><code>CARI_MUH</code> Karşı hesap türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLKASA.html"><code>TBLKASA</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>C</code></td><td>cari</td></tr><tr><td><code>M</code></td><td>muhasebe</td></tr><tr><td><code>B</code></td><td>banka</td></tr></tbody></table>
+<h2 id="k14"><code>YONTEM</code> Yöntem</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLMUHFIS.html"><code>TBLMUHFIS</code></a>, <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLMUHAGEC.html"><code>TBLMUHAGEC</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>T</code></td><td>transfer</td></tr><tr><td><code>E</code></td><td>entegrasyon</td></tr></tbody></table>
+<h2 id="k15"><code>KAYITSEKLI</code> Kayıt şekli</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLMUHFIS.html"><code>TBLMUHFIS</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>D</code></td><td>doğrudan</td></tr><tr><td><code>T</code></td><td>transfer</td></tr></tbody></table>
+<h2 id="k16"><code>KAYNAK_TIPI</code> Kaynak tipi</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLMRPISCI.html"><code>TBLMRPISCI</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>D</code></td><td>demirbaş</td></tr><tr><td><code>P</code></td><td>personel</td></tr><tr><td><code>S</code></td><td>stok</td></tr></tbody></table>
+<h2>İlgili sayfalar</h2><ul><li><a href="../kodlar.html">Bütün kodlarda ara</a></li><li><a href="../nasil/">Nasıl yapılır? sorularına bak</a></li><li><a href="../sema/netsis.html">Tablo ilişki şeması</a></li><li><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/">Logo Netsis tablolarında ara</a></li></ul>
+<footer>
+<p><a href="../en/kod/netsis.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Kodlar sürüme ve kuruluma göre değişebilir; bilinen bir kayıtla kontrol edin. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Hata bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

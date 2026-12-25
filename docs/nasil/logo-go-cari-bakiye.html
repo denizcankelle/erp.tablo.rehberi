@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Logo GO cari bakiye SQL sorgusu</title>
+<meta name="description" content="Cari hareketler CLFLINE tablosundadır; SIGN 0 borç, 1 alacaktır. Cari kodu ve unvanı CLCARD tablosundan gelir.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/logo-go-cari-bakiye.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/logo-go-cari-bakiye.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/logo-go-cari-bakiye.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#3b3fa0}@media(prefers-color-scheme:dark){:root{--a:#adb0f7}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Logo GO cari bakiye SQL sorgusu", "description": "Cari hareketler CLFLINE tablosundadır; SIGN 0 borç, 1 alacaktır. Cari kodu ve unvanı CLCARD tablosundan gelir.", "inLanguage": "tr", "about": "Logo GO", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/nasil/logo-go-cari-bakiye.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">Nasıl yapılır?</a></p>
+<h1>Logo GO cari bakiye SQL sorgusu</h1>
+<p class="c">Cari hareketler <code>CLFLINE</code> tablosundadır; <code>SIGN</code> 0 borç, 1 alacaktır. Cari kodu ve unvanı <code>CLCARD</code> tablosundan gelir.</p>
+<h2>Hazır sorgu</h2>
+<div class="s"><button type="button">Sorguyu kopyala</button><pre tabindex="0"><code>-- Cari bakiyeleri
+-- SIGN 0 borç, 1 alacaktır. Bakiye artıysa cari size borçlu, eksiyse siz cariye borçlusunuz.
+SELECT c.CODE AS CARI_KODU, c.DEFINITION_ AS CARI_UNVANI,
+       SUM(CASE WHEN h.SIGN = 0 THEN h.AMOUNT ELSE 0 END) AS BORC,
+       SUM(CASE WHEN h.SIGN = 1 THEN h.AMOUNT ELSE 0 END) AS ALACAK,
+       SUM(CASE WHEN h.SIGN = 0 THEN h.AMOUNT ELSE -h.AMOUNT END) AS BAKIYE
+FROM LG_001_01_CLFLINE h
+JOIN LG_001_CLCARD c ON c.LOGICALREF = h.CLIENTREF
+WHERE h.CANCELLED = 0
+GROUP BY c.CODE, c.DEFINITION_
+HAVING ABS(SUM(CASE WHEN h.SIGN = 0 THEN h.AMOUNT ELSE -h.AMOUNT END)) &gt; 0.01
+ORDER BY BAKIYE DESC;
+</code></pre></div>
+<h2>Dikkat edilecekler</h2><ul><li><code>001</code> firma, <code>01</code> dönem numarasıdır; kendinize göre değiştirin.</li></ul>
+<h2>Kullanılan tablo ve alanlar</h2>
+<h3><a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LG_XXX_XX_CLFLINE.html"><code>LG_XXX_XX_CLFLINE</code></a> <span>Cari hesap hareketleri</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>CLIENTREF</code></td><td>Cari Hesap referansı</td></tr><tr><td><code>CANCELLED</code></td><td>İptal Edilmiş</td></tr><tr><td><code>AMOUNT</code></td><td>Tutar</td></tr><tr><td><code>SIGN</code></td><td>Borç-alacak işareti (0: Borç,1: Alacak)</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LG_XXX_CLCARD.html"><code>LG_XXX_CLCARD</code></a> <span>Cari hesap kartları (alıcı ve satıcılar)</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>CODE</code></td><td>Cari Hesap Kodu</td></tr><tr><td><code>DEFINITION_</code></td><td>Cari Hesap Ünvanı</td></tr><tr><td><code>LOGICALREF</code></td><td>Kayıt numarası</td></tr></tbody></table>
+<h2>İlgili sayfalar</h2><ul><li><a href="logo-go-acik-siparisler.html">Logo GO açık siparişler SQL sorgusu</a></li><li><a href="logo-go-ambar-bazinda-stok.html">Logo GO ambar bazında stok SQL sorgusu</a></li><li><a href="logo-go-aylik-satis.html">Logo GO aylık satış SQL sorgusu</a></li><li><a href="logo-go-banka-bakiyeleri.html">Logo GO banka bakiyesi SQL sorgusu</a></li><li><a href="logo-go-cari-ekstre.html">Logo GO cari hesap ekstresi SQL sorgusu</a></li><li><a href="logo-go-cek-senet-portfoyu.html">Logo GO portföydeki çek ve senetler SQL sorgusu</a></li><li><a href="logo-go-hareketsiz-stok.html">Logo GO hareketsiz stok SQL sorgusu</a></li><li><a href="logo-go-kdv-listesi.html">Logo GO KDV listesi SQL sorgusu</a></li><li><a href="logo-go-mizan.html">Logo GO mizan sorgusu</a></li><li><a href="logo-go-vadesi-gecen-alacaklar.html">Logo GO vadesi geçen alacaklar SQL sorgusu</a></li><li><a href="../sorgu.html?p=go&amp;t=LG_XXX_XX_CLFLINE%3BLG_XXX_CLCARD">Bu tablolarla yeni sorgu oluştur</a></li><li><a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/?g=sorgular">Logo GO için diğer hazır sorgular</a></li><li><a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/">Logo GO tablolarında ara</a></li><li><a href="../karsilastirma.html#cari-hareket">Aynı bilgi diğer programlarda nerede?</a></li></ul>
+<footer>
+<p><a href="../en/nasil/logo-go-cari-bakiye.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Sorgular uydurma veriyle denendi; kendi veritabanınızda sonucu programın raporuyla karşılaştırın. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Hata bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Kopyalandı";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

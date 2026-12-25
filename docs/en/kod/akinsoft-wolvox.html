@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Akınsoft Wolvox codes: document type, status and direction</title>
+<meta name="description" content="The 13 most used code fields in the Akınsoft Wolvox database and their meanings: SIPARIS_TURU, AKTIF, ALIS_SATIS, EFATURA_DURUM, IRSALIYE_DURUMU...">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/kod/akinsoft-wolvox.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/kod/akinsoft-wolvox.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/kod/akinsoft-wolvox.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#4d6b12}@media(prefers-color-scheme:dark){:root{--a:#b9d46a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Akınsoft Wolvox codes: document type, status and direction", "description": "The 13 most used code fields in the Akınsoft Wolvox database and their meanings: SIPARIS_TURU, AKTIF, ALIS_SATIS, EFATURA_DURUM, IRSALIYE_DURUMU, EVRAK_TURU, CARIHRK_ISLE.", "inLanguage": "en", "about": "Akınsoft Wolvox", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/en/kod/akinsoft-wolvox.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Table Guide</a>, <a href="./">Most used codes</a></p>
+<h1>Akınsoft Wolvox codes: document type, status and direction</h1>
+<p class="c">The 13 code fields that appear most in the ready queries, with their meanings.</p>
+<ul>
+<li><a href="#k0">Order type</a>: <code>SIPARIS_TURU</code> (SIPARIS)</li>
+<li><a href="#k1">Is active?</a>: <code>AKTIF</code> (STOK)</li>
+<li><a href="#k2">Purchase or sales?</a>: <code>ALIS_SATIS</code> (STOK_FIYAT)</li>
+<li><a href="#k3">E-invoice sending status</a>: <code>EFATURA_DURUM</code> (FATURA)</li>
+<li><a href="#k4">Delivery note status</a>: <code>IRSALIYE_DURUMU</code> (IRSALIYE)</li>
+<li><a href="#k5">Document type</a>: <code>EVRAK_TURU</code> (CEK_SENET)</li>
+<li><a href="#k6">Create an account movement?</a>: <code>CARIHRK_ISLE</code> (FATURA)</li>
+<li><a href="#k7">Create a stock movement?</a>: <code>STOKHRK_ISLE</code> (FATURA)</li>
+<li><a href="#k8">Is local currency?</a>: <code>KPB_MI</code> (STOK_FIYAT)</li>
+<li><a href="#k9">Direction of the movement</a>: <code>TUTAR_TURU</code> (STOKHR)</li>
+<li><a href="#k10">E-invoice scenario</a>: <code>EFATURA_SENARYO</code> (FATURA)</li>
+<li><a href="#k11">Quotation status</a>: <code>TEKLIF_DURUMU</code> (TEKLIF)</li>
+<li><a href="#k12">Source of the movement</a>: <code>ISLEM_TURU</code> (CARIHR)</li>
+</ul>
+<h2 id="k0"><code>SIPARIS_TURU</code> Order type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/wolvox.tablo.rehberi/en/tablo/SIPARIS.html"><code>SIPARIS</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>1</code></td><td>Sales</td></tr><tr><td><code>2</code></td><td>Purchase</td></tr></tbody></table>
+<h2 id="k1"><code>AKTIF</code> Is active?</h2>
+<p>Table: <a href="https://denizcankelle.github.io/wolvox.tablo.rehberi/en/tablo/STOK.html"><code>STOK</code></a>, <a href="https://denizcankelle.github.io/wolvox.tablo.rehberi/en/tablo/DEPO.html"><code>DEPO</code></a>, <a href="https://denizcankelle.github.io/wolvox.tablo.rehberi/en/tablo/CARI.html"><code>CARI</code></a>, <a href="https://denizcankelle.github.io/wolvox.tablo.rehberi/en/tablo/KASA.html"><code>KASA</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>1</code></td><td>active</td></tr><tr><td><code>0</code></td><td>inactive</td></tr></tbody></table>
+<h2 id="k2"><code>ALIS_SATIS</code> Purchase or sales?</h2>
+<p>Table: <a href="https://denizcankelle.github.io/wolvox.tablo.rehberi/en/tablo/STOK_FIYAT.html"><code>STOK_FIYAT</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>1</code></td><td>Purchase</td></tr><tr><td><code>2</code></td><td>Sales</td></tr></tbody></table>
+<h2 id="k3"><code>EFATURA_DURUM</code> E-invoice sending status</h2>
+<p>Table: <a href="https://denizcankelle.github.io/wolvox.tablo.rehberi/en/tablo/FATURA.html"><code>FATURA</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>1</code></td><td>Waiting</td></tr><tr><td><code>2</code></td><td>Sent</td></tr></tbody></table>
+<h2 id="k4"><code>IRSALIYE_DURUMU</code> Delivery note status</h2>
+<p>Table: <a href="https://denizcankelle.github.io/wolvox.tablo.rehberi/en/tablo/IRSALIYE.html"><code>IRSALIYE</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>1</code></td><td>Not invoiced</td></tr><tr><td><code>3</code></td><td>Invoiced</td></tr></tbody></table>
+<h2 id="k5"><code>EVRAK_TURU</code> Document type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/wolvox.tablo.rehberi/en/tablo/CEK_SENET.html"><code>CEK_SENET</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>1</code></td><td>Customer cheque</td></tr><tr><td><code>2</code></td><td>Customer note</td></tr><tr><td><code>3</code></td><td>Own cheque</td></tr><tr><td><code>4</code></td><td>Own note</td></tr></tbody></table>
+<h2 id="k6"><code>CARIHRK_ISLE</code> Create an account movement?</h2>
+<p>Table: <a href="https://denizcankelle.github.io/wolvox.tablo.rehberi/en/tablo/FATURA.html"><code>FATURA</code></a>, <a href="https://denizcankelle.github.io/wolvox.tablo.rehberi/en/tablo/IRSALIYE.html"><code>IRSALIYE</code></a>, <a href="https://denizcankelle.github.io/wolvox.tablo.rehberi/en/tablo/SERVIS.html"><code>SERVIS</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>1</code></td><td>yes</td></tr><tr><td><code>0</code></td><td>no</td></tr></tbody></table>
+<h2 id="k7"><code>STOKHRK_ISLE</code> Create a stock movement?</h2>
+<p>Table: <a href="https://denizcankelle.github.io/wolvox.tablo.rehberi/en/tablo/FATURA.html"><code>FATURA</code></a>, <a href="https://denizcankelle.github.io/wolvox.tablo.rehberi/en/tablo/IRSALIYE.html"><code>IRSALIYE</code></a>, <a href="https://denizcankelle.github.io/wolvox.tablo.rehberi/en/tablo/SERVIS.html"><code>SERVIS</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>1</code></td><td>yes</td></tr><tr><td><code>0</code></td><td>no</td></tr></tbody></table>
+<h2 id="k8"><code>KPB_MI</code> Is local currency?</h2>
+<p>Table: <a href="https://denizcankelle.github.io/wolvox.tablo.rehberi/en/tablo/STOK_FIYAT.html"><code>STOK_FIYAT</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>1</code></td><td>Local currency</td></tr><tr><td><code>2</code></td><td>Foreign currency</td></tr></tbody></table>
+<h2 id="k9"><code>TUTAR_TURU</code> Direction of the movement</h2>
+<p>Table: <a href="https://denizcankelle.github.io/wolvox.tablo.rehberi/en/tablo/STOKHR.html"><code>STOKHR</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>Out</td></tr><tr><td><code>1</code></td><td>In</td></tr></tbody></table>
+<h2 id="k10"><code>EFATURA_SENARYO</code> E-invoice scenario</h2>
+<p>Table: <a href="https://denizcankelle.github.io/wolvox.tablo.rehberi/en/tablo/FATURA.html"><code>FATURA</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>1</code></td><td>Basic</td></tr><tr><td><code>2</code></td><td>Commercial</td></tr></tbody></table>
+<h2 id="k11"><code>TEKLIF_DURUMU</code> Quotation status</h2>
+<p>Table: <a href="https://denizcankelle.github.io/wolvox.tablo.rehberi/en/tablo/TEKLIF.html"><code>TEKLIF</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>1</code></td><td>Open</td></tr><tr><td><code>3</code></td><td>Approved</td></tr><tr><td><code>6</code></td><td>Rejected or cancelled</td></tr></tbody></table>
+<h2 id="k12"><code>ISLEM_TURU</code> Source of the movement</h2>
+<p>Table: <a href="https://denizcankelle.github.io/wolvox.tablo.rehberi/en/tablo/CARIHR.html"><code>CARIHR</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>1</code></td><td>Manual or opening</td></tr><tr><td><code>3</code></td><td>Bank</td></tr><tr><td><code>7</code></td><td>Cheques and notes</td></tr><tr><td><code>8</code></td><td>Cheques and notes</td></tr><tr><td><code>9</code></td><td>Invoice</td></tr><tr><td><code>12</code></td><td>Transfer, offset</td></tr><tr><td><code>13</code></td><td>Expense</td></tr></tbody></table>
+<h2>Related pages</h2><ul><li><a href="../kodlar.html">Search all codes</a></li><li><a href="../nasil/">See the How to questions</a></li><li><a href="../sema/akinsoft-wolvox.html">Table relationship diagram</a></li><li><a href="https://denizcankelle.github.io/wolvox.tablo.rehberi/en/">Search Akınsoft Wolvox tables</a></li></ul>
+<footer>
+<p><a href="../../kod/akinsoft-wolvox.html" hreflang="tr" lang="tr">Türkçe</a></p>
+<p>This is not official vendor documentation. Codes can change by version and setup; check them against a known record. Product names belong to their owners.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=fix-match.yml">Report an error</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

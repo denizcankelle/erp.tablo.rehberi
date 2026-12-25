@@ -1,0 +1,43 @@
+@program sap
+@kars Sipariş satırı
+@soru SAP S/4HANA açık satınalma siparişleri SQL sorgusu | SAP S/4HANA: open purchase orders SQL query
+@cevap Gelmemiş miktar, `EKET` tablosunda sipariş miktarı `MENGE` ile gelen miktar `WEMNG` farkıdır. Silinen (`LOEKZ`) ve teslimatı tamamlanan (`ELIKZ`) kalemler alınmaz. | The quantity not received is `MENGE` minus `WEMNG` in `EKET`. Deleted items (`LOEKZ`) and items with completed delivery (`ELIKZ`) are left out.
+@alan EKKO: EBELN, BEDAT, LIFNR, WAERS, MANDT, BUKRS, BSTYP, LOEKZ
+@alan EKPO: EBELP, MATNR, TXZ01, WERKS, MEINS, MANDT, EBELN, MENGE, WEPOS
+@alan LFA1: NAME1, MANDT, LIFNR
+@alan EKET: MANDT, EBELN, EBELP, MENGE, WEMNG, EINDT
+@not `100` üst birim (client) numarasıdır; şirket kodunu ve üst birimi kendinize göre değiştirin. | `100` is the client number; change the client and the company code to your own.
+@sql
+-- {{Açık satınalma siparişleri (gelmemiş miktar)|Open purchase orders (quantity not yet received)}}
+-- {{Teslim alınan miktar termin satırlarından (EKET.WEMNG) okunur.|The received quantity is read from the schedule lines (EKET.WEMNG).}}
+-- {{Silinmiş, teslimatı tamamlandı işaretli, iade ve mal girişi beklenmeyen kalemler girmez.|Deleted items, items marked as delivery completed, return items and items without an expected goods receipt are left out.}}
+-- {{Onay (FRGKE) ve işlem durumu (PROCSTAT) filtrelenmez; gerekiyorsa ekleyin.|Release (FRGKE) and processing status (PROCSTAT) are not filtered; add them if you need to.}}
+WITH P AS (
+    SELECT '100' AS MANDT, '1000' AS BUKRS, CURRENT_DATE AS {{TARIH|KEY_DATE}} FROM DUMMY
+), {{TERMIN|SCHEDULE}} AS (
+    SELECT e.MANDT, e.EBELN, e.EBELP, SUM(e.MENGE) AS {{SIPARIS|ORDERED}}, SUM(e.WEMNG) AS {{GELEN|RECEIVED}},
+           MIN(CASE WHEN e.WEMNG < e.MENGE THEN e.EINDT END) AS {{ILK_ACIK_TERMIN|FIRST_OPEN_DELIVERY_DATE}}
+    FROM SAPHANADB.EKET e
+    JOIN P ON P.MANDT = e.MANDT
+    GROUP BY e.MANDT, e.EBELN, e.EBELP
+)
+SELECT h.EBELN AS {{SIPARIS|ORDER_NUMBER}}, i.EBELP AS {{KALEM|ITEM}}, h.BEDAT AS {{SIPARIS_TARIHI|ORDER_DATE}}, h.LIFNR AS {{SATICI|VENDOR}}, l.NAME1 AS {{UNVAN|VENDOR_NAME}},
+       i.MATNR AS {{MALZEME|MATERIAL}}, i.TXZ01 AS {{TANIM|DESCRIPTION}}, i.WERKS AS {{URETIM_YERI|PLANT}},
+       t.{{SIPARIS|ORDERED}} AS {{SIPARIS_MIKTARI|ORDER_QUANTITY}}, t.{{GELEN|RECEIVED}} AS {{GELEN_MIKTAR|RECEIVED_QUANTITY}}, t.{{SIPARIS|ORDERED}} - t.{{GELEN|RECEIVED}} AS {{KALAN_MIKTAR|REMAINING_QUANTITY}}, i.MEINS AS {{BIRIM|BASE_UNIT}},
+       t.{{ILK_ACIK_TERMIN|FIRST_OPEN_DELIVERY_DATE}},
+       DAYS_BETWEEN(TO_DATE(t.{{ILK_ACIK_TERMIN|FIRST_OPEN_DELIVERY_DATE}}, 'YYYYMMDD'), P.{{TARIH|KEY_DATE}}) AS {{GECIKME_GUN|DAYS_OVERDUE}},
+       CASE WHEN i.MENGE > 0 THEN ROUND(i.NETWR * (t.{{SIPARIS|ORDERED}} - t.{{GELEN|RECEIVED}}) / i.MENGE, 2) END AS {{KALAN_NET_TUTAR|REMAINING_NET_AMOUNT}},
+       h.WAERS AS {{PARA_BIRIMI|CURRENCY}}
+FROM SAPHANADB.EKKO h
+JOIN P ON P.MANDT = h.MANDT AND P.BUKRS = h.BUKRS
+JOIN SAPHANADB.EKPO i ON i.MANDT = h.MANDT AND i.EBELN = h.EBELN
+JOIN {{TERMIN|SCHEDULE}} t ON t.MANDT = i.MANDT AND t.EBELN = i.EBELN AND t.EBELP = i.EBELP
+LEFT JOIN SAPHANADB.LFA1 l ON l.MANDT = h.MANDT AND l.LIFNR = h.LIFNR
+WHERE h.BSTYP = 'F'
+  AND h.LOEKZ = ''
+  AND i.LOEKZ = ''
+  AND i.ELIKZ = ''
+  AND i.RETPO = ''
+  AND i.WEPOS = 'X'
+  AND t.{{SIPARIS|ORDERED}} > t.{{GELEN|RECEIVED}}
+ORDER BY t.{{ILK_ACIK_TERMIN|FIRST_OPEN_DELIVERY_DATE}}, h.EBELN, i.EBELP;

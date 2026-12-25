@@ -1,0 +1,26 @@
+@program b1
+@kars Sipariş satırı
+@soru SAP Business One açık satınalma siparişleri SQL sorgusu | SAP Business One: open purchase orders SQL query
+@cevap Satınalma siparişi `OPOR`, satırları `POR1` tablosundadır. Gelmemiş miktar `OpenQty` alanındadır; iptal edilenlerde `CANCELED` Y olur. | Purchase orders are in `OPOR` and their lines in `POR1`. The quantity not received is `OpenQty`; cancelled orders have `CANCELED` Y.
+@alan OPOR: DocNum, DocDate, CardCode, CardName, DocDueDate, DocEntry, DocType, CANCELED, DocStatus
+@alan POR1: LineNum, ItemCode, Dscription, Quantity, OpenQty, ShipDate, DocEntry, LineStatus, LineTotal
+@not Sorgu SQL Server içindir; HANA sürümü hazır sorgular sayfasındadır. | The query is for SQL Server; the ready queries page has a HANA version.
+@sql
+-- {{Açık satın alma siparişleri: gelmemiş kalem satırları|Open purchase orders: item lines not yet received}}
+-- {{KALAN_TUTAR KDV hariç, satır ve belge indirimi düşülmüş yerel para tutarıdır. Hizmet siparişleri dışarıdadır.|REMAINING_AMOUNT is in local currency, excludes VAT, and is net of line and document discounts. Service orders are left out.}}
+WITH P AS (
+    SELECT CAST(GETDATE() AS date) AS {{TARIH|AS_OF_DATE}}
+)
+SELECT b.DocNum AS {{SIPARIS_NO|ORDER_NO}}, b.DocDate AS {{SIPARIS_TARIHI|ORDER_DATE}}, b.CardCode AS {{SATICI_KODU|VENDOR_CODE}}, b.CardName AS {{SATICI_ADI|VENDOR_NAME}},
+       s.LineNum AS {{SATIR|LINE_NO}}, s.ItemCode AS {{KALEM_KODU|ITEM_CODE}}, s.Dscription AS {{ACIKLAMA|DESCRIPTION}},
+       s.Quantity AS {{SIPARIS_MIKTARI|ORDERED_QTY}}, s.OpenQty AS {{KALAN_MIKTAR|REMAINING_QTY}},
+       CASE WHEN s.Quantity = 0 THEN 0
+            ELSE s.LineTotal * s.OpenQty / s.Quantity * (1 - COALESCE(b.DiscPrcnt, 0) / 100) END AS {{KALAN_TUTAR|REMAINING_AMOUNT}},
+       COALESCE(s.ShipDate, b.DocDueDate) AS {{TESLIM_TARIHI|DELIVERY_DATE}},
+       DATEDIFF(day, COALESCE(s.ShipDate, b.DocDueDate), p.{{TARIH|AS_OF_DATE}}) AS {{GECIKME_GUNU|DAYS_LATE}}
+FROM [OPOR] b
+JOIN [POR1] s ON s.DocEntry = b.DocEntry
+CROSS JOIN P p
+WHERE b.CANCELED = 'N' AND b.DocStatus = 'O' AND s.LineStatus = 'O'
+  AND b.DocType = 'I'
+ORDER BY {{TESLIM_TARIHI|DELIVERY_DATE}}, {{SIPARIS_NO|ORDER_NO}}, {{SATIR|LINE_NO}};

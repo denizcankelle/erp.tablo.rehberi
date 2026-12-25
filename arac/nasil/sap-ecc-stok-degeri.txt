@@ -1,0 +1,33 @@
+@program r3
+@kars Depo bakiyesi
+@soru SAP ECC stok değeri SQL sorgusu (MBEW) | SAP ECC: stock value SQL query (MBEW)
+@cevap Stok değeri `MBEW` tablosundadır: `LBKUM` toplam miktar, `SALK3` toplam tutardır. Tablo üretim yeri değil değerleme alanı bazındadır; şirket kodu `T001K` üzerinden bulunur. | The stock value is in `MBEW`: `LBKUM` is the total quantity and `SALK3` the total value. The table is kept by valuation area, not by plant; `T001K` gives the company code.
+@alan MBEW: MATNR, BWKEY, BKLAS, LBKUM, SALK3, VPRSV, MANDT, BWTAR, PEINH
+@alan T001K: BUKRS, MANDT, BWKEY
+@alan T001: WAERS, MANDT, BUKRS
+@alan MARA: MEINS, MANDT, MATNR
+@alan MAKT: MAKTX, SPRAS, MANDT, MATNR
+@alan T000: MANDT
+@not `100` üst birim (client) numarasıdır; şirket kodunu ve üst birimi kendinize göre değiştirin. | `100` is the client number; change the client and the company code to your own.
+@sql
+-- {{Stok değeri (değerleme alanı bazında)|Stock value (by valuation area)}}
+-- {{Kaynak: MBEW. Tutar şirket kodu para birimindedir. BIRIM_FIYAT bir temel birimin fiyatıdır.|Source: MBEW. The value is in company code currency. UNIT_PRICE is the price of one base unit.}}
+-- {{BWTAR dolu satırlar (ayrı değerleme) alınmaz; onların toplamı BWTAR boş olan satırdadır.|Rows with BWTAR filled (split valuation) are left out; their total is in the row where BWTAR is empty.}}
+-- {{Değerlenmiş müşteri siparişi ve proje stoku EBEW ve QBEW tablolarındadır.|Valuated sales order and project stock are in the EBEW and QBEW tables.}}
+WITH P AS (
+    SELECT MANDT, '1000' AS BUKRS
+    FROM T000 WHERE MANDT = '100'
+)
+SELECT b.MATNR AS {{MALZEME|MATERIAL}}, t.MAKTX AS {{TANIM|DESCRIPTION}}, b.BWKEY AS {{DEGERLEME_ALANI|VALUATION_AREA}}, b.BKLAS AS {{DEGERLEME_SINIFI|VALUATION_CLASS}},
+       b.LBKUM AS {{MIKTAR|QUANTITY}}, m.MEINS AS {{BIRIM|BASE_UNIT}}, b.SALK3 AS {{STOK_TUTARI|STOCK_VALUE}}, s.WAERS AS {{PARA_BIRIMI|CURRENCY}},
+       b.VPRSV AS {{FIYAT_KONTROLU|PRICE_CONTROL}},
+       CASE WHEN b.PEINH > 0 THEN CASE WHEN b.VPRSV = 'S' THEN b.STPRS ELSE b.VERPR END / b.PEINH END AS {{BIRIM_FIYAT|UNIT_PRICE}}
+FROM MBEW b
+JOIN P ON P.MANDT = b.MANDT
+JOIN T001K k ON k.MANDT = b.MANDT AND k.BWKEY = b.BWKEY AND k.BUKRS = P.BUKRS
+JOIN T001 s ON s.MANDT = k.MANDT AND s.BUKRS = k.BUKRS
+JOIN MARA m ON m.MANDT = b.MANDT AND m.MATNR = b.MATNR
+LEFT JOIN MAKT t ON t.MANDT = b.MANDT AND t.MATNR = b.MATNR AND t.SPRAS = {{'T'|'E'}}
+WHERE b.BWTAR = ' '
+  AND (b.LBKUM <> 0 OR b.SALK3 <> 0)
+ORDER BY b.SALK3 DESC, b.MATNR;

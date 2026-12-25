@@ -1,0 +1,27 @@
+@program sap
+@kars Çalışan
+@soru SAP HR izin bakiyesi SQL sorgusu (PA2006) | SAP HR: leave balance SQL query (PA2006)
+@cevap İzin hakları `PA2006` tablosundadır: `ANZHL` hak edilen, `KVERB` kullanılan gündür. Kalan izin ikisinin farkıdır. | Leave quotas are in `PA2006`: `ANZHL` is the entitlement and `KVERB` the days used. The remaining leave is the difference.
+@alan PA2006: PERNR, KTART, ANZHL, KVERB, DEEND, MANDT, SPRPS, DESTA
+@alan PA0001: ENAME, BEGDA, ENDDA, SPRPS, MANDT, PERNR
+@not `100` üst birim (client) numarasıdır; şirket kodunu ve üst birimi kendinize göre değiştirin. | `100` is the client number; change the client and the company code to your own.
+@sql
+-- {{Çalışanların izin bakiyesi (hak edilen - kullanılan)|Leave balance of employees (entitlement - used)}}
+-- {{Kaynak: PA2006. Yalnızca TARIH gününde kullanılabilen haklar gelir.|Source: PA2006. Only quotas that can be used on KEY_DATE are included.}}
+-- {{KTART izin türüdür; yıllık izin kodunuzu bilmiyorsanız filtreyi boş bırakın, bütün türler ayrı satır gelir.|KTART is the quota type; if you do not know your annual leave code, leave the filter empty and each type comes as a separate row.}}
+-- {{Kişisel veridir: yetkisi olmayan kişilerle paylaşmayın.|This is personal data: do not share it with people who are not authorized to see it.}}
+WITH P AS (
+    SELECT '100' AS MANDT, TO_VARCHAR(CURRENT_DATE, 'YYYYMMDD') AS {{TARIH|KEY_DATE}}, '' AS {{IZIN_TURU|QUOTA_TYPE}} FROM DUMMY
+)
+SELECT q.PERNR AS {{PERSONEL|PERSONNEL_NUMBER}}, o.ENAME AS {{AD_SOYAD|EMPLOYEE_NAME}}, q.KTART AS {{IZIN_TURU|QUOTA_TYPE}},
+       SUM(q.ANZHL) AS {{HAK|ENTITLEMENT}}, SUM(q.KVERB) AS {{KULLANILAN|USED}}, SUM(q.ANZHL - q.KVERB) AS {{KALAN|REMAINING}},
+       MIN(q.DEEND) AS {{EN_YAKIN_SON_KULLANIM|NEXT_EXPIRATION}}
+FROM SAPHANADB.PA2006 q
+JOIN P ON P.MANDT = q.MANDT
+LEFT JOIN SAPHANADB.PA0001 o ON o.MANDT = q.MANDT AND o.PERNR = q.PERNR AND o.SPRPS = ''
+                            AND P.{{TARIH|KEY_DATE}} BETWEEN o.BEGDA AND o.ENDDA
+WHERE q.SPRPS = ''
+  AND P.{{TARIH|KEY_DATE}} BETWEEN q.DESTA AND q.DEEND
+  AND (P.{{IZIN_TURU|QUOTA_TYPE}} = '' OR q.KTART = P.{{IZIN_TURU|QUOTA_TYPE}})
+GROUP BY q.PERNR, o.ENAME, q.KTART
+ORDER BY {{KALAN|REMAINING}} DESC, {{PERSONEL|PERSONNEL_NUMBER}};

@@ -37,5 +37,9 @@
  "Proje": [["llx_projet", "ref, title, fk_soc"]],
  "Kullanıcı": [["llx_user", "login, lastname, statut"]],
  "Çalışan": [["llx_user", "lastname, firstname, employee"]],
- "Kaydı kim oluşturdu": [["llx_facture", "fk_user_author, fk_user_modif, datec, tms"]]
+ "Kaydı kim oluşturdu": [["llx_facture", "fk_user_author, fk_user_modif, datec, tms"]],
+ "Görev ve departman": [["llx_hrm_job_user", "fk_user, fk_job, date_start"]],
+ "Puantaj ve çalışma saati": [["llx_element_time", "fk_user, element_date, element_duration"]],
+ "İzin ve devamsızlık": [["llx_holiday", "fk_user, date_debut, date_fin, statut"], ["llx_holiday_users", "fk_user, fk_type, nb_holiday"]],
+ "Bordro sonucu": [["llx_salary", "fk_user, amount, datesp, dateep, paye"], ["llx_payment_salary", "fk_salary, amount, datep"]]
 }

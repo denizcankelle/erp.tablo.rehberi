@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Logo GO kodları: belge türü, durum ve yön</title>
+<meta name="description" content="Logo GO veritabanında en çok kullanılan 20 kod alanı ve anlamları: TRCODE, SIGN, LINETYPE, CANCELLED, IOCODE, CURRSTAT, DOC.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/kod/logo-go.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/kod/logo-go.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/kod/logo-go.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#3b3fa0}@media(prefers-color-scheme:dark){:root{--a:#adb0f7}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Logo GO kodları: belge türü, durum ve yön", "description": "Logo GO veritabanında en çok kullanılan 20 kod alanı ve anlamları: TRCODE, SIGN, LINETYPE, CANCELLED, IOCODE, CURRSTAT, DOC.", "inLanguage": "tr", "about": "Logo GO", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/kod/logo-go.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">En çok kullanılan kodlar</a></p>
+<h1>Logo GO kodları: belge türü, durum ve yön</h1>
+<p class="c">Hazır sorgularda en çok geçen 20 kod alanı, anlamlarıyla.</p>
+<ul>
+<li><a href="#k0">Bağlı fişin türü</a>: <code>TRCODE</code> (LG_XXX_XX_STFICHE)</li>
+<li><a href="#k1">Borç-alacak işareti</a>: <code>SIGN</code> (LG_XXX_XX_CLFLINE)</li>
+<li><a href="#k2">Satır türü</a>: <code>LINETYPE</code> (LG_XXX_XX_STLINE)</li>
+<li><a href="#k3">İptal Edilmiş</a>: <code>CANCELLED</code> (LG_XXX_XX_STLINE)</li>
+<li><a href="#k4">Girdi/Çıktı kodu</a>: <code>IOCODE</code> (LG_XXX_XX_STLINE)</li>
+<li><a href="#k5">Mevcut durum</a>: <code>CURRSTAT</code> (LG_XXX_XX_CSCARD)</li>
+<li><a href="#k6">Çek/senet türü</a>: <code>DOC</code> (LG_XXX_XX_CSCARD)</li>
+<li><a href="#k7">Kart modül numarası</a>: <code>MODULENR</code> (LG_XXX_XX_PAYTRANS)</li>
+<li><a href="#k8">Statü</a>: <code>STATUS</code> (LG_XXX_XX_CSTRANS)</li>
+<li><a href="#k9">Ücretin türü</a>: <code>WAGE_CLCTYPE</code> (LH_XXX_PNTCARD)</li>
+<li><a href="#k10">Malzeme Kartı Türü</a>: <code>CARDTYPE</code> (LG_XXX_ITEMS)</li>
+<li><a href="#k11">Lot / Seri Türü</a>: <code>SLTYPE</code> (LG_XXX_XX_SERILOTN)</li>
+<li><a href="#k12">Satır türü</a>: <code>TYP</code> (LH_XXX_PNTLINE)</li>
+<li><a href="#k13">Toplam türü</a>: <code>TOTTYPE</code> (LV_XXX_XX_EMUHTOT)</li>
+<li><a href="#k14">Ayrıntılı Açıklama İçerir</a>: <code>TEXTINC</code> (LG_XXX_ITEMS)</li>
+<li><a href="#k15">Muhasebeleştirme iptal</a>: <code>CANCELLEDACC</code> (LG_XXX_XX_STFICHE)</li>
+<li><a href="#k16">Teminat riskini etkiler</a>: <code>AFFECTCOLLATRL</code> (LG_XXX_XX_STFICHE)</li>
+<li><a href="#k17">Durum</a>: <code>ACTIVE</code> (LG_XXX_CLCARD)</li>
+<li><a href="#k18">Kaynak türü</a>: <code>SOURCETYPE</code> (LG_XXX_XX_STFICHE)</li>
+<li><a href="#k19">Parçalama Yoluyla Oluşmuş</a>: <code>MADEOFSHRED</code> (LG_XXX_XX_STLINE)</li>
+</ul>
+<h2 id="k0"><code>TRCODE</code> Bağlı fişin türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LG_XXX_XX_STFICHE.html"><code>LG_XXX_XX_STFICHE</code></a>, <a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LG_XXX_XX_STLINE.html"><code>LG_XXX_XX_STLINE</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>1</code></td><td>Mal alım irsaliyesi</td></tr><tr><td><code>2</code></td><td>Perakende satış iade irsaliyesi</td></tr><tr><td><code>3</code></td><td>Toptan satış iade irsaliyesi</td></tr><tr><td><code>4</code></td><td>Konsinye çıkış iade irsaliyesi</td></tr><tr><td><code>5</code></td><td>Konsinye giriş irsaliyesi</td></tr><tr><td><code>6</code></td><td>Alım iade irsaliyesi</td></tr><tr><td><code>7</code></td><td>Perakende satış irsaliyesi</td></tr><tr><td><code>8</code></td><td>Toptan satış irsaliyesi</td></tr><tr><td><code>9</code></td><td>Konsinye çıkış irsaliyesi</td></tr><tr><td><code>10</code></td><td>Konsinye giriş iade irsaliyesi</td></tr><tr><td><code>11</code></td><td>Fire fişi</td></tr><tr><td><code>12</code></td><td>Sarf fişi</td></tr><tr><td><code>13</code></td><td>Üretimden giriş fişi</td></tr><tr><td><code>14</code></td><td>Devir fişi</td></tr><tr><td><code>25</code></td><td>Ambar fişi</td></tr><tr><td><code>26</code></td><td>Müstahsil irsaliyesi</td></tr><tr><td><code>50</code></td><td>Sayım fazlası fişi</td></tr><tr><td><code>51</code></td><td>Sayım eksiği fişi</td></tr></tbody></table>
+<h2 id="k1"><code>SIGN</code> Borç-alacak işareti</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LG_XXX_XX_CLFLINE.html"><code>LG_XXX_XX_CLFLINE</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>Borç</td></tr><tr><td><code>1</code></td><td>Alacak</td></tr></tbody></table>
+<h2 id="k2"><code>LINETYPE</code> Satır türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LG_XXX_XX_STLINE.html"><code>LG_XXX_XX_STLINE</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>Malzeme</td></tr><tr><td><code>1</code></td><td>Promosyon</td></tr><tr><td><code>2</code></td><td>İndirim</td></tr><tr><td><code>3</code></td><td>Masraf</td></tr><tr><td><code>4</code></td><td>Hizmet</td></tr><tr><td><code>5</code></td><td>Depozito</td></tr><tr><td><code>6</code></td><td>Karma koli</td></tr><tr><td><code>7</code></td><td>Karma koli satırı</td></tr><tr><td><code>8</code></td><td>Sabit kıymet</td></tr><tr><td><code>9</code></td><td>Ek malzeme</td></tr><tr><td><code>10</code></td><td>Malzeme sınıfı</td></tr><tr><td><code>11</code></td><td>Fason</td></tr></tbody></table>
+<h2 id="k3"><code>CANCELLED</code> İptal Edilmiş</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LG_XXX_XX_STLINE.html"><code>LG_XXX_XX_STLINE</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>1</code></td><td>Evet</td></tr><tr><td><code>0</code></td><td>Hayır</td></tr></tbody></table>
+<h2 id="k4"><code>IOCODE</code> Girdi/Çıktı kodu</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LG_XXX_XX_STLINE.html"><code>LG_XXX_XX_STLINE</code></a>, <a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LG_XXX_XX_SLTRANS.html"><code>LG_XXX_XX_SLTRANS</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>1</code></td><td>Girdi</td></tr><tr><td><code>2</code></td><td>Ambardan giriş</td></tr><tr><td><code>3</code></td><td>Ambardan çıkış</td></tr><tr><td><code>4</code></td><td>Çıktı</td></tr></tbody></table>
+<h2 id="k5"><code>CURRSTAT</code> Mevcut durum</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LG_XXX_XX_CSCARD.html"><code>LG_XXX_XX_CSCARD</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>1</code></td><td>Portföyde</td></tr><tr><td><code>2</code></td><td>Ciro edildi</td></tr><tr><td><code>3</code></td><td>Teminata verildi</td></tr><tr><td><code>4</code></td><td>Tahsile verildi</td></tr><tr><td><code>5</code></td><td>Protestolu tahsile verildi</td></tr><tr><td><code>6</code></td><td>İade edildi</td></tr><tr><td><code>7</code></td><td>Protesto edildi</td></tr><tr><td><code>8</code></td><td>Tahsil edildi</td></tr><tr><td><code>9</code></td><td>Kendi çekimiz</td></tr><tr><td><code>10</code></td><td>Borç senedimiz</td></tr><tr><td><code>11</code></td><td>Karşılığı yok</td></tr><tr><td><code>12</code></td><td>Tahsil edilemiyor</td></tr></tbody></table>
+<h2 id="k6"><code>DOC</code> Çek/senet türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LG_XXX_XX_CSCARD.html"><code>LG_XXX_XX_CSCARD</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>1</code></td><td>müşteri çeki</td></tr><tr><td><code>2</code></td><td>müşteri senedi</td></tr><tr><td><code>3</code></td><td>kendi çekimiz</td></tr><tr><td><code>4</code></td><td>borç senedimiz</td></tr></tbody></table>
+<h2 id="k7"><code>MODULENR</code> Kart modül numarası</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LG_XXX_XX_PAYTRANS.html"><code>LG_XXX_XX_PAYTRANS</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>4</code></td><td>fatura</td></tr><tr><td><code>5</code></td><td>cari hesap</td></tr><tr><td><code>6</code></td><td>çek/senet</td></tr><tr><td><code>7</code></td><td>banka</td></tr><tr><td><code>10</code></td><td>kasa hareketi 61-62: çek/senet - cari hesap hareketi</td></tr></tbody></table>
+<h2 id="k8"><code>STATUS</code> Statü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LG_XXX_XX_CSTRANS.html"><code>LG_XXX_XX_CSTRANS</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>1</code></td><td>Portföyde</td></tr><tr><td><code>2</code></td><td>Ciro edildi</td></tr><tr><td><code>3</code></td><td>Teminata verildi</td></tr><tr><td><code>4</code></td><td>Tahsile verildi</td></tr><tr><td><code>5</code></td><td>Protestolu tahsile verildi</td></tr><tr><td><code>6</code></td><td>İade edildi</td></tr><tr><td><code>7</code></td><td>Protesto edildi</td></tr><tr><td><code>8</code></td><td>Tahsil edildi</td></tr><tr><td><code>9</code></td><td>Kendi çekimiz</td></tr><tr><td><code>10</code></td><td>Borç senedimiz</td></tr><tr><td><code>11</code></td><td>Karşılığı yok</td></tr><tr><td><code>12</code></td><td>Tahsil edilemiyor</td></tr></tbody></table>
+<h2 id="k9"><code>WAGE_CLCTYPE</code> Ücretin türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LH_XXX_PNTCARD.html"><code>LH_XXX_PNTCARD</code></a>, <a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LH_XXX_ASSIGN.html"><code>LH_XXX_ASSIGN</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>1</code></td><td>Net</td></tr><tr><td><code>2</code></td><td>Brüt</td></tr></tbody></table>
+<h2 id="k10"><code>CARDTYPE</code> Malzeme Kartı Türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LG_XXX_ITEMS.html"><code>LG_XXX_ITEMS</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>1</code></td><td>(TM) Ticari Mal</td></tr><tr><td><code>2</code></td><td>(KK) Karma Koli</td></tr><tr><td><code>3</code></td><td>(DM) Depozitolu Mal</td></tr><tr><td><code>4</code></td><td>(SK) Sabit Kıymet</td></tr><tr><td><code>10</code></td><td>(HM) Hammadde</td></tr><tr><td><code>11</code></td><td>(YM) Yarı Mamul</td></tr><tr><td><code>12</code></td><td>(MM) Mamul</td></tr><tr><td><code>13</code></td><td>(TK) Tüketim Malı</td></tr><tr><td><code>20</code></td><td>(MS) Malzeme Sınıfı (Genel)</td></tr><tr><td><code>21</code></td><td>(MT) Malzeme Sınıfı (Tablolu)</td></tr></tbody></table>
+<h2 id="k11"><code>SLTYPE</code> Lot / Seri Türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LG_XXX_XX_SERILOTN.html"><code>LG_XXX_XX_SERILOTN</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>1</code></td><td>Seri</td></tr><tr><td><code>2</code></td><td>Lot</td></tr></tbody></table>
+<h2 id="k12"><code>TYP</code> Satır türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LH_XXX_PNTLINE.html"><code>LH_XXX_PNTLINE</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>Toplamlar</td></tr><tr><td><code>1</code></td><td>Normal mesai</td></tr><tr><td><code>2</code></td><td>Fazla mesai</td></tr><tr><td><code>4</code></td><td>Ek ödeme</td></tr><tr><td><code>5</code></td><td>Ek kesinti</td></tr><tr><td><code>6</code></td><td>Yasal kesinti</td></tr></tbody></table>
+<h2 id="k13"><code>TOTTYPE</code> Toplam türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LV_XXX_XX_EMUHTOT.html"><code>LV_XXX_XX_EMUHTOT</code></a>, <a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LG_XXX_XX_EMUHTOT.html"><code>LG_XXX_XX_EMUHTOT</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>1</code></td><td>muhasebe tl toplam</td></tr><tr><td><code>2</code></td><td>muh. dövizli toplam</td></tr><tr><td><code>3</code></td><td>muh. Birimli toplam</td></tr><tr><td><code>4</code></td><td>mas.mer. tl toplam</td></tr><tr><td><code>5</code></td><td>mas.mer. dövizli toplam</td></tr></tbody></table>
+<h2 id="k14"><code>TEXTINC</code> Ayrıntılı Açıklama İçerir</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LG_XXX_ITEMS.html"><code>LG_XXX_ITEMS</code></a>, <a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LG_XXX_XX_STFICHE.html"><code>LG_XXX_XX_STFICHE</code></a>, <a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LG_XXX_XX_INVOICE.html"><code>LG_XXX_XX_INVOICE</code></a>, <a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LG_XXX_XX_ORFICHE.html"><code>LG_XXX_XX_ORFICHE</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>1</code></td><td>Evet</td></tr><tr><td><code>0</code></td><td>Hayır</td></tr></tbody></table>
+<h2 id="k15"><code>CANCELLEDACC</code> Muhasebeleştirme iptal</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LG_XXX_XX_STFICHE.html"><code>LG_XXX_XX_STFICHE</code></a>, <a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LG_XXX_XX_INVOICE.html"><code>LG_XXX_XX_INVOICE</code></a>, <a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LG_XXX_XX_KSLINES.html"><code>LG_XXX_XX_KSLINES</code></a>, <a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LG_XXX_XX_CLFICHE.html"><code>LG_XXX_XX_CLFICHE</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>Hayır</td></tr><tr><td><code>1</code></td><td>Evet</td></tr></tbody></table>
+<h2 id="k16"><code>AFFECTCOLLATRL</code> Teminat riskini etkiler</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LG_XXX_XX_STFICHE.html"><code>LG_XXX_XX_STFICHE</code></a>, <a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LG_XXX_XX_STLINE.html"><code>LG_XXX_XX_STLINE</code></a>, <a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LG_XXX_XX_CLFLINE.html"><code>LG_XXX_XX_CLFLINE</code></a>, <a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LG_XXX_PURCHOFFER.html"><code>LG_XXX_PURCHOFFER</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>etkilemez</td></tr><tr><td><code>1</code></td><td>etkiler</td></tr></tbody></table>
+<h2 id="k17"><code>ACTIVE</code> Durum</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LG_XXX_CLCARD.html"><code>LG_XXX_CLCARD</code></a>, <a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LG_XXX_SLSMAN.html"><code>LG_XXX_SLSMAN</code></a>, <a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LG_XXX_KSCARD.html"><code>LG_XXX_KSCARD</code></a>, <a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LG_XXX_BNCARD.html"><code>LG_XXX_BNCARD</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>Kullanımda</td></tr><tr><td><code>1</code></td><td>Kullanım dışı</td></tr></tbody></table>
+<h2 id="k18"><code>SOURCETYPE</code> Kaynak türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LG_XXX_XX_STFICHE.html"><code>LG_XXX_XX_STFICHE</code></a>, <a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LG_XXX_XX_SLTRANS.html"><code>LG_XXX_XX_SLTRANS</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>Ambar</td></tr><tr><td><code>1</code></td><td>İş İstasyonu</td></tr></tbody></table>
+<h2 id="k19"><code>MADEOFSHRED</code> Parçalama Yoluyla Oluşmuş</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LG_XXX_XX_STLINE.html"><code>LG_XXX_XX_STLINE</code></a>, <a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/tablo/LG_XXX_XX_SLTRANS.html"><code>LG_XXX_XX_SLTRANS</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>Hayır</td></tr><tr><td><code>1</code></td><td>Evet</td></tr></tbody></table>
+<h2>İlgili sayfalar</h2><ul><li><a href="../kodlar.html">Bütün kodlarda ara</a></li><li><a href="../nasil/">Nasıl yapılır? sorularına bak</a></li><li><a href="../sema/logo-go.html">Tablo ilişki şeması</a></li><li><a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/">Logo GO tablolarında ara</a></li></ul>
+<footer>
+<p><a href="../en/kod/logo-go.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Kodlar sürüme ve kuruluma göre değişebilir; bilinen bir kayıtla kontrol edin. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Hata bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

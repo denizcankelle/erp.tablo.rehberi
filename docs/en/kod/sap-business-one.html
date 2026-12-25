@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAP Business One codes: document type, status and direction</title>
+<meta name="description" content="The 18 most used code fields in the SAP Business One database and their meanings: CANCELED, DocStatus, LineStatus, DocType, Canceled, InvntItem, Status.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/kod/sap-business-one.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/kod/sap-business-one.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/kod/sap-business-one.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#5b3a9c}@media(prefers-color-scheme:dark){:root{--a:#c3a9f5}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SAP Business One codes: document type, status and direction", "description": "The 18 most used code fields in the SAP Business One database and their meanings: CANCELED, DocStatus, LineStatus, DocType, Canceled, InvntItem, Status.", "inLanguage": "en", "about": "SAP Business One", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/en/kod/sap-business-one.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Table Guide</a>, <a href="./">Most used codes</a></p>
+<h1>SAP Business One codes: document type, status and direction</h1>
+<p class="c">The 18 code fields that appear most in the ready queries, with their meanings.</p>
+<ul>
+<li><a href="#k0">Cancellation status</a>: <code>CANCELED</code> (OQUT)</li>
+<li><a href="#k1">Document status</a>: <code>DocStatus</code> (OQUT)</li>
+<li><a href="#k2">Line status</a>: <code>LineStatus</code> (RDR1)</li>
+<li><a href="#k3">Object type of the document</a>: <code>DocType</code> (OJDT)</li>
+<li><a href="#k4">Canceled?</a>: <code>Canceled</code> (OITM)</li>
+<li><a href="#k5">Inventory item?</a>: <code>InvntItem</code> (OITM)</li>
+<li><a href="#k6">Status</a>: <code>Status</code> (OWOR)</li>
+<li><a href="#k7">Cash account?</a>: <code>Finanse</code> (OACT)</li>
+<li><a href="#k8">Deposit status</a>: <code>Deposited</code> (OCHH)</li>
+<li><a href="#k9">Suppress the inventory posting?</a>: <code>NoInvtryMv</code> (RDR1)</li>
+<li><a href="#k10">Line type</a>: <code>ItemType</code> (RDR1)</li>
+<li><a href="#k11">BOM line type</a>: <code>TreeType</code> (RDR1)</li>
+<li><a href="#k12">Business partner type</a>: <code>CardType</code> (OCRD)</li>
+<li><a href="#k13">Status</a>: <code>BoeStatus</code> (OBOE)</li>
+<li><a href="#k14">Address type</a>: <code>AdresType</code> (CRD1)</li>
+<li><a href="#k15">Direction</a>: <code>BoeType</code> (OBOE)</li>
+<li><a href="#k16">Resource type</a>: <code>ResType</code> (ORSC)</li>
+<li><a href="#k17">Approval process status</a>: <code>WddStatus</code> (OQUT)</li>
+</ul>
+<h2 id="k0"><code>CANCELED</code> Cancellation status</h2>
+<p>Table: <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/OQUT.html"><code>OQUT</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/ORDR.html"><code>ORDR</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/ODLN.html"><code>ODLN</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/OINV.html"><code>OINV</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>C</code></td><td>Document that cancels another document</td></tr><tr><td><code>N</code></td><td>Valid document</td></tr><tr><td><code>Y</code></td><td>Canceled document</td></tr></tbody></table>
+<h2 id="k1"><code>DocStatus</code> Document status</h2>
+<p>Table: <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/OQUT.html"><code>OQUT</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/ORDR.html"><code>ORDR</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/ODLN.html"><code>ODLN</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/OINV.html"><code>OINV</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>C</code></td><td>Closed</td></tr><tr><td><code>O</code></td><td>Open</td></tr></tbody></table>
+<h2 id="k2"><code>LineStatus</code> Line status</h2>
+<p>Table: <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/RDR1.html"><code>RDR1</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/INV1.html"><code>INV1</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/PRQ1.html"><code>PRQ1</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/POR1.html"><code>POR1</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>C</code></td><td>Closed</td></tr><tr><td><code>O</code></td><td>Open</td></tr></tbody></table>
+<h2 id="k3"><code>DocType</code> Object type of the document</h2>
+<p>Table: <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/OJDT.html"><code>OJDT</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/JDT1.html"><code>JDT1</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/OQUT.html"><code>OQUT</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/ORDR.html"><code>ORDR</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>I</code></td><td>Item document</td></tr><tr><td><code>S</code></td><td>Service document (no item code on the lines)</td></tr></tbody></table>
+<h2 id="k4"><code>Canceled</code> Canceled?</h2>
+<p>Table: <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/OITM.html"><code>OITM</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/OCHH.html"><code>OCHH</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/OCHO.html"><code>OCHO</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/OITR.html"><code>OITR</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>Y</code></td><td>Yes</td></tr><tr><td><code>N</code></td><td>No</td></tr></tbody></table>
+<h2 id="k5"><code>InvntItem</code> Inventory item?</h2>
+<p>Table: <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/OITM.html"><code>OITM</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/AITM.html"><code>AITM</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>Y</code></td><td>Yes</td></tr><tr><td><code>N</code></td><td>No</td></tr></tbody></table>
+<h2 id="k6"><code>Status</code> Status</h2>
+<p>Table: <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/OWOR.html"><code>OWOR</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>C</code></td><td>Canceled</td></tr><tr><td><code>L</code></td><td>Closed</td></tr><tr><td><code>P</code></td><td>Planned</td></tr><tr><td><code>R</code></td><td>Released (open for production)</td></tr></tbody></table>
+<h2 id="k7"><code>Finanse</code> Cash account?</h2>
+<p>Table: <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/OACT.html"><code>OACT</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>Y</code></td><td>Yes</td></tr><tr><td><code>N</code></td><td>No</td></tr></tbody></table>
+<h2 id="k8"><code>Deposited</code> Deposit status</h2>
+<p>Table: <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/OCHH.html"><code>OCHH</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>N</code></td><td>Not deposited</td></tr><tr><td><code>C</code></td><td>Deposited as a cash check</td></tr><tr><td><code>S</code></td><td>Deposited as postdated</td></tr></tbody></table>
+<h2 id="k9"><code>NoInvtryMv</code> Suppress the inventory posting?</h2>
+<p>Table: <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/RDR1.html"><code>RDR1</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/INV1.html"><code>INV1</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/PRQ1.html"><code>PRQ1</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/POR1.html"><code>POR1</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>Y</code></td><td>Yes</td></tr><tr><td><code>N</code></td><td>No</td></tr></tbody></table>
+<h2 id="k10"><code>ItemType</code> Line type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/RDR1.html"><code>RDR1</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/INV1.html"><code>INV1</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/POR1.html"><code>POR1</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/PCH1.html"><code>PCH1</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>F</code></td><td>Fixed asset</td></tr><tr><td><code>I</code></td><td>Item</td></tr><tr><td><code>L</code></td><td>Labor</td></tr><tr><td><code>T</code></td><td>Travel</td></tr></tbody></table>
+<h2 id="k11"><code>TreeType</code> BOM line type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/RDR1.html"><code>RDR1</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/INV1.html"><code>INV1</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/PRQ1.html"><code>PRQ1</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/POR1.html"><code>POR1</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>A</code></td><td>Assembly</td></tr><tr><td><code>N</code></td><td>No BOM</td></tr><tr><td><code>P</code></td><td>Production</td></tr><tr><td><code>S</code></td><td>Sales</td></tr><tr><td><code>T</code></td><td>Template</td></tr></tbody></table>
+<h2 id="k12"><code>CardType</code> Business partner type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/OCRD.html"><code>OCRD</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/ACRD.html"><code>ACRD</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/PWZ1.html"><code>PWZ1</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>C</code></td><td>Customer</td></tr><tr><td><code>L</code></td><td>Lead</td></tr><tr><td><code>S</code></td><td>Vendor</td></tr></tbody></table>
+<h2 id="k13"><code>BoeStatus</code> Status</h2>
+<p>Table: <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/OBOE.html"><code>OBOE</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>C</code></td><td>Canceled</td></tr><tr><td><code>D</code></td><td>Deposited</td></tr><tr><td><code>F</code></td><td>Failed</td></tr><tr><td><code>G</code></td><td>Generated</td></tr><tr><td><code>L</code></td><td>Closed</td></tr><tr><td><code>P</code></td><td>Paid</td></tr><tr><td><code>S</code></td><td>Sent</td></tr><tr><td><code>V</code></td><td>Given to a vendor</td></tr></tbody></table>
+<h2 id="k14"><code>AdresType</code> Address type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/CRD1.html"><code>CRD1</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/ACR1.html"><code>ACR1</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>B</code></td><td>Bill-to</td></tr><tr><td><code>S</code></td><td>Ship-to</td></tr></tbody></table>
+<h2 id="k15"><code>BoeType</code> Direction</h2>
+<p>Table: <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/OBOE.html"><code>OBOE</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/BOT1.html"><code>BOT1</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/ABOE.html"><code>ABOE</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>I</code></td><td>Incoming</td></tr><tr><td><code>O</code></td><td>Outgoing</td></tr></tbody></table>
+<h2 id="k16"><code>ResType</code> Resource type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/ORSC.html"><code>ORSC</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/ORSB.html"><code>ORSB</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/ARSC.html"><code>ARSC</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/ARSB.html"><code>ARSB</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>M</code></td><td>Machine</td></tr><tr><td><code>L</code></td><td>Labor</td></tr><tr><td><code>O</code></td><td>Other</td></tr></tbody></table>
+<h2 id="k17"><code>WddStatus</code> Approval process status</h2>
+<p>Table: <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/OQUT.html"><code>OQUT</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/ORDR.html"><code>ORDR</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/ODLN.html"><code>ODLN</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/OINV.html"><code>OINV</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>A</code></td><td>Generated by the approver</td></tr><tr><td><code>C</code></td><td>Canceled</td></tr><tr><td><code>N</code></td><td>Rejected</td></tr><tr><td><code>P</code></td><td>Document generated</td></tr><tr><td><code>W</code></td><td>Pending</td></tr><tr><td><code>Y</code></td><td>Approved</td></tr></tbody></table>
+<h2>Related pages</h2><ul><li><a href="../kodlar.html">Search all codes</a></li><li><a href="../nasil/">See the How to questions</a></li><li><a href="../sema/sap-business-one.html">Table relationship diagram</a></li><li><a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/">Search SAP Business One tables</a></li></ul>
+<footer>
+<p><a href="../../kod/sap-business-one.html" hreflang="tr" lang="tr">Türkçe</a></p>
+<p>This is not official vendor documentation. Codes can change by version and setup; check them against a known record. Product names belong to their owners.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=fix-match.yml">Report an error</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

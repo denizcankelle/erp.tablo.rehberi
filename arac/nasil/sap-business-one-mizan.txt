@@ -1,0 +1,25 @@
+@program b1
+@kars Mizan
+@soru SAP Business One mizan SQL sorgusu | SAP Business One: trial balance SQL query
+@cevap Mizan, `JDT1` satırlarındaki `Debit` ve `Credit` tutarlarının hesap bazında toplamıdır. Hesap kodu ve adı `OACT` tablosundadır. | The trial balance is the total of `Debit` and `Credit` in `JDT1` by account. The account code and name are in `OACT`.
+@alan JDT1: RefDate, Account, Debit, Credit
+@alan OACT: AcctCode, AcctName
+@not Sorgu SQL Server içindir; HANA sürümü hazır sorgular sayfasındadır. | The query is for SQL Server; the ready queries page has a HANA version.
+@sql
+-- {{Mizan: ana hesap bazında devir ve dönem hareketi|Trial balance: opening balance and period movements by G/L account}}
+-- {{Muhatap satırları kontrol hesabında toplanır (JDT1.Account).|Business partner lines are summed in the control account (JDT1.Account).}}
+-- {{Hesaplar bölümlü ise HESAP yerine OACT.FormatCode kullanın.|If the accounts are segmented, use OACT.FormatCode instead of ACCOUNT_CODE.}}
+-- {{Yıl sonu kapanış fişi kaydedildiyse tutarlara girer; ayırmak için JDT1.TransType alanına bakın.|If the year-end closing entry has been posted, it is included in the amounts; use JDT1.TransType to separate it.}}
+WITH P AS (
+    SELECT CAST('20260101' AS date) AS {{BASLANGIC|DATE_FROM}}, CAST('20261231' AS date) AS {{BITIS|DATE_TO}}
+)
+SELECT a.AcctCode AS {{HESAP|ACCOUNT_CODE}}, a.AcctName AS {{HESAP_ADI|ACCOUNT_NAME}},
+       SUM(CASE WHEN j.RefDate < p.{{BASLANGIC|DATE_FROM}} THEN j.Debit - j.Credit ELSE 0 END) AS {{DEVIR|OPENING}},
+       SUM(CASE WHEN j.RefDate >= p.{{BASLANGIC|DATE_FROM}} THEN j.Debit ELSE 0 END) AS {{BORC|DEBIT}},
+       SUM(CASE WHEN j.RefDate >= p.{{BASLANGIC|DATE_FROM}} THEN j.Credit ELSE 0 END) AS {{ALACAK|CREDIT}},
+       SUM(j.Debit - j.Credit) AS {{BAKIYE|BALANCE}}
+FROM [JDT1] j
+JOIN P p ON j.RefDate <= p.{{BITIS|DATE_TO}}
+JOIN [OACT] a ON a.AcctCode = j.Account
+GROUP BY a.AcctCode, a.AcctName
+ORDER BY {{HESAP|ACCOUNT_CODE}};

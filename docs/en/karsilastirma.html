@@ -42,7 +42,7 @@ article p{font-size:.92rem}
 <main>
 <p><a href="./">ERP Table Guide</a>, <a href="gecis/">Migration pages</a>, <a href="nasil/">How to</a></p>
 <h1>Table equivalents across programs</h1>
-<p>Which table holds the same information in each program? Table names and key fields for 46 concepts. Open a table name to see all of its fields.</p>
+<p>Which table holds the same information in each program? Table names and key fields for 55 concepts. Open a table name to see all of its fields.</p>
 <form role="search" onsubmit="return false"><input id="q" type="search" placeholder="Search a concept, table or field" aria-label="Search" autocomplete="off" autocapitalize="off" spellcheck="false"></form>
 <div class="pr" role="group" aria-label="Visible programs"><label class="tiger"><input type="checkbox" value="tiger" checked>Logo Tiger</label><label class="go"><input type="checkbox" value="go" checked>Logo GO</label><label class="netsis"><input type="checkbox" value="netsis" checked>Logo Netsis</label><label class="mikro"><input type="checkbox" value="mikro" checked>Mikro</label><label class="nebim"><input type="checkbox" value="nebim" checked>Nebim V3</label><label class="sap"><input type="checkbox" value="sap" checked>SAP S/4HANA</label><label class="r3"><input type="checkbox" value="r3" checked>SAP R/3 (ECC)</label><label class="b1"><input type="checkbox" value="b1" checked>SAP Business One</label><label class="bc"><input type="checkbox" value="bc" checked>Business Central</label><label class="odoo"><input type="checkbox" value="odoo" checked>Odoo</label><label class="erpnext"><input type="checkbox" value="erpnext" checked>ERPNext</label><label class="fo"><input type="checkbox" value="fo" checked>Dynamics 365 F&amp;O</label><label class="ebs"><input type="checkbox" value="ebs" checked>Oracle EBS</label><label class="wolvox"><input type="checkbox" value="wolvox" checked>Akınsoft Wolvox</label><label class="eta"><input type="checkbox" value="eta" checked>ETA</label><label class="dolibarr"><input type="checkbox" value="dolibarr" checked>Dolibarr</label><label class="idempiere"><input type="checkbox" value="idempiere" checked>iDempiere</label><label class="ofbiz"><input type="checkbox" value="ofbiz" checked>Apache OFBiz</label></div>
 <p id="d" role="status"></p>
@@ -491,26 +491,6 @@ article p{font-size:.92rem}
 <div class="idempiere"><dt>iDempiere</dt><dd><a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/en/tablo/M_Requisition.html"><code>M_Requisition</code></a> <span>DocumentNo, DateRequired</span></dd><dd><a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/en/tablo/M_RequisitionLine.html"><code>M_RequisitionLine</code></a> <span>M_Requisition_ID, M_Product_ID, Qty</span></dd></div>
 <div class="ofbiz"><dt>Apache OFBiz</dt><dd><a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/en/tablo/REQUIREMENT.html"><code>REQUIREMENT</code></a> <span>REQUIREMENT_ID, REQUIREMENT_TYPE_ID, PRODUCT_ID, QUANTITY</span></dd></div>
 </dl></article>
-<article id="e-invoice" data-es="electronic invoice e-archive turkey"><h3>e-Invoice</h3><dl>
-<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_XX_EINVOICEDET.html"><code>LG_XXX_XX_EINVOICEDET</code></a> <span>INVOICEREF, PROFILEID, ESTATUS</span></dd><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_XX_EARCHIVEDET.html"><code>LG_XXX_XX_EARCHIVEDET</code></a> <span>INVOICEREF, EARCHIVESTATUS</span></dd></div>
-<div class="go"><dt>Logo GO</dt><dd><a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/en/tablo/LG_XXX_XX_EINVOICEDET.html"><code>LG_XXX_XX_EINVOICEDET</code></a> <span>INVOICEREF, PROFILEID, ESTATUS</span></dd><dd><a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/en/tablo/LG_XXX_XX_EARCHIVEDET.html"><code>LG_XXX_XX_EARCHIVEDET</code></a> <span>INVOICEREF, EARCHIVESTATUS</span></dd></div>
-<div class="netsis"><dt>Logo Netsis</dt><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLEFATURA.html"><code>TBLEFATURA</code></a> <span>GIB_FATIRS_NO, FATIRS_NO, DURUM, UUID</span></dd><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLEARSIV.html"><code>TBLEARSIV</code></a> <span>GIB_FATIRS_NO, FATIRS_NO, DURUM</span></dd></div>
-<div class="mikro"><dt>Mikro</dt><dd><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/tablo/E_FATURA_DETAYLARI.html"><code>E_FATURA_DETAYLARI</code></a> <span>efd_uuid, efd_gib_seri, efd_gib_sira</span></dd></div>
-<div class="nebim"><dt>Nebim V3</dt><dd class=yok>No separate table in the guide</dd></div>
-<div class="sap"><dt>SAP S/4HANA</dt><dd class=yok>No separate table in the guide</dd></div>
-<div class="r3"><dt>SAP R/3 (ECC)</dt><dd class=yok>No separate table in the guide</dd></div>
-<div class="b1"><dt>SAP Business One</dt><dd class=yok>No separate table in the guide</dd></div>
-<div class="bc"><dt>Business Central</dt><dd><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/E_Document.html"><code>E-Document</code></a> <span>Entry No, Document No., Status</span></dd><dd><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/E_Document_Purchase_Header.html"><code>E-Document Purchase Header</code></a> <span>E-Document Entry No., Sales Invoice No., Invoice Date</span></dd><dd><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/E_Document_Service_Status.html"><code>E-Document Service Status</code></a> <span>E-Document Entry No, Status</span></dd></div>
-<div class="odoo"><dt>Odoo</dt><dd class=yok>No separate table in the guide</dd></div>
-<div class="erpnext"><dt>ERPNext</dt><dd class=yok>No separate table in the guide</dd></div>
-<div class="fo"><dt>Dynamics 365 F&amp;O</dt><dd class=yok>No separate table in the guide</dd></div>
-<div class="ebs"><dt>Oracle EBS</dt><dd class=yok>No separate table in the guide</dd></div>
-<div class="wolvox"><dt>Akınsoft Wolvox</dt><dd><a href="https://denizcankelle.github.io/wolvox.tablo.rehberi/en/tablo/EFATURA_FIRMA.html"><code>EFATURA_FIRMA</code></a> <span>VERGI_NO, TICARI_UNVANI, POSTA_KUTUSU</span></dd></div>
-<div class="eta"><dt>ETA</dt><dd class=yok>No separate table in the guide</dd></div>
-<div class="dolibarr"><dt>Dolibarr</dt><dd class=yok>No separate table in the guide</dd></div>
-<div class="idempiere"><dt>iDempiere</dt><dd class=yok>No separate table in the guide</dd></div>
-<div class="ofbiz"><dt>Apache OFBiz</dt><dd class=yok>No separate table in the guide</dd></div>
-</dl><p>In SAP the e-document tables depend on the solution in use; see the Türkiye page of the SAP guide.</p></article>
 </section>
 <section><h2 id="finance-and-accounting">Finance and accounting</h2>
 <article id="chart-of-accounts" data-es="g/l account general ledger"><h3>Chart of accounts</h3><dl>
@@ -856,6 +836,230 @@ article p{font-size:.92rem}
 <div class="ofbiz"><dt>Apache OFBiz</dt><dd class=yok>No separate table in the guide</dd></div>
 </dl></article>
 </section>
+<section><h2 id="employees-and-payroll">Employees and payroll</h2>
+<article id="employee" data-es="personnel worker"><h3>Employee</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_EMPLOYEE.html"><code>LG_XXX_EMPLOYEE</code></a> <span>CODE, NAME</span></dd><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LH_XXX_PERSON.html"><code>LH_XXX_PERSON</code></a> <span>CODE, NAME, SURNAME</span></dd></div>
+<div class="go"><dt>Logo GO</dt><dd><a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/en/tablo/LH_XXX_PERSON.html"><code>LH_XXX_PERSON</code></a> <span>CODE, NAME, SURNAME</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLMRPISCI.html"><code>TBLMRPISCI</code></a> <span>SICILNO, ISIM</span></dd></div>
+<div class="mikro"><dt>Mikro</dt><dd><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/tablo/PERSONELLER.html"><code>PERSONELLER</code></a> <span>per_kod, per_adi, per_soyadi</span></dd></div>
+<div class="nebim"><dt>Nebim V3</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/PA0001.html"><code>PA0001</code></a> <span>PERNR, WERKS</span></dd><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/PA0002.html"><code>PA0002</code></a> <span>PERNR, VORNA, NACHN</span></dd></div>
+<div class="r3"><dt>SAP R/3 (ECC)</dt><dd><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/PA0001.html"><code>PA0001</code></a> <span>PERNR, WERKS</span></dd><dd><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/PA0002.html"><code>PA0002</code></a> <span>PERNR, VORNA, NACHN</span></dd></div>
+<div class="b1"><dt>SAP Business One</dt><dd><a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/OHEM.html"><code>OHEM</code></a> <span>empID, firstName, lastName</span></dd></div>
+<div class="bc"><dt>Business Central</dt><dd><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Employee.html"><code>Employee</code></a> <span>No., First Name, Last Name</span></dd></div>
+<div class="odoo"><dt>Odoo</dt><dd><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/hr_employee.html"><code>hr_employee</code></a> <span>name, user_id</span></dd><dd><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/hr_version.html"><code>hr_version</code></a> <span>employee_id, date_version, department_id, job_id</span></dd></div>
+<div class="erpnext"><dt>ERPNext</dt><dd><a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/en/tablo/tabEmployee.html"><code>tabEmployee</code></a> <span>employee_name, department, date_of_joining, status</span></dd></div>
+<div class="fo"><dt>Dynamics 365 F&amp;O</dt><dd><a href="https://denizcankelle.github.io/dynamics.fo.tablo.rehberi/en/tablo/HcmWorker.html"><code>HcmWorker</code></a> <span>PersonnelNumber, Person</span></dd><dd><a href="https://denizcankelle.github.io/dynamics.fo.tablo.rehberi/en/tablo/HcmEmployment.html"><code>HcmEmployment</code></a> <span>Worker, ValidFrom, ValidTo</span></dd></div>
+<div class="ebs"><dt>Oracle EBS</dt><dd><a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/tablo/PER_ALL_PEOPLE_F.html"><code>PER_ALL_PEOPLE_F</code></a> <span>EMPLOYEE_NUMBER, FULL_NAME</span></dd><dd><a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/tablo/PER_ALL_ASSIGNMENTS_F.html"><code>PER_ALL_ASSIGNMENTS_F</code></a> <span>PERSON_ID, JOB_ID, ORGANIZATION_ID</span></dd></div>
+<div class="wolvox"><dt>Akınsoft Wolvox</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="eta"><dt>ETA</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="dolibarr"><dt>Dolibarr</dt><dd><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_user.html"><code>llx_user</code></a> <span>lastname, firstname, employee</span></dd></div>
+<div class="idempiere"><dt>iDempiere</dt><dd><a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/en/tablo/C_BPartner.html"><code>C_BPartner</code></a> <span>Value, Name, IsEmployee</span></dd><dd><a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/en/tablo/HR_Employee.html"><code>HR_Employee</code></a> <span>C_BPartner_ID, StartDate</span></dd></div>
+<div class="ofbiz"><dt>Apache OFBiz</dt><dd><a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/en/tablo/EMPLOYMENT.html"><code>EMPLOYMENT</code></a> <span>PARTY_ID_TO, FROM_DATE</span></dd><dd><a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/en/tablo/PERSON.html"><code>PERSON</code></a> <span>PARTY_ID, FIRST_NAME, LAST_NAME</span></dd></div>
+</dl><p>LG_XXX_EMPLOYEE in Tiger and the Netsis table hold production workers. Tables starting with LH_ belong to Logo Bordro Plus, a separate payroll product.</p></article>
+<article id="position-and-department" data-es="job organization assignment"><h3>Position and department</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LH_XXX_ASSIGN.html"><code>LH_XXX_ASSIGN</code></a> <span>PERREF, TITLE, ENDDATE</span></dd></div>
+<div class="go"><dt>Logo GO</dt><dd><a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/en/tablo/LH_XXX_ASSIGN.html"><code>LH_XXX_ASSIGN</code></a> <span>PERREF, TITLE, ENDDATE</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="mikro"><dt>Mikro</dt><dd><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/tablo/PERSONELLER.html"><code>PERSONELLER</code></a> <span>per_dept_kod, per_kim_gorev</span></dd><dd><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/tablo/DEPARTMANLAR.html"><code>DEPARTMANLAR</code></a> <span>pdp_kodu, pdp_adi</span></dd></div>
+<div class="nebim"><dt>Nebim V3</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/PA0001.html"><code>PA0001</code></a> <span>PERNR, ORGEH, PLANS, STELL</span></dd></div>
+<div class="r3"><dt>SAP R/3 (ECC)</dt><dd><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/PA0001.html"><code>PA0001</code></a> <span>PERNR, ORGEH, PLANS, STELL</span></dd></div>
+<div class="b1"><dt>SAP Business One</dt><dd><a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/OHEM.html"><code>OHEM</code></a> <span>empID, dept, position</span></dd><dd><a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/OUDP.html"><code>OUDP</code></a> <span>Code, Name</span></dd><dd><a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/OHPS.html"><code>OHPS</code></a> <span>posID, name</span></dd></div>
+<div class="bc"><dt>Business Central</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="odoo"><dt>Odoo</dt><dd><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/hr_version.html"><code>hr_version</code></a> <span>employee_id, department_id, job_id, date_version</span></dd><dd><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/hr_department.html"><code>hr_department</code></a> <span>name, parent_id</span></dd><dd><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/hr_job.html"><code>hr_job</code></a> <span>name, department_id</span></dd></div>
+<div class="erpnext"><dt>ERPNext</dt><dd><a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/en/tablo/tabEmployee.html"><code>tabEmployee</code></a> <span>department, designation</span></dd><dd><a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/en/tablo/tabDepartment.html"><code>tabDepartment</code></a> <span>department_name, parent_department</span></dd></div>
+<div class="fo"><dt>Dynamics 365 F&amp;O</dt><dd><a href="https://denizcankelle.github.io/dynamics.fo.tablo.rehberi/en/tablo/HcmPositionWorkerAssignment.html"><code>HcmPositionWorkerAssignment</code></a> <span>Position, Worker, ValidFrom, ValidTo</span></dd><dd><a href="https://denizcankelle.github.io/dynamics.fo.tablo.rehberi/en/tablo/HcmPositionDetail.html"><code>HcmPositionDetail</code></a> <span>Position, Job, Department</span></dd></div>
+<div class="ebs"><dt>Oracle EBS</dt><dd><a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/tablo/PER_ALL_ASSIGNMENTS_F.html"><code>PER_ALL_ASSIGNMENTS_F</code></a> <span>PERSON_ID, ORGANIZATION_ID, JOB_ID, POSITION_ID</span></dd><dd><a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/tablo/HR_ALL_ORGANIZATION_UNITS.html"><code>HR_ALL_ORGANIZATION_UNITS</code></a> <span>ORGANIZATION_ID, NAME</span></dd></div>
+<div class="wolvox"><dt>Akınsoft Wolvox</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="eta"><dt>ETA</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="dolibarr"><dt>Dolibarr</dt><dd><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_hrm_job_user.html"><code>llx_hrm_job_user</code></a> <span>fk_user, fk_job, date_start</span></dd></div>
+<div class="idempiere"><dt>iDempiere</dt><dd><a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/en/tablo/HR_Employee.html"><code>HR_Employee</code></a> <span>C_BPartner_ID, HR_Department_ID, HR_Job_ID</span></dd><dd><a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/en/tablo/HR_Department.html"><code>HR_Department</code></a> <span>Value, Name</span></dd></div>
+<div class="ofbiz"><dt>Apache OFBiz</dt><dd><a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/en/tablo/EMPL_POSITION.html"><code>EMPL_POSITION</code></a> <span>EMPL_POSITION_ID, PARTY_ID, EMPL_POSITION_TYPE_ID</span></dd><dd><a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/en/tablo/EMPL_POSITION_FULFILLMENT.html"><code>EMPL_POSITION_FULFILLMENT</code></a> <span>EMPL_POSITION_ID, PARTY_ID, FROM_DATE</span></dd></div>
+</dl></article>
+<article id="attendance-and-working-hours" data-es="timesheet overtime"><h3>Attendance and working hours</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LH_XXX_PNTLINE.html"><code>LH_XXX_PNTLINE</code></a> <span>PERREF, PERDBEG, TYP, DAY_, HOUR_</span></dd></div>
+<div class="go"><dt>Logo GO</dt><dd><a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/en/tablo/LH_XXX_PNTLINE.html"><code>LH_XXX_PNTLINE</code></a> <span>PERREF, PERDBEG, TYP, DAY_, HOUR_</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="mikro"><dt>Mikro</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="nebim"><dt>Nebim V3</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/CATSDB.html"><code>CATSDB</code></a> <span>PERNR, WORKDATE, AWART</span></dd><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/PA2002.html"><code>PA2002</code></a> <span>PERNR, BEGDA, AWART, STDAZ</span></dd></div>
+<div class="r3"><dt>SAP R/3 (ECC)</dt><dd><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/CATSDB.html"><code>CATSDB</code></a> <span>PERNR, WORKDATE, AWART</span></dd><dd><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/PA2002.html"><code>PA2002</code></a> <span>PERNR, BEGDA, AWART, STDAZ</span></dd></div>
+<div class="b1"><dt>SAP Business One</dt><dd><a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/OTSH.html"><code>OTSH</code></a> <span>AbsEntry, UserID, DateFrom, DateTo</span></dd><dd><a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/TSH1.html"><code>TSH1</code></a> <span>AbsEntry, Date, StartTime, EndTime</span></dd></div>
+<div class="bc"><dt>Business Central</dt><dd><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Time_Sheet_Header.html"><code>Time Sheet Header</code></a> <span>No., Resource No., Starting Date</span></dd><dd><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Time_Sheet_Detail.html"><code>Time Sheet Detail</code></a> <span>Time Sheet No., Date, Quantity</span></dd></div>
+<div class="odoo"><dt>Odoo</dt><dd><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/account_analytic_line.html"><code>account_analytic_line</code></a> <span>employee_id, date, unit_amount, project_id</span></dd></div>
+<div class="erpnext"><dt>ERPNext</dt><dd><a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/en/tablo/tabTimesheet.html"><code>tabTimesheet</code></a> <span>employee, start_date, total_hours</span></dd><dd><a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/en/tablo/tabTimesheet_Detail.html"><code>tabTimesheet Detail</code></a> <span>parent, from_time, hours</span></dd></div>
+<div class="fo"><dt>Dynamics 365 F&amp;O</dt><dd><a href="https://denizcankelle.github.io/dynamics.fo.tablo.rehberi/en/tablo/TSTimesheetTable.html"><code>TSTimesheetTable</code></a> <span>TimesheetNbr, Worker, PeriodFrom</span></dd><dd><a href="https://denizcankelle.github.io/dynamics.fo.tablo.rehberi/en/tablo/TSTimesheetLineWeek.html"><code>TSTimesheetLineWeek</code></a> <span>TimesheetNbr, TransDate, Hours</span></dd></div>
+<div class="ebs"><dt>Oracle EBS</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="wolvox"><dt>Akınsoft Wolvox</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="eta"><dt>ETA</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="dolibarr"><dt>Dolibarr</dt><dd><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_element_time.html"><code>llx_element_time</code></a> <span>fk_user, element_date, element_duration</span></dd></div>
+<div class="idempiere"><dt>iDempiere</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="ofbiz"><dt>Apache OFBiz</dt><dd><a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/en/tablo/TIME_ENTRY.html"><code>TIME_ENTRY</code></a> <span>PARTY_ID, FROM_DATE, HOURS</span></dd><dd><a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/en/tablo/TIMESHEET.html"><code>TIMESHEET</code></a> <span>TIMESHEET_ID, PARTY_ID, STATUS_ID</span></dd></div>
+</dl><p>In Logo Bordro Plus these are period payroll lines, not daily clock times.</p></article>
+<article id="leave-and-absence" data-es="vacation holiday sick"><h3>Leave and absence</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LH_XXX_ACTPLNLN.html"><code>LH_XXX_ACTPLNLN</code></a> <span>PERREF, ACTIVITYREF, PERIOD</span></dd></div>
+<div class="go"><dt>Logo GO</dt><dd><a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/en/tablo/LH_XXX_ACTPLNLN.html"><code>LH_XXX_ACTPLNLN</code></a> <span>PERREF, ACTIVITYREF, PERIOD</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="mikro"><dt>Mikro</dt><dd><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/tablo/PERSONEL_IZINLERI.html"><code>PERSONEL_IZINLERI</code></a> <span>pz_pers_kod, pz_izin_tipi, pz_baslangictarih, pz_gun_sayisi</span></dd></div>
+<div class="nebim"><dt>Nebim V3</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/PA2001.html"><code>PA2001</code></a> <span>PERNR, AWART, BEGDA, ENDDA, ABWTG</span></dd><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/PA2006.html"><code>PA2006</code></a> <span>PERNR, KTART, ANZHL, KVERB</span></dd></div>
+<div class="r3"><dt>SAP R/3 (ECC)</dt><dd><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/PA2001.html"><code>PA2001</code></a> <span>PERNR, AWART, BEGDA, ENDDA, ABWTG</span></dd><dd><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/PA2006.html"><code>PA2006</code></a> <span>PERNR, KTART, ANZHL, KVERB</span></dd></div>
+<div class="b1"><dt>SAP Business One</dt><dd><a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/HEM1.html"><code>HEM1</code></a> <span>empID, fromDate, toDate, reason</span></dd></div>
+<div class="bc"><dt>Business Central</dt><dd><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Employee_Absence.html"><code>Employee Absence</code></a> <span>Employee No., From Date, To Date, Quantity</span></dd></div>
+<div class="odoo"><dt>Odoo</dt><dd><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/hr_leave.html"><code>hr_leave</code></a> <span>employee_id, date_from, date_to, number_of_days, state</span></dd><dd><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/hr_leave_allocation.html"><code>hr_leave_allocation</code></a> <span>employee_id, number_of_days</span></dd></div>
+<div class="erpnext"><dt>ERPNext</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="fo"><dt>Dynamics 365 F&amp;O</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="ebs"><dt>Oracle EBS</dt><dd><a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/tablo/PER_ABSENCE_ATTENDANCES.html"><code>PER_ABSENCE_ATTENDANCES</code></a> <span>PERSON_ID, DATE_START, DATE_END, ABSENCE_DAYS</span></dd></div>
+<div class="wolvox"><dt>Akınsoft Wolvox</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="eta"><dt>ETA</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="dolibarr"><dt>Dolibarr</dt><dd><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_holiday.html"><code>llx_holiday</code></a> <span>fk_user, date_debut, date_fin, statut</span></dd><dd><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_holiday_users.html"><code>llx_holiday_users</code></a> <span>fk_user, fk_type, nb_holiday</span></dd></div>
+<div class="idempiere"><dt>iDempiere</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="ofbiz"><dt>Apache OFBiz</dt><dd><a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/en/tablo/EMPL_LEAVE.html"><code>EMPL_LEAVE</code></a> <span>PARTY_ID, LEAVE_TYPE_ID, FROM_DATE, THRU_DATE</span></dd></div>
+</dl></article>
+<article id="salary-definition" data-es="wage pay rate"><h3>Salary definition</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LH_XXX_ASSIGN.html"><code>LH_XXX_ASSIGN</code></a> <span>PERREF, WAGE_WAGE, WAGE_CLCTYPE</span></dd></div>
+<div class="go"><dt>Logo GO</dt><dd><a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/en/tablo/LH_XXX_ASSIGN.html"><code>LH_XXX_ASSIGN</code></a> <span>PERREF, WAGE_WAGE, WAGE_CLCTYPE</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="mikro"><dt>Mikro</dt><dd><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/tablo/PERSONELLER.html"><code>PERSONELLER</code></a> <span>per_kod, per_ucret</span></dd></div>
+<div class="nebim"><dt>Nebim V3</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/PA0008.html"><code>PA0008</code></a> <span>PERNR, BEGDA, LGA01, BET01, ANSAL</span></dd></div>
+<div class="r3"><dt>SAP R/3 (ECC)</dt><dd><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/PA0008.html"><code>PA0008</code></a> <span>PERNR, BEGDA, LGA01, BET01, ANSAL</span></dd></div>
+<div class="b1"><dt>SAP Business One</dt><dd><a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/OHEM.html"><code>OHEM</code></a> <span>salary, salaryUnit, salaryCurr</span></dd></div>
+<div class="bc"><dt>Business Central</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="odoo"><dt>Odoo</dt><dd><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/hr_version.html"><code>hr_version</code></a> <span>employee_id, wage, structure_type_id</span></dd></div>
+<div class="erpnext"><dt>ERPNext</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="fo"><dt>Dynamics 365 F&amp;O</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="ebs"><dt>Oracle EBS</dt><dd><a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/tablo/PER_PAY_PROPOSALS.html"><code>PER_PAY_PROPOSALS</code></a> <span>ASSIGNMENT_ID, CHANGE_DATE, PROPOSED_SALARY_N</span></dd></div>
+<div class="wolvox"><dt>Akınsoft Wolvox</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="eta"><dt>ETA</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="dolibarr"><dt>Dolibarr</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="idempiere"><dt>iDempiere</dt><dd><a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/en/tablo/HR_Attribute.html"><code>HR_Attribute</code></a> <span>C_BPartner_ID, HR_Concept_ID, Amount, ValidFrom</span></dd></div>
+<div class="ofbiz"><dt>Apache OFBiz</dt><dd><a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/en/tablo/PAY_HISTORY.html"><code>PAY_HISTORY</code></a> <span>PARTY_ID_TO, FROM_DATE, AMOUNT</span></dd></div>
+</dl></article>
+<article id="payroll-result" data-es="salary run payment deduction"><h3>Payroll result</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LH_XXX_PNTCARD.html"><code>LH_XXX_PNTCARD</code></a> <span>PERREF, PERDBEG, BALN_GROSSWAGE</span></dd><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LH_XXX_PNTLINE.html"><code>LH_XXX_PNTLINE</code></a> <span>PREF, TYP, GROSSAM, NETAM</span></dd></div>
+<div class="go"><dt>Logo GO</dt><dd><a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/en/tablo/LH_XXX_PNTCARD.html"><code>LH_XXX_PNTCARD</code></a> <span>PERREF, PERDBEG, BALN_GROSSWAGE</span></dd><dd><a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/en/tablo/LH_XXX_PNTLINE.html"><code>LH_XXX_PNTLINE</code></a> <span>PREF, TYP, GROSSAM, NETAM</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="mikro"><dt>Mikro</dt><dd><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/tablo/PERSONEL_TAHAKKUKLARI.html"><code>PERSONEL_TAHAKKUKLARI</code></a> <span>pt_pkod, pt_maliyil, pt_tah_ay, pt_brutucret, pt_net</span></dd></div>
+<div class="nebim"><dt>Nebim V3</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/PCL2.html"><code>PCL2</code></a> <span>RELID, SRTFD</span></dd><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/PPOIX.html"><code>PPOIX</code></a> <span>PERNR, RUNID, LGART, BETRG</span></dd></div>
+<div class="r3"><dt>SAP R/3 (ECC)</dt><dd><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/PCL2.html"><code>PCL2</code></a> <span>RELID, SRTFD</span></dd><dd><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/PPOIX.html"><code>PPOIX</code></a> <span>PERNR, RUNID, LGART, BETRG</span></dd></div>
+<div class="b1"><dt>SAP Business One</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="bc"><dt>Business Central</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="odoo"><dt>Odoo</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="erpnext"><dt>ERPNext</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="fo"><dt>Dynamics 365 F&amp;O</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="ebs"><dt>Oracle EBS</dt><dd><a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/tablo/PAY_RUN_RESULTS.html"><code>PAY_RUN_RESULTS</code></a> <span>ASSIGNMENT_ACTION_ID, ELEMENT_TYPE_ID, STATUS</span></dd><dd><a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/tablo/PAY_RUN_RESULT_VALUES.html"><code>PAY_RUN_RESULT_VALUES</code></a> <span>RUN_RESULT_ID, INPUT_VALUE_ID, RESULT_VALUE</span></dd></div>
+<div class="wolvox"><dt>Akınsoft Wolvox</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="eta"><dt>ETA</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="dolibarr"><dt>Dolibarr</dt><dd><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_salary.html"><code>llx_salary</code></a> <span>fk_user, amount, datesp, dateep, paye</span></dd><dd><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_payment_salary.html"><code>llx_payment_salary</code></a> <span>fk_salary, amount, datep</span></dd></div>
+<div class="idempiere"><dt>iDempiere</dt><dd><a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/en/tablo/HR_Process.html"><code>HR_Process</code></a> <span>DocumentNo, HR_Payroll_ID, HR_Period_ID, DocStatus</span></dd><dd><a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/en/tablo/HR_Movement.html"><code>HR_Movement</code></a> <span>HR_Process_ID, C_BPartner_ID, HR_Concept_ID, Amount</span></dd></div>
+<div class="ofbiz"><dt>Apache OFBiz</dt><dd><a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/en/tablo/DEDUCTION.html"><code>DEDUCTION</code></a> <span>PAYMENT_ID, DEDUCTION_TYPE_ID, AMOUNT</span></dd></div>
+</dl><p>In SAP the payroll result is compressed inside PCL2 and cannot be read with SQL; the lines posted to accounting are in PPOIX. Payroll for Odoo and ERPNext is a separate product and is not in the guides.</p></article>
+</section>
+<section><h2 id="e-documents-turkiye">e-Documents (Türkiye)</h2>
+<article id="e-invoice" data-es="electronic invoice e-archive turkey"><h3>e-Invoice</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_XX_EINVOICEDET.html"><code>LG_XXX_XX_EINVOICEDET</code></a> <span>INVOICEREF, PROFILEID, ESTATUS</span></dd><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_XX_EARCHIVEDET.html"><code>LG_XXX_XX_EARCHIVEDET</code></a> <span>INVOICEREF, EARCHIVESTATUS</span></dd></div>
+<div class="go"><dt>Logo GO</dt><dd><a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/en/tablo/LG_XXX_XX_EINVOICEDET.html"><code>LG_XXX_XX_EINVOICEDET</code></a> <span>INVOICEREF, PROFILEID, ESTATUS</span></dd><dd><a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/en/tablo/LG_XXX_XX_EARCHIVEDET.html"><code>LG_XXX_XX_EARCHIVEDET</code></a> <span>INVOICEREF, EARCHIVESTATUS</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLEFATURA.html"><code>TBLEFATURA</code></a> <span>GIB_FATIRS_NO, FATIRS_NO, DURUM, UUID</span></dd><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLEARSIV.html"><code>TBLEARSIV</code></a> <span>GIB_FATIRS_NO, FATIRS_NO, DURUM</span></dd></div>
+<div class="mikro"><dt>Mikro</dt><dd><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/tablo/E_FATURA_DETAYLARI.html"><code>E_FATURA_DETAYLARI</code></a> <span>efd_uuid, efd_gib_seri, efd_gib_sira</span></dd></div>
+<div class="nebim"><dt>Nebim V3</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="r3"><dt>SAP R/3 (ECC)</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="b1"><dt>SAP Business One</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="bc"><dt>Business Central</dt><dd><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/E_Document.html"><code>E-Document</code></a> <span>Entry No, Document No., Status</span></dd><dd><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/E_Document_Purchase_Header.html"><code>E-Document Purchase Header</code></a> <span>E-Document Entry No., Sales Invoice No., Invoice Date</span></dd><dd><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/E_Document_Service_Status.html"><code>E-Document Service Status</code></a> <span>E-Document Entry No, Status</span></dd></div>
+<div class="odoo"><dt>Odoo</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="erpnext"><dt>ERPNext</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="fo"><dt>Dynamics 365 F&amp;O</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="ebs"><dt>Oracle EBS</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="wolvox"><dt>Akınsoft Wolvox</dt><dd><a href="https://denizcankelle.github.io/wolvox.tablo.rehberi/en/tablo/EFATURA_FIRMA.html"><code>EFATURA_FIRMA</code></a> <span>VERGI_NO, TICARI_UNVANI, POSTA_KUTUSU</span></dd></div>
+<div class="eta"><dt>ETA</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="dolibarr"><dt>Dolibarr</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="idempiere"><dt>iDempiere</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="ofbiz"><dt>Apache OFBiz</dt><dd class=yok>No separate table in the guide</dd></div>
+</dl><p>In SAP the e-document tables depend on the solution in use; see the Türkiye page of the SAP guide.</p></article>
+<article id="e-document-status" data-es="e-invoice sending response error turkey"><h3>e-Document status</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_XX_INVOICE.html"><code>LG_XXX_XX_INVOICE</code></a> <span>EINVOICE, ESTATUS, EINVOICETYP</span></dd><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_XX_RESPONSEHISTORY.html"><code>LG_XXX_XX_RESPONSEHISTORY</code></a> <span>DOCTYPE, DOCREF, ESTATUS, RESPONSECODE, RESPONSEDESC</span></dd></div>
+<div class="go"><dt>Logo GO</dt><dd><a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/en/tablo/LG_XXX_XX_RESPONSEHISTORY.html"><code>LG_XXX_XX_RESPONSEHISTORY</code></a> <span>DOCTYPE, DOCREF, ESTATUS, RESPONSECODE, RESPONSEDESC</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLEFATURA.html"><code>TBLEFATURA</code></a> <span>DURUM, RESPONSECODE, ZARFID</span></dd><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLEFATYANIT.html"><code>TBLEFATYANIT</code></a> <span>YANITID, DURUM, REFZARFID</span></dd></div>
+<div class="mikro"><dt>Mikro</dt><dd><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/tablo/E_FATURA_DETAYLARI.html"><code>E_FATURA_DETAYLARI</code></a> <span>efd_uuid, efd_gib_seri, efd_gib_sira, efd_pozisyon</span></dd></div>
+<div class="nebim"><dt>Nebim V3</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="r3"><dt>SAP R/3 (ECC)</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="b1"><dt>SAP Business One</dt><dd><a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/ECM2.html"><code>ECM2</code></a> <span>SrcObjType, SrcObjAbs, ActStatus, ActMessage</span></dd></div>
+<div class="bc"><dt>Business Central</dt><dd><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/E_Document_Service_Status.html"><code>E-Document Service Status</code></a> <span>E-Document Entry No, E-Document Service Code, Status</span></dd></div>
+<div class="odoo"><dt>Odoo</dt><dd><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/account_edi_document.html"><code>account_edi_document</code></a> <span>move_id, state, error</span></dd></div>
+<div class="erpnext"><dt>ERPNext</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="fo"><dt>Dynamics 365 F&amp;O</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="ebs"><dt>Oracle EBS</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="wolvox"><dt>Akınsoft Wolvox</dt><dd><a href="https://denizcankelle.github.io/wolvox.tablo.rehberi/en/tablo/FATURA.html"><code>FATURA</code></a> <span>EFATURA_DURUM, EFATURA_GIB_DURUM, EFATURA_GUID, EFATURA_GOND_TARIHI</span></dd></div>
+<div class="eta"><dt>ETA</dt><dd><a href="https://denizcankelle.github.io/eta.tablo.rehberi/en/tablo/FATFIS.html"><code>FATFIS</code></a> <span>FATFISEFATFLAG</span></dd></div>
+<div class="dolibarr"><dt>Dolibarr</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="idempiere"><dt>iDempiere</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="ofbiz"><dt>Apache OFBiz</dt><dd class=yok>No separate table in the guide</dd></div>
+</dl></article>
+<article id="incoming-e-invoice" data-es="purchase invoice matching turkey"><h3>Incoming e-invoice</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="go"><dt>Logo GO</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLEFATMAS.html"><code>TBLEFATMAS</code></a> <span>EFATINCKEYNO, FATIRS_NO, CARI_ISIM, GENELTOPLAM</span></dd><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLEFATKALEM.html"><code>TBLEFATKALEM</code></a> <span>EFATMASINC, STOK_KODU, STRA_GCMIK</span></dd></div>
+<div class="mikro"><dt>Mikro</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="nebim"><dt>Nebim V3</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="r3"><dt>SAP R/3 (ECC)</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="b1"><dt>SAP Business One</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="bc"><dt>Business Central</dt><dd><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/E_Document_Purchase_Header.html"><code>E-Document Purchase Header</code></a> <span>E-Document Entry No., Sales Invoice No., Vendor Company Name, Total</span></dd></div>
+<div class="odoo"><dt>Odoo</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="erpnext"><dt>ERPNext</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="fo"><dt>Dynamics 365 F&amp;O</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="ebs"><dt>Oracle EBS</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="wolvox"><dt>Akınsoft Wolvox</dt><dd><a href="https://denizcankelle.github.io/wolvox.tablo.rehberi/en/tablo/EFATURA_ESLESTIRME.html"><code>EFATURA_ESLESTIRME</code></a> <span>BLCRKODU, VERGI_NO, FATURA_TIPI</span></dd></div>
+<div class="eta"><dt>ETA</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="dolibarr"><dt>Dolibarr</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="idempiere"><dt>iDempiere</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="ofbiz"><dt>Apache OFBiz</dt><dd class=yok>No separate table in the guide</dd></div>
+</dl></article>
+<article id="e-dispatch-note" data-es="delivery waybill truck driver turkey"><h3>e-Dispatch note</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_XX_EINVOICEDET.html"><code>LG_XXX_XX_EINVOICEDET</code></a> <span>STFREF, PROFILEID, ESTATUS</span></dd></div>
+<div class="go"><dt>Logo GO</dt><dd><a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/en/tablo/LG_XXX_XX_EINVOICEDET.html"><code>LG_XXX_XX_EINVOICEDET</code></a> <span>STFREF, PROFILEID, ESTATUS</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLEIRSMAS.html"><code>TBLEIRSMAS</code></a> <span>FATIRS_NO, UUID, DURUM, RESPONSECODE</span></dd><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLEIRSEK.html"><code>TBLEIRSEK</code></a> <span>GIB_FATIRS_NO, LICENSEPLATEID, CARRIERVKN</span></dd></div>
+<div class="mikro"><dt>Mikro</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="nebim"><dt>Nebim V3</dt><dd><a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/tpShipmentHeaderExtension.html"><code>tpShipmentHeaderExtension</code></a> <span>ShipmentHeaderID, EShipmentNumber, EShipmentStatusCode</span></dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="r3"><dt>SAP R/3 (ECC)</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="b1"><dt>SAP Business One</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="bc"><dt>Business Central</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="odoo"><dt>Odoo</dt><dd><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/l10n_tr_nilvera_trailer_plate.html"><code>l10n_tr_nilvera_trailer_plate</code></a> <span>name</span></dd></div>
+<div class="erpnext"><dt>ERPNext</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="fo"><dt>Dynamics 365 F&amp;O</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="ebs"><dt>Oracle EBS</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="wolvox"><dt>Akınsoft Wolvox</dt><dd><a href="https://denizcankelle.github.io/wolvox.tablo.rehberi/en/tablo/IRSALIYE.html"><code>IRSALIYE</code></a> <span>EIRSALIYE_DURUM, EIRSALIYE_IRSALIYENO, EIRSALIYE_GUID</span></dd></div>
+<div class="eta"><dt>ETA</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="dolibarr"><dt>Dolibarr</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="idempiere"><dt>iDempiere</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="ofbiz"><dt>Apache OFBiz</dt><dd class=yok>No separate table in the guide</dd></div>
+</dl></article>
+<article id="e-ledger" data-es="electronic ledger certificate turkey"><h3>e-Ledger</h3><dl>
+<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_EBOOKINFO.html"><code>LG_XXX_EBOOKINFO</code></a> <span>PERYEAR, PERMONTH, BOOKSTATUS, REPORTSTARTDATE</span></dd><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_XX_EBOOKDETAILDOC.html"><code>LG_XXX_XX_EBOOKDETAILDOC</code></a> <span>EMFICHEREF, DOCUMENTTYPE, DOCUMENTNR</span></dd></div>
+<div class="go"><dt>Logo GO</dt><dd><a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/en/tablo/LG_XXX_EBOOKINFO.html"><code>LG_XXX_EBOOKINFO</code></a> <span>PERYEAR, PERMONTH, BOOKSTATUS</span></dd><dd><a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/en/tablo/LG_XXX_XX_EBOOKDETAILDOC.html"><code>LG_XXX_XX_EBOOKDETAILDOC</code></a> <span>EMFICHEREF, DOCUMENTTYPE, DOCUMENTNR</span></dd></div>
+<div class="netsis"><dt>Logo Netsis</dt><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLEDEFTER.html"><code>TBLEDEFTER</code></a> <span>YIL_KODU, AY_KODU, TIP, DURUM, BERAT_DOSYAADI</span></dd></div>
+<div class="mikro"><dt>Mikro</dt><dd><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/tablo/MUHASEBE_FIS_DETAYLARI.html"><code>MUHASEBE_FIS_DETAYLARI</code></a> <span>mfd_evraktur, mfd_belgeno, mfd_belgetarihi, mfd_e_belgemi</span></dd></div>
+<div class="nebim"><dt>Nebim V3</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="sap"><dt>SAP S/4HANA</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="r3"><dt>SAP R/3 (ECC)</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="b1"><dt>SAP Business One</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="bc"><dt>Business Central</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="odoo"><dt>Odoo</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="erpnext"><dt>ERPNext</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="fo"><dt>Dynamics 365 F&amp;O</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="ebs"><dt>Oracle EBS</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="wolvox"><dt>Akınsoft Wolvox</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="eta"><dt>ETA</dt><dd><a href="https://denizcankelle.github.io/eta.tablo.rehberi/en/tablo/MUHBELTURU.html"><code>MUHBELTURU</code></a> <span>MUHBELFISTIP, MUHBELKOD</span></dd></div>
+<div class="dolibarr"><dt>Dolibarr</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="idempiere"><dt>iDempiere</dt><dd class=yok>No separate table in the guide</dd></div>
+<div class="ofbiz"><dt>Apache OFBiz</dt><dd class=yok>No separate table in the guide</dd></div>
+</dl></article>
+</section>
 <section><h2 id="general-setup">General setup</h2>
 <article id="company" data-es="company code legal entity"><h3>Company</h3><dl>
 <div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/L_CAPIFIRM.html"><code>L_CAPIFIRM</code></a> <span>NR, NAME</span></dd></div>
@@ -937,26 +1141,6 @@ article p{font-size:.92rem}
 <div class="idempiere"><dt>iDempiere</dt><dd><a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/en/tablo/AD_User.html"><code>AD_User</code></a> <span>Name, EMail</span></dd></div>
 <div class="ofbiz"><dt>Apache OFBiz</dt><dd><a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/en/tablo/USER_LOGIN.html"><code>USER_LOGIN</code></a> <span>USER_LOGIN_ID, ENABLED</span></dd></div>
 </dl></article>
-<article id="employee" data-es="personnel worker"><h3>Employee</h3><dl>
-<div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_EMPLOYEE.html"><code>LG_XXX_EMPLOYEE</code></a> <span>CODE, NAME</span></dd><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LH_XXX_PERSON.html"><code>LH_XXX_PERSON</code></a> <span>CODE, NAME, SURNAME</span></dd></div>
-<div class="go"><dt>Logo GO</dt><dd><a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/en/tablo/LH_XXX_PERSON.html"><code>LH_XXX_PERSON</code></a> <span>CODE, NAME, SURNAME</span></dd></div>
-<div class="netsis"><dt>Logo Netsis</dt><dd><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLMRPISCI.html"><code>TBLMRPISCI</code></a> <span>SICILNO, ISIM</span></dd></div>
-<div class="mikro"><dt>Mikro</dt><dd><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/tablo/PERSONELLER.html"><code>PERSONELLER</code></a> <span>per_kod, per_adi, per_soyadi</span></dd></div>
-<div class="nebim"><dt>Nebim V3</dt><dd class=yok>No separate table in the guide</dd></div>
-<div class="sap"><dt>SAP S/4HANA</dt><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/PA0001.html"><code>PA0001</code></a> <span>PERNR, WERKS</span></dd><dd><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/en/tablo/PA0002.html"><code>PA0002</code></a> <span>PERNR, VORNA, NACHN</span></dd></div>
-<div class="r3"><dt>SAP R/3 (ECC)</dt><dd><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/PA0001.html"><code>PA0001</code></a> <span>PERNR, WERKS</span></dd><dd><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/PA0002.html"><code>PA0002</code></a> <span>PERNR, VORNA, NACHN</span></dd></div>
-<div class="b1"><dt>SAP Business One</dt><dd><a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/OHEM.html"><code>OHEM</code></a> <span>empID, firstName, lastName</span></dd></div>
-<div class="bc"><dt>Business Central</dt><dd><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/en/tablo/Employee.html"><code>Employee</code></a> <span>No., First Name, Last Name</span></dd></div>
-<div class="odoo"><dt>Odoo</dt><dd><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/hr_employee.html"><code>hr_employee</code></a> <span>name, user_id</span></dd><dd><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/hr_version.html"><code>hr_version</code></a> <span>employee_id, date_version, department_id, job_id</span></dd></div>
-<div class="erpnext"><dt>ERPNext</dt><dd><a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/en/tablo/tabEmployee.html"><code>tabEmployee</code></a> <span>employee_name, department, date_of_joining, status</span></dd></div>
-<div class="fo"><dt>Dynamics 365 F&amp;O</dt><dd><a href="https://denizcankelle.github.io/dynamics.fo.tablo.rehberi/en/tablo/HcmWorker.html"><code>HcmWorker</code></a> <span>PersonnelNumber, Person</span></dd><dd><a href="https://denizcankelle.github.io/dynamics.fo.tablo.rehberi/en/tablo/HcmEmployment.html"><code>HcmEmployment</code></a> <span>Worker, ValidFrom, ValidTo</span></dd></div>
-<div class="ebs"><dt>Oracle EBS</dt><dd><a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/tablo/PER_ALL_PEOPLE_F.html"><code>PER_ALL_PEOPLE_F</code></a> <span>EMPLOYEE_NUMBER, FULL_NAME</span></dd><dd><a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/tablo/PER_ALL_ASSIGNMENTS_F.html"><code>PER_ALL_ASSIGNMENTS_F</code></a> <span>PERSON_ID, JOB_ID, ORGANIZATION_ID</span></dd></div>
-<div class="wolvox"><dt>Akınsoft Wolvox</dt><dd class=yok>No separate table in the guide</dd></div>
-<div class="eta"><dt>ETA</dt><dd class=yok>No separate table in the guide</dd></div>
-<div class="dolibarr"><dt>Dolibarr</dt><dd><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_user.html"><code>llx_user</code></a> <span>lastname, firstname, employee</span></dd></div>
-<div class="idempiere"><dt>iDempiere</dt><dd><a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/en/tablo/C_BPartner.html"><code>C_BPartner</code></a> <span>Value, Name, IsEmployee</span></dd><dd><a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/en/tablo/HR_Employee.html"><code>HR_Employee</code></a> <span>C_BPartner_ID, StartDate</span></dd></div>
-<div class="ofbiz"><dt>Apache OFBiz</dt><dd><a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/en/tablo/EMPLOYMENT.html"><code>EMPLOYMENT</code></a> <span>PARTY_ID_TO, FROM_DATE</span></dd><dd><a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/en/tablo/PERSON.html"><code>PERSON</code></a> <span>PARTY_ID, FIRST_NAME, LAST_NAME</span></dd></div>
-</dl><p>LG_XXX_EMPLOYEE in Tiger and the Netsis table hold production workers. Tables starting with LH_ belong to Logo Bordro Plus, a separate payroll product.</p></article>
 <article id="who-created-the-record" data-es="created by changed by date log"><h3>Who created the record</h3><dl>
 <div class="tiger"><dt>Logo Tiger</dt><dd><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_CLCARD.html"><code>LG_XXX_CLCARD</code></a> <span>CAPIBLOCK_CREATEDBY, CAPIBLOCK_MODIFIEDBY</span></dd></div>
 <div class="go"><dt>Logo GO</dt><dd><a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/en/tablo/LG_XXX_CLCARD.html"><code>LG_XXX_CLCARD</code></a> <span>CAPIBLOCK_CREATEDBY, CAPIBLOCK_MODIFIEDBY</span></dd></div>

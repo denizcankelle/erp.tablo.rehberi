@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mikro kodları: belge türü, durum ve yön</title>
+<meta name="description" content="Mikro veritabanında en çok kullanılan 20 kod alanı ve anlamları: sth_tip, sth_cins, sth_evraktip, cha_cari_cins, cha_kasa_hizmet, sip_tip, cha_tpoz.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/kod/mikro.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/kod/mikro.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/kod/mikro.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#0f6674}@media(prefers-color-scheme:dark){:root{--a:#6fc7d4}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Mikro kodları: belge türü, durum ve yön", "description": "Mikro veritabanında en çok kullanılan 20 kod alanı ve anlamları: sth_tip, sth_cins, sth_evraktip, cha_cari_cins, cha_kasa_hizmet, sip_tip, cha_tpoz.", "inLanguage": "tr", "about": "Mikro", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/kod/mikro.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">En çok kullanılan kodlar</a></p>
+<h1>Mikro kodları: belge türü, durum ve yön</h1>
+<p class="c">Hazır sorgularda en çok geçen 20 kod alanı, anlamlarıyla.</p>
+<ul>
+<li><a href="#k0">Stok hareketinin yönü</a>: <code>sth_tip</code> (STOK_HAREKETLERI)</li>
+<li><a href="#k1">Hareketin cinsi</a>: <code>sth_cins</code> (STOK_HAREKETLERI)</li>
+<li><a href="#k2">Evrakın türü</a>: <code>sth_evraktip</code> (STOK_HAREKETLERI)</li>
+<li><a href="#k3">cha_kod alanının neyin kodu olduğu</a>: <code>cha_cari_cins</code> (CARI_HESAP_HAREKETLERI)</li>
+<li><a href="#k4">Karşı hesabın cinsi; kodları cha_cari_cins ile aynıdır</a>: <code>cha_kasa_hizmet</code> (CARI_HESAP_HAREKETLERI)</li>
+<li><a href="#k5">Siparişin yönü</a>: <code>sip_tip</code> (SIPARISLER)</li>
+<li><a href="#k6"><code>cha_tpoz</code></a> (CARI_HESAP_HAREKETLERI)</li>
+<li><a href="#k7"><code>sth_normal_iade</code></a> (STOK_HAREKETLERI)</li>
+<li><a href="#k8"><code>cha_tip</code></a> (CARI_HESAP_HAREKETLERI)</li>
+<li><a href="#k9">Siparişin cinsi</a>: <code>sip_cins</code> (SIPARISLER)</li>
+<li><a href="#k10">Kıymetin türü</a>: <code>sck_tip</code> (ODEME_EMIRLERI)</li>
+<li><a href="#k11">Son pozisyon</a>: <code>sck_sonpoz</code> (ODEME_EMIRLERI)</li>
+<li><a href="#k12"><code>fis_tur</code></a> (MUHASEBE_FISLERI)</li>
+<li><a href="#k13"><code>is_EmriDurumu</code></a> (ISEMIRLERI)</li>
+<li><a href="#k14">Evrakın türü</a>: <code>cha_evrak_tip</code> (CARI_HESAP_HAREKETLERI)</li>
+<li><a href="#k15">Cari ile ilişkinin türü</a>: <code>cari_baglanti_tipi</code> (CARI_HESAPLAR)</li>
+<li><a href="#k16">Satırın yönü</a>: <code>upl_uretim_tuket</code> (URETIM_MALZEME_PLANLAMA)</li>
+<li><a href="#k17">Hareketin cinsi</a>: <code>cha_cinsi</code> (CARI_HESAP_HAREKETLERI)</li>
+<li><a href="#k18">İşlem sonrasında çek veya senedin pozisyonu</a>: <code>cha_sntck_poz</code> (CARI_HESAP_HAREKETLERI)</li>
+<li><a href="#k19"><code>cha_normal_Iade</code></a> (CARI_HESAP_HAREKETLERI)</li>
+</ul>
+<h2 id="k0"><code>sth_tip</code> Stok hareketinin yönü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/STOK_HAREKETLERI.html"><code>STOK_HAREKETLERI</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>Giriş</td></tr><tr><td><code>1</code></td><td>Çıkış</td></tr><tr><td><code>2</code></td><td>Depolar arası transfer</td></tr></tbody></table>
+<h2 id="k1"><code>sth_cins</code> Hareketin cinsi</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/STOK_HAREKETLERI.html"><code>STOK_HAREKETLERI</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>Toptan</td></tr><tr><td><code>1</code></td><td>Perakende</td></tr><tr><td><code>2</code></td><td>Dış ticaret</td></tr><tr><td><code>3</code></td><td>Stok virmanı</td></tr><tr><td><code>4</code></td><td>Fire, zayiat</td></tr><tr><td><code>5</code></td><td>Sarf, masraf</td></tr><tr><td><code>6</code></td><td>Transfer</td></tr><tr><td><code>7</code></td><td>Üretim</td></tr><tr><td><code>8</code></td><td>Fason</td></tr><tr><td><code>9</code></td><td>Değer farkı</td></tr><tr><td><code>10</code></td><td>Sayım</td></tr><tr><td><code>11</code></td><td>Açılış</td></tr><tr><td><code>12</code></td><td>İthalat ve ihracat</td></tr><tr><td><code>13</code></td><td>Hal</td></tr><tr><td><code>16</code></td><td>Kabzımal (hal alımı)</td></tr><tr><td><code>17</code></td><td>Gider pusulası</td></tr></tbody></table>
+<h2 id="k2"><code>sth_evraktip</code> Evrakın türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/STOK_HAREKETLERI.html"><code>STOK_HAREKETLERI</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>Depo çıkış fişi</td></tr><tr><td><code>1</code></td><td>Çıkış irsaliyesi</td></tr><tr><td><code>2</code></td><td>Depo transfer fişi</td></tr><tr><td><code>3</code></td><td>Giriş faturası</td></tr><tr><td><code>4</code></td><td>Çıkış faturası</td></tr><tr><td><code>5</code></td><td>İthalat masrafı yansıtma</td></tr><tr><td><code>6</code></td><td>Stok virman fişi</td></tr><tr><td><code>7</code></td><td>Üretim fişi</td></tr><tr><td><code>8</code></td><td>Enflasyon maliyeti</td></tr><tr><td><code>9</code></td><td>İlave maliyet yedirme</td></tr><tr><td><code>10</code></td><td>Antrepodan millileştirme</td></tr><tr><td><code>11</code></td><td>Antrepolar arası transfer</td></tr><tr><td><code>12</code></td><td>Depo giriş fişi</td></tr><tr><td><code>13</code></td><td>Giriş irsaliyesi</td></tr><tr><td><code>14</code></td><td>Fason giriş ve çıkış fişi</td></tr><tr><td><code>15</code></td><td>Depolar arası satış fişi</td></tr><tr><td><code>16</code></td><td>Gider pusulası</td></tr><tr><td><code>17</code></td><td>Depolar arası nakliye fişi</td></tr><tr><td><code>18</code></td><td>Demirbaşa virman</td></tr></tbody></table>
+<h2 id="k3"><code>cha_cari_cins</code> cha_kod alanının neyin kodu olduğu</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/CARI_HESAP_HAREKETLERI.html"><code>CARI_HESAP_HAREKETLERI</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>Cari</td></tr><tr><td><code>1</code></td><td>Cari personel (temsilci)</td></tr><tr><td><code>2</code></td><td>Banka</td></tr><tr><td><code>3</code></td><td>Hizmet</td></tr><tr><td><code>4</code></td><td>Kasa</td></tr><tr><td><code>5</code></td><td>Gider, masraf</td></tr><tr><td><code>6</code></td><td>Muhasebe hesabı</td></tr><tr><td><code>7</code></td><td>Personel</td></tr><tr><td><code>8</code></td><td>Demirbaş</td></tr></tbody></table>
+<h2 id="k4"><code>cha_kasa_hizmet</code> Karşı hesabın cinsi; kodları cha_cari_cins ile aynıdır</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/CARI_HESAP_HAREKETLERI.html"><code>CARI_HESAP_HAREKETLERI</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>Cari</td></tr><tr><td><code>1</code></td><td>Cari personel (temsilci)</td></tr><tr><td><code>2</code></td><td>Banka</td></tr><tr><td><code>3</code></td><td>Hizmet</td></tr><tr><td><code>4</code></td><td>Kasa</td></tr><tr><td><code>5</code></td><td>Gider, masraf</td></tr><tr><td><code>6</code></td><td>Muhasebe hesabı</td></tr><tr><td><code>7</code></td><td>Personel</td></tr><tr><td><code>8</code></td><td>Demirbaş</td></tr></tbody></table>
+<h2 id="k5"><code>sip_tip</code> Siparişin yönü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/SIPARISLER.html"><code>SIPARISLER</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>Talep: müşteriden alınan sipariş</td></tr><tr><td><code>1</code></td><td>Temin: satıcıya verilen sipariş</td></tr></tbody></table>
+<h2 id="k6"><code>cha_tpoz</code></h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/CARI_HESAP_HAREKETLERI.html"><code>CARI_HESAP_HAREKETLERI</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>açık (carinin hesabına işlenen)</td></tr><tr><td><code>1</code></td><td>kapalı (peşin, karşı hesaba işlenen)</td></tr></tbody></table>
+<h2 id="k7"><code>sth_normal_iade</code></h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/STOK_HAREKETLERI.html"><code>STOK_HAREKETLERI</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>normal</td></tr><tr><td><code>1</code></td><td>iade</td></tr></tbody></table>
+<h2 id="k8"><code>cha_tip</code></h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/CARI_HESAP_HAREKETLERI.html"><code>CARI_HESAP_HAREKETLERI</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>borç</td></tr><tr><td><code>1</code></td><td>alacak</td></tr></tbody></table>
+<h2 id="k9"><code>sip_cins</code> Siparişin cinsi</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/SIPARISLER.html"><code>SIPARISLER</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>Normal</td></tr><tr><td><code>1</code></td><td>Konsinye</td></tr><tr><td><code>2</code></td><td>Proforma</td></tr><tr><td><code>3</code></td><td>Dış ticaret</td></tr><tr><td><code>4</code></td><td>Fason</td></tr><tr><td><code>5</code></td><td>Dahili sarf</td></tr></tbody></table>
+<h2 id="k10"><code>sck_tip</code> Kıymetin türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/ODEME_EMIRLERI.html"><code>ODEME_EMIRLERI</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>Müşteri çeki</td></tr><tr><td><code>1</code></td><td>Müşteri senedi</td></tr><tr><td><code>2</code></td><td>Firma çeki</td></tr><tr><td><code>3</code></td><td>Firma senedi</td></tr><tr><td><code>4</code></td><td>Müşteri havalesi</td></tr><tr><td><code>6</code></td><td>Müşteri kredi kartı</td></tr><tr><td><code>7</code></td><td>Firma havalesi</td></tr><tr><td><code>9</code></td><td>Firma kredi kartı</td></tr><tr><td><code>11</code></td><td>Firma teminat mektubu</td></tr></tbody></table>
+<h2 id="k11"><code>sck_sonpoz</code> Son pozisyon</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/ODEME_EMIRLERI.html"><code>ODEME_EMIRLERI</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>Portföyde</td></tr><tr><td><code>1</code></td><td>Ciro edildi</td></tr><tr><td><code>2</code></td><td>Tahsilde</td></tr><tr><td><code>3</code></td><td>Teminatta</td></tr><tr><td><code>4</code></td><td>İade edildi</td></tr><tr><td><code>6</code></td><td>Ödenmedi, portföyde</td></tr><tr><td><code>8</code></td><td>İcrada</td></tr><tr><td><code>9</code></td><td>Kısmen ödendi</td></tr><tr><td><code>10</code></td><td>Ödendi</td></tr></tbody></table>
+<h2 id="k12"><code>fis_tur</code></h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/MUHASEBE_FISLERI.html"><code>MUHASEBE_FISLERI</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>mahsup</td></tr><tr><td><code>1</code></td><td>tahsil</td></tr><tr><td><code>2</code></td><td>tediye</td></tr><tr><td><code>3</code></td><td>açılış</td></tr><tr><td><code>4</code></td><td>kapanış</td></tr></tbody></table>
+<h2 id="k13"><code>is_EmriDurumu</code></h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/ISEMIRLERI.html"><code>ISEMIRLERI</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>1</code></td><td>aktif</td></tr><tr><td><code>0</code></td><td>planlandı ve 2 kapandı</td></tr></tbody></table>
+<h2 id="k14"><code>cha_evrak_tip</code> Evrakın türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/CARI_HESAP_HAREKETLERI.html"><code>CARI_HESAP_HAREKETLERI</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>Alış faturası</td></tr><tr><td><code>1</code></td><td>Tahsilat makbuzu</td></tr><tr><td><code>2</code></td><td>Kasa tahsilat fişi</td></tr><tr><td><code>3</code></td><td>Senet giriş bordrosu</td></tr><tr><td><code>4</code></td><td>Çek giriş bordrosu</td></tr><tr><td><code>19</code></td><td>Teminata çek çıkışı</td></tr><tr><td><code>29</code></td><td>Açılış fişi</td></tr><tr><td><code>31</code></td><td>Borç dekontu</td></tr><tr><td><code>32</code></td><td>Alacak dekontu</td></tr><tr><td><code>33</code></td><td>Genel amaçlı virman</td></tr><tr><td><code>34</code></td><td>Gelen havale</td></tr><tr><td><code>35</code></td><td>Gönderilen havale</td></tr><tr><td><code>36</code></td><td>Firma senedinin bankadan ödenmesi</td></tr><tr><td><code>37</code></td><td>Kasa masraf fişi</td></tr><tr><td><code>38</code></td><td>Firma çekinin bankadan ödenmesi</td></tr><tr><td><code>57</code></td><td>Cari hesaplar arası virman</td></tr><tr><td><code>58</code></td><td>Bankalar arası virman</td></tr><tr><td><code>59</code></td><td>Kur farkı virmanı</td></tr><tr><td><code>63</code></td><td>Satış faturası</td></tr><tr><td><code>64</code></td><td>Tediye makbuzu</td></tr><tr><td><code>65</code></td><td>Kasa tediye fişi</td></tr><tr><td><code>110</code></td><td>Kasalar arası virman</td></tr></tbody></table>
+<h2 id="k15"><code>cari_baglanti_tipi</code> Cari ile ilişkinin türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/CARI_HESAPLAR.html"><code>CARI_HESAPLAR</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>müşteri</td></tr><tr><td><code>1</code></td><td>satıcı</td></tr></tbody></table>
+<h2 id="k16"><code>upl_uretim_tuket</code> Satırın yönü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/URETIM_MALZEME_PLANLAMA.html"><code>URETIM_MALZEME_PLANLAMA</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>tüketim</td></tr><tr><td><code>1</code></td><td>üretim</td></tr></tbody></table>
+<h2 id="k17"><code>cha_cinsi</code> Hareketin cinsi</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/CARI_HESAP_HAREKETLERI.html"><code>CARI_HESAP_HAREKETLERI</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>Nakit</td></tr><tr><td><code>1</code></td><td>Müşteri çeki</td></tr><tr><td><code>2</code></td><td>Müşteri senedi</td></tr><tr><td><code>3</code></td><td>Firma çeki</td></tr><tr><td><code>4</code></td><td>Firma senedi</td></tr><tr><td><code>5</code></td><td>Dekont</td></tr><tr><td><code>6</code></td><td>Toptan fatura</td></tr><tr><td><code>7</code></td><td>Perakende fatura</td></tr><tr><td><code>8</code></td><td>Hizmet faturası</td></tr><tr><td><code>10</code></td><td>Vade farkı faturası</td></tr><tr><td><code>11</code></td><td>Kur farkı faturası</td></tr><tr><td><code>15</code></td><td>Değer farkı faturası</td></tr><tr><td><code>17</code></td><td>Müşteri havalesi</td></tr><tr><td><code>19</code></td><td>Müşteri kredi kartı</td></tr><tr><td><code>20</code></td><td>Firma havalesi</td></tr><tr><td><code>22</code></td><td>Firma kredi kartı</td></tr><tr><td><code>26</code></td><td>Gider pusulası</td></tr><tr><td><code>35</code></td><td>Kabzımal faturası</td></tr></tbody></table>
+<h2 id="k18"><code>cha_sntck_poz</code> İşlem sonrasında çek veya senedin pozisyonu</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/CARI_HESAP_HAREKETLERI.html"><code>CARI_HESAP_HAREKETLERI</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>Portföyde</td></tr><tr><td><code>1</code></td><td>Ciro edildi</td></tr><tr><td><code>2</code></td><td>Tahsilde</td></tr><tr><td><code>3</code></td><td>Teminatta</td></tr><tr><td><code>4</code></td><td>İade edildi</td></tr><tr><td><code>6</code></td><td>Ödenmedi, portföyde</td></tr><tr><td><code>8</code></td><td>İcrada</td></tr><tr><td><code>9</code></td><td>Kısmen ödendi</td></tr><tr><td><code>10</code></td><td>Ödendi</td></tr></tbody></table>
+<h2 id="k19"><code>cha_normal_Iade</code></h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/CARI_HESAP_HAREKETLERI.html"><code>CARI_HESAP_HAREKETLERI</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>normal</td></tr><tr><td><code>1</code></td><td>iade</td></tr></tbody></table>
+<h2>İlgili sayfalar</h2><ul><li><a href="../kodlar.html">Bütün kodlarda ara</a></li><li><a href="../nasil/">Nasıl yapılır? sorularına bak</a></li><li><a href="../sema/mikro.html">Tablo ilişki şeması</a></li><li><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/">Mikro tablolarında ara</a></li></ul>
+<footer>
+<p><a href="../en/kod/mikro.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Kodlar sürüme ve kuruluma göre değişebilir; bilinen bir kayıtla kontrol edin. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Hata bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

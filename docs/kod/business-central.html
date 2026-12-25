@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Business Central kodları: belge türü, durum ve yön</title>
+<meta name="description" content="Business Central veritabanında en çok kullanılan 20 kod alanı ve anlamları: Entry Type, Document Type, Type, Account Type, Item Ledger Entry Type, Status.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/kod/business-central.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/kod/business-central.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/kod/business-central.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#0b5c8a}@media(prefers-color-scheme:dark){:root{--a:#7cc4ea}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Business Central kodları: belge türü, durum ve yön", "description": "Business Central veritabanında en çok kullanılan 20 kod alanı ve anlamları: Entry Type, Document Type, Type, Account Type, Item Ledger Entry Type, Status.", "inLanguage": "tr", "about": "Business Central", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/kod/business-central.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">En çok kullanılan kodlar</a></p>
+<h1>Business Central kodları: belge türü, durum ve yön</h1>
+<p class="c">Hazır sorgularda en çok geçen 20 kod alanı, anlamlarıyla.</p>
+<ul>
+<li><a href="#k0">Hareket türü</a>: <code>Entry Type</code> (Item Ledger Entry)</li>
+<li><a href="#k1">Belge türü</a>: <code>Document Type</code> (G/L Entry)</li>
+<li><a href="#k2">Tür</a>: <code>Type</code> (Sales Line)</li>
+<li><a href="#k3">Hesap türü</a>: <code>Account Type</code> (Gen. Journal Line)</li>
+<li><a href="#k4">Stok hareketi türü</a>: <code>Item Ledger Entry Type</code> (Value Entry)</li>
+<li><a href="#k5">Hareket türü</a>: <code>Entry Type</code> (Value Entry)</li>
+<li><a href="#k6">Durum</a>: <code>Status</code> (Approval Entry)</li>
+<li><a href="#k7">KDV hesaplama türü</a>: <code>VAT Calculation Type</code> (Gen. Journal Line)</li>
+<li><a href="#k8">Amortisman yöntemi</a>: <code>Depreciation Method</code> (FA Ledger Entry)</li>
+<li><a href="#k9">Kaynak türü</a>: <code>Source Type</code> (G/L Entry)</li>
+<li><a href="#k10">Referans türü</a>: <code>Reference Type</code> (Item Reference)</li>
+<li><a href="#k11">Duran varlık kayıt türü</a>: <code>FA Posting Type</code> (FA Ledger Entry)</li>
+<li><a href="#k12">Durum</a>: <code>State</code> (User)</li>
+<li><a href="#k13">Gelir tablosu ya da bilanço hesabı</a>: <code>Income/Balance</code> (G/L Account)</li>
+<li><a href="#k14">Değişiklik türü</a>: <code>Type of Change</code> (Change Log Entry)</li>
+<li><a href="#k15">Genel kayıt türü</a>: <code>Gen. Posting Type</code> (G/L Account)</li>
+<li><a href="#k16">Karşı hesap türü</a>: <code>Bal. Account Type</code> (G/L Entry)</li>
+<li><a href="#k17">Kapatılacak belge türü</a>: <code>Applies-to Doc. Type</code> (Gen. Journal Line)</li>
+<li><a href="#k18">Şirketler arası yön</a>: <code>IC Direction</code> (Gen. Journal Line)</li>
+<li><a href="#k19">İş kuyruğu durumu</a>: <code>Job Queue Status</code> (Gen. Journal Line)</li>
+</ul>
+<h2 id="k0"><code>Entry Type</code> Hareket türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Item_Ledger_Entry.html"><code>Item Ledger Entry</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Item_Journal_Line.html"><code>Item Journal Line</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Standard_Item_Journal_Line.html"><code>Standard Item Journal Line</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Phys_Inventory_Ledger_Entry.html"><code>Phys. Inventory Ledger Entry</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>Alış</td></tr><tr><td><code>1</code></td><td>Satış</td></tr><tr><td><code>2</code></td><td>Artı düzeltme</td></tr><tr><td><code>3</code></td><td>Eksi düzeltme</td></tr><tr><td><code>4</code></td><td>Transfer</td></tr><tr><td><code>5</code></td><td>Sarf</td></tr><tr><td><code>6</code></td><td>Çıktı</td></tr><tr><td><code>7</code></td><td>boş</td></tr><tr><td><code>8</code></td><td>Montaj sarfı</td></tr><tr><td><code>9</code></td><td>Montaj çıktısı</td></tr></tbody></table>
+<h2 id="k1"><code>Document Type</code> Belge türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/G_L_Entry.html"><code>G/L Entry</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Gen_Journal_Line.html"><code>Gen. Journal Line</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Cust_Ledger_Entry.html"><code>Cust. Ledger Entry</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Detailed_Cust_Ledg_Entry.html"><code>Detailed Cust. Ledg. Entry</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>boş</td></tr><tr><td><code>1</code></td><td>Ödeme</td></tr><tr><td><code>2</code></td><td>Fatura</td></tr><tr><td><code>3</code></td><td>Alacak dekontu</td></tr><tr><td><code>4</code></td><td>Gecikme faizi belgesi</td></tr><tr><td><code>5</code></td><td>İhtar</td></tr><tr><td><code>6</code></td><td>Geri ödeme</td></tr></tbody></table>
+<h2 id="k2"><code>Type</code> Tür</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Sales_Line.html"><code>Sales Line</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Sales_Shipment_Line.html"><code>Sales Shipment Line</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Sales_Invoice_Line.html"><code>Sales Invoice Line</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Sales_Cr_Memo_Line.html"><code>Sales Cr.Memo Line</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>boş</td></tr><tr><td><code>1</code></td><td>Ana hesap</td></tr><tr><td><code>2</code></td><td>Stok</td></tr><tr><td><code>3</code></td><td>Kaynak</td></tr><tr><td><code>4</code></td><td>Duran varlık</td></tr><tr><td><code>5</code></td><td>Ek maliyet</td></tr><tr><td><code>10</code></td><td>Dağıtım hesabı</td></tr><tr><td><code>8000</code></td><td>Abonelik</td></tr></tbody></table>
+<h2 id="k3"><code>Account Type</code> Hesap türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Gen_Journal_Line.html"><code>Gen. Journal Line</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Bank_Acc_Reconciliation_Line.html"><code>Bank Acc. Reconciliation Line</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Posted_Gen_Journal_Line.html"><code>Posted Gen. Journal Line</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Standard_General_Journal_Line.html"><code>Standard General Journal Line</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>Ana hesap</td></tr><tr><td><code>1</code></td><td>Müşteri</td></tr><tr><td><code>2</code></td><td>Satıcı</td></tr><tr><td><code>3</code></td><td>Banka hesabı</td></tr><tr><td><code>4</code></td><td>Duran varlık</td></tr><tr><td><code>5</code></td><td>Şirketler arası ortak</td></tr><tr><td><code>6</code></td><td>Çalışan</td></tr><tr><td><code>10</code></td><td>Dağıtım hesabı</td></tr></tbody></table>
+<h2 id="k4"><code>Item Ledger Entry Type</code> Stok hareketi türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Value_Entry.html"><code>Value Entry</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Item_Analysis_View_Entry.html"><code>Item Analysis View Entry</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Sustainability_Value_Entry.html"><code>Sustainability Value Entry</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>Alış</td></tr><tr><td><code>1</code></td><td>Satış</td></tr><tr><td><code>2</code></td><td>Artı düzeltme</td></tr><tr><td><code>3</code></td><td>Eksi düzeltme</td></tr><tr><td><code>4</code></td><td>Transfer</td></tr><tr><td><code>5</code></td><td>Sarf</td></tr><tr><td><code>6</code></td><td>Çıktı</td></tr><tr><td><code>7</code></td><td>boş</td></tr><tr><td><code>8</code></td><td>Montaj sarfı</td></tr><tr><td><code>9</code></td><td>Montaj çıktısı</td></tr></tbody></table>
+<h2 id="k5"><code>Entry Type</code> Hareket türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Value_Entry.html"><code>Value Entry</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Item_Analysis_View_Entry.html"><code>Item Analysis View Entry</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Sustainability_Value_Entry.html"><code>Sustainability Value Entry</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>Doğrudan maliyet</td></tr><tr><td><code>1</code></td><td>Yeniden değerleme</td></tr><tr><td><code>2</code></td><td>Yuvarlama</td></tr><tr><td><code>3</code></td><td>Dolaylı maliyet</td></tr><tr><td><code>4</code></td><td>Sapma</td></tr><tr><td><code>5</code></td><td>Toplam</td></tr><tr><td><code>10</code></td><td>Stok dışı doğrudan maliyet</td></tr></tbody></table>
+<h2 id="k6"><code>Status</code> Durum</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Approval_Entry.html"><code>Approval Entry</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Posted_Approval_Entry.html"><code>Posted Approval Entry</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>Oluşturuldu</td></tr><tr><td><code>1</code></td><td>Açık</td></tr><tr><td><code>2</code></td><td>İptal edildi</td></tr><tr><td><code>3</code></td><td>Reddedildi</td></tr><tr><td><code>4</code></td><td>Onaylandı</td></tr><tr><td><code>5</code></td><td>boş</td></tr></tbody></table>
+<h2 id="k7"><code>VAT Calculation Type</code> KDV hesaplama türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Gen_Journal_Line.html"><code>Gen. Journal Line</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Sales_Line.html"><code>Sales Line</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Sales_Shipment_Line.html"><code>Sales Shipment Line</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Sales_Invoice_Line.html"><code>Sales Invoice Line</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>Normal KDV</td></tr><tr><td><code>1</code></td><td>Sorumlu sıfatıyla KDV</td></tr><tr><td><code>2</code></td><td>Tamamı KDV</td></tr><tr><td><code>3</code></td><td>Satış vergisi</td></tr><tr><td><code>4</code></td><td>KDV&#x27;ye tabi değil</td></tr></tbody></table>
+<h2 id="k8"><code>Depreciation Method</code> Amortisman yöntemi</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/FA_Ledger_Entry.html"><code>FA Ledger Entry</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/FA_Depreciation_Book.html"><code>FA Depreciation Book</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>Doğrusal</td></tr><tr><td><code>1</code></td><td>Azalan bakiyeler 1</td></tr><tr><td><code>2</code></td><td>Azalan bakiyeler 2</td></tr><tr><td><code>3</code></td><td>Azalan 1/doğrusal</td></tr><tr><td><code>4</code></td><td>Azalan 2/doğrusal</td></tr><tr><td><code>5</code></td><td>Kullanıcı tanımlı</td></tr><tr><td><code>6</code></td><td>Elle</td></tr></tbody></table>
+<h2 id="k9"><code>Source Type</code> Kaynak türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/G_L_Entry.html"><code>G/L Entry</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Gen_Journal_Line.html"><code>Gen. Journal Line</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Posted_Gen_Journal_Line.html"><code>Posted Gen. Journal Line</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Reversal_Entry.html"><code>Reversal Entry</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>boş</td></tr><tr><td><code>1</code></td><td>Müşteri</td></tr><tr><td><code>2</code></td><td>Satıcı</td></tr><tr><td><code>3</code></td><td>Banka hesabı</td></tr><tr><td><code>4</code></td><td>Duran varlık</td></tr><tr><td><code>5</code></td><td>Şirketler arası ortak</td></tr><tr><td><code>6</code></td><td>Çalışan</td></tr></tbody></table>
+<h2 id="k10"><code>Reference Type</code> Referans türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Item_Reference.html"><code>Item Reference</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>boş</td></tr><tr><td><code>1</code></td><td>Müşteri</td></tr><tr><td><code>2</code></td><td>Satıcı</td></tr><tr><td><code>3</code></td><td>Barkod</td></tr></tbody></table>
+<h2 id="k11"><code>FA Posting Type</code> Duran varlık kayıt türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/FA_Ledger_Entry.html"><code>FA Ledger Entry</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>Edinme maliyeti</td></tr><tr><td><code>1</code></td><td>Amortisman</td></tr><tr><td><code>2</code></td><td>Değer düşüklüğü</td></tr><tr><td><code>3</code></td><td>Değer artışı</td></tr><tr><td><code>4</code></td><td>Özel 1</td></tr><tr><td><code>5</code></td><td>Özel 2</td></tr><tr><td><code>6</code></td><td>Elden çıkarma geliri</td></tr><tr><td><code>7</code></td><td>Hurda değeri</td></tr><tr><td><code>8</code></td><td>Kâr/zarar</td></tr><tr><td><code>9</code></td><td>Elden çıkarmada defter değeri</td></tr><tr><td><code>11</code></td><td>Ek amortisman</td></tr><tr><td><code>14</code></td><td>İstisnai amortisman</td></tr></tbody></table>
+<h2 id="k12"><code>State</code> Durum</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/User.html"><code>User</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>Etkin</td></tr><tr><td><code>1</code></td><td>Kapalı</td></tr></tbody></table>
+<h2 id="k13"><code>Income/Balance</code> Gelir tablosu ya da bilanço hesabı</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/G_L_Account.html"><code>G/L Account</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/G_L_Account_Category.html"><code>G/L Account Category</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/IC_G_L_Account.html"><code>IC G/L Account</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Consolidation_Account.html"><code>Consolidation Account</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>Gelir tablosu</td></tr><tr><td><code>1</code></td><td>Bilanço</td></tr></tbody></table>
+<h2 id="k14"><code>Type of Change</code> Değişiklik türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Change_Log_Entry.html"><code>Change Log Entry</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>Ekleme</td></tr><tr><td><code>1</code></td><td>Değiştirme</td></tr><tr><td><code>2</code></td><td>Silme</td></tr></tbody></table>
+<h2 id="k15"><code>Gen. Posting Type</code> Genel kayıt türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/G_L_Account.html"><code>G/L Account</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/G_L_Entry.html"><code>G/L Entry</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Gen_Journal_Line.html"><code>Gen. Journal Line</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/FA_Ledger_Entry.html"><code>FA Ledger Entry</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>boş</td></tr><tr><td><code>1</code></td><td>Alış</td></tr><tr><td><code>2</code></td><td>Satış</td></tr><tr><td><code>3</code></td><td>Mutabakat</td></tr></tbody></table>
+<h2 id="k16"><code>Bal. Account Type</code> Karşı hesap türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/G_L_Entry.html"><code>G/L Entry</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Gen_Journal_Line.html"><code>Gen. Journal Line</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Cust_Ledger_Entry.html"><code>Cust. Ledger Entry</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Vendor_Ledger_Entry.html"><code>Vendor Ledger Entry</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>Ana hesap</td></tr><tr><td><code>1</code></td><td>Müşteri</td></tr><tr><td><code>2</code></td><td>Satıcı</td></tr><tr><td><code>3</code></td><td>Banka hesabı</td></tr><tr><td><code>4</code></td><td>Duran varlık</td></tr><tr><td><code>5</code></td><td>Şirketler arası ortak</td></tr><tr><td><code>6</code></td><td>Çalışan</td></tr><tr><td><code>10</code></td><td>Dağıtım hesabı</td></tr></tbody></table>
+<h2 id="k17"><code>Applies-to Doc. Type</code> Kapatılacak belge türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Gen_Journal_Line.html"><code>Gen. Journal Line</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Cust_Ledger_Entry.html"><code>Cust. Ledger Entry</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Vendor_Ledger_Entry.html"><code>Vendor Ledger Entry</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Sales_Header.html"><code>Sales Header</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>boş</td></tr><tr><td><code>1</code></td><td>Ödeme</td></tr><tr><td><code>2</code></td><td>Fatura</td></tr><tr><td><code>3</code></td><td>Alacak dekontu</td></tr><tr><td><code>4</code></td><td>Gecikme faizi belgesi</td></tr><tr><td><code>5</code></td><td>İhtar</td></tr><tr><td><code>6</code></td><td>Geri ödeme</td></tr></tbody></table>
+<h2 id="k18"><code>IC Direction</code> Şirketler arası yön</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Gen_Journal_Line.html"><code>Gen. Journal Line</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Sales_Header.html"><code>Sales Header</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Purchase_Header.html"><code>Purchase Header</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Posted_Gen_Journal_Line.html"><code>Posted Gen. Journal Line</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>Giden</td></tr><tr><td><code>1</code></td><td>Gelen</td></tr></tbody></table>
+<h2 id="k19"><code>Job Queue Status</code> İş kuyruğu durumu</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Gen_Journal_Line.html"><code>Gen. Journal Line</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Sales_Header.html"><code>Sales Header</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Purchase_Header.html"><code>Purchase Header</code></a>, <a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Posted_Gen_Journal_Line.html"><code>Posted Gen. Journal Line</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>boş</td></tr><tr><td><code>1</code></td><td>Kayıt için sırada</td></tr><tr><td><code>2</code></td><td>Hata</td></tr><tr><td><code>3</code></td><td>Kayıt</td></tr></tbody></table>
+<h2>İlgili sayfalar</h2><ul><li><a href="../kodlar.html">Bütün kodlarda ara</a></li><li><a href="../nasil/">Nasıl yapılır? sorularına bak</a></li><li><a href="../sema/business-central.html">Tablo ilişki şeması</a></li><li><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/">Business Central tablolarında ara</a></li></ul>
+<footer>
+<p><a href="../en/kod/business-central.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Kodlar sürüme ve kuruluma göre değişebilir; bilinen bir kayıtla kontrol edin. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Hata bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

@@ -17,6 +17,7 @@ import araclar as arac_sayfa
 import gecis
 import iliski
 import ingilizce as en
+import kod_sayfa
 import kodlar
 import hata
 import nasil
@@ -150,6 +151,7 @@ def araclar(veriler, ing, alan, yerel):
                 for t, f in l:
                     x = one[pid].setdefault(t, [])
                     x += [y for y in f.split(", ") if y not in x]
+    ana = {k: {t: list(f) for t, f in v.items()} for k, v in one.items()}
     for p in PROGRAMLAR:
         i, _ = iliski.cikar(p["id"], veriler[p["id"]], alan[p["id"]])
         if p["id"] == "bc":   # koşuldaki seçenek adı (Item) → veritabanındaki sayı (2)
@@ -166,6 +168,7 @@ def araclar(veriler, ing, alan, yerel):
     for dil, n in (("tr", 0), ("en", 1)):
         metin = {p["id"]: sayfa_metni(p, kodlar.SAYFA[p["id"]][n], yerel) for p in PROGRAMLAR if p["id"] in kodlar.SAYFA}
         yaz_(DOCS / ("en" if n else "") / "kodlar.json", kodlar.topla(dil, PROGRAMLAR, {k: (v, ing[k] if n else v) for k, v in veriler.items()}, metin, alan, one))
+    return ana
 
 
 def main():
@@ -211,7 +214,7 @@ def main():
         return
     veriler = {p["id"]: veri_oku(p, a.yerel) for p in PROGRAMLAR}
     ing = {p["id"]: veri_oku(p, a.yerel, "en/") for p in PROGRAMLAR}
-    araclar(veriler, ing, alan, a.yerel)
+    ana = araclar(veriler, ing, alan, a.yerel)
     yaz("tr", bilgi, sayi)
     if a.ingilizce or (DOCS / "en").exists():
         yaz("en", {p["id"]: {} for p in PROGRAMLAR}, sayi)
@@ -225,16 +228,24 @@ def main():
                 aciklama[p["id"]] = {t[0]: (t[2], {x[0]: x[5 if p["tur"] == "netsis" else 3] for x in (t[4] if p["tur"] == "netsis" else t[3])}) for t in v["t"]}
         nasil.uret(DOCS, dil, sorular, PROGRAMLAR, aciklama, SITE, KOKEN, dosya_adi, {"tr": {k: capa(k) for k in en.KAVRAM}, "en": {k: capa(x[0]) for k, x in en.KAVRAM.items()}})
         sema.uret(DOCS, dil, semalar, PROGRAMLAR, {i: {t[0]: t[2] for t in (ing if dil == "en" else veriler)[i]["t"]} for i in veriler}, sorular, SITE, KOKEN, dosya_adi)
+        if dil == "tr":
+            secim = kod_sayfa.sec(json.loads((DOCS / "kodlar.json").read_text(encoding="utf-8")), PROGRAMLAR, veriler, sorular, ana)
+        else:
+            secim = kod_sayfa.cevir(secim, json.loads((DOCS / "en" / "kodlar.json").read_text(encoding="utf-8")))
+        kaynak = veriler if dil == "tr" else ing
+        alan_ad = {p["id"]: {(t[0], x[0]): x[5 if p["tur"] == "netsis" else 3] for t in kaynak[p["id"]]["t"] for x in (t[4] if p["tur"] == "netsis" else t[3])} for p in PROGRAMLAR}
+        kod_sayfa.uret(DOCS, dil, secim, PROGRAMLAR, ana, alan_ad, SITE, KOKEN, dosya_adi)
         hata.uret(DOCS, dil, mesajlar, sorular, PROGRAMLAR, SITE, KOKEN)
     adres = ["", "karsilastirma.html", "sorgu.html", "kodlar.html", "indir.html"] + (["en/", "en/karsilastirma.html", "en/sorgu.html", "en/kodlar.html", "en/indir.html"] if (DOCS / "en").exists() else [])
     adres += [f"{x}gecis/{y}" for x in ("", "en/") for y in [""] + [s["ad"] + ".html" for s in sayfalar]]
     adres += [f"{x}nasil/{y}" for x in ("", "en/") for y in [""] + [s["ad"] + ".html" for s in sorular]]
     adres += [f"{x}sema/{y}" for x in ("", "en/") for y in [""] + [sema.DOSYA[p["id"]] + ".html" for p in PROGRAMLAR]]
+    adres += [f"{x}kod/{y}" for x in ("", "en/") for y in [""] + [sema.DOSYA[p["id"]] + ".html" for p in PROGRAMLAR]]
     adres += [f"{x}hata/{y}" for x in ("", "en/") for y in [""] + [s["ad"] + ".html" for s in mesajlar]]
     (DOCS / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + "".join(f"<url><loc>{SITE}{x}</loc></url>\n" for x in adres) + "</urlset>\n", encoding="utf-8", newline="\n")
-    print(f"{len(gorulen)} kavram, {len(PROGRAMLAR)} program, {len(sayfalar)} geçiş sayfası, {len(sorular)} soru, {len(mesajlar)} hata sayfası, {len(PROGRAMLAR)} ilişki şeması yazıldı.")
+    print(f"{len(gorulen)} kavram, {len(PROGRAMLAR)} program, {len(sayfalar)} geçiş sayfası, {len(sorular)} soru, {len(mesajlar)} hata sayfası, {len(PROGRAMLAR)} ilişki şeması ve kod sayfası yazıldı.")
 
 
 if __name__ == "__main__":

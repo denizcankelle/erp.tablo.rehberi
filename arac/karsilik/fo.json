@@ -42,5 +42,7 @@
  "Proje": [["ProjTable", "ProjId, Name, CustAccount"]],
  "Kullanıcı": [["UserInfo", "Id, Name, Enable"]],
  "Çalışan": [["HcmWorker", "PersonnelNumber, Person"], ["HcmEmployment", "Worker, ValidFrom, ValidTo"]],
- "Kaydı kim oluşturdu": [["SysDataBaseLog", "table, LogType, Username"]]
+ "Kaydı kim oluşturdu": [["SysDataBaseLog", "table, LogType, Username"]],
+ "Görev ve departman": [["HcmPositionWorkerAssignment", "Position, Worker, ValidFrom, ValidTo"], ["HcmPositionDetail", "Position, Job, Department"]],
+ "Puantaj ve çalışma saati": [["TSTimesheetTable", "TimesheetNbr, Worker, PeriodFrom"], ["TSTimesheetLineWeek", "TimesheetNbr, TransDate, Hours"]]
 }

@@ -43,7 +43,7 @@ def degerler(s):
 def coz(tur, kaynak, alanlar, hedef, kosul, S, H, anahtar):
     """(eşleşmeler, sabitler) veya None. S ve H: kaynak ve hedef tablonun alan adları."""
     af = [x.strip() for x in alanlar.split(", ")] if alanlar not in S else [alanlar]
-    k, sabit = kosul.strip(), []
+    k, sabit = kosul.strip().removesuffix("*").strip(), []
     if tur == "logo":
         if af[0] == "LOGICALREF" or ("LOGICALREF" not in H and H):
             return None
@@ -159,6 +159,10 @@ def cikar(pid, v, alan):
                 for f in adlar.split():
                     if f in alan[t[0]]:
                         ekle(t[0], kart, [[f, anahtar]], [])
+        for t in v["t"]:
+            for f, h, k in t[6] if len(t) > 6 else []:
+                if k.endswith(" ile eşleşir") and h != t[0]:
+                    ekle(t[0], h, [[f, k[:-12]]], [])
         return list(son.values()), yok
     T = {t[0]: t for t in v["t"]}
     ust = []

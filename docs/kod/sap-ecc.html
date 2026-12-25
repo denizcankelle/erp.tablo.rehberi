@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAP R/3 (ECC) kodları: belge türü, durum ve yön</title>
+<meta name="description" content="SAP R/3 (ECC) veritabanında en çok kullanılan 20 kod alanı ve anlamları: SHKZG, VBTYP, DRCRK, BSTYP, BWART, LOEKZ, VGABE.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/kod/sap-ecc.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/kod/sap-ecc.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/kod/sap-ecc.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#9b1c3a}@media(prefers-color-scheme:dark){:root{--a:#f29bb0}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SAP R/3 (ECC) kodları: belge türü, durum ve yön", "description": "SAP R/3 (ECC) veritabanında en çok kullanılan 20 kod alanı ve anlamları: SHKZG, VBTYP, DRCRK, BSTYP, BWART, LOEKZ, VGABE.", "inLanguage": "tr", "about": "SAP R/3 (ECC)", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/kod/sap-ecc.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">En çok kullanılan kodlar</a></p>
+<h1>SAP R/3 (ECC) kodları: belge türü, durum ve yön</h1>
+<p class="c">Hazır sorgularda en çok geçen 20 kod alanı, anlamlarıyla.</p>
+<ul>
+<li><a href="#k0">Borç/alacak göstergesi</a>: <code>SHKZG</code> (BSEG)</li>
+<li><a href="#k1">Belge kategorisi</a>: <code>VBTYP</code> (VBAK)</li>
+<li><a href="#k2">Borç/alacak göstergesi</a>: <code>DRCRK</code> (GLT0)</li>
+<li><a href="#k3">Belge kategorisi</a>: <code>BSTYP</code> (EBAN)</li>
+<li><a href="#k4">Dış hareket türü</a>: <code>BWART</code> (LIPS)</li>
+<li><a href="#k5">Silme göstergesi</a>: <code>LOEKZ</code> (EKPO)</li>
+<li><a href="#k6">İşlem türü</a>: <code>VGABE</code> (EKBE)</li>
+<li><a href="#k7">Değer türü</a>: <code>WRTTP</code> (COEP)</li>
+<li><a href="#k8">Değer türü</a>: <code>WRTTP</code> (COEP)</li>
+<li><a href="#k9">Fiyat kontrolü</a>: <code>VPRSV</code> (BSEG)</li>
+<li><a href="#k10">Belge türü</a>: <code>BLART</code> (BKPF)</li>
+<li><a href="#k11">Kayıt türü</a>: <code>RRCTY</code> (FAGLFLEXT)</li>
+<li><a href="#k12">Malzeme türü</a>: <code>MTART</code> (LIPS)</li>
+<li><a href="#k13">Genel durum</a>: <code>GBSTK</code> (VBUK)</li>
+<li><a href="#k14">Teslimat durumu</a>: <code>LFSTA</code> (VBUP)</li>
+<li><a href="#k15">Kalem kategorisi</a>: <code>PSTYP</code> (EBAN)</li>
+<li><a href="#k16">Uygulama</a>: <code>KAPPL</code> (CSKS)</li>
+<li><a href="#k17">Özel stok göstergesi</a>: <code>SOBKZ</code> (VBAP)</li>
+<li><a href="#k18">Muhatap rolü</a>: <code>PARVW</code> (KNVP)</li>
+<li><a href="#k19">Kaydın durumu</a>: <code>STATUS</code> (CATSDB)</li>
+</ul>
+<h2 id="k0"><code>SHKZG</code> Borç/alacak göstergesi</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/BSEG.html"><code>BSEG</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/BSIS.html"><code>BSIS</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/BSID.html"><code>BSID</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/BSAD.html"><code>BSAD</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>H</code></td><td>Alacak. Stok ve sipariş geçmişinde azalış</td></tr><tr><td><code>S</code></td><td>Borç. Stok ve sipariş geçmişinde artış</td></tr></tbody></table>
+<h2 id="k1"><code>VBTYP</code> Belge kategorisi</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/VBAK.html"><code>VBAK</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/LIKP.html"><code>LIKP</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/VBRK.html"><code>VBRK</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/VKMI.html"><code>VKMI</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>A</code></td><td>Talep</td></tr><tr><td><code>B</code></td><td>Teklif</td></tr><tr><td><code>C</code></td><td>Sipariş</td></tr><tr><td><code>E</code></td><td>Teslimat planı</td></tr><tr><td><code>G</code></td><td>Sözleşme</td></tr><tr><td><code>H</code></td><td>İade</td></tr><tr><td><code>I</code></td><td>Bedelsiz sipariş</td></tr><tr><td><code>J</code></td><td>Teslimat</td></tr><tr><td><code>K</code></td><td>Alacak dekontu talebi</td></tr><tr><td><code>L</code></td><td>Borç dekontu talebi</td></tr><tr><td><code>M</code></td><td>Fatura</td></tr><tr><td><code>N</code></td><td>Fatura iptali</td></tr><tr><td><code>O</code></td><td>Alacak dekontu</td></tr><tr><td><code>P</code></td><td>Borç dekontu</td></tr><tr><td><code>R</code></td><td>Mal hareketi</td></tr><tr><td><code>S</code></td><td>Alacak dekontu iptali</td></tr><tr><td><code>T</code></td><td>İade teslimatı</td></tr><tr><td><code>U</code></td><td>Proforma fatura</td></tr></tbody></table>
+<h2 id="k2"><code>DRCRK</code> Borç/alacak göstergesi</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/GLT0.html"><code>GLT0</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/FAGLFLEXT.html"><code>FAGLFLEXT</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/FAGLFLEXA.html"><code>FAGLFLEXA</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/FAGLFLEXP.html"><code>FAGLFLEXP</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>H</code></td><td>Alacak. Stok ve sipariş geçmişinde azalış</td></tr><tr><td><code>S</code></td><td>Borç. Stok ve sipariş geçmişinde artış</td></tr></tbody></table>
+<h2 id="k3"><code>BSTYP</code> Belge kategorisi</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/EBAN.html"><code>EBAN</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/EKKO.html"><code>EKKO</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/EKPO.html"><code>EKPO</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/VBEP.html"><code>VBEP</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>A</code></td><td>Teklif isteme</td></tr><tr><td><code>B</code></td><td>Satınalma talebi</td></tr><tr><td><code>F</code></td><td>Satınalma siparişi</td></tr><tr><td><code>K</code></td><td>Sözleşme</td></tr><tr><td><code>L</code></td><td>Teslimat planı</td></tr></tbody></table>
+<h2 id="k4"><code>BWART</code> Dış hareket türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/LIPS.html"><code>LIPS</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/MSEG.html"><code>MSEG</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/QALS.html"><code>QALS</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/ACCTIT.html"><code>ACCTIT</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>101</code></td><td>Siparişe veya üretime mal girişi</td></tr><tr><td><code>102</code></td><td>Siparişe veya üretime mal girişi, iptali</td></tr><tr><td><code>122</code></td><td>Satıcıya iade</td></tr><tr><td><code>161</code></td><td>İade siparişiyle satıcıya iade</td></tr><tr><td><code>201</code></td><td>Masraf yerine çıkış</td></tr><tr><td><code>202</code></td><td>Masraf yerine çıkış, iptali</td></tr><tr><td><code>221</code></td><td>Projeye çıkış</td></tr><tr><td><code>222</code></td><td>Projeye çıkış, iptali</td></tr><tr><td><code>261</code></td><td>Siparişe (üretim, bakım) çıkış</td></tr><tr><td><code>262</code></td><td>Siparişe (üretim, bakım) çıkış, iptali</td></tr><tr><td><code>301</code></td><td>Üretim yerleri arası nakil, tek adım</td></tr><tr><td><code>309</code></td><td>Malzemeden malzemeye aktarım</td></tr><tr><td><code>311</code></td><td>Depo yerleri arası nakil, tek adım</td></tr><tr><td><code>321</code></td><td>Kalite stokundan serbest stoka</td></tr><tr><td><code>351</code></td><td>Stok nakli siparişine çıkış</td></tr><tr><td><code>501</code></td><td>Siparişsiz mal girişi</td></tr><tr><td><code>502</code></td><td>Siparişsiz mal girişi, iptali</td></tr><tr><td><code>551</code></td><td>Hurda çıkışı</td></tr><tr><td><code>552</code></td><td>Hurda çıkışı, iptali</td></tr><tr><td><code>561</code></td><td>Açılış stoku girişi</td></tr><tr><td><code>562</code></td><td>Açılış stoku girişi, iptali</td></tr><tr><td><code>601</code></td><td>Teslimatla müşteriye çıkış</td></tr><tr><td><code>602</code></td><td>Teslimatla müşteriye çıkış, iptali</td></tr><tr><td><code>641</code></td><td>Stok nakli siparişinde teslimatla çıkış</td></tr><tr><td><code>651</code></td><td>Müşteri iadesi, iade stokuna</td></tr><tr><td><code>701</code></td><td>Sayım farkı, fazla</td></tr><tr><td><code>702</code></td><td>Sayım farkı, fazla, eksik</td></tr></tbody></table>
+<h2 id="k5"><code>LOEKZ</code> Silme göstergesi</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/EKPO.html"><code>EKPO</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>L</code></td><td>Silinmiş</td></tr><tr><td><code>S</code></td><td>Bloke</td></tr></tbody></table>
+<h2 id="k6"><code>VGABE</code> İşlem türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/EKBE.html"><code>EKBE</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>1</code></td><td>Mal girişi</td></tr><tr><td><code>2</code></td><td>Fatura girişi</td></tr><tr><td><code>3</code></td><td>Sonradan borç/alacak kaydı</td></tr><tr><td><code>6</code></td><td>Stok naklinde mal çıkışı</td></tr><tr><td><code>9</code></td><td>Hizmet girişi</td></tr></tbody></table>
+<h2 id="k7"><code>WRTTP</code> Değer türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/COEP.html"><code>COEP</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/COSP.html"><code>COSP</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/COSS.html"><code>COSS</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/COVP.html"><code>COVP</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>01</code></td><td>Plan</td></tr><tr><td><code>04</code></td><td>Fiili</td></tr><tr><td><code>11</code></td><td>İstatistiksel fiili</td></tr><tr><td><code>41</code></td><td>Bütçe</td></tr></tbody></table>
+<h2 id="k8"><code>WRTTP</code> Değer türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/COEP.html"><code>COEP</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/COSP.html"><code>COSP</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/COSS.html"><code>COSS</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/COVP.html"><code>COVP</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>50</code></td><td>Satınalma talebi</td></tr><tr><td><code>51</code></td><td>Satınalma siparişi</td></tr><tr><td><code>52</code></td><td>Seyahat taahhüdü</td></tr><tr><td><code>54</code></td><td>Fatura</td></tr><tr><td><code>57</code></td><td>Ödeme</td></tr><tr><td><code>58</code></td><td>Avans talebi</td></tr><tr><td><code>61</code></td><td>Avans</td></tr><tr><td><code>65</code></td><td>Fon taahhüdü</td></tr><tr><td><code>66</code></td><td>Aktarım kaydı</td></tr><tr><td><code>81</code></td><td>Fon rezervasyonu</td></tr><tr><td><code>82</code></td><td>Fon ön taahhüdü</td></tr><tr><td><code>83</code></td><td>Gelir tahmini</td></tr></tbody></table>
+<h2 id="k9"><code>VPRSV</code> Fiyat kontrolü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/BSEG.html"><code>BSEG</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/MSEG.html"><code>MSEG</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/MBEW.html"><code>MBEW</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/MBEWH.html"><code>MBEWH</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>S</code></td><td>Standart fiyat</td></tr><tr><td><code>V</code></td><td>Hareketli ortalama</td></tr></tbody></table>
+<h2 id="k10"><code>BLART</code> Belge türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/BKPF.html"><code>BKPF</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/BSIS.html"><code>BSIS</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/BSID.html"><code>BSID</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/BSAD.html"><code>BSAD</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>AA</code></td><td>Duran varlık kaydı</td></tr><tr><td><code>AB</code></td><td>Genel belge, kapatma</td></tr><tr><td><code>AF</code></td><td>Amortisman kaydı</td></tr><tr><td><code>DG</code></td><td>Müşteri alacak dekontu</td></tr><tr><td><code>DR</code></td><td>Müşteri faturası</td></tr><tr><td><code>DZ</code></td><td>Müşteri ödemesi</td></tr><tr><td><code>KG</code></td><td>Satıcı alacak dekontu</td></tr><tr><td><code>KR</code></td><td>Satıcı faturası</td></tr><tr><td><code>KZ</code></td><td>Satıcı ödemesi</td></tr><tr><td><code>ML</code></td><td>Malzeme defteri</td></tr><tr><td><code>PR</code></td><td>Fiyat değişikliği</td></tr><tr><td><code>RE</code></td><td>Lojistik satıcı faturası</td></tr><tr><td><code>RV</code></td><td>Satış faturasının aktarımı</td></tr><tr><td><code>SA</code></td><td>Ana hesap belgesi</td></tr><tr><td><code>WA</code></td><td>Mal çıkışı</td></tr><tr><td><code>WE</code></td><td>Mal girişi</td></tr><tr><td><code>WL</code></td><td>Teslimatla mal çıkışı</td></tr><tr><td><code>ZP</code></td><td>Ödeme programı kaydı</td></tr></tbody></table>
+<h2 id="k11"><code>RRCTY</code> Kayıt türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/FAGLFLEXT.html"><code>FAGLFLEXT</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>Fiili</td></tr><tr><td><code>1</code></td><td>Plan</td></tr></tbody></table>
+<h2 id="k12"><code>MTART</code> Malzeme türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/LIPS.html"><code>LIPS</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/EKPO.html"><code>EKPO</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/MARA.html"><code>MARA</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/WBRP.html"><code>WBRP</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>ROH</code></td><td>Hammadde</td></tr><tr><td><code>HALB</code></td><td>Yarı mamul</td></tr><tr><td><code>FERT</code></td><td>Mamul</td></tr><tr><td><code>HIBE</code></td><td>İşletme malzemesi</td></tr></tbody></table>
+<h2 id="k13"><code>GBSTK</code> Genel durum</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/VBUK.html"><code>VBUK</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>A</code></td><td>İşlenmedi</td></tr><tr><td><code>B</code></td><td>Kısmen işlendi</td></tr><tr><td><code>C</code></td><td>Tamamlandı</td></tr><tr><td><code>boş</code></td><td>Bu belge için geçerli değil</td></tr></tbody></table>
+<h2 id="k14"><code>LFSTA</code> Teslimat durumu</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/VBUP.html"><code>VBUP</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>A</code></td><td>İşlenmedi</td></tr><tr><td><code>B</code></td><td>Kısmen işlendi</td></tr><tr><td><code>C</code></td><td>Tamamlandı</td></tr><tr><td><code>boş</code></td><td>Bu belge için geçerli değil</td></tr></tbody></table>
+<h2 id="k15"><code>PSTYP</code> Kalem kategorisi</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/EBAN.html"><code>EBAN</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/EKPO.html"><code>EKPO</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/RSEG.html"><code>RSEG</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/QALS.html"><code>QALS</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>Standart</td></tr><tr><td><code>1</code></td><td>Limit</td></tr><tr><td><code>2</code></td><td>Konsinye</td></tr><tr><td><code>3</code></td><td>Fason</td></tr><tr><td><code>5</code></td><td>Üçüncü taraf</td></tr><tr><td><code>7</code></td><td>Stok nakli</td></tr><tr><td><code>9</code></td><td>Hizmet</td></tr></tbody></table>
+<h2 id="k16"><code>KAPPL</code> Uygulama</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/CSKS.html"><code>CSKS</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/VBRK.html"><code>VBRK</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/KONP.html"><code>KONP</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/PRPS.html"><code>PRPS</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>V</code></td><td>Satış</td></tr><tr><td><code>M</code></td><td>Satınalma</td></tr></tbody></table>
+<h2 id="k17"><code>SOBKZ</code> Özel stok göstergesi</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/VBAP.html"><code>VBAP</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/LIPS.html"><code>LIPS</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/EKPO.html"><code>EKPO</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/MSEG.html"><code>MSEG</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>E</code></td><td>Müşteri siparişi</td></tr><tr><td><code>K</code></td><td>Satıcı konsinyesi</td></tr><tr><td><code>O</code></td><td>Fasoncuda</td></tr><tr><td><code>Q</code></td><td>Proje</td></tr><tr><td><code>W</code></td><td>Müşteri konsinyesi</td></tr></tbody></table>
+<h2 id="k18"><code>PARVW</code> Muhatap rolü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/KNVP.html"><code>KNVP</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/WYT3.html"><code>WYT3</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/T024P.html"><code>T024P</code></a>, <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/VBPA.html"><code>VBPA</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>AG</code></td><td>Sipariş veren</td></tr><tr><td><code>WE</code></td><td>Malı teslim alan</td></tr><tr><td><code>RE</code></td><td>Fatura alıcısı</td></tr><tr><td><code>RG</code></td><td>Ödeyen</td></tr></tbody></table>
+<h2 id="k19"><code>STATUS</code> Kaydın durumu</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/CATSDB.html"><code>CATSDB</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>10</code></td><td>Kaydedildi</td></tr><tr><td><code>20</code></td><td>Onaya gönderildi</td></tr><tr><td><code>30</code></td><td>Onaylandı</td></tr><tr><td><code>40</code></td><td>Reddedildi</td></tr><tr><td><code>50</code></td><td>Onaydan sonra değiştirildi</td></tr><tr><td><code>60</code></td><td>İptal</td></tr></tbody></table>
+<h2>İlgili sayfalar</h2><ul><li><a href="../kodlar.html">Bütün kodlarda ara</a></li><li><a href="../nasil/">Nasıl yapılır? sorularına bak</a></li><li><a href="../sema/sap-ecc.html">Tablo ilişki şeması</a></li><li><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/">SAP R/3 (ECC) tablolarında ara</a></li></ul>
+<footer>
+<p><a href="../en/kod/sap-ecc.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Kodlar sürüme ve kuruluma göre değişebilir; bilinen bir kayıtla kontrol edin. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Hata bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

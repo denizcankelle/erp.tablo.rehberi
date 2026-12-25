@@ -1,0 +1,25 @@
+@program b1
+@kars İrsaliye
+@soru SAP Business One faturası gelmemiş mal girişleri sorgusu | SAP Business One: goods receipts without an invoice query
+@cevap Satınalma mal girişi `OPDN`, satırları `PDN1` tablosundadır. Faturaya aktarılmamış miktar `OpenQty` alanında kalır, belge `DocStatus` O olarak açık durur. | Goods receipt POs are in `OPDN` and their lines in `PDN1`. The quantity not copied to an invoice stays in `OpenQty`, and the document stays open with `DocStatus` O.
+@alan OPDN: DocNum, DocDate, NumAtCard, CardCode, CardName, DocEntry, CANCELED, DocStatus, DiscPrcnt
+@alan PDN1: ItemCode, Dscription, Quantity, OpenQty, DocEntry, LineNum, LineStatus, LineTotal
+@not Sorgu SQL Server içindir; HANA sürümü hazır sorgular sayfasındadır. | The query is for SQL Server; the ready queries page has a HANA version.
+@sql
+-- {{Faturası gelmemiş mal girişleri: açık mal girişi satırları|Goods receipts not invoiced: open goods receipt PO lines}}
+-- {{Kısmen faturalanan satırda yalnızca kalan miktar ve tutar gösterilir.|For partially invoiced lines, only the remaining quantity and amount are shown.}}
+WITH P AS (
+    SELECT CAST(GETDATE() AS date) AS {{TARIH|AS_OF_DATE}}
+)
+SELECT b.DocNum AS {{GIRIS_NO|RECEIPT_NO}}, b.DocDate AS {{GIRIS_TARIHI|RECEIPT_DATE}}, b.NumAtCard AS {{SATICI_BELGE_NO|VENDOR_REF_NO}},
+       b.CardCode AS {{SATICI_KODU|VENDOR_CODE}}, b.CardName AS {{SATICI_ADI|VENDOR_NAME}},
+       s.ItemCode AS {{KALEM_KODU|ITEM_CODE}}, s.Dscription AS {{ACIKLAMA|DESCRIPTION}},
+       s.Quantity AS {{GELEN_MIKTAR|RECEIVED_QTY}}, s.OpenQty AS {{FATURASIZ_MIKTAR|UNINVOICED_QTY}},
+       CASE WHEN s.Quantity = 0 THEN 0
+            ELSE s.LineTotal * s.OpenQty / s.Quantity * (1 - COALESCE(b.DiscPrcnt, 0) / 100) END AS {{FATURASIZ_TUTAR|UNINVOICED_AMOUNT}},
+       DATEDIFF(day, b.DocDate, p.{{TARIH|AS_OF_DATE}}) AS {{BEKLEME_GUNU|DAYS_WAITING}}
+FROM [OPDN] b
+JOIN [PDN1] s ON s.DocEntry = b.DocEntry
+CROSS JOIN P p
+WHERE b.CANCELED = 'N' AND b.DocStatus = 'O' AND s.LineStatus = 'O' AND s.OpenQty > 0
+ORDER BY {{GIRIS_TARIHI|RECEIPT_DATE}}, {{GIRIS_NO|RECEIPT_NO}}, s.LineNum;

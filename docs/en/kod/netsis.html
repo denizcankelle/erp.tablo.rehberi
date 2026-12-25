@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Logo Netsis codes: document type, status and direction</title>
+<meta name="description" content="The 17 most used code fields in the Logo Netsis database and their meanings: STHAR_GCKOD, FTIRSIP, STHAR_FTIRSIP, TIPI, STHAR_HTUR, IO, HESAPTIPI.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/kod/netsis.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/kod/netsis.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/kod/netsis.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#0b6b4f}@media(prefers-color-scheme:dark){:root{--a:#5cc9a1}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Logo Netsis codes: document type, status and direction", "description": "The 17 most used code fields in the Logo Netsis database and their meanings: STHAR_GCKOD, FTIRSIP, STHAR_FTIRSIP, TIPI, STHAR_HTUR, IO, HESAPTIPI.", "inLanguage": "en", "about": "Logo Netsis", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/en/kod/netsis.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Table Guide</a>, <a href="./">Most used codes</a></p>
+<h1>Logo Netsis codes: document type, status and direction</h1>
+<p class="c">The 17 code fields that appear most in the ready queries, with their meanings.</p>
+<ul>
+<li><a href="#k0">Direction</a>: <code>STHAR_GCKOD</code> (TBLSTHAR)</li>
+<li><a href="#k1">Document type</a>: <code>FTIRSIP</code> (TBLFATUIRS)</li>
+<li><a href="#k2">Document type</a>: <code>STHAR_FTIRSIP</code> (TBLSTHAR)</li>
+<li><a href="#k3">Invoice type</a>: <code>TIPI</code> (TBLFATUIRS)</li>
+<li><a href="#k4">Movement type</a>: <code>STHAR_HTUR</code> (TBLSTHAR)</li>
+<li><a href="#k5">Direction</a>: <code>IO</code> (TBLKASA)</li>
+<li><a href="#k6">Account type</a>: <code>HESAPTIPI</code> (TBLBNKHESSABIT)</li>
+<li><a href="#k7">Source document</a>: <code>STHAR_BGTIP</code> (TBLSTHAR)</li>
+<li><a href="#k8">E-invoice scenario</a>: <code>PROFILEID</code> (TBLEFATMAS)</li>
+<li><a href="#k9">Transaction type code</a>: <code>HAREKET_TURU</code> (TBLCAHAR)</li>
+<li><a href="#k10">Working type</a>: <code>CALISMATIPI</code> (TBLCARIPLASIYER)</li>
+<li><a href="#k11">Account keeping method</a>: <code>HESAPTUTMASEKLI</code> (TBLCASABIT)</li>
+<li><a href="#k12">Direction</a>: <code>GCKOD</code> (TBLSERITRA)</li>
+<li><a href="#k13">Counter account type</a>: <code>CARI_MUH</code> (TBLKASA)</li>
+<li><a href="#k14">Method</a>: <code>YONTEM</code> (TBLMUHFIS)</li>
+<li><a href="#k15">How it was recorded</a>: <code>KAYITSEKLI</code> (TBLMUHFIS)</li>
+<li><a href="#k16">Resource type</a>: <code>KAYNAK_TIPI</code> (TBLMRPISCI)</li>
+</ul>
+<h2 id="k0"><code>STHAR_GCKOD</code> Direction</h2>
+<p>Table: <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLSTHAR.html"><code>TBLSTHAR</code></a>, <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLSIPATRA.html"><code>TBLSIPATRA</code></a>, <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLTEKLIFTRA.html"><code>TBLTEKLIFTRA</code></a>, <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLKKMAS.html"><code>TBLKKMAS</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>G</code></td><td>in</td></tr><tr><td><code>C</code></td><td>out</td></tr></tbody></table>
+<h2 id="k1"><code>FTIRSIP</code> Document type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLFATUIRS.html"><code>TBLFATUIRS</code></a>, <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLSIPAMAS.html"><code>TBLSIPAMAS</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>1</code></td><td>Sales invoice</td></tr><tr><td><code>2</code></td><td>Purchase invoice</td></tr><tr><td><code>3</code></td><td>Sales delivery note</td></tr><tr><td><code>4</code></td><td>Purchase delivery note</td></tr><tr><td><code>6</code></td><td>Sales order</td></tr><tr><td><code>7</code></td><td>Purchase order</td></tr><tr><td><code>8</code></td><td>Inter-warehouse transfer, storeroom issue</td></tr><tr><td><code>9</code></td><td>Storeroom receipt</td></tr><tr><td><code>A</code></td><td>Invoiced sales delivery note</td></tr><tr><td><code>B</code></td><td>Invoiced purchase delivery note</td></tr><tr><td><code>E</code></td><td>Partial sales delivery note</td></tr><tr><td><code>F</code></td><td>Partial purchase delivery note</td></tr></tbody></table>
+<h2 id="k2"><code>STHAR_FTIRSIP</code> Document type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLSTHAR.html"><code>TBLSTHAR</code></a>, <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLSIPATRA.html"><code>TBLSIPATRA</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>1</code></td><td>Sales invoice</td></tr><tr><td><code>2</code></td><td>Purchase invoice</td></tr><tr><td><code>3</code></td><td>Sales delivery note</td></tr><tr><td><code>4</code></td><td>Purchase delivery note</td></tr><tr><td><code>6</code></td><td>Sales order</td></tr><tr><td><code>7</code></td><td>Purchase order</td></tr><tr><td><code>8</code></td><td>Inter-warehouse transfer, storeroom issue</td></tr><tr><td><code>9</code></td><td>Storeroom receipt</td></tr><tr><td><code>A</code></td><td>Invoiced sales delivery note</td></tr><tr><td><code>B</code></td><td>Invoiced purchase delivery note</td></tr><tr><td><code>E</code></td><td>Partial sales delivery note</td></tr><tr><td><code>F</code></td><td>Partial purchase delivery note</td></tr></tbody></table>
+<h2 id="k3"><code>TIPI</code> Invoice type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLFATUIRS.html"><code>TBLFATUIRS</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>1</code></td><td>Closed (paid at once) invoice</td></tr><tr><td><code>2</code></td><td>Open (on account) invoice</td></tr><tr><td><code>3</code></td><td>Miscellaneous invoice</td></tr><tr><td><code>4</code></td><td>Return invoice</td></tr><tr><td><code>5</code></td><td>Return invoice for lost goods</td></tr><tr><td><code>6</code></td><td>Foreign (export/import)</td></tr></tbody></table>
+<h2 id="k4"><code>STHAR_HTUR</code> Movement type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLSTHAR.html"><code>TBLSTHAR</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>A</code></td><td>Carry-forward</td></tr><tr><td><code>B</code></td><td>Inter-warehouse transfer</td></tr><tr><td><code>C</code></td><td>Production</td></tr><tr><td><code>D</code></td><td>Miscellaneous</td></tr><tr><td><code>E</code></td><td>Cost</td></tr><tr><td><code>F</code></td><td>Consignment</td></tr><tr><td><code>G</code></td><td>Producer receipt</td></tr><tr><td><code>H</code></td><td>Delivery note</td></tr><tr><td><code>I</code></td><td>Closed invoice</td></tr><tr><td><code>J</code></td><td>Invoice</td></tr><tr><td><code>K</code></td><td>Miscellaneous customer invoice</td></tr><tr><td><code>L</code></td><td>Return</td></tr><tr><td><code>M</code></td><td>Return of lost goods</td></tr><tr><td><code>N</code></td><td>Invoiced delivery note</td></tr></tbody></table>
+<h2 id="k5"><code>IO</code> Direction</h2>
+<p>Table: <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLKASA.html"><code>TBLKASA</code></a>, <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLKASANUM.html"><code>TBLKASANUM</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>G</code></td><td>income</td></tr><tr><td><code>C</code></td><td>expense</td></tr></tbody></table>
+<h2 id="k6"><code>HESAPTIPI</code> Account type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLBNKHESSABIT.html"><code>TBLBNKHESSABIT</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>Demand deposit</td></tr><tr><td><code>1</code></td><td>Time deposit</td></tr><tr><td><code>2</code></td><td>Repo</td></tr><tr><td><code>3</code></td><td>Checks as collateral</td></tr><tr><td><code>4</code></td><td>Promissory notes as collateral</td></tr><tr><td><code>5</code></td><td>Checks for collection</td></tr><tr><td><code>6</code></td><td>Promissory notes for collection</td></tr><tr><td><code>7</code></td><td>Cash loan: revolving</td></tr><tr><td><code>8</code></td><td>Cash loan: spot</td></tr><tr><td><code>9</code></td><td>Cash loan: discount</td></tr><tr><td><code>10</code></td><td>Non-cash: letter of guarantee</td></tr><tr><td><code>11</code></td><td>Non-cash: external guarantee</td></tr><tr><td><code>12</code></td><td>Non-cash: export letter of credit</td></tr><tr><td><code>13</code></td><td>Non-cash: acceptance and aval</td></tr><tr><td><code>14</code></td><td>Credit card account</td></tr><tr><td><code>17</code></td><td>Own check</td></tr></tbody></table>
+<h2 id="k7"><code>STHAR_BGTIP</code> Source document</h2>
+<p>Table: <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLSTHAR.html"><code>TBLSTHAR</code></a>, <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLSIPATRA.html"><code>TBLSIPATRA</code></a>, <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLTEKLIFTRA.html"><code>TBLTEKLIFTRA</code></a>, <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLTMPDISSIPATRA.html"><code>TBLTMPDISSIPATRA</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>F</code></td><td>invoice</td></tr><tr><td><code>I</code></td><td>delivery note</td></tr></tbody></table>
+<h2 id="k8"><code>PROFILEID</code> E-invoice scenario</h2>
+<p>Table: <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLEFATMAS.html"><code>TBLEFATMAS</code></a>, <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLEIRSMAS.html"><code>TBLEIRSMAS</code></a>, <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLFATUEK.html"><code>TBLFATUEK</code></a>, <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLEFATZARF.html"><code>TBLEFATZARF</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>basic</td></tr><tr><td><code>1</code></td><td>commercial</td></tr></tbody></table>
+<h2 id="k9"><code>HAREKET_TURU</code> Transaction type code</h2>
+<p>Table: <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLCAHAR.html"><code>TBLCAHAR</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>A</code></td><td>Carry-forward</td></tr><tr><td><code>B</code></td><td>Invoice</td></tr><tr><td><code>C</code></td><td>Return invoice</td></tr><tr><td><code>D</code></td><td>Cash</td></tr><tr><td><code>E</code></td><td>Customer promissory note</td></tr><tr><td><code>F</code></td><td>Own promissory note</td></tr><tr><td><code>G</code></td><td>Customer check</td></tr><tr><td><code>H</code></td><td>Own check</td></tr><tr><td><code>I</code></td><td>Protested promissory note</td></tr><tr><td><code>J</code></td><td>Bounced check</td></tr><tr><td><code>K</code></td><td>Voucher</td></tr><tr><td><code>L</code></td><td>Miscellaneous</td></tr></tbody></table>
+<h2 id="k10"><code>CALISMATIPI</code> Working type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLCARIPLASIYER.html"><code>TBLCARIPLASIYER</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>H</code></td><td>van sales</td></tr><tr><td><code>P</code></td><td>pre-sales</td></tr><tr><td><code>K</code></td><td>mixed</td></tr><tr><td><code>T</code></td><td>delivery</td></tr></tbody></table>
+<h2 id="k11"><code>HESAPTUTMASEKLI</code> Account keeping method</h2>
+<p>Table: <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLCASABIT.html"><code>TBLCASABIT</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>Y</code></td><td>aging</td></tr><tr><td><code>K</code></td><td>special closing</td></tr></tbody></table>
+<h2 id="k12"><code>GCKOD</code> Direction</h2>
+<p>Table: <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLSERITRA.html"><code>TBLSERITRA</code></a>, <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLSAYIMSERI.html"><code>TBLSAYIMSERI</code></a>, <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLDEPSAYIMSERI.html"><code>TBLDEPSAYIMSERI</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>G</code></td><td>in</td></tr><tr><td><code>C</code></td><td>out</td></tr></tbody></table>
+<h2 id="k13"><code>CARI_MUH</code> Counter account type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLKASA.html"><code>TBLKASA</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>C</code></td><td>customer/vendor</td></tr><tr><td><code>M</code></td><td>accounting</td></tr><tr><td><code>B</code></td><td>bank</td></tr></tbody></table>
+<h2 id="k14"><code>YONTEM</code> Method</h2>
+<p>Table: <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLMUHFIS.html"><code>TBLMUHFIS</code></a>, <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLMUHAGEC.html"><code>TBLMUHAGEC</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>T</code></td><td>transfer</td></tr><tr><td><code>E</code></td><td>integration</td></tr></tbody></table>
+<h2 id="k15"><code>KAYITSEKLI</code> How it was recorded</h2>
+<p>Table: <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLMUHFIS.html"><code>TBLMUHFIS</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>D</code></td><td>directly</td></tr><tr><td><code>T</code></td><td>transferred</td></tr></tbody></table>
+<h2 id="k16"><code>KAYNAK_TIPI</code> Resource type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/tablo/TBLMRPISCI.html"><code>TBLMRPISCI</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>D</code></td><td>fixed asset</td></tr><tr><td><code>P</code></td><td>personnel</td></tr><tr><td><code>S</code></td><td>stock</td></tr></tbody></table>
+<h2>Related pages</h2><ul><li><a href="../kodlar.html">Search all codes</a></li><li><a href="../nasil/">See the How to questions</a></li><li><a href="../sema/netsis.html">Table relationship diagram</a></li><li><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/en/">Search Logo Netsis tables</a></li></ul>
+<footer>
+<p><a href="../../kod/netsis.html" hreflang="tr" lang="tr">Türkçe</a></p>
+<p>This is not official vendor documentation. Codes can change by version and setup; check them against a known record. Product names belong to their owners.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=fix-match.yml">Report an error</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

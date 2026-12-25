@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apache OFBiz kodları: belge türü, durum ve yön</title>
+<meta name="description" content="Apache OFBiz veritabanında en çok kullanılan 15 kod alanı ve anlamları: STATUS_ID, INVOICE_TYPE_ID, WORK_EFFORT_TYPE_ID, CURRENT_STATUS_ID.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/kod/ofbiz.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/kod/ofbiz.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/kod/ofbiz.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#a3431a}@media(prefers-color-scheme:dark){:root{--a:#f2a37e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Apache OFBiz kodları: belge türü, durum ve yön", "description": "Apache OFBiz veritabanında en çok kullanılan 15 kod alanı ve anlamları: STATUS_ID, INVOICE_TYPE_ID, WORK_EFFORT_TYPE_ID, CURRENT_STATUS_ID.", "inLanguage": "tr", "about": "Apache OFBiz", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/kod/ofbiz.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">En çok kullanılan kodlar</a></p>
+<h1>Apache OFBiz kodları: belge türü, durum ve yön</h1>
+<p class="c">Hazır sorgularda en çok geçen 15 kod alanı, anlamlarıyla.</p>
+<ul>
+<li><a href="#k0">Durum kodu</a>: <code>STATUS_ID</code> (INVOICE)</li>
+<li><a href="#k1">Fatura türü</a>: <code>INVOICE_TYPE_ID</code> (INVOICE)</li>
+<li><a href="#k2">Durum kodu</a>: <code>STATUS_ID</code> (PAYMENT)</li>
+<li><a href="#k3">Durum kodu</a>: <code>STATUS_ID</code> (ORDER_HEADER)</li>
+<li><a href="#k4">Durum kodu</a>: <code>STATUS_ID</code> (ORDER_ITEM)</li>
+<li><a href="#k5">İş türü</a>: <code>WORK_EFFORT_TYPE_ID</code> (WORK_EFFORT)</li>
+<li><a href="#k6">Güncel durum</a>: <code>CURRENT_STATUS_ID</code> (WORK_EFFORT)</li>
+<li><a href="#k7">Borç veya alacak</a>: <code>DEBIT_CREDIT_FLAG</code> (ACCTG_TRANS_ENTRY)</li>
+<li><a href="#k8">Fiyat türü</a>: <code>PRODUCT_PRICE_TYPE_ID</code> (PRODUCT_PRICE)</li>
+<li><a href="#k9">Durum kodu</a>: <code>STATUS_ID</code> (SHIPMENT)</li>
+<li><a href="#k10">Durum kodu</a>: <code>STATUS_ID</code> (SHIPMENT)</li>
+<li><a href="#k11">Ürün türü</a>: <code>PRODUCT_TYPE_ID</code> (PRODUCT)</li>
+<li><a href="#k12">Ürün ilişkisi türü</a>: <code>PRODUCT_ASSOC_TYPE_ID</code> (PRODUCT_ASSOC)</li>
+<li><a href="#k13">Durum kodu</a>: <code>STATUS_ID</code> (RETURN_HEADER)</li>
+<li><a href="#k14">Ödeme türü</a>: <code>PAYMENT_TYPE_ID</code> (PAYMENT)</li>
+</ul>
+<h2 id="k0"><code>STATUS_ID</code> Durum kodu</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/tablo/INVOICE.html"><code>INVOICE</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>INVOICE_APPROVED</code></td><td>Onaylandı</td></tr><tr><td><code>INVOICE_CANCELLED</code></td><td>İptal edildi</td></tr><tr><td><code>INVOICE_IN_PROCESS</code></td><td>Hazırlanıyor</td></tr><tr><td><code>INVOICE_PAID</code></td><td>Ödendi</td></tr><tr><td><code>INVOICE_READY</code></td><td>Deftere işlenmeye hazır</td></tr><tr><td><code>INVOICE_RECEIVED</code></td><td>Alındı</td></tr><tr><td><code>INVOICE_SENT</code></td><td>Gönderildi</td></tr><tr><td><code>INVOICE_WRITEOFF</code></td><td>Silindi (tahsil edilemedi)</td></tr></tbody></table>
+<h2 id="k1"><code>INVOICE_TYPE_ID</code> Fatura türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/tablo/INVOICE.html"><code>INVOICE</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>COMMISSION_INVOICE</code></td><td>Komisyon faturası</td></tr><tr><td><code>CUST_RTN_INVOICE</code></td><td>Müşteri iade faturası</td></tr><tr><td><code>INTEREST_INVOICE</code></td><td>Faiz faturası</td></tr><tr><td><code>PAYROL_INVOICE</code></td><td>Bordro faturası</td></tr><tr><td><code>PURCHASE_INVOICE</code></td><td>Alış faturası</td></tr><tr><td><code>PURC_RTN_INVOICE</code></td><td>Alış iade faturası</td></tr><tr><td><code>SALES_INVOICE</code></td><td>Satış faturası</td></tr><tr><td><code>TEMPLATE</code></td><td>Şablon</td></tr></tbody></table>
+<h2 id="k2"><code>STATUS_ID</code> Durum kodu</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/tablo/PAYMENT.html"><code>PAYMENT</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>PMNT_CANCELLED</code></td><td>İptal edildi</td></tr><tr><td><code>PMNT_CONFIRMED</code></td><td>Doğrulandı</td></tr><tr><td><code>PMNT_NOT_PAID</code></td><td>Ödenmedi</td></tr><tr><td><code>PMNT_RECEIVED</code></td><td>Alındı</td></tr><tr><td><code>PMNT_SENT</code></td><td>Gönderildi</td></tr><tr><td><code>PMNT_VOID</code></td><td>Geçersiz kılındı</td></tr></tbody></table>
+<h2 id="k3"><code>STATUS_ID</code> Durum kodu</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/tablo/ORDER_HEADER.html"><code>ORDER_HEADER</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>ORDER_APPROVED</code></td><td>Onaylandı</td></tr><tr><td><code>ORDER_CANCELLED</code></td><td>İptal edildi</td></tr><tr><td><code>ORDER_COMPLETED</code></td><td>Tamamlandı</td></tr><tr><td><code>ORDER_CREATED</code></td><td>Oluşturuldu</td></tr><tr><td><code>ORDER_HOLD</code></td><td>Bekletiliyor</td></tr><tr><td><code>ORDER_PROCESSING</code></td><td>İşleniyor</td></tr><tr><td><code>ORDER_REJECTED</code></td><td>Reddedildi</td></tr><tr><td><code>ORDER_SENT</code></td><td>Gönderildi</td></tr></tbody></table>
+<h2 id="k4"><code>STATUS_ID</code> Durum kodu</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/tablo/ORDER_ITEM.html"><code>ORDER_ITEM</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>ITEM_APPROVED</code></td><td>Onaylandı</td></tr><tr><td><code>ITEM_CANCELLED</code></td><td>İptal edildi</td></tr><tr><td><code>ITEM_COMPLETED</code></td><td>Tamamlandı</td></tr><tr><td><code>ITEM_CREATED</code></td><td>Oluşturuldu</td></tr><tr><td><code>ITEM_REJECTED</code></td><td>Reddedildi</td></tr></tbody></table>
+<h2 id="k5"><code>WORK_EFFORT_TYPE_ID</code> İş türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/tablo/WORK_EFFORT.html"><code>WORK_EFFORT</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>EVENT</code></td><td>Etkinlik</td></tr><tr><td><code>MEETING</code></td><td>Toplantı</td></tr><tr><td><code>PHASE</code></td><td>Proje aşaması</td></tr><tr><td><code>PROD_ORDER_HEADER</code></td><td>Üretim emri</td></tr><tr><td><code>PROD_ORDER_TASK</code></td><td>Üretim emrinin operasyonu</td></tr><tr><td><code>PROJECT</code></td><td>Proje</td></tr><tr><td><code>ROUTING</code></td><td>Rota</td></tr><tr><td><code>ROU_TASK</code></td><td>Rotanın operasyonu</td></tr><tr><td><code>TASK</code></td><td>Görev</td></tr></tbody></table>
+<h2 id="k6"><code>CURRENT_STATUS_ID</code> Güncel durum</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/tablo/WORK_EFFORT.html"><code>WORK_EFFORT</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>PRUN_CANCELLED</code></td><td>İptal edildi</td></tr><tr><td><code>PRUN_CLOSED</code></td><td>Kapatıldı</td></tr><tr><td><code>PRUN_COMPLETED</code></td><td>Tamamlandı</td></tr><tr><td><code>PRUN_CREATED</code></td><td>Oluşturuldu</td></tr><tr><td><code>PRUN_DOC_PRINTED</code></td><td>Onaylandı (belgesi basıldı)</td></tr><tr><td><code>PRUN_RUNNING</code></td><td>Üretimde</td></tr><tr><td><code>PRUN_SCHEDULED</code></td><td>Planlandı</td></tr></tbody></table>
+<h2 id="k7"><code>DEBIT_CREDIT_FLAG</code> Borç veya alacak</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/tablo/ACCTG_TRANS_ENTRY.html"><code>ACCTG_TRANS_ENTRY</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>C</code></td><td>Alacak</td></tr><tr><td><code>D</code></td><td>Borç</td></tr></tbody></table>
+<h2 id="k8"><code>PRODUCT_PRICE_TYPE_ID</code> Fiyat türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/tablo/PRODUCT_PRICE.html"><code>PRODUCT_PRICE</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>AVERAGE_COST</code></td><td>Ortalama maliyet</td></tr><tr><td><code>DEFAULT_PRICE</code></td><td>Satış fiyatı</td></tr><tr><td><code>LIST_PRICE</code></td><td>Liste fiyatı</td></tr><tr><td><code>MAXIMUM_PRICE</code></td><td>En yüksek fiyat</td></tr><tr><td><code>MINIMUM_PRICE</code></td><td>En düşük fiyat</td></tr><tr><td><code>PROMO_PRICE</code></td><td>Promosyon fiyatı</td></tr><tr><td><code>SPECIAL_PROMO_PRICE</code></td><td>Özel promosyon fiyatı</td></tr><tr><td><code>WHOLESALE_PRICE</code></td><td>Toptan fiyat</td></tr></tbody></table>
+<h2 id="k9"><code>STATUS_ID</code> Durum kodu</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/tablo/SHIPMENT.html"><code>SHIPMENT</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>SHIPMENT_CANCELLED</code></td><td>İptal edildi</td></tr><tr><td><code>SHIPMENT_DELIVERED</code></td><td>Teslim edildi</td></tr><tr><td><code>SHIPMENT_INPUT</code></td><td>Giriliyor</td></tr><tr><td><code>SHIPMENT_PACKED</code></td><td>Paketlendi</td></tr><tr><td><code>SHIPMENT_PICKED</code></td><td>Toplandı</td></tr><tr><td><code>SHIPMENT_SCHEDULED</code></td><td>Planlandı</td></tr><tr><td><code>SHIPMENT_SHIPPED</code></td><td>Sevk edildi</td></tr></tbody></table>
+<h2 id="k10"><code>STATUS_ID</code> Durum kodu</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/tablo/SHIPMENT.html"><code>SHIPMENT</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>PURCH_SHIP_CREATED</code></td><td>Oluşturuldu</td></tr><tr><td><code>PURCH_SHIP_RECEIVED</code></td><td>Teslim alındı</td></tr><tr><td><code>PURCH_SHIP_SHIPPED</code></td><td>Yola çıktı</td></tr></tbody></table>
+<h2 id="k11"><code>PRODUCT_TYPE_ID</code> Ürün türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/tablo/PRODUCT.html"><code>PRODUCT</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>AGGREGATED</code></td><td>Yapılandırılabilen ürün</td></tr><tr><td><code>DIGITAL_GOOD</code></td><td>Dijital ürün</td></tr><tr><td><code>FINISHED_GOOD</code></td><td>Mamul</td></tr><tr><td><code>MARKETING_PKG</code></td><td>Paket ürün</td></tr><tr><td><code>RAW_MATERIAL</code></td><td>Hammadde</td></tr><tr><td><code>SERVICE</code></td><td>Hizmet</td></tr><tr><td><code>SUBASSEMBLY</code></td><td>Yarı mamul</td></tr><tr><td><code>WIP</code></td><td>Üretimdeki ürün</td></tr></tbody></table>
+<h2 id="k12"><code>PRODUCT_ASSOC_TYPE_ID</code> Ürün ilişkisi türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/tablo/PRODUCT_ASSOC.html"><code>PRODUCT_ASSOC</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>ENGINEER_COMPONENT</code></td><td>Mühendislik ürün ağacı</td></tr><tr><td><code>MANUF_COMPONENT</code></td><td>Üretim ürün ağacı</td></tr><tr><td><code>PRODUCT_ACCESSORY</code></td><td>Aksesuar</td></tr><tr><td><code>PRODUCT_COMPLEMENT</code></td><td>Birlikte satılan ürün</td></tr><tr><td><code>PRODUCT_COMPONENT</code></td><td>Paketteki ürün</td></tr><tr><td><code>PRODUCT_SUBSTITUTE</code></td><td>Yerine geçen ürün</td></tr><tr><td><code>PRODUCT_UPGRADE</code></td><td>Üst model</td></tr><tr><td><code>PRODUCT_VARIANT</code></td><td>Varyant</td></tr></tbody></table>
+<h2 id="k13"><code>STATUS_ID</code> Durum kodu</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/tablo/RETURN_HEADER.html"><code>RETURN_HEADER</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>RETURN_ACCEPTED</code></td><td>Kabul edildi</td></tr><tr><td><code>RETURN_CANCELLED</code></td><td>İptal edildi</td></tr><tr><td><code>RETURN_COMPLETED</code></td><td>Tamamlandı</td></tr><tr><td><code>RETURN_MAN_REFUND</code></td><td>Elle geri ödeme gerekiyor</td></tr><tr><td><code>RETURN_RECEIVED</code></td><td>Teslim alındı</td></tr><tr><td><code>RETURN_REQUESTED</code></td><td>İstendi</td></tr></tbody></table>
+<h2 id="k14"><code>PAYMENT_TYPE_ID</code> Ödeme türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/tablo/PAYMENT.html"><code>PAYMENT</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>CUSTOMER_DEPOSIT</code></td><td>Müşteri avansı</td></tr><tr><td><code>CUSTOMER_PAYMENT</code></td><td>Müşteri tahsilatı</td></tr><tr><td><code>CUSTOMER_REFUND</code></td><td>Müşteriye geri ödeme</td></tr><tr><td><code>INCOME_TAX_PAYMENT</code></td><td>Gelir vergisi ödemesi</td></tr><tr><td><code>PAY_CHECK</code></td><td>Maaş ödemesi</td></tr><tr><td><code>SALES_TAX_PAYMENT</code></td><td>Satış vergisi ödemesi</td></tr><tr><td><code>VENDOR_PAYMENT</code></td><td>Tedarikçi ödemesi</td></tr><tr><td><code>VENDOR_PREPAY</code></td><td>Tedarikçi avansı</td></tr></tbody></table>
+<h2>İlgili sayfalar</h2><ul><li><a href="../kodlar.html">Bütün kodlarda ara</a></li><li><a href="../nasil/">Nasıl yapılır? sorularına bak</a></li><li><a href="../sema/ofbiz.html">Tablo ilişki şeması</a></li><li><a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/">Apache OFBiz tablolarında ara</a></li></ul>
+<footer>
+<p><a href="../en/kod/ofbiz.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Kodlar sürüme ve kuruluma göre değişebilir; bilinen bir kayıtla kontrol edin. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Hata bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

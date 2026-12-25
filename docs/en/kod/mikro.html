@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mikro codes: document type, status and direction</title>
+<meta name="description" content="The 20 most used code fields in the Mikro database and their meanings: sth_tip, sth_cins, sth_evraktip, cha_cari_cins, cha_kasa_hizmet, sip_tip, cha_tpoz.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/kod/mikro.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/kod/mikro.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/kod/mikro.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#0f6674}@media(prefers-color-scheme:dark){:root{--a:#6fc7d4}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Mikro codes: document type, status and direction", "description": "The 20 most used code fields in the Mikro database and their meanings: sth_tip, sth_cins, sth_evraktip, cha_cari_cins, cha_kasa_hizmet, sip_tip, cha_tpoz.", "inLanguage": "en", "about": "Mikro", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/en/kod/mikro.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Table Guide</a>, <a href="./">Most used codes</a></p>
+<h1>Mikro codes: document type, status and direction</h1>
+<p class="c">The 20 code fields that appear most in the ready queries, with their meanings.</p>
+<ul>
+<li><a href="#k0">Direction of the stock movement</a>: <code>sth_tip</code> (STOK_HAREKETLERI)</li>
+<li><a href="#k1">Movement kind</a>: <code>sth_cins</code> (STOK_HAREKETLERI)</li>
+<li><a href="#k2">Document type</a>: <code>sth_evraktip</code> (STOK_HAREKETLERI)</li>
+<li><a href="#k3">What kind of code cha_kod holds</a>: <code>cha_cari_cins</code> (CARI_HESAP_HAREKETLERI)</li>
+<li><a href="#k4">Kind of the offset account; same codes as cha_cari_cins</a>: <code>cha_kasa_hizmet</code> (CARI_HESAP_HAREKETLERI)</li>
+<li><a href="#k5">Direction of the order</a>: <code>sip_tip</code> (SIPARISLER)</li>
+<li><a href="#k6"><code>cha_tpoz</code></a> (CARI_HESAP_HAREKETLERI)</li>
+<li><a href="#k7"><code>sth_normal_iade</code></a> (STOK_HAREKETLERI)</li>
+<li><a href="#k8"><code>cha_tip</code></a> (CARI_HESAP_HAREKETLERI)</li>
+<li><a href="#k9">Order kind</a>: <code>sip_cins</code> (SIPARISLER)</li>
+<li><a href="#k10">Type of instrument</a>: <code>sck_tip</code> (ODEME_EMIRLERI)</li>
+<li><a href="#k11">Latest status</a>: <code>sck_sonpoz</code> (ODEME_EMIRLERI)</li>
+<li><a href="#k12"><code>fis_tur</code></a> (MUHASEBE_FISLERI)</li>
+<li><a href="#k13"><code>is_EmriDurumu</code></a> (ISEMIRLERI)</li>
+<li><a href="#k14">Document type</a>: <code>cha_evrak_tip</code> (CARI_HESAP_HAREKETLERI)</li>
+<li><a href="#k15">Type of relationship</a>: <code>cari_baglanti_tipi</code> (CARI_HESAPLAR)</li>
+<li><a href="#k16">Direction of the line</a>: <code>upl_uretim_tuket</code> (URETIM_MALZEME_PLANLAMA)</li>
+<li><a href="#k17">Transaction kind</a>: <code>cha_cinsi</code> (CARI_HESAP_HAREKETLERI)</li>
+<li><a href="#k18">Status of the check or promissory note after the transaction</a>: <code>cha_sntck_poz</code> (CARI_HESAP_HAREKETLERI)</li>
+<li><a href="#k19"><code>cha_normal_Iade</code></a> (CARI_HESAP_HAREKETLERI)</li>
+</ul>
+<h2 id="k0"><code>sth_tip</code> Direction of the stock movement</h2>
+<p>Table: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/tablo/STOK_HAREKETLERI.html"><code>STOK_HAREKETLERI</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>Receipt</td></tr><tr><td><code>1</code></td><td>Issue</td></tr><tr><td><code>2</code></td><td>Transfer between warehouses</td></tr></tbody></table>
+<h2 id="k1"><code>sth_cins</code> Movement kind</h2>
+<p>Table: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/tablo/STOK_HAREKETLERI.html"><code>STOK_HAREKETLERI</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>Wholesale</td></tr><tr><td><code>1</code></td><td>Retail</td></tr><tr><td><code>2</code></td><td>Foreign trade</td></tr><tr><td><code>3</code></td><td>Stock reclassification</td></tr><tr><td><code>4</code></td><td>Scrap, loss</td></tr><tr><td><code>5</code></td><td>Consumption, expense</td></tr><tr><td><code>6</code></td><td>Transfer</td></tr><tr><td><code>7</code></td><td>Production</td></tr><tr><td><code>8</code></td><td>Subcontracting</td></tr><tr><td><code>9</code></td><td>Value difference</td></tr><tr><td><code>10</code></td><td>Stock count</td></tr><tr><td><code>11</code></td><td>Opening</td></tr><tr><td><code>12</code></td><td>Import and export</td></tr><tr><td><code>13</code></td><td>Wholesale produce market (hal)</td></tr><tr><td><code>16</code></td><td>Produce broker (kabzımal) purchase</td></tr><tr><td><code>17</code></td><td>Expense voucher (gider pusulası)</td></tr></tbody></table>
+<h2 id="k2"><code>sth_evraktip</code> Document type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/tablo/STOK_HAREKETLERI.html"><code>STOK_HAREKETLERI</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>Warehouse issue slip</td></tr><tr><td><code>1</code></td><td>Outgoing delivery note</td></tr><tr><td><code>2</code></td><td>Warehouse transfer slip</td></tr><tr><td><code>3</code></td><td>Incoming invoice</td></tr><tr><td><code>4</code></td><td>Outgoing invoice</td></tr><tr><td><code>5</code></td><td>Allocation of import expenses</td></tr><tr><td><code>6</code></td><td>Stock reclassification slip</td></tr><tr><td><code>7</code></td><td>Production slip</td></tr><tr><td><code>8</code></td><td>Inflation cost</td></tr><tr><td><code>9</code></td><td>Additional cost allocation</td></tr><tr><td><code>10</code></td><td>Clearance from bonded warehouse</td></tr><tr><td><code>11</code></td><td>Transfer between bonded warehouses</td></tr><tr><td><code>12</code></td><td>Warehouse receipt slip</td></tr><tr><td><code>13</code></td><td>Incoming delivery note</td></tr><tr><td><code>14</code></td><td>Subcontracting receipt and issue slip</td></tr><tr><td><code>15</code></td><td>Inter-warehouse sales slip</td></tr><tr><td><code>16</code></td><td>Expense voucher (gider pusulası)</td></tr><tr><td><code>17</code></td><td>Inter-warehouse transport slip</td></tr><tr><td><code>18</code></td><td>Transfer to fixed assets</td></tr></tbody></table>
+<h2 id="k3"><code>cha_cari_cins</code> What kind of code cha_kod holds</h2>
+<p>Table: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/tablo/CARI_HESAP_HAREKETLERI.html"><code>CARI_HESAP_HAREKETLERI</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>Customer/vendor</td></tr><tr><td><code>1</code></td><td>Account staff (representative)</td></tr><tr><td><code>2</code></td><td>Bank</td></tr><tr><td><code>3</code></td><td>Service</td></tr><tr><td><code>4</code></td><td>Cash</td></tr><tr><td><code>5</code></td><td>Expense</td></tr><tr><td><code>6</code></td><td>G/L account</td></tr><tr><td><code>7</code></td><td>Employee</td></tr><tr><td><code>8</code></td><td>Fixed asset</td></tr></tbody></table>
+<h2 id="k4"><code>cha_kasa_hizmet</code> Kind of the offset account; same codes as cha_cari_cins</h2>
+<p>Table: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/tablo/CARI_HESAP_HAREKETLERI.html"><code>CARI_HESAP_HAREKETLERI</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>Customer/vendor</td></tr><tr><td><code>1</code></td><td>Account staff (representative)</td></tr><tr><td><code>2</code></td><td>Bank</td></tr><tr><td><code>3</code></td><td>Service</td></tr><tr><td><code>4</code></td><td>Cash</td></tr><tr><td><code>5</code></td><td>Expense</td></tr><tr><td><code>6</code></td><td>G/L account</td></tr><tr><td><code>7</code></td><td>Employee</td></tr><tr><td><code>8</code></td><td>Fixed asset</td></tr></tbody></table>
+<h2 id="k5"><code>sip_tip</code> Direction of the order</h2>
+<p>Table: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/tablo/SIPARISLER.html"><code>SIPARISLER</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>Demand: order received from a customer</td></tr><tr><td><code>1</code></td><td>Supply: order placed with a vendor</td></tr></tbody></table>
+<h2 id="k6"><code>cha_tpoz</code></h2>
+<p>Table: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/tablo/CARI_HESAP_HAREKETLERI.html"><code>CARI_HESAP_HAREKETLERI</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>open (posted to the customer/vendor account)</td></tr><tr><td><code>1</code></td><td>closed (paid at once, posted to the offset account)</td></tr></tbody></table>
+<h2 id="k7"><code>sth_normal_iade</code></h2>
+<p>Table: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/tablo/STOK_HAREKETLERI.html"><code>STOK_HAREKETLERI</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>normal</td></tr><tr><td><code>1</code></td><td>return</td></tr></tbody></table>
+<h2 id="k8"><code>cha_tip</code></h2>
+<p>Table: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/tablo/CARI_HESAP_HAREKETLERI.html"><code>CARI_HESAP_HAREKETLERI</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>debit</td></tr><tr><td><code>1</code></td><td>credit</td></tr></tbody></table>
+<h2 id="k9"><code>sip_cins</code> Order kind</h2>
+<p>Table: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/tablo/SIPARISLER.html"><code>SIPARISLER</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>Normal</td></tr><tr><td><code>1</code></td><td>Consignment</td></tr><tr><td><code>2</code></td><td>Proforma</td></tr><tr><td><code>3</code></td><td>Foreign trade</td></tr><tr><td><code>4</code></td><td>Subcontracting</td></tr><tr><td><code>5</code></td><td>Internal consumption</td></tr></tbody></table>
+<h2 id="k10"><code>sck_tip</code> Type of instrument</h2>
+<p>Table: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/tablo/ODEME_EMIRLERI.html"><code>ODEME_EMIRLERI</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>Customer check</td></tr><tr><td><code>1</code></td><td>Customer promissory note</td></tr><tr><td><code>2</code></td><td>Company check</td></tr><tr><td><code>3</code></td><td>Company promissory note</td></tr><tr><td><code>4</code></td><td>Customer bank transfer</td></tr><tr><td><code>6</code></td><td>Customer credit card</td></tr><tr><td><code>7</code></td><td>Company bank transfer</td></tr><tr><td><code>9</code></td><td>Company credit card</td></tr><tr><td><code>11</code></td><td>Company letter of guarantee</td></tr></tbody></table>
+<h2 id="k11"><code>sck_sonpoz</code> Latest status</h2>
+<p>Table: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/tablo/ODEME_EMIRLERI.html"><code>ODEME_EMIRLERI</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>In portfolio</td></tr><tr><td><code>1</code></td><td>Endorsed</td></tr><tr><td><code>2</code></td><td>Sent for collection</td></tr><tr><td><code>3</code></td><td>Given as collateral</td></tr><tr><td><code>4</code></td><td>Returned</td></tr><tr><td><code>6</code></td><td>Unpaid, in portfolio</td></tr><tr><td><code>8</code></td><td>In legal collection</td></tr><tr><td><code>9</code></td><td>Partly paid</td></tr><tr><td><code>10</code></td><td>Paid</td></tr></tbody></table>
+<h2 id="k12"><code>fis_tur</code></h2>
+<p>Table: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/tablo/MUHASEBE_FISLERI.html"><code>MUHASEBE_FISLERI</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>journal</td></tr><tr><td><code>1</code></td><td>cash receipt</td></tr><tr><td><code>2</code></td><td>cash payment</td></tr><tr><td><code>3</code></td><td>opening</td></tr><tr><td><code>4</code></td><td>closing</td></tr></tbody></table>
+<h2 id="k13"><code>is_EmriDurumu</code></h2>
+<p>Table: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/tablo/ISEMIRLERI.html"><code>ISEMIRLERI</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>1</code></td><td>active</td></tr><tr><td><code>0</code></td><td>planned and 2 closed</td></tr></tbody></table>
+<h2 id="k14"><code>cha_evrak_tip</code> Document type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/tablo/CARI_HESAP_HAREKETLERI.html"><code>CARI_HESAP_HAREKETLERI</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>Purchase invoice</td></tr><tr><td><code>1</code></td><td>Collection receipt</td></tr><tr><td><code>2</code></td><td>Cash receipt slip</td></tr><tr><td><code>3</code></td><td>Promissory note receipt list</td></tr><tr><td><code>4</code></td><td>Check receipt list</td></tr><tr><td><code>19</code></td><td>Checks given as collateral</td></tr><tr><td><code>29</code></td><td>Opening slip</td></tr><tr><td><code>31</code></td><td>Debit memo</td></tr><tr><td><code>32</code></td><td>Credit memo</td></tr><tr><td><code>33</code></td><td>General transfer memo</td></tr><tr><td><code>34</code></td><td>Incoming bank transfer</td></tr><tr><td><code>35</code></td><td>Outgoing bank transfer</td></tr><tr><td><code>36</code></td><td>Company promissory note paid through a bank</td></tr><tr><td><code>37</code></td><td>Cash expense slip</td></tr><tr><td><code>38</code></td><td>Company check paid through a bank</td></tr><tr><td><code>57</code></td><td>Transfer between customer/vendor accounts</td></tr><tr><td><code>58</code></td><td>Transfer between banks</td></tr><tr><td><code>59</code></td><td>Exchange difference transfer</td></tr><tr><td><code>63</code></td><td>Sales invoice</td></tr><tr><td><code>64</code></td><td>Payment receipt</td></tr><tr><td><code>65</code></td><td>Cash payment slip</td></tr><tr><td><code>110</code></td><td>Transfer between cash accounts</td></tr></tbody></table>
+<h2 id="k15"><code>cari_baglanti_tipi</code> Type of relationship</h2>
+<p>Table: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/tablo/CARI_HESAPLAR.html"><code>CARI_HESAPLAR</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>customer</td></tr><tr><td><code>1</code></td><td>vendor</td></tr></tbody></table>
+<h2 id="k16"><code>upl_uretim_tuket</code> Direction of the line</h2>
+<p>Table: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/tablo/URETIM_MALZEME_PLANLAMA.html"><code>URETIM_MALZEME_PLANLAMA</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>consumption</td></tr><tr><td><code>1</code></td><td>production</td></tr></tbody></table>
+<h2 id="k17"><code>cha_cinsi</code> Transaction kind</h2>
+<p>Table: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/tablo/CARI_HESAP_HAREKETLERI.html"><code>CARI_HESAP_HAREKETLERI</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>Cash</td></tr><tr><td><code>1</code></td><td>Customer check</td></tr><tr><td><code>2</code></td><td>Customer promissory note</td></tr><tr><td><code>3</code></td><td>Company check</td></tr><tr><td><code>4</code></td><td>Company promissory note</td></tr><tr><td><code>5</code></td><td>Debit/credit memo</td></tr><tr><td><code>6</code></td><td>Wholesale invoice</td></tr><tr><td><code>7</code></td><td>Retail invoice</td></tr><tr><td><code>8</code></td><td>Service invoice</td></tr><tr><td><code>10</code></td><td>Late payment charge invoice</td></tr><tr><td><code>11</code></td><td>Exchange difference invoice</td></tr><tr><td><code>15</code></td><td>Value difference invoice</td></tr><tr><td><code>17</code></td><td>Customer bank transfer</td></tr><tr><td><code>19</code></td><td>Customer credit card</td></tr><tr><td><code>20</code></td><td>Company bank transfer</td></tr><tr><td><code>22</code></td><td>Company credit card</td></tr><tr><td><code>26</code></td><td>Expense voucher (gider pusulası)</td></tr><tr><td><code>35</code></td><td>Produce broker (kabzımal) invoice</td></tr></tbody></table>
+<h2 id="k18"><code>cha_sntck_poz</code> Status of the check or promissory note after the transaction</h2>
+<p>Table: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/tablo/CARI_HESAP_HAREKETLERI.html"><code>CARI_HESAP_HAREKETLERI</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>In portfolio</td></tr><tr><td><code>1</code></td><td>Endorsed</td></tr><tr><td><code>2</code></td><td>Sent for collection</td></tr><tr><td><code>3</code></td><td>Given as collateral</td></tr><tr><td><code>4</code></td><td>Returned</td></tr><tr><td><code>6</code></td><td>Unpaid, in portfolio</td></tr><tr><td><code>8</code></td><td>In legal collection</td></tr><tr><td><code>9</code></td><td>Partly paid</td></tr><tr><td><code>10</code></td><td>Paid</td></tr></tbody></table>
+<h2 id="k19"><code>cha_normal_Iade</code></h2>
+<p>Table: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/tablo/CARI_HESAP_HAREKETLERI.html"><code>CARI_HESAP_HAREKETLERI</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>normal</td></tr><tr><td><code>1</code></td><td>return</td></tr></tbody></table>
+<h2>Related pages</h2><ul><li><a href="../kodlar.html">Search all codes</a></li><li><a href="../nasil/">See the How to questions</a></li><li><a href="../sema/mikro.html">Table relationship diagram</a></li><li><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/">Search Mikro tables</a></li></ul>
+<footer>
+<p><a href="../../kod/mikro.html" hreflang="tr" lang="tr">Türkçe</a></p>
+<p>This is not official vendor documentation. Codes can change by version and setup; check them against a known record. Product names belong to their owners.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=fix-match.yml">Report an error</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

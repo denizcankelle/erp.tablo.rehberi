@@ -1,0 +1,22 @@
+@program b1
+@kars Üretim emri
+@soru SAP Business One açık üretim emirleri SQL sorgusu | SAP Business One: open production orders SQL query
+@cevap Üretim emirleri `OWOR` tablosundadır: `PlannedQty` planlanan, `CmpltQty` tamamlanan miktardır. `Status` R onaylanmış, P planlanmış, L kapanmış emirdir. | Production orders are in `OWOR`: `PlannedQty` is planned and `CmpltQty` completed. `Status` is R for released, P for planned and L for closed.
+@alan OWOR: DocNum, ItemCode, Warehouse, PlannedQty, CmpltQty, RjctQty, DueDate, Status
+@alan OITM: ItemName, ItemCode
+@not Sorgu SQL Server içindir; HANA sürümü hazır sorgular sayfasındadır. | The query is for SQL Server; the ready queries page has a HANA version.
+@sql
+-- {{Açık üretim emirleri: onaylanmış (R) ve henüz kapatılmamış emirler|Open production orders: released (R) and not yet closed}}
+-- {{KALAN_MIKTAR = planlanan - tamamlanan - fire. Planlandı (P) durumundakileri de görmek için koşula 'P' ekleyin.|REMAINING_QTY = planned - completed - rejected. To include orders in planned (P) status, add 'P' to the condition.}}
+WITH P AS (
+    SELECT CAST(GETDATE() AS date) AS {{TARIH|AS_OF_DATE}}
+)
+SELECT w.DocNum AS {{EMIR_NO|ORDER_NO}}, w.ItemCode AS {{KALEM_KODU|ITEM_CODE}}, i.ItemName AS {{KALEM_ADI|ITEM_NAME}}, w.Warehouse AS {{DEPO|WAREHOUSE}},
+       w.PlannedQty AS {{PLANLANAN|PLANNED}}, w.CmpltQty AS {{TAMAMLANAN|COMPLETED}}, w.RjctQty AS {{FIRE|REJECTED}},
+       w.PlannedQty - w.CmpltQty - w.RjctQty AS {{KALAN_MIKTAR|REMAINING_QTY}},
+       w.DueDate AS {{TERMIN|DUE_DATE}}, DATEDIFF(day, w.DueDate, p.{{TARIH|AS_OF_DATE}}) AS {{GECIKME_GUNU|DAYS_LATE}}
+FROM [OWOR] w
+JOIN [OITM] i ON i.ItemCode = w.ItemCode
+CROSS JOIN P p
+WHERE w.Status IN ('R')
+ORDER BY {{TERMIN|DUE_DATE}}, {{EMIR_NO|ORDER_NO}};

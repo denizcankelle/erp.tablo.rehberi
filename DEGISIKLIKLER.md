@@ -1,5 +1,13 @@
 # Değişiklikler
 
+## 1.14.0 (2026-12-25)
+
+- Yeni sayfalar: her program için en çok kullanılan belge türü ve durum kodları, Türkçe ve İngilizce
+- 37 yeni soru: SAP S/4HANA, SAP R/3, SAP Business One ve Logo GO için açık siparişler, stok, cari bakiye, mizan, KDV gibi; toplam 210
+- Karşılaştırmaya "Personel ve bordro" ile "e-Belge" bölümleri eklendi: puantaj, izin, ücret, bordro sonucu, gelen e-Fatura, e-İrsaliye, e-Defter; toplam 55 kavram
+- Tiger, Logo GO, Netsis, S/4HANA ve R/3 rehberlerine eklenen 5.592 ilişki sorgu oluşturucuya ve ilişki şemalarına yansıdı
+- Rehberlerdeki tablo sayfaları artık o tabloyu kullanan sorulara bağlantı veriyor
+
 ## 1.13.0 (2026-12-25)
 
 - 18 programın tablo ilişki şemaları siteye geldi: hangi tablo hangisine hangi alanla bağlanıyor, Türkçe ve İngilizce

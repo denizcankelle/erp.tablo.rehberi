@@ -1,0 +1,24 @@
+@program go
+@kars Banka hareketi
+@soru Logo GO banka bakiyesi SQL sorgusu | Logo GO: bank balances SQL query
+@cevap Banka hareketleri `BNFLINE`, hesap kartları `BANKACC` tablosundadır. `SIGN` 0 hesaba giriş, 1 çıkıştır; hesabın kendi hareketlerinde `TRANSTYPE` 1 olur. | Bank movements are in `BNFLINE` and account cards in `BANKACC`. `SIGN` is 0 for money in and 1 for money out; the account's own movements have `TRANSTYPE` 1.
+@alan LG_XXX_XX_BNFLINE: BNACCREF, BANKREF, CANCELLED, TRANSTYPE, AMOUNT, SIGN
+@alan LG_XXX_BANKACC: CODE, DEFINITION_, LOGICALREF
+@alan LG_XXX_BNCARD: CODE, DEFINITION_, LOGICALREF
+@not `001` firma, `01` dönem numarasıdır; kendinize göre değiştirin. | `001` is the company and `01` the period number; change them to your own.
+@sql
+-- {{Banka hesap bakiyeleri|Bank account balances}}
+-- {{SIGN 0 borç (giriş), 1 alacaktır (çıkış). Tutarlar yerel para birimindedir; döviz hesaplarında ayrıca TRNET alanına bakın.|SIGN is 0 for debit (money in) and 1 for credit (money out). Amounts are in local currency; for foreign currency accounts also look at the TRNET field.}}
+-- {{TRANSTYPE 1 hesabın kendi hareketidir. Tahsildeki çekler, kesilen çekler ve krediler başka değerlerle durur, burada sayılmaz.|TRANSTYPE 1 is the account's own transaction. Checks in collection, issued checks and loans have other values and are not counted here.}}
+SELECT b.CODE AS {{BANKA_KODU|BANK_CODE}}, b.DEFINITION_ AS {{BANKA_ADI|BANK_NAME}},
+       h.CODE AS {{HESAP_KODU|ACCOUNT_CODE}}, h.DEFINITION_ AS {{HESAP_ADI|ACCOUNT_NAME}},
+       SUM(CASE WHEN s.SIGN = 0 THEN s.AMOUNT ELSE 0 END) AS {{GIRIS|MONEY_IN}},
+       SUM(CASE WHEN s.SIGN = 1 THEN s.AMOUNT ELSE 0 END) AS {{CIKIS|MONEY_OUT}},
+       SUM(CASE WHEN s.SIGN = 0 THEN s.AMOUNT ELSE -s.AMOUNT END) AS {{BAKIYE|BALANCE}}
+FROM LG_001_01_BNFLINE s
+JOIN LG_001_BANKACC h ON h.LOGICALREF = s.BNACCREF
+JOIN LG_001_BNCARD b ON b.LOGICALREF = s.BANKREF
+WHERE s.CANCELLED = 0
+  AND s.TRANSTYPE = 1
+GROUP BY b.CODE, b.DEFINITION_, h.CODE, h.DEFINITION_
+ORDER BY b.CODE, h.CODE;

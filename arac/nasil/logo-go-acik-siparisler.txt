@@ -1,0 +1,29 @@
+@program go
+@kars Sipariş satırı
+@soru Logo GO açık siparişler SQL sorgusu | Logo GO: open orders SQL query
+@cevap Sipariş fişleri `ORFICHE`, satırları `ORFLINE` tablosundadır. Kalan miktar `AMOUNT` eksi `SHIPPEDAMOUNT` değeridir; kapatılan satırda `CLOSED` 1 olur. | Order slips are in `ORFICHE` and their lines in `ORFLINE`. The remaining quantity is `AMOUNT` minus `SHIPPEDAMOUNT`; closed lines have `CLOSED` 1.
+@alan LG_XXX_XX_ORFICHE: DATE_, FICHENO, LOGICALREF, CLIENTREF, CANCELLED, TRCODE, STATUS
+@alan LG_XXX_XX_ORFLINE: AMOUNT, SHIPPEDAMOUNT, ORDFICHEREF, STOCKREF, CLOSED, LINETYPE, CANCELLED
+@alan LG_XXX_ITEMS: CODE, NAME, LOGICALREF
+@alan LG_XXX_CLCARD: CODE, DEFINITION_, LOGICALREF
+@not `001` firma, `01` dönem numarasıdır; kendinize göre değiştirin. | `001` is the company and `01` the period number; change them to your own.
+@sql
+-- {{Açık satış siparişleri|Open sales orders}}
+-- {{Sevk edilen miktar düşülür. STATUS 4: sevk edilebilir. Satınalma siparişleri için TRCODE = 2 yazın.|The shipped quantity is deducted. STATUS 4: can be shipped. For purchase orders use TRCODE = 2.}}
+SELECT o.DATE_ AS {{TARIH|ORDER_DATE}}, o.FICHENO AS {{SIPARIS_NO|ORDER_NO}},
+       c.CODE AS {{CARI_KODU|ACCOUNT_CODE}}, c.DEFINITION_ AS {{CARI_UNVANI|ACCOUNT_TITLE}},
+       i.CODE AS {{MALZEME_KODU|MATERIAL_CODE}}, i.NAME AS {{MALZEME_ADI|MATERIAL_NAME}},
+       l.AMOUNT AS {{SIPARIS|ORDERED}}, l.SHIPPEDAMOUNT AS {{SEVK|SHIPPED}},
+       l.AMOUNT - l.SHIPPEDAMOUNT AS {{BEKLEYEN|PENDING}}
+FROM LG_001_01_ORFICHE o
+JOIN LG_001_01_ORFLINE l ON l.ORDFICHEREF = o.LOGICALREF
+JOIN LG_001_ITEMS i ON i.LOGICALREF = l.STOCKREF
+JOIN LG_001_CLCARD c ON c.LOGICALREF = o.CLIENTREF
+WHERE o.TRCODE = 1
+  AND o.STATUS = 4
+  AND o.CANCELLED = 0
+  AND l.CANCELLED = 0
+  AND l.LINETYPE = 0
+  AND l.CLOSED = 0
+  AND l.AMOUNT > l.SHIPPEDAMOUNT
+ORDER BY o.DATE_, o.FICHENO, i.CODE;

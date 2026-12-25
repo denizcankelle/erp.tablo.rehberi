@@ -42,5 +42,10 @@
  "Proje": [["OPRJ", "PrjCode, PrjName"], ["OPMG", "AbsEntry, NAME, FIPROJECT"]],
  "Kullanıcı": [["OUSR", "USERID, USER_CODE, U_NAME"]],
  "Çalışan": [["OHEM", "empID, firstName, lastName"]],
- "Kaydı kim oluşturdu": [["OINV", "UserSign, UserSign2, CreateDate, UpdateDate"], ["ACRD", "CardCode, LogInstanc, UserSign2, UpdateDate"], ["ADOC", "ObjType, DocEntry, LogInstanc, UserSign2"]]
+ "Kaydı kim oluşturdu": [["OINV", "UserSign, UserSign2, CreateDate, UpdateDate"], ["ACRD", "CardCode, LogInstanc, UserSign2, UpdateDate"], ["ADOC", "ObjType, DocEntry, LogInstanc, UserSign2"]],
+ "Görev ve departman": [["OHEM", "empID, dept, position"], ["OUDP", "Code, Name"], ["OHPS", "posID, name"]],
+ "Puantaj ve çalışma saati": [["OTSH", "AbsEntry, UserID, DateFrom, DateTo"], ["TSH1", "AbsEntry, Date, StartTime, EndTime"]],
+ "İzin ve devamsızlık": [["HEM1", "empID, fromDate, toDate, reason"]],
+ "Ücret tanımı": [["OHEM", "salary, salaryUnit, salaryCurr"]],
+ "e-Belge durumu": [["ECM2", "SrcObjType, SrcObjAbs, ActStatus, ActMessage"]]
 }

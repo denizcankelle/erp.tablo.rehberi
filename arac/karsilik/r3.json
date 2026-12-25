@@ -43,5 +43,10 @@
  "Proje": [["PROJ", "PSPID, POST1"], ["PRPS", "POSID, POST1"]],
  "Kullanıcı": [["USR02", "BNAME, UFLAG"], ["USR21", "BNAME, PERSNUMBER"]],
  "Çalışan": [["PA0001", "PERNR, WERKS"], ["PA0002", "PERNR, VORNA, NACHN"]],
- "Kaydı kim oluşturdu": [["CDHDR", "OBJECTCLAS, OBJECTID, USERNAME, UDATE"], ["CDPOS", "TABNAME, FNAME, VALUE_OLD, VALUE_NEW"]]
+ "Kaydı kim oluşturdu": [["CDHDR", "OBJECTCLAS, OBJECTID, USERNAME, UDATE"], ["CDPOS", "TABNAME, FNAME, VALUE_OLD, VALUE_NEW"]],
+ "Görev ve departman": [["PA0001", "PERNR, ORGEH, PLANS, STELL"]],
+ "Puantaj ve çalışma saati": [["CATSDB", "PERNR, WORKDATE, AWART"], ["PA2002", "PERNR, BEGDA, AWART, STDAZ"]],
+ "İzin ve devamsızlık": [["PA2001", "PERNR, AWART, BEGDA, ENDDA, ABWTG"], ["PA2006", "PERNR, KTART, ANZHL, KVERB"]],
+ "Ücret tanımı": [["PA0008", "PERNR, BEGDA, LGA01, BET01, ANSAL"]],
+ "Bordro sonucu": [["PCL2", "RELID, SRTFD"], ["PPOIX", "PERNR, RUNID, LGART, BETRG"]]
 }

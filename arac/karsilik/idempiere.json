@@ -42,5 +42,8 @@
  "Proje": [["C_Project", "Value, Name, C_BPartner_ID"]],
  "Kullanıcı": [["AD_User", "Name, EMail"]],
  "Çalışan": [["C_BPartner", "Value, Name, IsEmployee"], ["HR_Employee", "C_BPartner_ID, StartDate"]],
- "Kaydı kim oluşturdu": [["AD_ChangeLog", "AD_Table_ID, Record_ID, OldValue, NewValue"]]
+ "Kaydı kim oluşturdu": [["AD_ChangeLog", "AD_Table_ID, Record_ID, OldValue, NewValue"]],
+ "Görev ve departman": [["HR_Employee", "C_BPartner_ID, HR_Department_ID, HR_Job_ID"], ["HR_Department", "Value, Name"]],
+ "Ücret tanımı": [["HR_Attribute", "C_BPartner_ID, HR_Concept_ID, Amount, ValidFrom"]],
+ "Bordro sonucu": [["HR_Process", "DocumentNo, HR_Payroll_ID, HR_Period_ID, DocStatus"], ["HR_Movement", "HR_Process_ID, C_BPartner_ID, HR_Concept_ID, Amount"]]
 }

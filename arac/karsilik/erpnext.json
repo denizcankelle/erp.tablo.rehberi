@@ -42,5 +42,7 @@
  "Proje": [["tabProject", "project_name, customer, status"]],
  "Kullanıcı": [["tabUser", "name, full_name, enabled"]],
  "Çalışan": [["tabEmployee", "employee_name, department, date_of_joining, status"]],
- "Kaydı kim oluşturdu": [["tabVersion", "ref_doctype, docname, data"]]
+ "Kaydı kim oluşturdu": [["tabVersion", "ref_doctype, docname, data"]],
+ "Görev ve departman": [["tabEmployee", "department, designation"], ["tabDepartment", "department_name, parent_department"]],
+ "Puantaj ve çalışma saati": [["tabTimesheet", "employee, start_date, total_hours"], ["tabTimesheet Detail", "parent, from_time, hours"]]
 }

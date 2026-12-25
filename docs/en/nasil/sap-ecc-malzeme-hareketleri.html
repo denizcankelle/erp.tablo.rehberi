@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAP ECC: material movements SQL query (MKPF, MSEG)</title>
+<meta name="description" content="The material document header is in MKPF and the items in MSEG. SHKZG is S for a receipt and H for an issue; the movement type is in BWART.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/sap-ecc-malzeme-hareketleri.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/sap-ecc-malzeme-hareketleri.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/sap-ecc-malzeme-hareketleri.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#9b1c3a}@media(prefers-color-scheme:dark){:root{--a:#f29bb0}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SAP ECC: material movements SQL query (MKPF, MSEG)", "description": "The material document header is in MKPF and the items in MSEG. SHKZG is S for a receipt and H for an issue; the movement type is in BWART.", "inLanguage": "en", "about": "SAP R/3 (ECC)", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/sap-ecc-malzeme-hareketleri.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Table Guide</a>, <a href="./">How to</a></p>
+<h1>SAP ECC: material movements SQL query (MKPF, MSEG)</h1>
+<p class="c">The material document header is in <code>MKPF</code> and the items in <code>MSEG</code>. <code>SHKZG</code> is S for a receipt and H for an issue; the movement type is in <code>BWART</code>.</p>
+<h2>Ready query</h2>
+<div class="s"><button type="button">Copy the query</button><pre tabindex="0"><code>-- Material movements (between two dates)
+-- Source: MKPF and MSEG. SHKZG S is a receipt (positive), H is an issue (negative).
+-- If MATERIAL is left empty, all materials are listed; keep the date range short in large systems.
+-- In one-step transfers (such as 301 and 311) the same document has one issue row and one receipt row.
+WITH P AS (
+    SELECT MANDT, &#x27;1000&#x27; AS WERKS, &#x27;20260101&#x27; AS DATE_FROM, &#x27;20260131&#x27; AS DATE_TO, &#x27; &#x27; AS MATERIAL
+    FROM T000 WHERE MANDT = &#x27;100&#x27;
+)
+SELECT h.BUDAT AS POSTING_DATE, i.MBLNR AS DOCUMENT_NUMBER, i.MJAHR AS DOCUMENT_YEAR, i.ZEILE AS ITEM, i.BWART AS MOVEMENT_TYPE,
+       i.MATNR AS MATERIAL, t.MAKTX AS DESCRIPTION, i.LGORT AS STORAGE_LOCATION, i.CHARG AS BATCH, i.SOBKZ AS SPECIAL_STOCK,
+       CASE WHEN i.SHKZG = &#x27;S&#x27; THEN i.MENGE ELSE -i.MENGE END AS QUANTITY, i.MEINS AS BASE_UNIT,
+       CASE WHEN i.SHKZG = &#x27;S&#x27; THEN i.DMBTR ELSE -i.DMBTR END AS AMOUNT, i.WAERS AS CURRENCY,
+       i.EBELN AS PURCHASE_ORDER, i.AUFNR AS ORDER_NUMBER, i.KOSTL AS COST_CENTER, h.USNAM AS USER_NAME
+FROM MKPF h
+JOIN P ON P.MANDT = h.MANDT
+JOIN MSEG i ON i.MANDT = h.MANDT AND i.MBLNR = h.MBLNR AND i.MJAHR = h.MJAHR AND i.WERKS = P.WERKS
+LEFT JOIN MAKT t ON t.MANDT = i.MANDT AND t.MATNR = i.MATNR AND t.SPRAS = &#x27;E&#x27;
+WHERE h.BUDAT BETWEEN P.DATE_FROM AND P.DATE_TO
+  AND (P.MATERIAL = &#x27; &#x27; OR i.MATNR = P.MATERIAL)
+ORDER BY h.BUDAT, i.MBLNR, i.ZEILE;
+</code></pre></div>
+<h2>Things to watch</h2><ul><li><code>100</code> is the client number; change the client and the company code to your own.</li></ul>
+<h2>Tables and fields used</h2>
+<h3><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/MKPF.html"><code>MKPF</code></a> <span>Material document header</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>BUDAT</code></td><td>Posting date</td></tr><tr><td><code>USNAM</code></td><td>User who entered the record</td></tr><tr><td><code>MANDT</code></td><td>Client</td></tr><tr><td><code>MJAHR</code></td><td>Material document year</td></tr><tr><td><code>MBLNR</code></td><td>Material document number</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/MSEG.html"><code>MSEG</code></a> <span>Material document item</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>MBLNR</code></td><td>Material document number</td></tr><tr><td><code>MJAHR</code></td><td>Material document year</td></tr><tr><td><code>ZEILE</code></td><td>Material document item</td></tr><tr><td><code>BWART</code></td><td>Movement or transaction type</td></tr><tr><td><code>MATNR</code></td><td>Material number</td></tr><tr><td><code>LGORT</code></td><td>Storage location</td></tr><tr><td><code>CHARG</code></td><td>Batch number</td></tr><tr><td><code>SOBKZ</code></td><td>Special stock indicator (E: Sales order, K: Vendor consignment, O: At subcontractor, Q: Project, W: Customer consignment)</td></tr><tr><td><code>MEINS</code></td><td>Base unit of measure</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/MAKT.html"><code>MAKT</code></a> <span>Material descriptions</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>MAKTX</code></td><td>Material description</td></tr><tr><td><code>SPRAS</code></td><td>Language key (Turkish: T)</td></tr><tr><td><code>MANDT</code></td><td>Client</td></tr><tr><td><code>MATNR</code></td><td>Material number</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/T000.html"><code>T000</code></a> <span>Clients</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>MANDT</code></td><td>Client number (key)</td></tr></tbody></table>
+<h2>Related pages</h2><ul><li><a href="sap-ecc-acik-satinalma-siparisleri.html">SAP ECC: open purchase orders query (EKKO, EKPO, EKET)</a></li><li><a href="sap-ecc-acik-satis-siparisleri.html">SAP ECC: open sales orders SQL query (VBAK, VBAP, VBUP)</a></li><li><a href="sap-ecc-aylik-satis.html">SAP ECC: monthly sales SQL query (VBRK, VBRP)</a></li><li><a href="sap-ecc-duran-varlik-listesi.html">SAP ECC: fixed asset list SQL query (ANLA, ANLC)</a></li><li><a href="sap-ecc-mal-girisi-fatura-farki.html">SAP ECC: goods receipt and invoice difference query (EKBE)</a></li><li><a href="sap-ecc-malzeme-stoku.html">SAP ECC: which table holds material stock? (MARD)</a></li><li><a href="sap-ecc-masraf-yeri-giderleri.html">SAP ECC: cost center expenses SQL query (COSP, COSS)</a></li><li><a href="sap-ecc-mizan.html">SAP ECC: trial balance SQL query (FAGLFLEXT)</a></li><li><a href="sap-ecc-musteri-acik-kalemler.html">SAP ECC: customer open items query (BSID)</a></li><li><a href="sap-ecc-stok-degeri.html">SAP ECC: stock value SQL query (MBEW)</a></li><li><a href="../sorgu.html?p=r3&amp;t=MKPF%3BMSEG%3BMAKT%3BT000">Build a new query with these tables</a></li><li><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/?g=sorgular">Other ready queries for SAP R/3 (ECC)</a></li><li><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/">Search SAP R/3 (ECC) tables</a></li><li><a href="../karsilastirma.html#inventory-transactions">Where is this in other programs?</a></li></ul>
+<footer>
+<p><a href="../../nasil/sap-ecc-malzeme-hareketleri.html" hreflang="tr" lang="tr">Türkçe</a></p>
+<p>This is not official vendor documentation. The queries were tested with made-up data; compare the result with the program's own report on your database. Product names belong to their owners.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=fix-match.yml">Report an error</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Copied";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

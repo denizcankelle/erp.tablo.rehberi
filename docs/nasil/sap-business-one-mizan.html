@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAP Business One mizan SQL sorgusu</title>
+<meta name="description" content="Mizan, JDT1 satırlarındaki Debit ve Credit tutarlarının hesap bazında toplamıdır. Hesap kodu ve adı OACT tablosundadır.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/sap-business-one-mizan.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/sap-business-one-mizan.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/sap-business-one-mizan.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#5b3a9c}@media(prefers-color-scheme:dark){:root{--a:#c3a9f5}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SAP Business One mizan SQL sorgusu", "description": "Mizan, JDT1 satırlarındaki Debit ve Credit tutarlarının hesap bazında toplamıdır. Hesap kodu ve adı OACT tablosundadır.", "inLanguage": "tr", "about": "SAP Business One", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/nasil/sap-business-one-mizan.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">Nasıl yapılır?</a></p>
+<h1>SAP Business One mizan SQL sorgusu</h1>
+<p class="c">Mizan, <code>JDT1</code> satırlarındaki <code>Debit</code> ve <code>Credit</code> tutarlarının hesap bazında toplamıdır. Hesap kodu ve adı <code>OACT</code> tablosundadır.</p>
+<h2>Hazır sorgu</h2>
+<div class="s"><button type="button">Sorguyu kopyala</button><pre tabindex="0"><code>-- Mizan: ana hesap bazında devir ve dönem hareketi
+-- Muhatap satırları kontrol hesabında toplanır (JDT1.Account).
+-- Hesaplar bölümlü ise HESAP yerine OACT.FormatCode kullanın.
+-- Yıl sonu kapanış fişi kaydedildiyse tutarlara girer; ayırmak için JDT1.TransType alanına bakın.
+WITH P AS (
+    SELECT CAST(&#x27;20260101&#x27; AS date) AS BASLANGIC, CAST(&#x27;20261231&#x27; AS date) AS BITIS
+)
+SELECT a.AcctCode AS HESAP, a.AcctName AS HESAP_ADI,
+       SUM(CASE WHEN j.RefDate &lt; p.BASLANGIC THEN j.Debit - j.Credit ELSE 0 END) AS DEVIR,
+       SUM(CASE WHEN j.RefDate &gt;= p.BASLANGIC THEN j.Debit ELSE 0 END) AS BORC,
+       SUM(CASE WHEN j.RefDate &gt;= p.BASLANGIC THEN j.Credit ELSE 0 END) AS ALACAK,
+       SUM(j.Debit - j.Credit) AS BAKIYE
+FROM [JDT1] j
+JOIN P p ON j.RefDate &lt;= p.BITIS
+JOIN [OACT] a ON a.AcctCode = j.Account
+GROUP BY a.AcctCode, a.AcctName
+ORDER BY HESAP;
+</code></pre></div>
+<h2>Dikkat edilecekler</h2><ul><li>Sorgu SQL Server içindir; HANA sürümü hazır sorgular sayfasındadır.</li></ul>
+<h2>Kullanılan tablo ve alanlar</h2>
+<h3><a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/JDT1.html"><code>JDT1</code></a> <span>Muhasebe fişi satırları</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>RefDate</code></td><td>Kayıt tarihi (muhasebe tarihi)</td></tr><tr><td><code>Account</code></td><td>Ana hesap; muhatap satırında kontrol hesabı</td></tr><tr><td><code>Debit</code></td><td>Borç (yerel para birimi)</td></tr><tr><td><code>Credit</code></td><td>Alacak (yerel para birimi)</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/OACT.html"><code>OACT</code></a> <span>Hesap planı: ana hesap kartları</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>AcctCode</code></td><td>Ana hesap kodu; bölümlü hesapta iç kod</td></tr><tr><td><code>AcctName</code></td><td>Hesap adı</td></tr></tbody></table>
+<h2>İlgili sayfalar</h2><ul><li><a href="sap-business-one-acik-satinalma-siparisleri.html">SAP Business One açık satınalma siparişleri SQL sorgusu</a></li><li><a href="sap-business-one-acik-satis-siparisleri.html">SAP Business One açık satış siparişleri SQL sorgusu</a></li><li><a href="sap-business-one-acik-uretim-emirleri.html">SAP Business One açık üretim emirleri SQL sorgusu</a></li><li><a href="sap-business-one-cari-bakiye.html">SAP Business One cari bakiye sorgusu</a></li><li><a href="sap-business-one-cek-vadeleri.html">SAP Business One vadesi gelen çekler SQL sorgusu</a></li><li><a href="sap-business-one-faturasiz-mal-girisleri.html">SAP Business One faturası gelmemiş mal girişleri sorgusu</a></li><li><a href="sap-business-one-hareketsiz-stok.html">SAP Business One hareketsiz stok SQL sorgusu</a></li><li><a href="sap-business-one-kasa-banka-bakiyesi.html">SAP Business One kasa ve banka bakiyesi SQL sorgusu</a></li><li><a href="sap-business-one-satis-faturalari.html">SAP Business One satış faturası ve satırları sorgusu</a></li><li><a href="sap-business-one-stok-durumu.html">SAP Business One depo bazında stok SQL sorgusu</a></li><li><a href="sap-business-one-vadesi-gecen-alacaklar.html">SAP Business One vadesi geçen alacaklar SQL sorgusu</a></li><li><a href="../sorgu.html?p=b1&amp;t=JDT1%3BOACT">Bu tablolarla yeni sorgu oluştur</a></li><li><a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/?g=sorgular">SAP Business One için diğer hazır sorgular</a></li><li><a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/">SAP Business One tablolarında ara</a></li><li><a href="../karsilastirma.html#mizan">Aynı bilgi diğer programlarda nerede?</a></li></ul>
+<footer>
+<p><a href="../en/nasil/sap-business-one-mizan.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Sorgular uydurma veriyle denendi; kendi veritabanınızda sonucu programın raporuyla karşılaştırın. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Hata bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Kopyalandı";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

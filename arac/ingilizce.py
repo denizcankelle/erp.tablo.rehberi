@@ -1,7 +1,7 @@
 """Ortak sitenin İngilizcesi. Yeni kavram eklenince buraya da eklenmeli; eksikse arac/uret.py hata verir."""
 
 BOLUM = {"Cari hesap": "Customers and vendors", "Stok": "Inventory", "Satış ve satınalma": "Sales and purchasing",
-         "Finans ve muhasebe": "Finance and accounting", "Üretim ve kalite": "Production and quality", "Genel tanımlar": "General setup"}
+         "Finans ve muhasebe": "Finance and accounting", "Üretim ve kalite": "Production and quality", "Personel ve bordro": "Employees and payroll", "e-Belge": "e-Documents (Türkiye)", "Genel tanımlar": "General setup"}
 
 # Türkçe kavram: (İngilizce ad, aramada kullanılacak diğer adlar, açıklama)
 KAVRAM = {
@@ -50,6 +50,15 @@ KAVRAM = {
     "Proje": ("Project", "wbs", ""),
     "Kullanıcı": ("User", "authorization login", ""),
     "Çalışan": ("Employee", "personnel worker", "LG_XXX_EMPLOYEE in Tiger and the Netsis table hold production workers. Tables starting with LH_ belong to Logo Bordro Plus, a separate payroll product."),
+    "Görev ve departman": ("Position and department", "job organization assignment", ""),
+    "Puantaj ve çalışma saati": ("Attendance and working hours", "timesheet overtime", "In Logo Bordro Plus these are period payroll lines, not daily clock times."),
+    "İzin ve devamsızlık": ("Leave and absence", "vacation holiday sick", ""),
+    "Ücret tanımı": ("Salary definition", "wage pay rate", ""),
+    "Bordro sonucu": ("Payroll result", "salary run payment deduction", "In SAP the payroll result is compressed inside PCL2 and cannot be read with SQL; the lines posted to accounting are in PPOIX. Payroll for Odoo and ERPNext is a separate product and is not in the guides."),
+    "e-Belge durumu": ("e-Document status", "e-invoice sending response error turkey", ""),
+    "Gelen e-Fatura": ("Incoming e-invoice", "purchase invoice matching turkey", ""),
+    "e-İrsaliye": ("e-Dispatch note", "delivery waybill truck driver turkey", ""),
+    "e-Defter": ("e-Ledger", "electronic ledger certificate turkey", ""),
     "Kaydı kim oluşturdu": ("Who created the record", "created by changed by date log", "In Tiger and Netsis these fields exist in most tables. SAP keeps changes field by field in separate tables."),
 }
 
@@ -72,7 +81,7 @@ SABLON = [
     ("Yanlış veya eksik karşılık bildir", "Report a wrong or missing match"),
     ("Üretici firmaların resmî dokümanı değildir; kendi veritabanınızda doğrulayın. Marka adları ilgili sahiplerine aittir.", "This is not official vendor documentation; check against your own database. Product names belong to their owners."),
     ("ERP değiştiriyorsanız: ", "Changing your ERP? "), ("alan alan geçiş sayfaları", "Field-by-field migration pages"), ("Geçiş sayfaları", "Migration pages"),
-    ("Sık sorulanlar ve hazır SQL: ", "Common questions with ready SQL: "), ("Nasıl yapılır?", "How to"), ("Tablolar nasıl bağlanıyor? ", "How do the tables link? "), ("İlişki şemaları", "Relationship diagrams"), ("Sorgu hata mı verdi? ", "Did your query fail? "), ("SQL hata mesajları", "SQL error messages"), ("Araçlar: ", "Tools: "), ("Sorgu oluşturucu", "Query builder"), ("Kod arama", "Code search"), ("Excel veya CSV indir", "Download as Excel or CSV"), ("Yapay zekâ bağlantısı (MCP)", "AI connection (MCP)"), ("tree/main/mcp", "tree/main/mcp#english"),
+    ("Sık sorulanlar ve hazır SQL: ", "Common questions with ready SQL: "), ("Nasıl yapılır?", "How to"), ("Tablolar nasıl bağlanıyor? ", "How do the tables link? "), ("İlişki şemaları", "Relationship diagrams"), ("Belge türü ve durum kodları: ", "Document type and status codes: "), ("En çok kullanılan kodlar", "Most used codes"), ("Sorgu hata mı verdi? ", "Did your query fail? "), ("SQL hata mesajları", "SQL error messages"), ("Araçlar: ", "Tools: "), ("Sorgu oluşturucu", "Query builder"), ("Kod arama", "Code search"), ("Excel veya CSV indir", "Download as Excel or CSV"), ("Yapay zekâ bağlantısı (MCP)", "AI connection (MCP)"), ("tree/main/mcp", "tree/main/mcp#english"),
     ("Tablo karşılıkları", "Table equivalents"), ("GitHub deposu", "GitHub repository"),
     ("Tablo, alan veya kavram ara", "Search a table, field or concept"), ('aria-label="Ara"', 'aria-label="Search"'), ('aria-label="Program"', 'aria-label="Program"'), ("Bütün programlar", "All programs"),
     ("Bu rehberin verisi yüklenemedi. Sayfayı yenileyin.", "This guide could not be loaded. Refresh the page."), ("Veri yüklenemedi. Sayfayı yenileyin.", "The data could not be loaded. Refresh the page."),
