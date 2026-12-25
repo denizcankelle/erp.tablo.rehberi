@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Logo GO: account statement SQL query</title>
+<meta name="description" content="The statement comes from the rows of CLFLINE. Movements before the chosen date become the opening balance and later ones are listed with a running balance.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/logo-go-cari-ekstre.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/logo-go-cari-ekstre.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/logo-go-cari-ekstre.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#3b3fa0}@media(prefers-color-scheme:dark){:root{--a:#adb0f7}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Logo GO: account statement SQL query", "description": "The statement comes from the rows of CLFLINE. Movements before the chosen date become the opening balance and later ones are listed with a running balance.", "inLanguage": "en", "about": "Logo GO", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/logo-go-cari-ekstre.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Table Guide</a>, <a href="./">How to</a></p>
+<h1>Logo GO: account statement SQL query</h1>
+<p class="c">The statement comes from the rows of <code>CLFLINE</code>. Movements before the chosen date become the opening balance and later ones are listed with a running balance.</p>
+<h2>Ready query</h2>
+<div class="s"><button type="button">Copy the query</button><pre tabindex="0"><code>-- Customer/vendor account statement (with running balance)
+-- Transactions of a single account in the chosen date range. The first row is the balance brought forward from earlier transactions.
+-- A positive balance means the account owes you; a negative balance means you owe the account.
+DECLARE @ACCOUNT VARCHAR(17) = &#x27;ACCOUNT CODE&#x27;, @START_DATE DATE = &#x27;20260101&#x27;, @END_DATE DATE = &#x27;20270101&#x27;;
+
+WITH H AS (
+    SELECT l.LOGICALREF, l.DATE_, l.TRANNO, l.MODULENR, l.TRCODE, l.LINEEXP,
+           CASE WHEN l.SIGN = 0 THEN l.AMOUNT ELSE 0 END AS DEBIT_TOTAL,
+           CASE WHEN l.SIGN = 1 THEN l.AMOUNT ELSE 0 END AS CREDIT_TOTAL
+    FROM LG_001_01_CLFLINE l
+    JOIN LG_001_CLCARD c ON c.LOGICALREF = l.CLIENTREF
+    WHERE c.CODE = @ACCOUNT
+      AND l.CANCELLED = 0
+      AND l.DATE_ &lt; @END_DATE
+), E AS (
+    SELECT 0 AS SORT_NO, 0 AS REC_REF, CAST(NULL AS DATETIME) AS TRANS_DATE, CAST(NULL AS VARCHAR(17)) AS TRANS_NO,
+           CAST(NULL AS INT) AS MODULE_NO, CAST(NULL AS INT) AS TRANS_TYPE, &#x27;Brought forward&#x27; AS DESCRIPTION,
+           COALESCE(SUM(DEBIT_TOTAL), 0) AS DEBIT_TOTAL, COALESCE(SUM(CREDIT_TOTAL), 0) AS CREDIT_TOTAL
+    FROM H
+    WHERE DATE_ &lt; @START_DATE
+    UNION ALL
+    SELECT 1, LOGICALREF, DATE_, TRANNO, MODULENR, TRCODE, LINEEXP, DEBIT_TOTAL, CREDIT_TOTAL
+    FROM H
+    WHERE DATE_ &gt;= @START_DATE
+)
+SELECT TRANS_DATE, TRANS_NO, MODULE_NO, TRANS_TYPE, DESCRIPTION, DEBIT_TOTAL, CREDIT_TOTAL,
+       SUM(DEBIT_TOTAL - CREDIT_TOTAL) OVER (ORDER BY SORT_NO, TRANS_DATE, REC_REF ROWS UNBOUNDED PRECEDING) AS BALANCE
+FROM E
+ORDER BY SORT_NO, TRANS_DATE, REC_REF;
+</code></pre></div>
+<h2>Things to watch</h2><ul><li><code>001</code> is the company and <code>01</code> the period number; change them to your own.</li></ul>
+<h2>Tables and fields used</h2>
+<h3><a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/en/tablo/LG_XXX_XX_CLFLINE.html"><code>LG_XXX_XX_CLFLINE</code></a> <span>Customer/vendor account transactions</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>LOGICALREF</code></td><td>Record number</td></tr><tr><td><code>DATE_</code></td><td>Date</td></tr><tr><td><code>TRANNO</code></td><td>Transaction number</td></tr><tr><td><code>MODULENR</code></td><td>Module number (4: Invoice, 5: Customer/vendor account, 6: Checks/notes, 7: Bank, 10: Cash desk)</td></tr><tr><td><code>TRCODE</code></td><td>Transaction type (01: Cash collection, 02: Cash payment, 03: Debit memo, 04: Credit memo, 05: Transfer, 06: Exchange difference, 12: Special transaction, 20: Incoming bank transfers, 21: Outgoing bank transfers, 31: Purchase invoice, 32: Retail sales return invoice, 33: Wholesale return invoice, 34: Service invoice received, 35: Proforma invoice received, 36: Purchase return invoice, 37: Retail sales invoice, 38: Wholesale invoice, 39: Service invoice issued, 40: Proforma invoice issued, 41: Late charge invoice issued, 42: Late charge invoice received, 43: Price difference invoice received, 44: Price difference invoice issued, 56: Farmer receipt, 61: Check receipt, 62: Promissory note receipt, 63: Check issue to customer/vendor, 64: Promissory note issue to customer/vendor)</td></tr><tr><td><code>LINEEXP</code></td><td>Transaction description</td></tr><tr><td><code>CLIENTREF</code></td><td>Customer/vendor account reference</td></tr><tr><td><code>AMOUNT</code></td><td>Amount</td></tr><tr><td><code>SIGN</code></td><td>Debit/credit sign (0: Debit, 1: Credit)</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/en/tablo/LG_XXX_CLCARD.html"><code>LG_XXX_CLCARD</code></a> <span>Customer/vendor account cards</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>LOGICALREF</code></td><td>Record number</td></tr><tr><td><code>CODE</code></td><td>Customer/vendor account code</td></tr></tbody></table>
+<h2>Related pages</h2><ul><li><a href="logo-go-acik-siparisler.html">Logo GO: open orders SQL query</a></li><li><a href="logo-go-ambar-bazinda-stok.html">Logo GO: stock by warehouse SQL query</a></li><li><a href="logo-go-aylik-satis.html">Logo GO: monthly sales SQL query</a></li><li><a href="logo-go-banka-bakiyeleri.html">Logo GO: bank balances SQL query</a></li><li><a href="logo-go-cari-bakiye.html">Logo GO: account balance SQL query</a></li><li><a href="logo-go-cek-senet-portfoyu.html">Logo GO: checks and notes on hand SQL query</a></li><li><a href="logo-go-hareketsiz-stok.html">Logo GO: slow-moving stock SQL query</a></li><li><a href="logo-go-kdv-listesi.html">Logo GO: VAT list SQL query</a></li><li><a href="logo-go-mizan.html">Logo GO: trial balance query</a></li><li><a href="logo-go-vadesi-gecen-alacaklar.html">Logo GO: overdue receivables SQL query</a></li><li><a href="../sorgu.html?p=go&amp;t=LG_XXX_XX_CLFLINE%3BLG_XXX_CLCARD">Build a new query with these tables</a></li><li><a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/en/?g=sorgular">Other ready queries for Logo GO</a></li><li><a href="https://denizcankelle.github.io/logo.go.tablo.rehberi/en/">Search Logo GO tables</a></li><li><a href="../karsilastirma.html#customer-and-vendor-transactions">Where is this in other programs?</a></li></ul>
+<footer>
+<p><a href="../../nasil/logo-go-cari-ekstre.html" hreflang="tr" lang="tr">Türkçe</a></p>
+<p>This is not official vendor documentation. The queries were tested with made-up data; compare the result with the program's own report on your database. Product names belong to their owners.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=fix-match.yml">Report an error</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Copied";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

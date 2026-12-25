@@ -1,0 +1,37 @@
+@program sap
+@kars Sipariş satırı
+@soru SAP S/4HANA mal girişi ve fatura farkı sorgusu (EKBE) | SAP S/4HANA: goods receipt and invoice difference query (EKBE)
+@cevap Siparişin geçmişi `EKBE` tablosundadır: `VGABE` 1 mal girişi, 2 fatura girişidir. İkisinin miktarı aynı değilse malı veya faturası eksiktir. | The order history is in `EKBE`: `VGABE` 1 is a goods receipt and 2 an invoice receipt. If the two quantities differ, the goods or the invoice is missing.
+@alan EKKO: LIFNR, BUKRS, MANDT, EBELN
+@alan EKPO: MATNR, TXZ01, EBELP, REPOS, MANDT, EBELN, WEPOS
+@alan LFA1: NAME1, MANDT, LIFNR
+@alan EKBE: MANDT, EBELN, EBELP, BUDAT, VGABE, MENGE, SHKZG
+@not `100` üst birim (client) numarasıdır; şirket kodunu ve üst birimi kendinize göre değiştirin. | `100` is the client number; change the client and the company code to your own.
+@sql
+-- {{Mal girişi ile fatura arasındaki miktar farkı (satınalma siparişi kalemi bazında)|Quantity difference between goods receipts and invoices (by purchase order item)}}
+-- {{Artı fark: mal geldi, faturası gelmedi. Eksi fark: fatura geldi, mal gelmedi.|Positive difference: goods received, invoice missing. Negative difference: invoice received, goods missing.}}
+-- {{Kaynak: EKBE. VGABE 1 mal girişi, 2 fatura girişi; SHKZG H olan satırlar (iptal, iade) düşülür.|Source: EKBE. VGABE 1 is goods receipt, 2 is invoice receipt; rows with SHKZG H (reversals, returns) are subtracted.}}
+-- {{Miktarlar sipariş biriminde değil EKBE.MENGE birimindedir; faturayla kapanan masraf kalemlerini göstermez.|Quantities are in the unit of EKBE.MENGE, not in the order unit; account-assigned items cleared by the invoice alone are not shown.}}
+WITH P AS (
+    SELECT '100' AS MANDT, '1000' AS BUKRS FROM DUMMY
+), {{GECMIS|PO_HISTORY}} AS (
+    SELECT e.MANDT, e.EBELN, e.EBELP,
+           SUM(CASE WHEN e.VGABE = '1' THEN CASE WHEN e.SHKZG = 'S' THEN e.MENGE ELSE -e.MENGE END ELSE 0 END) AS {{GELEN|RECEIVED}},
+           SUM(CASE WHEN e.VGABE = '2' THEN CASE WHEN e.SHKZG = 'S' THEN e.MENGE ELSE -e.MENGE END ELSE 0 END) AS {{FATURALANAN|INVOICED}},
+           MAX(e.BUDAT) AS {{SON_HAREKET|LAST_POSTING}}
+    FROM SAPHANADB.EKBE e
+    JOIN P ON P.MANDT = e.MANDT
+    WHERE e.VGABE IN ('1', '2')
+    GROUP BY e.MANDT, e.EBELN, e.EBELP
+)
+SELECT g.EBELN AS {{SIPARIS|PURCHASE_ORDER}}, g.EBELP AS {{KALEM|ITEM}}, h.LIFNR AS {{SATICI|VENDOR}}, l.NAME1 AS {{UNVAN|VENDOR_NAME}},
+       i.MATNR AS {{MALZEME|MATERIAL}}, i.TXZ01 AS {{TANIM|DESCRIPTION}}, g.{{GELEN|RECEIVED}}, g.{{FATURALANAN|INVOICED}}, g.{{GELEN|RECEIVED}} - g.{{FATURALANAN|INVOICED}} AS {{FARK|DIFFERENCE}}, g.{{SON_HAREKET|LAST_POSTING}}
+FROM {{GECMIS|PO_HISTORY}} g
+JOIN SAPHANADB.EKKO h ON h.MANDT = g.MANDT AND h.EBELN = g.EBELN
+JOIN P ON P.BUKRS = h.BUKRS
+JOIN SAPHANADB.EKPO i ON i.MANDT = g.MANDT AND i.EBELN = g.EBELN AND i.EBELP = g.EBELP
+LEFT JOIN SAPHANADB.LFA1 l ON l.MANDT = h.MANDT AND l.LIFNR = h.LIFNR
+WHERE g.{{GELEN|RECEIVED}} <> g.{{FATURALANAN|INVOICED}}
+  AND i.WEPOS = 'X'
+  AND i.REPOS = 'X'
+ORDER BY g.{{SON_HAREKET|LAST_POSTING}}, g.EBELN, g.EBELP;

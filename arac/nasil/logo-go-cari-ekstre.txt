@@ -1,0 +1,37 @@
+@program go
+@kars Cari hareket
+@soru Logo GO cari hesap ekstresi SQL sorgusu | Logo GO: account statement SQL query
+@cevap Ekstre `CLFLINE` satırlarından alınır. Seçilen tarihten önceki hareketler devreden bakiye olur, sonrakiler yürüyen bakiyeyle listelenir. | The statement comes from the rows of `CLFLINE`. Movements before the chosen date become the opening balance and later ones are listed with a running balance.
+@alan LG_XXX_XX_CLFLINE: LOGICALREF, DATE_, TRANNO, MODULENR, TRCODE, LINEEXP, CLIENTREF, AMOUNT, SIGN
+@alan LG_XXX_CLCARD: LOGICALREF, CODE
+@not `001` firma, `01` dönem numarasıdır; kendinize göre değiştirin. | `001` is the company and `01` the period number; change them to your own.
+@sql
+-- {{Cari hesap ekstresi (yürüyen bakiyeli)|Customer/vendor account statement (with running balance)}}
+-- {{Tek bir carinin seçilen tarih aralığındaki hareketleri. İlk satır, aralıktan önceki hareketlerin devreden bakiyesidir.|Transactions of a single account in the chosen date range. The first row is the balance brought forward from earlier transactions.}}
+-- {{Artı bakiye carinin borçlu, eksi bakiye alacaklı olduğunu gösterir.|A positive balance means the account owes you; a negative balance means you owe the account.}}
+DECLARE @{{CARI|ACCOUNT}} VARCHAR(17) = {{'CARI KODU'|'ACCOUNT CODE'}}, @{{BAS|START_DATE}} DATE = '20260101', @{{BIT|END_DATE}} DATE = '20270101';
+
+WITH H AS (
+    SELECT l.LOGICALREF, l.DATE_, l.TRANNO, l.MODULENR, l.TRCODE, l.LINEEXP,
+           CASE WHEN l.SIGN = 0 THEN l.AMOUNT ELSE 0 END AS {{BORC|DEBIT_TOTAL}},
+           CASE WHEN l.SIGN = 1 THEN l.AMOUNT ELSE 0 END AS {{ALACAK|CREDIT_TOTAL}}
+    FROM LG_001_01_CLFLINE l
+    JOIN LG_001_CLCARD c ON c.LOGICALREF = l.CLIENTREF
+    WHERE c.CODE = @{{CARI|ACCOUNT}}
+      AND l.CANCELLED = 0
+      AND l.DATE_ < @{{BIT|END_DATE}}
+), E AS (
+    SELECT 0 AS {{SIRA|SORT_NO}}, 0 AS {{REF|REC_REF}}, CAST(NULL AS DATETIME) AS {{TARIH|TRANS_DATE}}, CAST(NULL AS VARCHAR(17)) AS {{ISLEM_NO|TRANS_NO}},
+           CAST(NULL AS INT) AS {{MODUL|MODULE_NO}}, CAST(NULL AS INT) AS {{ISLEM_TURU|TRANS_TYPE}}, {{'Devreden'|'Brought forward'}} AS {{ACIKLAMA|DESCRIPTION}},
+           COALESCE(SUM({{BORC|DEBIT_TOTAL}}), 0) AS {{BORC|DEBIT_TOTAL}}, COALESCE(SUM({{ALACAK|CREDIT_TOTAL}}), 0) AS {{ALACAK|CREDIT_TOTAL}}
+    FROM H
+    WHERE DATE_ < @{{BAS|START_DATE}}
+    UNION ALL
+    SELECT 1, LOGICALREF, DATE_, TRANNO, MODULENR, TRCODE, LINEEXP, {{BORC|DEBIT_TOTAL}}, {{ALACAK|CREDIT_TOTAL}}
+    FROM H
+    WHERE DATE_ >= @{{BAS|START_DATE}}
+)
+SELECT {{TARIH|TRANS_DATE}}, {{ISLEM_NO|TRANS_NO}}, {{MODUL|MODULE_NO}}, {{ISLEM_TURU|TRANS_TYPE}}, {{ACIKLAMA|DESCRIPTION}}, {{BORC|DEBIT_TOTAL}}, {{ALACAK|CREDIT_TOTAL}},
+       SUM({{BORC|DEBIT_TOTAL}} - {{ALACAK|CREDIT_TOTAL}}) OVER (ORDER BY {{SIRA|SORT_NO}}, {{TARIH|TRANS_DATE}}, {{REF|REC_REF}} ROWS UNBOUNDED PRECEDING) AS {{BAKIYE|BALANCE}}
+FROM E
+ORDER BY {{SIRA|SORT_NO}}, {{TARIH|TRANS_DATE}}, {{REF|REC_REF}};

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>iDempiere kodları: belge türü, durum ve yön</title>
+<meta name="description" content="iDempiere veritabanında en çok kullanılan 20 kod alanı ve anlamları: IsSOTrx, DocStatus, DocBaseType, MovementType, IsReceipt, PostingType, AccountType.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/kod/idempiere.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/kod/idempiere.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/kod/idempiere.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#8a2b4e}@media(prefers-color-scheme:dark){:root{--a:#ef9ab8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "iDempiere kodları: belge türü, durum ve yön", "description": "iDempiere veritabanında en çok kullanılan 20 kod alanı ve anlamları: IsSOTrx, DocStatus, DocBaseType, MovementType, IsReceipt, PostingType, AccountType.", "inLanguage": "tr", "about": "iDempiere", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/kod/idempiere.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">En çok kullanılan kodlar</a></p>
+<h1>iDempiere kodları: belge türü, durum ve yön</h1>
+<p class="c">Hazır sorgularda en çok geçen 20 kod alanı, anlamlarıyla.</p>
+<ul>
+<li><a href="#k0">Satış işlemi mi?</a>: <code>IsSOTrx</code> (C_Order)</li>
+<li><a href="#k1">Belge durumu</a>: <code>DocStatus</code> (M_InOut)</li>
+<li><a href="#k2">Temel belge türü</a>: <code>DocBaseType</code> (C_DocType)</li>
+<li><a href="#k3">Hareket türü</a>: <code>MovementType</code> (M_Transaction)</li>
+<li><a href="#k4">Tahsilat mı?</a>: <code>IsReceipt</code> (C_Payment)</li>
+<li><a href="#k5">Kayıt türü</a>: <code>PostingType</code> (Fact_Acct)</li>
+<li><a href="#k6">Hesap türü</a>: <code>AccountType</code> (C_ElementValue)</li>
+<li><a href="#k7">Ürün türü</a>: <code>ProductType</code> (M_Product)</li>
+<li><a href="#k8">Kasa hareketi türü</a>: <code>CashType</code> (C_CashLine)</li>
+<li><a href="#k9">Teslim yolu</a>: <code>DeliveryViaRule</code> (C_BPartner)</li>
+<li><a href="#k10">Navlun kuralı</a>: <code>FreightCostRule</code> (C_BPartner)</li>
+<li><a href="#k11">Yapılacak belge işlemi</a>: <code>DocAction</code> (M_InOut)</li>
+<li><a href="#k12">Öncelik</a>: <code>PriorityRule</code> (C_Order)</li>
+<li><a href="#k13">Teslim kuralı</a>: <code>DeliveryRule</code> (C_BPartner)</li>
+<li><a href="#k14">Ödeme şekli</a>: <code>PaymentRule</code> (C_BPartner)</li>
+<li><a href="#k15">Hesabın bakiye yönü</a>: <code>AccountSign</code> (C_ElementValue)</li>
+<li><a href="#k16">Sütun türü</a>: <code>ColumnType</code> (HR_Attribute)</li>
+<li><a href="#k17">Ödeme aracı</a>: <code>TenderType</code> (C_Payment)</li>
+<li><a href="#k18">Faturalama kuralı</a>: <code>InvoiceRule</code> (C_Order)</li>
+<li><a href="#k19">Kredi durumu</a>: <code>SOCreditStatus</code> (C_BPartner)</li>
+</ul>
+<h2 id="k0"><code>IsSOTrx</code> Satış işlemi mi?</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/C_Order.html"><code>C_Order</code></a>, <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/M_InOut.html"><code>M_InOut</code></a>, <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/C_Invoice.html"><code>C_Invoice</code></a>, <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/PP_Order.html"><code>PP_Order</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>Y</code></td><td>satış</td></tr><tr><td><code>N</code></td><td>alış</td></tr></tbody></table>
+<h2 id="k1"><code>DocStatus</code> Belge durumu</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/M_InOut.html"><code>M_InOut</code></a>, <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/M_Requisition.html"><code>M_Requisition</code></a>, <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/C_Invoice.html"><code>C_Invoice</code></a>, <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/C_Payment.html"><code>C_Payment</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>??</code></td><td>bilinmiyor</td></tr><tr><td><code>AP</code></td><td>onaylandı</td></tr><tr><td><code>CL</code></td><td>kapandı</td></tr><tr><td><code>CO</code></td><td>tamamlandı</td></tr><tr><td><code>DR</code></td><td>taslak</td></tr><tr><td><code>IN</code></td><td>geçersiz</td></tr><tr><td><code>IP</code></td><td>işlemde</td></tr><tr><td><code>NA</code></td><td>onaylanmadı</td></tr><tr><td><code>RE</code></td><td>ters çevrildi</td></tr><tr><td><code>VO</code></td><td>iptal edildi</td></tr><tr><td><code>WC</code></td><td>onay bekliyor</td></tr><tr><td><code>WP</code></td><td>ödeme bekliyor</td></tr></tbody></table>
+<h2 id="k2"><code>DocBaseType</code> Temel belge türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/C_DocType.html"><code>C_DocType</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>APC</code></td><td>Alış iade faturası</td></tr><tr><td><code>API</code></td><td>Alış faturası</td></tr><tr><td><code>APP</code></td><td>Ödeme</td></tr><tr><td><code>ARC</code></td><td>Satış iade faturası</td></tr><tr><td><code>ARF</code></td><td>Satış proforma faturası</td></tr><tr><td><code>ARI</code></td><td>Satış faturası</td></tr><tr><td><code>ARR</code></td><td>Tahsilat</td></tr><tr><td><code>CMA</code></td><td>Fatura kapama</td></tr><tr><td><code>CMB</code></td><td>Banka ekstresi</td></tr><tr><td><code>CMC</code></td><td>Kasa</td></tr><tr><td><code>GLJ</code></td><td>Yevmiye fişi</td></tr><tr><td><code>MMI</code></td><td>Stok sayımı</td></tr><tr><td><code>MMM</code></td><td>Stok transferi</td></tr><tr><td><code>MMP</code></td><td>Üretim</td></tr><tr><td><code>MMR</code></td><td>Mal kabul</td></tr><tr><td><code>MMS</code></td><td>Sevkiyat</td></tr><tr><td><code>POO</code></td><td>Satınalma siparişi</td></tr><tr><td><code>POR</code></td><td>Satınalma talebi</td></tr><tr><td><code>SOO</code></td><td>Satış siparişi</td></tr></tbody></table>
+<h2 id="k3"><code>MovementType</code> Hareket türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/M_Transaction.html"><code>M_Transaction</code></a>, <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/M_InOut.html"><code>M_InOut</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>C+</code></td><td>müşteri iadesi</td></tr><tr><td><code>C-</code></td><td>müşteriye sevkiyat</td></tr><tr><td><code>I+</code></td><td>sayım girişi</td></tr><tr><td><code>I-</code></td><td>sayım çıkışı</td></tr><tr><td><code>M+</code></td><td>transfer girişi</td></tr><tr><td><code>M-</code></td><td>transfer çıkışı</td></tr><tr><td><code>P+</code></td><td>üretim girişi</td></tr><tr><td><code>P-</code></td><td>üretim çıkışı</td></tr><tr><td><code>V+</code></td><td>satıcıdan mal kabul</td></tr><tr><td><code>V-</code></td><td>satıcıya iade</td></tr><tr><td><code>W+</code></td><td>iş emri girişi</td></tr><tr><td><code>W-</code></td><td>iş emri çıkışı</td></tr></tbody></table>
+<h2 id="k4"><code>IsReceipt</code> Tahsilat mı?</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/C_Payment.html"><code>C_Payment</code></a>, <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/C_PaymentTransaction.html"><code>C_PaymentTransaction</code></a>, <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/C_PaySelectionCheck.html"><code>C_PaySelectionCheck</code></a>, <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/HR_Concept.html"><code>HR_Concept</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>Y</code></td><td>tahsilat</td></tr><tr><td><code>N</code></td><td>ödeme</td></tr></tbody></table>
+<h2 id="k5"><code>PostingType</code> Kayıt türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/Fact_Acct.html"><code>Fact_Acct</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>A</code></td><td>Gerçekleşen</td></tr><tr><td><code>B</code></td><td>Bütçe</td></tr><tr><td><code>E</code></td><td>Taahhüt</td></tr><tr><td><code>R</code></td><td>Rezervasyon</td></tr><tr><td><code>S</code></td><td>İstatistik</td></tr></tbody></table>
+<h2 id="k6"><code>AccountType</code> Hesap türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/C_ElementValue.html"><code>C_ElementValue</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>A</code></td><td>Varlık</td></tr><tr><td><code>E</code></td><td>Gider</td></tr><tr><td><code>L</code></td><td>Yükümlülük</td></tr><tr><td><code>M</code></td><td>Nazım</td></tr><tr><td><code>O</code></td><td>Özkaynak</td></tr><tr><td><code>R</code></td><td>Gelir</td></tr></tbody></table>
+<h2 id="k7"><code>ProductType</code> Ürün türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/M_Product.html"><code>M_Product</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>A</code></td><td>Varlık</td></tr><tr><td><code>E</code></td><td>Masraf türü</td></tr><tr><td><code>I</code></td><td>Stok ürünü</td></tr><tr><td><code>O</code></td><td>Çevrim içi</td></tr><tr><td><code>R</code></td><td>Kaynak</td></tr><tr><td><code>S</code></td><td>Hizmet</td></tr></tbody></table>
+<h2 id="k8"><code>CashType</code> Kasa hareketi türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/C_CashLine.html"><code>C_CashLine</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>C</code></td><td>masraf</td></tr><tr><td><code>D</code></td><td>fark</td></tr><tr><td><code>E</code></td><td>genel gider</td></tr><tr><td><code>I</code></td><td>fatura</td></tr><tr><td><code>R</code></td><td>genel tahsilat</td></tr><tr><td><code>T</code></td><td>banka transferi</td></tr></tbody></table>
+<h2 id="k9"><code>DeliveryViaRule</code> Teslim yolu</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/C_BPartner.html"><code>C_BPartner</code></a>, <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/C_Order.html"><code>C_Order</code></a>, <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/M_InOut.html"><code>M_InOut</code></a>, <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/M_Movement.html"><code>M_Movement</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>D</code></td><td>teslimat</td></tr><tr><td><code>P</code></td><td>müşteri alır</td></tr><tr><td><code>S</code></td><td>taşıyıcı</td></tr></tbody></table>
+<h2 id="k10"><code>FreightCostRule</code> Navlun kuralı</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/C_BPartner.html"><code>C_BPartner</code></a>, <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/C_Order.html"><code>C_Order</code></a>, <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/M_InOut.html"><code>M_InOut</code></a>, <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/M_Movement.html"><code>M_Movement</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>C</code></td><td>hesaplanan</td></tr><tr><td><code>F</code></td><td>sabit fiyat</td></tr><tr><td><code>I</code></td><td>navlun dahil</td></tr><tr><td><code>L</code></td><td>satır</td></tr><tr><td><code>U</code></td><td>müşterinin taşıyıcı hesabı</td></tr></tbody></table>
+<h2 id="k11"><code>DocAction</code> Yapılacak belge işlemi</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/M_InOut.html"><code>M_InOut</code></a>, <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/M_Requisition.html"><code>M_Requisition</code></a>, <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/C_Invoice.html"><code>C_Invoice</code></a>, <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/C_Payment.html"><code>C_Payment</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>AP</code></td><td>onayla</td></tr><tr><td><code>CL</code></td><td>kapat</td></tr><tr><td><code>CO</code></td><td>tamamla</td></tr><tr><td><code>IN</code></td><td>geçersiz kıl</td></tr><tr><td><code>PO</code></td><td>muhasebeleştir</td></tr><tr><td><code>PR</code></td><td>hazırla</td></tr><tr><td><code>RA</code></td><td>yeni tarihle ters çevir</td></tr><tr><td><code>RC</code></td><td>aynı tarihle ters çevir</td></tr><tr><td><code>RE</code></td><td>yeniden aç</td></tr><tr><td><code>RJ</code></td><td>reddet</td></tr><tr><td><code>VO</code></td><td>iptal et</td></tr><tr><td><code>WC</code></td><td>tamamlanmayı bekle</td></tr><tr><td><code>XL</code></td><td>kilidi aç</td></tr></tbody></table>
+<h2 id="k12"><code>PriorityRule</code> Öncelik</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/C_Order.html"><code>C_Order</code></a>, <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/M_InOut.html"><code>M_InOut</code></a>, <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/M_Requisition.html"><code>M_Requisition</code></a>, <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/PP_Order.html"><code>PP_Order</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>1</code></td><td>acil</td></tr><tr><td><code>3</code></td><td>yüksek</td></tr><tr><td><code>5</code></td><td>orta</td></tr><tr><td><code>7</code></td><td>düşük</td></tr><tr><td><code>9</code></td><td>önemsiz</td></tr></tbody></table>
+<h2 id="k13"><code>DeliveryRule</code> Teslim kuralı</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/C_BPartner.html"><code>C_BPartner</code></a>, <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/M_InOut.html"><code>M_InOut</code></a>, <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/M_Movement.html"><code>M_Movement</code></a>, <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/DD_Order.html"><code>DD_Order</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>A</code></td><td>stok oldukça</td></tr><tr><td><code>F</code></td><td>stoka bakmadan</td></tr><tr><td><code>L</code></td><td>satır tamamlanınca</td></tr><tr><td><code>M</code></td><td>elle</td></tr><tr><td><code>O</code></td><td>sipariş tamamlanınca</td></tr><tr><td><code>R</code></td><td>ödemeden sonra</td></tr></tbody></table>
+<h2 id="k14"><code>PaymentRule</code> Ödeme şekli</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/C_BPartner.html"><code>C_BPartner</code></a>, <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/C_Invoice.html"><code>C_Invoice</code></a>, <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/M_Package.html"><code>M_Package</code></a>, <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/M_ShippingTransaction.html"><code>M_ShippingTransaction</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>B</code></td><td>nakit</td></tr><tr><td><code>D</code></td><td>otomatik tahsilat</td></tr><tr><td><code>K</code></td><td>kredi kartı</td></tr><tr><td><code>M</code></td><td>karma POS ödemesi</td></tr><tr><td><code>P</code></td><td>veresiye (vadeli)</td></tr><tr><td><code>S</code></td><td>çek</td></tr><tr><td><code>T</code></td><td>havale</td></tr></tbody></table>
+<h2 id="k15"><code>AccountSign</code> Hesabın bakiye yönü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/C_ElementValue.html"><code>C_ElementValue</code></a>, <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/HR_Movement.html"><code>HR_Movement</code></a>, <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/HR_Concept.html"><code>HR_Concept</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>C</code></td><td>alacak</td></tr><tr><td><code>D</code></td><td>borç</td></tr><tr><td><code>N</code></td><td>doğal</td></tr></tbody></table>
+<h2 id="k16"><code>ColumnType</code> Sütun türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/HR_Attribute.html"><code>HR_Attribute</code></a>, <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/HR_Movement.html"><code>HR_Movement</code></a>, <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/HR_Concept.html"><code>HR_Concept</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>A</code></td><td>tutar</td></tr><tr><td><code>D</code></td><td>tarih</td></tr><tr><td><code>Q</code></td><td>miktar</td></tr><tr><td><code>T</code></td><td>metin</td></tr></tbody></table>
+<h2 id="k17"><code>TenderType</code> Ödeme aracı</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/C_Payment.html"><code>C_Payment</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>A</code></td><td>Havale</td></tr><tr><td><code>C</code></td><td>Kredi kartı</td></tr><tr><td><code>D</code></td><td>Otomatik tahsilat</td></tr><tr><td><code>K</code></td><td>Çek</td></tr><tr><td><code>T</code></td><td>Hesap</td></tr><tr><td><code>X</code></td><td>Nakit</td></tr></tbody></table>
+<h2 id="k18"><code>InvoiceRule</code> Faturalama kuralı</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/C_Order.html"><code>C_Order</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>D</code></td><td>Teslimden sonra</td></tr><tr><td><code>I</code></td><td>Hemen</td></tr><tr><td><code>O</code></td><td>Siparişin tamamı teslim edilince</td></tr><tr><td><code>S</code></td><td>Müşterinin fatura takvimine göre</td></tr></tbody></table>
+<h2 id="k19"><code>SOCreditStatus</code> Kredi durumu</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/C_BPartner.html"><code>C_BPartner</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>H</code></td><td>Yeni sipariş kapalı</td></tr><tr><td><code>O</code></td><td>Uygun</td></tr><tr><td><code>S</code></td><td>Durduruldu</td></tr><tr><td><code>W</code></td><td>İzlemede</td></tr><tr><td><code>X</code></td><td>Kontrol yok</td></tr></tbody></table>
+<h2>İlgili sayfalar</h2><ul><li><a href="../kodlar.html">Bütün kodlarda ara</a></li><li><a href="../nasil/">Nasıl yapılır? sorularına bak</a></li><li><a href="../sema/idempiere.html">Tablo ilişki şeması</a></li><li><a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/">iDempiere tablolarında ara</a></li></ul>
+<footer>
+<p><a href="../en/kod/idempiere.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Kodlar sürüme ve kuruluma göre değişebilir; bilinen bir kayıtla kontrol edin. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Hata bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

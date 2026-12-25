@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAP ECC açık satış siparişleri SQL sorgusu (VBAK, VBAP, VBUP)</title>
+<meta name="description" content="Sipariş kalemleri VBAP, teslimat durumu VBUP tablosundadır. LFSTA A işlenmedi, B kısmen teslim edildi demektir. Ret nedeni ABGRU dolu kalemler alınmaz.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/sap-ecc-acik-satis-siparisleri.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/sap-ecc-acik-satis-siparisleri.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/sap-ecc-acik-satis-siparisleri.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#9b1c3a}@media(prefers-color-scheme:dark){:root{--a:#f29bb0}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SAP ECC açık satış siparişleri SQL sorgusu (VBAK, VBAP, VBUP)", "description": "Sipariş kalemleri VBAP, teslimat durumu VBUP tablosundadır. LFSTA A işlenmedi, B kısmen teslim edildi demektir. Ret nedeni ABGRU dolu kalemler alınmaz.", "inLanguage": "tr", "about": "SAP R/3 (ECC)", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/nasil/sap-ecc-acik-satis-siparisleri.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">Nasıl yapılır?</a></p>
+<h1>SAP ECC açık satış siparişleri SQL sorgusu (VBAK, VBAP, VBUP)</h1>
+<p class="c">Sipariş kalemleri <code>VBAP</code>, teslimat durumu <code>VBUP</code> tablosundadır. <code>LFSTA</code> A işlenmedi, B kısmen teslim edildi demektir. Ret nedeni <code>ABGRU</code> dolu kalemler alınmaz.</p>
+<h2>Hazır sorgu</h2>
+<div class="s"><button type="button">Sorguyu kopyala</button><pre tabindex="0"><code>-- Açık satış siparişleri (teslim edilmemiş miktar)
+-- Durum VBUP tablosundan okunur. LFSTA: A işlenmedi, B kısmen teslim edildi. ABGRU dolu kalemler reddedilmiştir.
+-- Miktarlar malzemenin temel ölçü birimindedir. Teslimat belgesi açılmış ama mal çıkışı yapılmamış miktar da teslim sayılır.
+WITH P AS (
+    SELECT MANDT, &#x27;1000&#x27; AS VKORG
+    FROM T000 WHERE MANDT = &#x27;100&#x27;
+), TESLIM AS (
+    SELECT l.MANDT, l.VGBEL, l.VGPOS, SUM(l.LGMNG) AS MIKTAR
+    FROM LIPS l
+    JOIN P ON P.MANDT = l.MANDT
+    GROUP BY l.MANDT, l.VGBEL, l.VGPOS
+), TERMIN AS (
+    SELECT e.MANDT, e.VBELN, e.POSNR, MIN(e.EDATU) AS ILK_TERMIN
+    FROM VBEP e
+    JOIN P ON P.MANDT = e.MANDT
+    WHERE e.WMENG &gt; 0
+    GROUP BY e.MANDT, e.VBELN, e.POSNR
+), KALEM AS (
+    SELECT i.MANDT, i.VBELN, i.POSNR, i.MATNR, i.ARKTX, i.MEINS, i.NETWR, i.WAERK,
+           h.KUNNR, h.AUART, h.AUDAT, u.LFSTA, b.CMGST,
+           i.KWMENG * i.UMVKZ / i.UMVKN AS SIPARIS_MIKTARI,
+           COALESCE(t.MIKTAR, 0) AS TESLIM_MIKTARI, r.ILK_TERMIN
+    FROM VBAK h
+    JOIN P ON P.MANDT = h.MANDT AND P.VKORG = h.VKORG
+    JOIN VBUK b ON b.MANDT = h.MANDT AND b.VBELN = h.VBELN
+    JOIN VBAP i ON i.MANDT = h.MANDT AND i.VBELN = h.VBELN
+    JOIN VBUP u ON u.MANDT = i.MANDT AND u.VBELN = i.VBELN AND u.POSNR = i.POSNR
+    LEFT JOIN TESLIM t ON t.MANDT = i.MANDT AND t.VGBEL = i.VBELN AND t.VGPOS = i.POSNR
+    LEFT JOIN TERMIN r ON r.MANDT = i.MANDT AND r.VBELN = i.VBELN AND r.POSNR = i.POSNR
+    WHERE h.VBTYP = &#x27;C&#x27;
+      AND b.GBSTK &lt;&gt; &#x27;C&#x27;
+      AND i.ABGRU = &#x27; &#x27;
+      AND u.LFSTA IN (&#x27;A&#x27;, &#x27;B&#x27;)
+      AND i.KWMENG &gt; 0
+      AND i.UMVKN &gt; 0
+)
+SELECT k.VBELN AS SIPARIS, k.POSNR AS KALEM, k.AUART AS SIPARIS_TURU, k.AUDAT AS SIPARIS_TARIHI,
+       k.ILK_TERMIN, k.KUNNR AS MUSTERI, c.NAME1 AS UNVAN, k.MATNR AS MALZEME, k.ARKTX AS TANIM,
+       k.SIPARIS_MIKTARI, k.TESLIM_MIKTARI, k.SIPARIS_MIKTARI - k.TESLIM_MIKTARI AS KALAN_MIKTAR, k.MEINS AS BIRIM,
+       ROUND(k.NETWR * (k.SIPARIS_MIKTARI - k.TESLIM_MIKTARI) / k.SIPARIS_MIKTARI, 2) AS KALAN_NET_TUTAR,
+       k.WAERK AS PARA_BIRIMI, k.LFSTA AS TESLIM_DURUMU, k.CMGST AS KREDI_DURUMU
+FROM KALEM k
+LEFT JOIN KNA1 c ON c.MANDT = k.MANDT AND c.KUNNR = k.KUNNR
+WHERE k.SIPARIS_MIKTARI &gt; k.TESLIM_MIKTARI
+ORDER BY k.ILK_TERMIN, k.VBELN, k.POSNR;
+</code></pre></div>
+<h2>Dikkat edilecekler</h2><ul><li><code>100</code> üst birim (client) numarasıdır; şirket kodunu ve üst birimi kendinize göre değiştirin.</li></ul>
+<h2>Kullanılan tablo ve alanlar</h2>
+<h3><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/KNA1.html"><code>KNA1</code></a> <span>Müşteri ana verileri (genel)</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>NAME1</code></td><td>Ad / unvan 1</td></tr><tr><td><code>MANDT</code></td><td>Üst birim (client)</td></tr><tr><td><code>KUNNR</code></td><td>Müşteri numarası</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/T000.html"><code>T000</code></a> <span>Üst birimler (client)</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>MANDT</code></td><td>Üst birim numarası (anahtar)</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/LIPS.html"><code>LIPS</code></a> <span>Teslimat kalemi</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>MANDT</code></td><td>Üst birim (client)</td></tr><tr><td><code>VGBEL</code></td><td>Referans belge (çoğunlukla sipariş)</td></tr><tr><td><code>VGPOS</code></td><td>Referans belge kalemi</td></tr><tr><td><code>LGMNG</code></td><td>Teslim edilen miktar (temel birim)</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/VBEP.html"><code>VBEP</code></a> <span>Satış belgesi termin satırları</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>MANDT</code></td><td>Üst birim (client)</td></tr><tr><td><code>VBELN</code></td><td>Satış ve dağıtım belge numarası</td></tr><tr><td><code>POSNR</code></td><td>Kalem numarası</td></tr><tr><td><code>EDATU</code></td><td>Termin (teslim) tarihi</td></tr><tr><td><code>WMENG</code></td><td>Müşterinin istediği miktar</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/VBAK.html"><code>VBAK</code></a> <span>Satış belgesi başlığı</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>MANDT</code></td><td>Üst birim (client)</td></tr><tr><td><code>KUNNR</code></td><td>Siparişi veren müşteri</td></tr><tr><td><code>AUART</code></td><td>Satış belgesi türü</td></tr><tr><td><code>AUDAT</code></td><td>Belge tarihi</td></tr><tr><td><code>VKORG</code></td><td>Satış organizasyonu</td></tr><tr><td><code>VBELN</code></td><td>Satış ve dağıtım belge numarası</td></tr><tr><td><code>VBTYP</code></td><td>Belge kategorisi (A: Talep, B: Teklif, C: Sipariş, G: Sözleşme, H: İade, K: Alacak dekontu talebi, L: Borç dekontu talebi)</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/VBUK.html"><code>VBUK</code></a> <span>Satış, teslimat ve fatura belgelerinin başlık durumu</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>MANDT</code></td><td>Üst birim (client)</td></tr><tr><td><code>CMGST</code></td><td>Kredi kontrol durumu</td></tr><tr><td><code>VBELN</code></td><td>Satış ve dağıtım belge numarası</td></tr><tr><td><code>GBSTK</code></td><td>Genel durum (A: İşlenmedi, B: Kısmen işlendi, C: Tamamlandı)</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/VBAP.html"><code>VBAP</code></a> <span>Satış belgesi kalemi</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>MANDT</code></td><td>Üst birim (client)</td></tr><tr><td><code>VBELN</code></td><td>Satış ve dağıtım belge numarası</td></tr><tr><td><code>POSNR</code></td><td>Kalem numarası</td></tr><tr><td><code>MATNR</code></td><td>Malzeme numarası</td></tr><tr><td><code>ARKTX</code></td><td>Kalem tanımı</td></tr><tr><td><code>MEINS</code></td><td>Temel ölçü birimi</td></tr><tr><td><code>NETWR</code></td><td>Net tutar (belge para birimi)</td></tr><tr><td><code>WAERK</code></td><td>Belge para birimi</td></tr><tr><td><code>UMVKN</code></td><td>Satış biriminden temel birime çevrim paydası</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/VBUP.html"><code>VBUP</code></a> <span>Satış ve teslimat kalemlerinin durumu</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>MANDT</code></td><td>Üst birim (client)</td></tr><tr><td><code>LFSTA</code></td><td>Teslimat durumu (A: İşlenmedi, B: Kısmen işlendi, C: Tamamlandı); boşsa teslimatla ilgisiz</td></tr><tr><td><code>POSNR</code></td><td>Kalem numarası</td></tr><tr><td><code>VBELN</code></td><td>Satış ve dağıtım belge numarası</td></tr></tbody></table>
+<h2>İlgili sayfalar</h2><ul><li><a href="sap-ecc-acik-satinalma-siparisleri.html">SAP ECC açık satınalma siparişleri sorgusu (EKKO, EKPO, EKET)</a></li><li><a href="sap-ecc-aylik-satis.html">SAP ECC aylık satış SQL sorgusu (VBRK, VBRP)</a></li><li><a href="sap-ecc-duran-varlik-listesi.html">SAP ECC duran varlık listesi SQL sorgusu (ANLA, ANLC)</a></li><li><a href="sap-ecc-mal-girisi-fatura-farki.html">SAP ECC mal girişi ve fatura farkı sorgusu (EKBE)</a></li><li><a href="sap-ecc-malzeme-hareketleri.html">SAP ECC malzeme hareketleri SQL sorgusu (MKPF, MSEG)</a></li><li><a href="sap-ecc-malzeme-stoku.html">SAP ECC&#x27;de malzeme stoku hangi tabloda? (MARD)</a></li><li><a href="sap-ecc-masraf-yeri-giderleri.html">SAP ECC masraf yeri giderleri SQL sorgusu (COSP, COSS)</a></li><li><a href="sap-ecc-mizan.html">SAP ECC mizan SQL sorgusu (FAGLFLEXT)</a></li><li><a href="sap-ecc-musteri-acik-kalemler.html">SAP ECC müşteri açık kalemleri sorgusu (BSID)</a></li><li><a href="sap-ecc-stok-degeri.html">SAP ECC stok değeri SQL sorgusu (MBEW)</a></li><li><a href="../sorgu.html?p=r3&amp;t=KNA1%3BT000%3BLIPS%3BVBEP%3BVBAK%3BVBUK%3BVBAP%3BVBUP">Bu tablolarla yeni sorgu oluştur</a></li><li><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/?g=sorgular">SAP R/3 (ECC) için diğer hazır sorgular</a></li><li><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/">SAP R/3 (ECC) tablolarında ara</a></li><li><a href="../karsilastirma.html#siparis-satiri">Aynı bilgi diğer programlarda nerede?</a></li></ul>
+<footer>
+<p><a href="../en/nasil/sap-ecc-acik-satis-siparisleri.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Sorgular uydurma veriyle denendi; kendi veritabanınızda sonucu programın raporuyla karşılaştırın. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Hata bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Kopyalandı";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

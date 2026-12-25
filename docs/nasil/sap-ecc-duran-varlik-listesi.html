@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAP ECC duran varlık listesi SQL sorgusu (ANLA, ANLC)</title>
+<meta name="description" content="Varlık kartı ANLA, yıllık değerleri ANLC tablosundadır. Net defter değeri, iktisap değerine eksi işaretli amortismanların eklenmesiyle bulunur.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/sap-ecc-duran-varlik-listesi.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/sap-ecc-duran-varlik-listesi.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/sap-ecc-duran-varlik-listesi.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#9b1c3a}@media(prefers-color-scheme:dark){:root{--a:#f29bb0}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SAP ECC duran varlık listesi SQL sorgusu (ANLA, ANLC)", "description": "Varlık kartı ANLA, yıllık değerleri ANLC tablosundadır. Net defter değeri, iktisap değerine eksi işaretli amortismanların eklenmesiyle bulunur.", "inLanguage": "tr", "about": "SAP R/3 (ECC)", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/nasil/sap-ecc-duran-varlik-listesi.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">Nasıl yapılır?</a></p>
+<h1>SAP ECC duran varlık listesi SQL sorgusu (ANLA, ANLC)</h1>
+<p class="c">Varlık kartı <code>ANLA</code>, yıllık değerleri <code>ANLC</code> tablosundadır. Net defter değeri, iktisap değerine eksi işaretli amortismanların eklenmesiyle bulunur.</p>
+<h2>Hazır sorgu</h2>
+<div class="s"><button type="button">Sorguyu kopyala</button><pre tabindex="0"><code>-- Duran varlık listesi: iktisap değeri, birikmiş amortisman ve net defter değeri
+-- Kaynak: ANLA ve ANLC. AFABE 01 defter amortisman alanıdır. Kullanımdan çıkarılmış varlıklar girmez.
+-- Amortisman alanları eksi işaretlidir. Yılın amortismanı olarak yalnızca kaydedilmiş olanlar (NAFAG, SAFAG, AAFAG) alınır.
+-- Yıl içinde kısmi çıkışı veya nakli olan varlıklarda ve değer artışı kullanılan kurulumlarda sonuç AW01N&#x27;den farklı olabilir.
+WITH P AS (
+    SELECT MANDT, &#x27;1000&#x27; AS BUKRS, &#x27;2026&#x27; AS YIL, &#x27;01&#x27; AS ALAN, &#x27;20261231&#x27; AS TARIH
+    FROM T000 WHERE MANDT = &#x27;100&#x27;
+), DEGER AS (
+    SELECT c.MANDT, c.BUKRS, c.ANLN1, c.ANLN2,
+           SUM(c.KANSW + c.ANSWL) AS IKTISAP,
+           SUM(c.KNAFA + c.KSAFA + c.KAAFA) AS GECEN_YIL,
+           SUM(c.NAFAG + c.SAFAG + c.AAFAG) AS BU_YIL
+    FROM ANLC c
+    JOIN P ON P.MANDT = c.MANDT AND P.BUKRS = c.BUKRS AND P.YIL = c.GJAHR AND P.ALAN = c.AFABE
+    GROUP BY c.MANDT, c.BUKRS, c.ANLN1, c.ANLN2
+)
+SELECT a.ANLN1 AS VARLIK, a.ANLN2 AS ALT_NO, a.TXT50 AS TANIM, a.ANLKL AS SINIF, t.TXK20 AS SINIF_ADI,
+       a.AKTIV AS AKTIFLESTIRME, z.KOSTL AS MASRAF_YERI,
+       d.IKTISAP AS IKTISAP_DEGERI, d.GECEN_YIL AS ONCEKI_YILLAR_AMORTISMANI, d.BU_YIL AS YILIN_AMORTISMANI,
+       d.IKTISAP + d.GECEN_YIL + d.BU_YIL AS NET_DEFTER_DEGERI, s.WAERS AS PARA_BIRIMI
+FROM ANLA a
+JOIN P ON P.MANDT = a.MANDT AND P.BUKRS = a.BUKRS
+JOIN DEGER d ON d.MANDT = a.MANDT AND d.BUKRS = a.BUKRS AND d.ANLN1 = a.ANLN1 AND d.ANLN2 = a.ANLN2
+JOIN T001 s ON s.MANDT = a.MANDT AND s.BUKRS = a.BUKRS
+LEFT JOIN ANKT t ON t.MANDT = a.MANDT AND t.SPRAS = &#x27;T&#x27; AND t.ANLKL = a.ANLKL
+LEFT JOIN ANLZ z ON z.MANDT = a.MANDT AND z.BUKRS = a.BUKRS AND z.ANLN1 = a.ANLN1 AND z.ANLN2 = a.ANLN2
+                       AND P.TARIH BETWEEN z.ADATU AND z.BDATU
+WHERE a.DEAKT = &#x27;00000000&#x27;
+ORDER BY a.ANLKL, a.ANLN1, a.ANLN2;
+</code></pre></div>
+<h2>Dikkat edilecekler</h2><ul><li><code>100</code> üst birim (client) numarasıdır; şirket kodunu ve üst birimi kendinize göre değiştirin.</li></ul>
+<h2>Kullanılan tablo ve alanlar</h2>
+<h3><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/ANLA.html"><code>ANLA</code></a> <span>Duran varlık ana kaydı</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>ANLN1</code></td><td>Ana varlık numarası</td></tr><tr><td><code>ANLN2</code></td><td>Varlık alt numarası</td></tr><tr><td><code>TXT50</code></td><td>Varlık tanımı 1</td></tr><tr><td><code>ANLKL</code></td><td>Varlık sınıfı</td></tr><tr><td><code>AKTIV</code></td><td>Aktifleştirme tarihi</td></tr><tr><td><code>DEAKT</code></td><td>Pasifleştirme tarihi</td></tr><tr><td><code>MANDT</code></td><td>Üst birim (client)</td></tr><tr><td><code>BUKRS</code></td><td>Şirket kodu</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/T001.html"><code>T001</code></a> <span>Şirket kodları</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>WAERS</code></td><td>Şirket kodu para birimi</td></tr><tr><td><code>MANDT</code></td><td>Üst birim (client)</td></tr><tr><td><code>BUKRS</code></td><td>Şirket kodu</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/ANKT.html"><code>ANKT</code></a> <span>Varlık sınıfı adları</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>TXK20</code></td><td>Kısa ad</td></tr><tr><td><code>ANLKL</code></td><td>Varlık sınıfı</td></tr><tr><td><code>MANDT</code></td><td>Üst birim (client)</td></tr><tr><td><code>SPRAS</code></td><td>Dil anahtarı (Türkçe: T)</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/ANLZ.html"><code>ANLZ</code></a> <span>Varlığın zamana bağlı tayinleri</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>KOSTL</code></td><td>Masraf yeri</td></tr><tr><td><code>ADATU</code></td><td>Geçerlilik başlangıcı</td></tr><tr><td><code>BDATU</code></td><td>Geçerlilik bitişi</td></tr><tr><td><code>MANDT</code></td><td>Üst birim (client)</td></tr><tr><td><code>ANLN2</code></td><td>Varlık alt numarası</td></tr><tr><td><code>ANLN1</code></td><td>Ana varlık numarası</td></tr><tr><td><code>BUKRS</code></td><td>Şirket kodu</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/T000.html"><code>T000</code></a> <span>Üst birimler (client)</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>MANDT</code></td><td>Üst birim numarası (anahtar)</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/ANLC.html"><code>ANLC</code></a> <span>Varlığın yıllık değerleri</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>MANDT</code></td><td>Üst birim (client)</td></tr><tr><td><code>BUKRS</code></td><td>Şirket kodu</td></tr><tr><td><code>ANLN1</code></td><td>Ana varlık numarası</td></tr><tr><td><code>ANLN2</code></td><td>Varlık alt numarası</td></tr><tr><td><code>KANSW</code></td><td>Yıl başı birikmiş maliyet değeri</td></tr><tr><td><code>ANSWL</code></td><td>Yıl içindeki maliyet değeri hareketleri</td></tr><tr><td><code>KAAFA</code></td><td>Birikmiş plan dışı amortisman</td></tr><tr><td><code>AAFAG</code></td><td>Yılın kaydedilen plan dışı amortismanı</td></tr><tr><td><code>AFABE</code></td><td>Amortisman alanı</td></tr></tbody></table>
+<h2>İlgili sayfalar</h2><ul><li><a href="sap-ecc-acik-satinalma-siparisleri.html">SAP ECC açık satınalma siparişleri sorgusu (EKKO, EKPO, EKET)</a></li><li><a href="sap-ecc-acik-satis-siparisleri.html">SAP ECC açık satış siparişleri SQL sorgusu (VBAK, VBAP, VBUP)</a></li><li><a href="sap-ecc-aylik-satis.html">SAP ECC aylık satış SQL sorgusu (VBRK, VBRP)</a></li><li><a href="sap-ecc-mal-girisi-fatura-farki.html">SAP ECC mal girişi ve fatura farkı sorgusu (EKBE)</a></li><li><a href="sap-ecc-malzeme-hareketleri.html">SAP ECC malzeme hareketleri SQL sorgusu (MKPF, MSEG)</a></li><li><a href="sap-ecc-malzeme-stoku.html">SAP ECC&#x27;de malzeme stoku hangi tabloda? (MARD)</a></li><li><a href="sap-ecc-masraf-yeri-giderleri.html">SAP ECC masraf yeri giderleri SQL sorgusu (COSP, COSS)</a></li><li><a href="sap-ecc-mizan.html">SAP ECC mizan SQL sorgusu (FAGLFLEXT)</a></li><li><a href="sap-ecc-musteri-acik-kalemler.html">SAP ECC müşteri açık kalemleri sorgusu (BSID)</a></li><li><a href="sap-ecc-stok-degeri.html">SAP ECC stok değeri SQL sorgusu (MBEW)</a></li><li><a href="../sorgu.html?p=r3&amp;t=ANLA%3BT001%3BANKT%3BANLZ%3BT000%3BANLC">Bu tablolarla yeni sorgu oluştur</a></li><li><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/?g=sorgular">SAP R/3 (ECC) için diğer hazır sorgular</a></li><li><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/">SAP R/3 (ECC) tablolarında ara</a></li><li><a href="../karsilastirma.html#sabit-kiymet">Aynı bilgi diğer programlarda nerede?</a></li></ul>
+<footer>
+<p><a href="../en/nasil/sap-ecc-duran-varlik-listesi.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Sorgular uydurma veriyle denendi; kendi veritabanınızda sonucu programın raporuyla karşılaştırın. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Hata bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Kopyalandı";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

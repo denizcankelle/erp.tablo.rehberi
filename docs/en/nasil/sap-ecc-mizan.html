@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAP ECC: trial balance SQL query (FAGLFLEXT)</title>
+<meta name="description" content="With the new general ledger the account totals are in FAGLFLEXT; the periods stand side by side from HSL01 to HSL16.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/sap-ecc-mizan.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/sap-ecc-mizan.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/sap-ecc-mizan.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#9b1c3a}@media(prefers-color-scheme:dark){:root{--a:#f29bb0}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SAP ECC: trial balance SQL query (FAGLFLEXT)", "description": "With the new general ledger the account totals are in FAGLFLEXT; the periods stand side by side from HSL01 to HSL16. In the classic ledger the same data is in GLT0.", "inLanguage": "en", "about": "SAP R/3 (ECC)", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/sap-ecc-mizan.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Table Guide</a>, <a href="./">How to</a></p>
+<h1>SAP ECC: trial balance SQL query (FAGLFLEXT)</h1>
+<p class="c">With the new general ledger the account totals are in <code>FAGLFLEXT</code>; the periods stand side by side from <code>HSL01</code> to <code>HSL16</code>. In the classic ledger the same data is in <code>GLT0</code>.</p>
+<h2>Ready query</h2>
+<div class="s"><button type="button">Copy the query</button><pre tabindex="0"><code>-- Trial balance: new general ledger (ECC 5.0 and later, if activated)
+-- Source: FAGLFLEXT. LAST_PERIOD is the last period of the report; enter 16 to include the special closing periods.
+-- LEDGER is the leading ledger (usually 0L). Check it in table T881, in the row with XLEADING = &#x27;X&#x27;.
+WITH P AS (
+    SELECT MANDT, &#x27;1000&#x27; AS BUKRS, &#x27;2026&#x27; AS FISCAL_YEAR, 12 AS LAST_PERIOD, &#x27;0L&#x27; AS LEDGER
+    FROM T000 WHERE MANDT = &#x27;100&#x27;
+), MOVEMENTS AS (
+    SELECT g.RACCT, g.DRCRK, g.HSLVT AS OPENING_BALANCE,
+            CASE WHEN P.LAST_PERIOD &gt;= 1 THEN g.HSL01 ELSE 0 END
+          + CASE WHEN P.LAST_PERIOD &gt;= 2 THEN g.HSL02 ELSE 0 END
+          + CASE WHEN P.LAST_PERIOD &gt;= 3 THEN g.HSL03 ELSE 0 END
+          + CASE WHEN P.LAST_PERIOD &gt;= 4 THEN g.HSL04 ELSE 0 END
+          + CASE WHEN P.LAST_PERIOD &gt;= 5 THEN g.HSL05 ELSE 0 END
+          + CASE WHEN P.LAST_PERIOD &gt;= 6 THEN g.HSL06 ELSE 0 END
+          + CASE WHEN P.LAST_PERIOD &gt;= 7 THEN g.HSL07 ELSE 0 END
+          + CASE WHEN P.LAST_PERIOD &gt;= 8 THEN g.HSL08 ELSE 0 END
+          + CASE WHEN P.LAST_PERIOD &gt;= 9 THEN g.HSL09 ELSE 0 END
+          + CASE WHEN P.LAST_PERIOD &gt;= 10 THEN g.HSL10 ELSE 0 END
+          + CASE WHEN P.LAST_PERIOD &gt;= 11 THEN g.HSL11 ELSE 0 END
+          + CASE WHEN P.LAST_PERIOD &gt;= 12 THEN g.HSL12 ELSE 0 END
+          + CASE WHEN P.LAST_PERIOD &gt;= 13 THEN g.HSL13 ELSE 0 END
+          + CASE WHEN P.LAST_PERIOD &gt;= 14 THEN g.HSL14 ELSE 0 END
+          + CASE WHEN P.LAST_PERIOD &gt;= 15 THEN g.HSL15 ELSE 0 END
+          + CASE WHEN P.LAST_PERIOD &gt;= 16 THEN g.HSL16 ELSE 0 END AS AMOUNT
+    FROM FAGLFLEXT g
+    JOIN P ON P.MANDT = g.RCLNT AND P.BUKRS = g.RBUKRS AND P.FISCAL_YEAR = g.RYEAR AND P.LEDGER = g.RLDNR
+    WHERE g.RRCTY = &#x27;0&#x27;
+      AND g.RVERS = &#x27;001&#x27;
+), TOTALS AS (
+    SELECT RACCT, SUM(OPENING_BALANCE) AS OPENING_BALANCE,
+           SUM(CASE WHEN DRCRK = &#x27;S&#x27; THEN AMOUNT ELSE 0 END) AS DEBIT,
+           SUM(CASE WHEN DRCRK = &#x27;H&#x27; THEN -AMOUNT ELSE 0 END) AS CREDIT
+    FROM MOVEMENTS
+    GROUP BY RACCT
+)
+SELECT t.RACCT AS GL_ACCOUNT, a.TXT50 AS GL_ACCOUNT_NAME, t.OPENING_BALANCE, t.DEBIT, t.CREDIT,
+       t.OPENING_BALANCE + t.DEBIT - t.CREDIT AS BALANCE, s.WAERS AS CURRENCY
+FROM TOTALS t
+CROSS JOIN P
+JOIN T001 s ON s.MANDT = P.MANDT AND s.BUKRS = P.BUKRS
+LEFT JOIN SKAT a ON a.MANDT = P.MANDT AND a.SPRAS = &#x27;E&#x27; AND a.KTOPL = s.KTOPL AND a.SAKNR = t.RACCT
+WHERE t.OPENING_BALANCE &lt;&gt; 0 OR t.DEBIT &lt;&gt; 0 OR t.CREDIT &lt;&gt; 0
+ORDER BY t.RACCT;
+</code></pre></div>
+<h2>Things to watch</h2><ul><li><code>100</code> is the client number; change the client and the company code to your own.</li></ul>
+<h2>Tables and fields used</h2>
+<h3><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/T001.html"><code>T001</code></a> <span>Company codes</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>WAERS</code></td><td>Company code currency</td></tr><tr><td><code>MANDT</code></td><td>Client</td></tr><tr><td><code>BUKRS</code></td><td>Company code</td></tr><tr><td><code>KTOPL</code></td><td>Chart of accounts</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/SKAT.html"><code>SKAT</code></a> <span>G/L account names</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>TXT50</code></td><td>Account long name</td></tr><tr><td><code>SAKNR</code></td><td>G/L account number</td></tr><tr><td><code>MANDT</code></td><td>Client</td></tr><tr><td><code>KTOPL</code></td><td>Chart of accounts</td></tr><tr><td><code>SPRAS</code></td><td>Language key (Turkish: T)</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/T000.html"><code>T000</code></a> <span>Clients</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>MANDT</code></td><td>Client number (key)</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/tablo/FAGLFLEXT.html"><code>FAGLFLEXT</code></a> <span>New general ledger: G/L account period totals (trial balance)</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>RACCT</code></td><td>G/L account</td></tr><tr><td><code>DRCRK</code></td><td>Debit/credit indicator (S: Debit, H: Credit)</td></tr><tr><td><code>HSLVT</code></td><td>Balance carried forward (company code currency)</td></tr><tr><td><code>RLDNR</code></td><td>Ledger</td></tr><tr><td><code>RRCTY</code></td><td>Record type (0: Actual, 1: Plan)</td></tr><tr><td><code>RVERS</code></td><td>Version (001: Actual)</td></tr><tr><td><code>HSL16</code></td><td>Total of period 16 (company code currency)</td></tr><tr><td><code>RYEAR</code></td><td>Fiscal year of the ledger</td></tr><tr><td><code>HSL15</code></td><td>Total of period 15 (company code currency)</td></tr></tbody></table>
+<h2>Related pages</h2><ul><li><a href="sap-ecc-acik-satinalma-siparisleri.html">SAP ECC: open purchase orders query (EKKO, EKPO, EKET)</a></li><li><a href="sap-ecc-acik-satis-siparisleri.html">SAP ECC: open sales orders SQL query (VBAK, VBAP, VBUP)</a></li><li><a href="sap-ecc-aylik-satis.html">SAP ECC: monthly sales SQL query (VBRK, VBRP)</a></li><li><a href="sap-ecc-duran-varlik-listesi.html">SAP ECC: fixed asset list SQL query (ANLA, ANLC)</a></li><li><a href="sap-ecc-mal-girisi-fatura-farki.html">SAP ECC: goods receipt and invoice difference query (EKBE)</a></li><li><a href="sap-ecc-malzeme-hareketleri.html">SAP ECC: material movements SQL query (MKPF, MSEG)</a></li><li><a href="sap-ecc-malzeme-stoku.html">SAP ECC: which table holds material stock? (MARD)</a></li><li><a href="sap-ecc-masraf-yeri-giderleri.html">SAP ECC: cost center expenses SQL query (COSP, COSS)</a></li><li><a href="sap-ecc-musteri-acik-kalemler.html">SAP ECC: customer open items query (BSID)</a></li><li><a href="sap-ecc-stok-degeri.html">SAP ECC: stock value SQL query (MBEW)</a></li><li><a href="../sorgu.html?p=r3&amp;t=T001%3BSKAT%3BT000%3BFAGLFLEXT">Build a new query with these tables</a></li><li><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/?g=sorgular">Other ready queries for SAP R/3 (ECC)</a></li><li><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/en/">Search SAP R/3 (ECC) tables</a></li><li><a href="../karsilastirma.html#trial-balance">Where is this in other programs?</a></li></ul>
+<footer>
+<p><a href="../../nasil/sap-ecc-mizan.html" hreflang="tr" lang="tr">Türkçe</a></p>
+<p>This is not official vendor documentation. The queries were tested with made-up data; compare the result with the program's own report on your database. Product names belong to their owners.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=fix-match.yml">Report an error</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Copied";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

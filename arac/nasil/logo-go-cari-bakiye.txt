@@ -1,0 +1,20 @@
+@program go
+@kars Cari hareket
+@soru Logo GO cari bakiye SQL sorgusu | Logo GO: account balance SQL query
+@cevap Cari hareketler `CLFLINE` tablosundadır; `SIGN` 0 borç, 1 alacaktır. Cari kodu ve unvanı `CLCARD` tablosundan gelir. | Account transactions are in `CLFLINE`; `SIGN` is 0 for debit and 1 for credit. The account code and title come from `CLCARD`.
+@alan LG_XXX_XX_CLFLINE: CLIENTREF, CANCELLED, AMOUNT, SIGN
+@alan LG_XXX_CLCARD: CODE, DEFINITION_, LOGICALREF
+@not `001` firma, `01` dönem numarasıdır; kendinize göre değiştirin. | `001` is the company and `01` the period number; change them to your own.
+@sql
+-- {{Cari bakiyeleri|Customer/vendor account balances}}
+-- {{SIGN 0 borç, 1 alacaktır. Bakiye artıysa cari size borçlu, eksiyse siz cariye borçlusunuz.|SIGN is 0 for debit and 1 for credit. If the balance is positive the account owes you; if it is negative you owe the account.}}
+SELECT c.CODE AS {{CARI_KODU|ACCOUNT_CODE}}, c.DEFINITION_ AS {{CARI_UNVANI|ACCOUNT_TITLE}},
+       SUM(CASE WHEN h.SIGN = 0 THEN h.AMOUNT ELSE 0 END) AS {{BORC|DEBIT_TOTAL}},
+       SUM(CASE WHEN h.SIGN = 1 THEN h.AMOUNT ELSE 0 END) AS {{ALACAK|CREDIT_TOTAL}},
+       SUM(CASE WHEN h.SIGN = 0 THEN h.AMOUNT ELSE -h.AMOUNT END) AS {{BAKIYE|BALANCE}}
+FROM LG_001_01_CLFLINE h
+JOIN LG_001_CLCARD c ON c.LOGICALREF = h.CLIENTREF
+WHERE h.CANCELLED = 0
+GROUP BY c.CODE, c.DEFINITION_
+HAVING ABS(SUM(CASE WHEN h.SIGN = 0 THEN h.AMOUNT ELSE -h.AMOUNT END)) > 0.01
+ORDER BY {{BAKIYE|BALANCE}} DESC;

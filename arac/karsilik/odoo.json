@@ -40,5 +40,11 @@
  "Proje": [["project_project", "name, partner_id, account_id"]],
  "Kullanıcı": [["res_users", "login, partner_id, active"]],
  "Çalışan": [["hr_employee", "name, user_id"], ["hr_version", "employee_id, date_version, department_id, job_id"]],
- "Kaydı kim oluşturdu": [["mail_message", "model, res_id, author_id, date"], ["mail_tracking_value", "mail_message_id, field_id, old_value_char, new_value_char"]]
+ "Kaydı kim oluşturdu": [["mail_message", "model, res_id, author_id, date"], ["mail_tracking_value", "mail_message_id, field_id, old_value_char, new_value_char"]],
+ "Görev ve departman": [["hr_version", "employee_id, department_id, job_id, date_version"], ["hr_department", "name, parent_id"], ["hr_job", "name, department_id"]],
+ "Puantaj ve çalışma saati": [["account_analytic_line", "employee_id, date, unit_amount, project_id"]],
+ "İzin ve devamsızlık": [["hr_leave", "employee_id, date_from, date_to, number_of_days, state"], ["hr_leave_allocation", "employee_id, number_of_days"]],
+ "Ücret tanımı": [["hr_version", "employee_id, wage, structure_type_id"]],
+ "e-Belge durumu": [["account_edi_document", "move_id, state, error"]],
+ "e-İrsaliye": [["l10n_tr_nilvera_trailer_plate", "name"]]
 }

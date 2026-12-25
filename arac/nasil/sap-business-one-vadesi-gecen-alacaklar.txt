@@ -1,0 +1,33 @@
+@program b1
+@kars Vade ve borç kapama
+@soru SAP Business One vadesi geçen alacaklar SQL sorgusu | SAP Business One: overdue receivables SQL query
+@cevap Kapanmamış tutar `JDT1` tablosunda `BalDueDeb` ve `BalDueCred` alanlarındadır, vade `DueDate` alanıdır. Muhatap `ShortName` ile `OCRD` tablosuna bağlanır. | The open amount is in `BalDueDeb` and `BalDueCred` of `JDT1` and the due date is `DueDate`. `ShortName` links the partner to `OCRD`.
+@alan JDT1: BalDueDeb, BalDueCred, ShortName, DueDate
+@alan OCRD: CardCode, CardName, CardType
+@not Sorgu SQL Server içindir; HANA sürümü hazır sorgular sayfasındadır. | The query is for SQL Server; the ready queries page has a HANA version.
+@sql
+-- {{Cari yaşlandırma: kapanmamış kalemler vadeye göre|Receivables aging: open items by due date}}
+-- {{Kaynak: muhasebe satırlarının açık tutarı (BalDueDeb, BalDueCred). Taksitler ayrı satırdır, kapatılmamış tahsilatlar eksi görünür.|Source: the open amounts of the journal lines (BalDueDeb, BalDueCred). Installments are separate lines; payments not yet cleared appear as negative.}}
+-- {{CARI_TURU: C müşteri, S satıcı (satıcıda borcunuz eksi görünür).|PARTNER_TYPE: C customer, S vendor (for vendors, what you owe appears as negative).}}
+-- {{TARIH yalnızca gecikmeyi hesaplar. Geçmiş bir tarihteki açık kalemleri vermez.|AS_OF_DATE is used only to calculate the days overdue. It does not give the open items of a past date.}}
+WITH P AS (
+    SELECT CAST(GETDATE() AS date) AS {{TARIH|AS_OF_DATE}}, 'C' AS {{CARI_TURU|PARTNER_TYPE}}
+), {{KALEM|OPEN_ITEMS}} AS (
+    SELECT c.CardCode, c.CardName,
+           j.BalDueDeb - j.BalDueCred AS {{ACIK|OPEN_AMOUNT}},
+           DATEDIFF(day, j.DueDate, p.{{TARIH|AS_OF_DATE}}) AS {{GECIKME|DAYS_LATE}}
+    FROM [JDT1] j
+    JOIN [OCRD] c ON c.CardCode = j.ShortName
+    JOIN P p ON p.{{CARI_TURU|PARTNER_TYPE}} = c.CardType
+    WHERE j.BalDueDeb <> j.BalDueCred
+)
+SELECT k.CardCode AS {{CARI_KODU|PARTNER_CODE}}, k.CardName AS {{CARI_ADI|PARTNER_NAME}},
+       SUM(k.{{ACIK|OPEN_AMOUNT}}) AS {{TOPLAM|TOTAL}},
+       SUM(CASE WHEN k.{{GECIKME|DAYS_LATE}} <= 0 THEN k.{{ACIK|OPEN_AMOUNT}} ELSE 0 END) AS {{VADESI_GELMEYEN|NOT_DUE}},
+       SUM(CASE WHEN k.{{GECIKME|DAYS_LATE}} BETWEEN 1 AND 30 THEN k.{{ACIK|OPEN_AMOUNT}} ELSE 0 END) AS {{GUN_1_30|DAYS_1_30}},
+       SUM(CASE WHEN k.{{GECIKME|DAYS_LATE}} BETWEEN 31 AND 60 THEN k.{{ACIK|OPEN_AMOUNT}} ELSE 0 END) AS {{GUN_31_60|DAYS_31_60}},
+       SUM(CASE WHEN k.{{GECIKME|DAYS_LATE}} BETWEEN 61 AND 90 THEN k.{{ACIK|OPEN_AMOUNT}} ELSE 0 END) AS {{GUN_61_90|DAYS_61_90}},
+       SUM(CASE WHEN k.{{GECIKME|DAYS_LATE}} > 90 THEN k.{{ACIK|OPEN_AMOUNT}} ELSE 0 END) AS {{GUN_90_USTU|DAYS_OVER_90}}
+FROM {{KALEM|OPEN_ITEMS}} k
+GROUP BY k.CardCode, k.CardName
+ORDER BY {{TOPLAM|TOTAL}} DESC, {{CARI_KODU|PARTNER_CODE}};

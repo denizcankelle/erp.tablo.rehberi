@@ -1,0 +1,36 @@
+@program go
+@kars Stok hareketi
+@soru Logo GO hareketsiz stok SQL sorgusu | Logo GO: slow-moving stock SQL query
+@cevap Son çıkış tarihi `STLINE` tablosunda `IOCODE` 4 olan satırların en yeni `DATE_` değeridir. Stoku olup uzun süredir çıkışı olmayan malzemeler listelenir. | The last issue is the newest `DATE_` of rows in `STLINE` with `IOCODE` 4. Items with stock but no issue for a long time are listed.
+@alan LG_XXX_ITEMS: CODE, NAME, LOGICALREF
+@alan LV_XXX_XX_STINVTOT: STOCKREF, ONHAND, INVENNO, DATE_
+@alan LG_XXX_XX_STLINE: STOCKREF, DATE_, CANCELLED, IOCODE, LINETYPE
+@not `001` firma, `01` dönem numarasıdır; kendinize göre değiştirin. | `001` is the company and `01` the period number; change them to your own.
+@sql
+-- {{Hareketsiz stoklar|Slow-moving stock}}
+-- {{Stoku olan ama belirtilen gün sayısından uzun süredir çıkışı olmayan malzemeler.|Materials in stock that have had no issue for longer than the given number of days.}}
+-- {{Ambarlar arası transferler çıkış sayılmaz (IOCODE 4: çıkış).|Transfers between warehouses do not count as issues (IOCODE 4: output).}}
+DECLARE @{{BUGUN|TODAY}} DATE = CAST(GETDATE() AS DATE), @{{GUN|DAYS}} INT = 180;
+
+WITH {{STOK|STOCK}} AS (
+    SELECT STOCKREF, SUM(ONHAND) AS {{MIKTAR|QUANTITY}}
+    FROM LV_001_01_STINVTOT
+    WHERE INVENNO <> -1
+    GROUP BY STOCKREF
+), {{CIKIS|ISSUES}} AS (
+    SELECT STOCKREF, MAX(DATE_) AS {{SON_CIKIS|LAST_ISSUE}}
+    FROM LG_001_01_STLINE
+    WHERE IOCODE = 4
+      AND LINETYPE = 0
+      AND CANCELLED = 0
+    GROUP BY STOCKREF
+)
+SELECT i.CODE AS {{MALZEME_KODU|MATERIAL_CODE}}, i.NAME AS {{MALZEME_ADI|MATERIAL_NAME}},
+       s.{{MIKTAR|QUANTITY}} AS {{STOK|STOCK}}, c.{{SON_CIKIS|LAST_ISSUE}},
+       DATEDIFF(DAY, c.{{SON_CIKIS|LAST_ISSUE}}, @{{BUGUN|TODAY}}) AS {{GECEN_GUN|DAYS_SINCE}}
+FROM {{STOK|STOCK}} s
+JOIN LG_001_ITEMS i ON i.LOGICALREF = s.STOCKREF
+LEFT JOIN {{CIKIS|ISSUES}} c ON c.STOCKREF = s.STOCKREF
+WHERE s.{{MIKTAR|QUANTITY}} > 0
+  AND (c.{{SON_CIKIS|LAST_ISSUE}} IS NULL OR DATEDIFF(DAY, c.{{SON_CIKIS|LAST_ISSUE}}, @{{BUGUN|TODAY}}) > @{{GUN|DAYS}})
+ORDER BY c.{{SON_CIKIS|LAST_ISSUE}}, i.CODE;

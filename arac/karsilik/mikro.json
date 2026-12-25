@@ -43,5 +43,11 @@
  "Proje": [["PROJELER", "pro_kodu, pro_adi"]],
  "Kullanıcı": [["KULLANICILAR", "User_no, User_name, User_LongName"]],
  "Çalışan": [["PERSONELLER", "per_kod, per_adi, per_soyadi"]],
- "Kaydı kim oluşturdu": [["CARI_HESAP_HAREKETLERI", "cha_create_user, cha_create_date, cha_lastup_user, cha_lastup_date"]]
+ "Kaydı kim oluşturdu": [["CARI_HESAP_HAREKETLERI", "cha_create_user, cha_create_date, cha_lastup_user, cha_lastup_date"]],
+ "Görev ve departman": [["PERSONELLER", "per_dept_kod, per_kim_gorev"], ["DEPARTMANLAR", "pdp_kodu, pdp_adi"]],
+ "İzin ve devamsızlık": [["PERSONEL_IZINLERI", "pz_pers_kod, pz_izin_tipi, pz_baslangictarih, pz_gun_sayisi"]],
+ "Ücret tanımı": [["PERSONELLER", "per_kod, per_ucret"]],
+ "Bordro sonucu": [["PERSONEL_TAHAKKUKLARI", "pt_pkod, pt_maliyil, pt_tah_ay, pt_brutucret, pt_net"]],
+ "e-Belge durumu": [["E_FATURA_DETAYLARI", "efd_uuid, efd_gib_seri, efd_gib_sira, efd_pozisyon"]],
+ "e-Defter": [["MUHASEBE_FIS_DETAYLARI", "mfd_evraktur, mfd_belgeno, mfd_belgetarihi, mfd_e_belgemi"]]
 }

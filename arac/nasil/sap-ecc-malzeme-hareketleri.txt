@@ -1,0 +1,30 @@
+@program r3
+@kars Stok hareketi
+@soru SAP ECC malzeme hareketleri SQL sorgusu (MKPF, MSEG) | SAP ECC: material movements SQL query (MKPF, MSEG)
+@cevap Malzeme belgesinin başlığı `MKPF`, kalemleri `MSEG` tablosundadır. `SHKZG` S giriş, H çıkıştır; hareket türü `BWART` alanındadır. | The material document header is in `MKPF` and the items in `MSEG`. `SHKZG` is S for a receipt and H for an issue; the movement type is in `BWART`.
+@alan MKPF: BUDAT, USNAM, MANDT, MJAHR, MBLNR
+@alan MSEG: MBLNR, MJAHR, ZEILE, BWART, MATNR, LGORT, CHARG, SOBKZ, MEINS
+@alan MAKT: MAKTX, SPRAS, MANDT, MATNR
+@alan T000: MANDT
+@not `100` üst birim (client) numarasıdır; şirket kodunu ve üst birimi kendinize göre değiştirin. | `100` is the client number; change the client and the company code to your own.
+@sql
+-- {{Malzeme hareketleri (iki tarih arası)|Material movements (between two dates)}}
+-- {{Kaynak: MKPF ve MSEG. SHKZG S giriş (artı), H çıkış (eksi) demektir.|Source: MKPF and MSEG. SHKZG S is a receipt (positive), H is an issue (negative).}}
+-- {{MALZEME boş bırakılırsa bütün malzemeler gelir; büyük sistemlerde tarih aralığını dar tutun.|If MATERIAL is left empty, all materials are listed; keep the date range short in large systems.}}
+-- {{Tek adımlı nakillerde (örneğin 301, 311) aynı belgede bir çıkış ve bir giriş satırı bulunur.|In one-step transfers (such as 301 and 311) the same document has one issue row and one receipt row.}}
+WITH P AS (
+    SELECT MANDT, '1000' AS WERKS, '20260101' AS {{BAS|DATE_FROM}}, '20260131' AS {{BIT|DATE_TO}}, ' ' AS {{MALZEME|MATERIAL}}
+    FROM T000 WHERE MANDT = '100'
+)
+SELECT h.BUDAT AS {{KAYIT_TARIHI|POSTING_DATE}}, i.MBLNR AS {{BELGE|DOCUMENT_NUMBER}}, i.MJAHR AS {{YIL|DOCUMENT_YEAR}}, i.ZEILE AS {{KALEM|ITEM}}, i.BWART AS {{HAREKET_TURU|MOVEMENT_TYPE}},
+       i.MATNR AS {{MALZEME|MATERIAL}}, t.MAKTX AS {{TANIM|DESCRIPTION}}, i.LGORT AS {{DEPO_YERI|STORAGE_LOCATION}}, i.CHARG AS {{PARTI|BATCH}}, i.SOBKZ AS {{OZEL_STOK|SPECIAL_STOCK}},
+       CASE WHEN i.SHKZG = 'S' THEN i.MENGE ELSE -i.MENGE END AS {{MIKTAR|QUANTITY}}, i.MEINS AS {{BIRIM|BASE_UNIT}},
+       CASE WHEN i.SHKZG = 'S' THEN i.DMBTR ELSE -i.DMBTR END AS {{TUTAR|AMOUNT}}, i.WAERS AS {{PARA_BIRIMI|CURRENCY}},
+       i.EBELN AS {{SATINALMA_SIPARISI|PURCHASE_ORDER}}, i.AUFNR AS {{SIPARIS|ORDER_NUMBER}}, i.KOSTL AS {{MASRAF_YERI|COST_CENTER}}, h.USNAM AS {{KULLANICI|USER_NAME}}
+FROM MKPF h
+JOIN P ON P.MANDT = h.MANDT
+JOIN MSEG i ON i.MANDT = h.MANDT AND i.MBLNR = h.MBLNR AND i.MJAHR = h.MJAHR AND i.WERKS = P.WERKS
+LEFT JOIN MAKT t ON t.MANDT = i.MANDT AND t.MATNR = i.MATNR AND t.SPRAS = {{'T'|'E'}}
+WHERE h.BUDAT BETWEEN P.{{BAS|DATE_FROM}} AND P.{{BIT|DATE_TO}}
+  AND (P.{{MALZEME|MATERIAL}} = ' ' OR i.MATNR = P.{{MALZEME|MATERIAL}})
+ORDER BY h.BUDAT, i.MBLNR, i.ZEILE;

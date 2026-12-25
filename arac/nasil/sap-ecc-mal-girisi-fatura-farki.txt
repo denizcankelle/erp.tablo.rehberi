@@ -1,0 +1,41 @@
+@program r3
+@kars Sipariş satırı
+@soru SAP ECC mal girişi ve fatura farkı sorgusu (EKBE) | SAP ECC: goods receipt and invoice difference query (EKBE)
+@cevap Mal girişi ve fatura girişi `EKBE` tablosunda ayrı satırlardır; `VGABE` 1 mal girişi, 2 faturadır. Sipariş kalemi bazında iki toplam karşılaştırılır. | Goods receipts and invoice receipts are separate rows in `EKBE`; `VGABE` is 1 for goods and 2 for invoices. Compare the two totals by order item.
+@alan EKKO: LIFNR, BUKRS, MANDT, EBELN
+@alan EKPO: MATNR, TXZ01, EBELP, REPOS, MANDT, EBELN, WEPOS
+@alan LFA1: NAME1, MANDT, LIFNR
+@alan T000: MANDT
+@alan EKBE: MANDT, EBELN, EBELP, BUDAT, VGABE, DMBTR, MENGE, SHKZG
+@not `100` üst birim (client) numarasıdır; şirket kodunu ve üst birimi kendinize göre değiştirin. | `100` is the client number; change the client and the company code to your own.
+@sql
+-- {{Mal girişi ile fatura arasındaki miktar farkı (satınalma siparişi kalemi bazında)|Quantity difference between goods receipts and invoices (by purchase order item)}}
+-- {{Artı fark: mal geldi, faturası gelmedi. Eksi fark: fatura geldi, mal gelmedi.|Positive difference: goods received, invoice missing. Negative difference: invoice received, goods missing.}}
+-- {{Kaynak: EKBE. VGABE 1 mal girişi, 2 fatura girişi; SHKZG H olan satırlar (iptal, iade) düşülür.|Source: EKBE. VGABE 1 is goods receipt, 2 is invoice receipt; rows with SHKZG H (reversals, returns) are subtracted.}}
+WITH P AS (
+    SELECT MANDT, '1000' AS BUKRS
+    FROM T000 WHERE MANDT = '100'
+), {{GECMIS|PO_HISTORY}} AS (
+    SELECT e.MANDT, e.EBELN, e.EBELP,
+           SUM(CASE WHEN e.VGABE = '1' THEN CASE WHEN e.SHKZG = 'S' THEN e.MENGE ELSE -e.MENGE END ELSE 0 END) AS {{GELEN|RECEIVED}},
+           SUM(CASE WHEN e.VGABE = '2' THEN CASE WHEN e.SHKZG = 'S' THEN e.MENGE ELSE -e.MENGE END ELSE 0 END) AS {{FATURALANAN|INVOICED}},
+           SUM(CASE WHEN e.VGABE = '1' THEN CASE WHEN e.SHKZG = 'S' THEN e.DMBTR ELSE -e.DMBTR END
+                    ELSE CASE WHEN e.SHKZG = 'S' THEN -e.DMBTR ELSE e.DMBTR END END) AS {{TUTAR_FARKI|AMOUNT_DIFFERENCE}},
+           MAX(e.BUDAT) AS {{SON_HAREKET|LAST_POSTING}}
+    FROM EKBE e
+    JOIN P ON P.MANDT = e.MANDT
+    WHERE e.VGABE IN ('1', '2')
+    GROUP BY e.MANDT, e.EBELN, e.EBELP
+)
+SELECT g.EBELN AS {{SIPARIS|PURCHASE_ORDER}}, g.EBELP AS {{KALEM|ITEM}}, h.LIFNR AS {{SATICI|VENDOR}}, l.NAME1 AS {{UNVAN|VENDOR_NAME}},
+       i.MATNR AS {{MALZEME|MATERIAL}}, i.TXZ01 AS {{TANIM|DESCRIPTION}}, g.{{GELEN|RECEIVED}}, g.{{FATURALANAN|INVOICED}}, g.{{GELEN|RECEIVED}} - g.{{FATURALANAN|INVOICED}} AS {{FARK|DIFFERENCE}},
+       g.{{TUTAR_FARKI|AMOUNT_DIFFERENCE}}, g.{{SON_HAREKET|LAST_POSTING}}
+FROM {{GECMIS|PO_HISTORY}} g
+JOIN EKKO h ON h.MANDT = g.MANDT AND h.EBELN = g.EBELN
+JOIN P ON P.BUKRS = h.BUKRS
+JOIN EKPO i ON i.MANDT = g.MANDT AND i.EBELN = g.EBELN AND i.EBELP = g.EBELP
+LEFT JOIN LFA1 l ON l.MANDT = h.MANDT AND l.LIFNR = h.LIFNR
+WHERE g.{{GELEN|RECEIVED}} <> g.{{FATURALANAN|INVOICED}}
+  AND i.WEPOS = 'X'
+  AND i.REPOS = 'X'
+ORDER BY g.{{SON_HAREKET|LAST_POSTING}}, g.EBELN, g.EBELP;

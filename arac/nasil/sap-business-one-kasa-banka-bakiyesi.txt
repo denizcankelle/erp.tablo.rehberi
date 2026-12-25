@@ -1,0 +1,31 @@
+@program b1
+@kars Banka hesabı
+@soru SAP Business One kasa ve banka bakiyesi SQL sorgusu | SAP Business One: cash and bank balance SQL query
+@cevap Kasa ve banka hesapları `OACT` tablosunda `Finanse` alanı Y olan ana hesaplardır. Bakiyeleri `JDT1` satırlarından toplanır; banka hesabı eşleşmesi `DSC1` tablosundadır. | Cash and bank accounts are the accounts in `OACT` with `Finanse` Y. Their balances are added up from `JDT1`; the bank account link is in `DSC1`.
+@alan OACT: AcctCode, AcctName, ActCurr, Finanse
+@alan JDT1: Account, RefDate, Debit, Credit, FCDebit, FCCredit
+@alan DSC1: GLAccount, BankCode
+@not Sorgu SQL Server içindir; HANA sürümü hazır sorgular sayfasındadır. | The query is for SQL Server; the ready queries page has a HANA version.
+@sql
+-- {{Kasa ve banka bakiyeleri: nakit hesabı olarak işaretlenen ana hesaplar|Cash and bank balances: G/L accounts marked as cash accounts}}
+-- {{Şirketin banka hesaplarından birine bağlı olan hesap BANKA, diğerleri KASA_VE_DIGER görünür.|An account linked to one of the house bank accounts is shown as BANK, the others as CASH_AND_OTHER.}}
+-- {{DOVIZ_BAKIYE yalnızca tek para birimli döviz hesaplarında anlamlıdır.|FC_BALANCE is meaningful only for foreign currency accounts with a single currency.}}
+WITH P AS (
+    SELECT CAST(GETDATE() AS date) AS {{TARIH|AS_OF_DATE}}
+), {{BANKA|BANK}} AS (
+    SELECT d.GLAccount, MIN(d.BankCode) AS {{BANKA_KODU|BANK_CODE}}
+    FROM [DSC1] d
+    GROUP BY d.GLAccount
+)
+SELECT a.AcctCode AS {{HESAP|ACCOUNT_CODE}}, a.AcctName AS {{HESAP_ADI|ACCOUNT_NAME}}, a.ActCurr AS {{PARA_BIRIMI|CURRENCY}},
+       CASE WHEN b.GLAccount IS NULL THEN {{'KASA_VE_DIGER'|'CASH_AND_OTHER'}} ELSE {{'BANKA'|'BANK'}} END AS {{TUR|TYPE}},
+       b.{{BANKA_KODU|BANK_CODE}},
+       SUM(j.Debit - j.Credit) AS {{BAKIYE|BALANCE}},
+       SUM(COALESCE(j.FCDebit, 0) - COALESCE(j.FCCredit, 0)) AS {{DOVIZ_BAKIYE|FC_BALANCE}}
+FROM [OACT] a
+JOIN [JDT1] j ON j.Account = a.AcctCode
+JOIN P p ON j.RefDate <= p.{{TARIH|AS_OF_DATE}}
+LEFT JOIN {{BANKA|BANK}} b ON b.GLAccount = a.AcctCode
+WHERE a.Finanse = 'Y'
+GROUP BY a.AcctCode, a.AcctName, a.ActCurr, b.GLAccount, b.{{BANKA_KODU|BANK_CODE}}
+ORDER BY {{TUR|TYPE}}, {{HESAP|ACCOUNT_CODE}};

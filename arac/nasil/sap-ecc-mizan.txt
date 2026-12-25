@@ -1,0 +1,53 @@
+@program r3
+@kars Mizan
+@soru SAP ECC mizan SQL sorgusu (FAGLFLEXT) | SAP ECC: trial balance SQL query (FAGLFLEXT)
+@cevap Yeni genel muhasebe açıksa hesap toplamları `FAGLFLEXT` tablosundadır; dönemler `HSL01` ile `HSL16` arasında yan yana durur. Klasik genel muhasebede aynı bilgi `GLT0` tablosundadır. | With the new general ledger the account totals are in `FAGLFLEXT`; the periods stand side by side from `HSL01` to `HSL16`. In the classic ledger the same data is in `GLT0`.
+@alan T001: WAERS, MANDT, BUKRS, KTOPL
+@alan SKAT: TXT50, SAKNR, MANDT, KTOPL, SPRAS
+@alan T000: MANDT
+@alan FAGLFLEXT: RACCT, DRCRK, HSLVT, RLDNR, RRCTY, RVERS, HSL16, RYEAR, HSL15
+@not `100` üst birim (client) numarasıdır; şirket kodunu ve üst birimi kendinize göre değiştirin. | `100` is the client number; change the client and the company code to your own.
+@sql
+-- {{Mizan: yeni genel muhasebe (ECC 5.0 ve sonrası, etkinleştirildiyse)|Trial balance: new general ledger (ECC 5.0 and later, if activated)}}
+-- {{Kaynak: FAGLFLEXT. DONEM, raporun son dönemidir; özel kapanış dönemleri için 16 yazın.|Source: FAGLFLEXT. LAST_PERIOD is the last period of the report; enter 16 to include the special closing periods.}}
+-- {{DEFTER öndeki defterdir (çoğunlukla 0L). T881 tablosunda XLEADING = 'X' olan satırdan kontrol edin.|LEDGER is the leading ledger (usually 0L). Check it in table T881, in the row with XLEADING = 'X'.}}
+WITH P AS (
+    SELECT MANDT, '1000' AS BUKRS, '2026' AS {{YIL|FISCAL_YEAR}}, 12 AS {{DONEM|LAST_PERIOD}}, '0L' AS {{DEFTER|LEDGER}}
+    FROM T000 WHERE MANDT = '100'
+), {{HAREKET|MOVEMENTS}} AS (
+    SELECT g.RACCT, g.DRCRK, g.HSLVT AS {{DEVIR|OPENING_BALANCE}},
+            CASE WHEN P.{{DONEM|LAST_PERIOD}} >= 1 THEN g.HSL01 ELSE 0 END
+          + CASE WHEN P.{{DONEM|LAST_PERIOD}} >= 2 THEN g.HSL02 ELSE 0 END
+          + CASE WHEN P.{{DONEM|LAST_PERIOD}} >= 3 THEN g.HSL03 ELSE 0 END
+          + CASE WHEN P.{{DONEM|LAST_PERIOD}} >= 4 THEN g.HSL04 ELSE 0 END
+          + CASE WHEN P.{{DONEM|LAST_PERIOD}} >= 5 THEN g.HSL05 ELSE 0 END
+          + CASE WHEN P.{{DONEM|LAST_PERIOD}} >= 6 THEN g.HSL06 ELSE 0 END
+          + CASE WHEN P.{{DONEM|LAST_PERIOD}} >= 7 THEN g.HSL07 ELSE 0 END
+          + CASE WHEN P.{{DONEM|LAST_PERIOD}} >= 8 THEN g.HSL08 ELSE 0 END
+          + CASE WHEN P.{{DONEM|LAST_PERIOD}} >= 9 THEN g.HSL09 ELSE 0 END
+          + CASE WHEN P.{{DONEM|LAST_PERIOD}} >= 10 THEN g.HSL10 ELSE 0 END
+          + CASE WHEN P.{{DONEM|LAST_PERIOD}} >= 11 THEN g.HSL11 ELSE 0 END
+          + CASE WHEN P.{{DONEM|LAST_PERIOD}} >= 12 THEN g.HSL12 ELSE 0 END
+          + CASE WHEN P.{{DONEM|LAST_PERIOD}} >= 13 THEN g.HSL13 ELSE 0 END
+          + CASE WHEN P.{{DONEM|LAST_PERIOD}} >= 14 THEN g.HSL14 ELSE 0 END
+          + CASE WHEN P.{{DONEM|LAST_PERIOD}} >= 15 THEN g.HSL15 ELSE 0 END
+          + CASE WHEN P.{{DONEM|LAST_PERIOD}} >= 16 THEN g.HSL16 ELSE 0 END AS {{TUTAR|AMOUNT}}
+    FROM FAGLFLEXT g
+    JOIN P ON P.MANDT = g.RCLNT AND P.BUKRS = g.RBUKRS AND P.{{YIL|FISCAL_YEAR}} = g.RYEAR AND P.{{DEFTER|LEDGER}} = g.RLDNR
+    WHERE g.RRCTY = '0'
+      AND g.RVERS = '001'
+), {{TOPLAM|TOTALS}} AS (
+    SELECT RACCT, SUM({{DEVIR|OPENING_BALANCE}}) AS {{DEVIR|OPENING_BALANCE}},
+           SUM(CASE WHEN DRCRK = 'S' THEN {{TUTAR|AMOUNT}} ELSE 0 END) AS {{BORC|DEBIT}},
+           SUM(CASE WHEN DRCRK = 'H' THEN -{{TUTAR|AMOUNT}} ELSE 0 END) AS {{ALACAK|CREDIT}}
+    FROM {{HAREKET|MOVEMENTS}}
+    GROUP BY RACCT
+)
+SELECT t.RACCT AS {{HESAP|GL_ACCOUNT}}, a.TXT50 AS {{HESAP_ADI|GL_ACCOUNT_NAME}}, t.{{DEVIR|OPENING_BALANCE}}, t.{{BORC|DEBIT}}, t.{{ALACAK|CREDIT}},
+       t.{{DEVIR|OPENING_BALANCE}} + t.{{BORC|DEBIT}} - t.{{ALACAK|CREDIT}} AS {{BAKIYE|BALANCE}}, s.WAERS AS {{PARA_BIRIMI|CURRENCY}}
+FROM {{TOPLAM|TOTALS}} t
+CROSS JOIN P
+JOIN T001 s ON s.MANDT = P.MANDT AND s.BUKRS = P.BUKRS
+LEFT JOIN SKAT a ON a.MANDT = P.MANDT AND a.SPRAS = {{'T'|'E'}} AND a.KTOPL = s.KTOPL AND a.SAKNR = t.RACCT
+WHERE t.{{DEVIR|OPENING_BALANCE}} <> 0 OR t.{{BORC|DEBIT}} <> 0 OR t.{{ALACAK|CREDIT}} <> 0
+ORDER BY t.RACCT;

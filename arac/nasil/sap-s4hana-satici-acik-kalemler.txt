@@ -1,0 +1,38 @@
+@program sap
+@kars Vade ve borç kapama
+@soru SAP S/4HANA satıcı açık kalemleri SQL sorgusu (BSIK) | SAP S/4HANA: vendor open items SQL query (BSIK)
+@cevap Ödenmemiş satıcı kalemleri `BSIK` görünümündedir. `SHKZG` H ise borcunuz, S ise satıcıdan alacağınızdır; ödeme blokajı `ZLSPR` alanındadır. | Unpaid vendor items are in the `BSIK` view. `SHKZG` H is what you owe and S what the vendor owes you; the payment block is in `ZLSPR`.
+@alan LFA1: NAME1, MANDT, LIFNR
+@alan BSIK: MANDT, LIFNR, BELNR, GJAHR, BUZEI, BLART, XBLNR, BLDAT, SHKZG
+@not `100` üst birim (client) numarasıdır; şirket kodunu ve üst birimi kendinize göre değiştirin. | `100` is the client number; change the client and the company code to your own.
+@sql
+-- {{Satıcı açık kalemleri (kalem kalem, net vade tarihiyle)|Vendor open items (item by item, with net due date)}}
+-- {{Kaynak: BSIK (S/4HANA'da uyumluluk görünümü).|Source: BSIK (a compatibility view in S/4HANA).}}
+-- {{Artı tutar satıcıya borcumuzu, eksi tutar satıcıdan alacağımızı (ödeme, borç dekontu) gösterir.|A positive amount is what we owe the vendor, a negative amount is what the vendor owes us (payment, debit memo).}}
+-- {{Bir faturaya bağlı olmayan borç kayıtlarının vadesi başlangıç tarihidir.|Debit postings not linked to an invoice are due on the baseline date.}}
+WITH P AS (
+    SELECT '100' AS MANDT, '1000' AS BUKRS, CURRENT_DATE AS {{TARIH|KEY_DATE}} FROM DUMMY
+), {{KALEM|ITEM}} AS (
+    SELECT b.MANDT, b.LIFNR, b.BELNR, b.GJAHR, b.BUZEI, b.BLART, b.XBLNR, b.BLDAT,
+           b.SHKZG, b.DMBTR, b.WRBTR, b.WAERS, b.ZLSPR,
+           ADD_DAYS(
+               TO_DATE(CASE WHEN b.ZFBDT > '00000000' THEN b.ZFBDT ELSE b.BLDAT END, 'YYYYMMDD'),
+               TO_INTEGER(CASE WHEN b.SHKZG = 'S' AND b.REBZG = '' THEN 0
+                    WHEN b.ZBD3T > 0 THEN b.ZBD3T
+                    WHEN b.ZBD2T > 0 THEN b.ZBD2T
+                    ELSE b.ZBD1T END)) AS {{VADE|DUE_DATE}},
+           P.{{TARIH|KEY_DATE}}
+    FROM SAPHANADB.BSIK b
+    JOIN P ON P.MANDT = b.MANDT AND P.BUKRS = b.BUKRS
+    WHERE b.UMSKZ = ''
+      AND b.BSTAT <> 'S'
+)
+SELECT k.LIFNR AS {{SATICI|VENDOR}}, l.NAME1 AS {{UNVAN|VENDOR_NAME}}, k.BELNR AS {{BELGE|DOCUMENT_NUMBER}}, k.GJAHR AS {{YIL|FISCAL_YEAR}}, k.BUZEI AS {{KALEM|ITEM}},
+       k.BLART AS {{BELGE_TURU|DOCUMENT_TYPE}}, k.XBLNR AS {{SATICI_FATURA_NO|VENDOR_INVOICE_NO}}, k.BLDAT AS {{BELGE_TARIHI|DOCUMENT_DATE}}, k.{{VADE|DUE_DATE}},
+       DAYS_BETWEEN(k.{{VADE|DUE_DATE}}, k.{{TARIH|KEY_DATE}}) AS {{GECIKME_GUN|DAYS_OVERDUE}},
+       CASE WHEN k.SHKZG = 'H' THEN k.DMBTR ELSE -k.DMBTR END AS {{TUTAR_SIRKET_PB|AMOUNT_COMPANY_CODE_CURRENCY}},
+       CASE WHEN k.SHKZG = 'H' THEN k.WRBTR ELSE -k.WRBTR END AS {{TUTAR_BELGE_PB|AMOUNT_DOCUMENT_CURRENCY}},
+       k.WAERS AS {{BELGE_PB|DOCUMENT_CURRENCY}}, k.ZLSPR AS {{ODEME_BLOKAJI|PAYMENT_BLOCK}}
+FROM {{KALEM|ITEM}} k
+LEFT JOIN SAPHANADB.LFA1 l ON l.MANDT = k.MANDT AND l.LIFNR = k.LIFNR
+ORDER BY k.{{VADE|DUE_DATE}}, k.LIFNR, k.BELNR, k.BUZEI;

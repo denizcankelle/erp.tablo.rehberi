@@ -1,0 +1,22 @@
+@program b1
+@kars Depo bakiyesi
+@soru SAP Business One depo bazında stok SQL sorgusu | SAP Business One: stock by warehouse SQL query
+@cevap Depo bazında stok `OITW` tablosundadır: `OnHand` eldeki, `IsCommited` ayrılan, `OnOrder` beklenen miktardır. `OITM.OnHand` bütün depoların toplamıdır. | Stock by warehouse is in `OITW`: `OnHand` is on hand, `IsCommited` committed and `OnOrder` ordered. `OITM.OnHand` is the total of all warehouses.
+@alan OITW: OnHand, IsCommited, OnOrder, StockValue, ItemCode, WhsCode
+@alan OITM: ItemCode, ItemName, InvntryUom, InvntItem
+@alan OWHS: WhsCode, WhsName
+@not Sorgu SQL Server içindir; HANA sürümü hazır sorgular sayfasındadır. | The query is for SQL Server; the ready queries page has a HANA version.
+@sql
+-- {{Stok durumu: kalem ve depo bazında|Stock status: by item and warehouse}}
+-- {{KULLANILABILIR = eldeki - ayrılan + beklenen. STOK_DEGERI sürekli envanter kapalıysa boş kalır.|AVAILABLE = in stock - committed + ordered. STOCK_VALUE stays empty if perpetual inventory is off.}}
+SELECT i.ItemCode AS {{KALEM_KODU|ITEM_CODE}}, i.ItemName AS {{KALEM_ADI|ITEM_NAME}}, i.InvntryUom AS {{BIRIM|UOM}},
+       w.WhsCode AS {{DEPO|WAREHOUSE}}, w.WhsName AS {{DEPO_ADI|WAREHOUSE_NAME}},
+       s.OnHand AS {{ELDEKI|IN_STOCK}}, s.IsCommited AS {{AYRILAN|COMMITTED}}, s.OnOrder AS {{BEKLENEN|ON_ORDER}},
+       s.OnHand - s.IsCommited + s.OnOrder AS {{KULLANILABILIR|AVAILABLE}},
+       s.StockValue AS {{STOK_DEGERI|STOCK_VALUE}}
+FROM [OITW] s
+JOIN [OITM] i ON i.ItemCode = s.ItemCode
+JOIN [OWHS] w ON w.WhsCode = s.WhsCode
+WHERE i.InvntItem = 'Y'
+  AND (s.OnHand <> 0 OR s.IsCommited <> 0 OR s.OnOrder <> 0)
+ORDER BY {{KALEM_KODU|ITEM_CODE}}, {{DEPO|WAREHOUSE}};

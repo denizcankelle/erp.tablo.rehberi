@@ -1,0 +1,21 @@
+@program go
+@kars Çek ve senet
+@soru Logo GO portföydeki çek ve senetler SQL sorgusu | Logo GO: checks and notes on hand SQL query
+@cevap Çek ve senet kartları `CSCARD` tablosundadır: `DOC` 1 müşteri çeki, 2 müşteri senedidir. Portföydekilerde `CURRSTAT` 1 olur. | Check and note cards are in `CSCARD`: `DOC` is 1 for a customer check and 2 for a customer note. Those on hand have `CURRSTAT` 1.
+@alan LG_XXX_XX_CSCARD: PORTFOYNO, OWING, BANKNAME, DUEDATE, AMOUNT, LOGICALREF, DOC, CURRSTAT
+@not `001` firma, `01` dönem numarasıdır; kendinize göre değiştirin. | `001` is the company and `01` the period number; change them to your own.
+@sql
+-- {{Portföydeki müşteri çek ve senetleri|Customer checks and notes in portfolio}}
+-- {{DOC 1 müşteri çeki, 2 müşteri senedidir. CURRSTAT 1: portföyde.|DOC 1 is a customer check, 2 is a customer note. CURRSTAT 1: in portfolio.}}
+-- {{KALAN_GUN eksiyse vade geçmiştir.|If DAYS_LEFT is negative, the due date has passed.}}
+DECLARE @{{BUGUN|TODAY}} DATE = CAST(GETDATE() AS DATE);
+
+SELECT CASE WHEN k.DOC = 1 THEN {{'Çek'|'Check'}} ELSE {{'Senet'|'Note'}} END AS {{TUR|DOC_TYPE}},
+       k.PORTFOYNO AS {{PORTFOY_NO|PORTFOLIO_NO}}, k.OWING AS {{BORCLU|DEBTOR}}, k.BANKNAME AS {{BANKA|BANK}},
+       k.DUEDATE AS {{VADE|DUE_DATE}}, DATEDIFF(DAY, @{{BUGUN|TODAY}}, k.DUEDATE) AS {{KALAN_GUN|DAYS_LEFT}},
+       k.AMOUNT AS {{TUTAR|AMT}},
+       SUM(k.AMOUNT) OVER (ORDER BY k.DUEDATE, k.LOGICALREF ROWS UNBOUNDED PRECEDING) AS {{BIRIKEN_TUTAR|RUNNING_AMOUNT}}
+FROM LG_001_01_CSCARD k
+WHERE k.DOC IN (1, 2)
+  AND k.CURRSTAT = 1
+ORDER BY k.DUEDATE, k.LOGICALREF;

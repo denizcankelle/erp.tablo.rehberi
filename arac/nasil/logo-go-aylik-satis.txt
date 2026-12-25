@@ -1,0 +1,27 @@
+@program go
+@kars Fatura satırı
+@soru Logo GO aylık satış SQL sorgusu | Logo GO: monthly sales SQL query
+@cevap Satış faturaları `INVOICE` tablosunda `TRCODE` 7, 8 ve 9, iadeler 2 ve 3 olan belgelerdir. KDV hariç tutar satırlardaki `LINENET` toplamıdır. | Sales invoices are documents in `INVOICE` with `TRCODE` 7, 8 and 9, and returns have 2 and 3. The amount excluding VAT is the sum of `LINENET` on the lines.
+@alan LG_XXX_XX_INVOICE: LOGICALREF, DATE_, TRCODE, CANCELLED
+@alan LG_XXX_XX_STLINE: INVOICEREF, LINENET, CANCELLED, LINETYPE
+@not `001` firma, `01` dönem numarasıdır; kendinize göre değiştirin. | `001` is the company and `01` the period number; change them to your own.
+@sql
+-- {{Aylık satış|Monthly sales}}
+-- {{KDV hariç net satış: perakende (7), toptan (8) ve verilen hizmet (9) faturalarından iadeler (2, 3) düşülür.|Net sales excluding VAT: returns (2, 3) are deducted from retail (7), wholesale (8) and service (9) invoices.}}
+-- {{Tutarlar fatura satırlarının net tutarından (LINENET) toplanır. İndirim satırları ayrıca sayılmaz, tutarları LINENET'ten düşülmüştür.|Amounts are summed from the net amount of the invoice lines (LINENET). Discount lines are not counted separately; their amounts are already deducted from LINENET.}}
+DECLARE @{{BAS|START_DATE}} DATE = '20260101', @{{BIT|END_DATE}} DATE = '20270101';
+
+SELECT YEAR(f.DATE_) AS {{YIL|SALES_YEAR}}, MONTH(f.DATE_) AS {{AY|SALES_MONTH}},
+       COUNT(DISTINCT CASE WHEN f.TRCODE IN (7, 8, 9) THEN f.LOGICALREF END) AS {{FATURA_SAYISI|INVOICE_COUNT}},
+       SUM(CASE WHEN f.TRCODE IN (7, 8, 9) THEN s.LINENET ELSE 0 END) AS {{SATIS|SALES}},
+       SUM(CASE WHEN f.TRCODE IN (2, 3) THEN s.LINENET ELSE 0 END) AS {{IADE|RETURN_AMOUNT}},
+       SUM(CASE WHEN f.TRCODE IN (7, 8, 9) THEN s.LINENET ELSE -s.LINENET END) AS {{NET_SATIS|NET_SALES}}
+FROM LG_001_01_INVOICE f
+JOIN LG_001_01_STLINE s ON s.INVOICEREF = f.LOGICALREF
+WHERE f.TRCODE IN (2, 3, 7, 8, 9)
+  AND f.CANCELLED = 0
+  AND s.CANCELLED = 0
+  AND s.LINETYPE NOT IN (2, 3, 7) -- {{indirim|discount}}, {{masraf|expense}} {{ve|and}} {{karma|mixed}} {{koli|package}} {{alt satırları|sublines}}
+  AND f.DATE_ >= @{{BAS|START_DATE}} AND f.DATE_ < @{{BIT|END_DATE}}
+GROUP BY YEAR(f.DATE_), MONTH(f.DATE_)
+ORDER BY {{YIL|SALES_YEAR}}, {{AY|SALES_MONTH}};

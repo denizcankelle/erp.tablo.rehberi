@@ -17,5 +17,6 @@
  "Cari hareket": [["trCurrAccBook", "CurrAccCode, DocumentDate, DueDate"], ["trCurrAccBookCurrency", "CurrAccBookID, Debit, Credit"]],
  "Satış elemanı": [["cdSalesperson", "SalespersonCode, FirstLastName"]],
  "Kasa": [["trCashHeader", "CashHeaderID, RefNumber"], ["trCashLine", "CashHeaderID"]],
- "Kullanıcı": [["cdUser", "UserName, FirstName, LastName"]]
+ "Kullanıcı": [["cdUser", "UserName, FirstName, LastName"]],
+ "e-İrsaliye": [["tpShipmentHeaderExtension", "ShipmentHeaderID, EShipmentNumber, EShipmentStatusCode"]]
 }

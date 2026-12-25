@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAP ECC mizan SQL sorgusu (FAGLFLEXT)</title>
+<meta name="description" content="Yeni genel muhasebe açıksa hesap toplamları FAGLFLEXT tablosundadır; dönemler HSL01 ile HSL16 arasında yan yana durur.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/sap-ecc-mizan.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/sap-ecc-mizan.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/sap-ecc-mizan.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#9b1c3a}@media(prefers-color-scheme:dark){:root{--a:#f29bb0}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SAP ECC mizan SQL sorgusu (FAGLFLEXT)", "description": "Yeni genel muhasebe açıksa hesap toplamları FAGLFLEXT tablosundadır; dönemler HSL01 ile HSL16 arasında yan yana durur. Klasik genel muhasebede aynı bilgi GLT0 tablosundadır.", "inLanguage": "tr", "about": "SAP R/3 (ECC)", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/nasil/sap-ecc-mizan.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">Nasıl yapılır?</a></p>
+<h1>SAP ECC mizan SQL sorgusu (FAGLFLEXT)</h1>
+<p class="c">Yeni genel muhasebe açıksa hesap toplamları <code>FAGLFLEXT</code> tablosundadır; dönemler <code>HSL01</code> ile <code>HSL16</code> arasında yan yana durur. Klasik genel muhasebede aynı bilgi <code>GLT0</code> tablosundadır.</p>
+<h2>Hazır sorgu</h2>
+<div class="s"><button type="button">Sorguyu kopyala</button><pre tabindex="0"><code>-- Mizan: yeni genel muhasebe (ECC 5.0 ve sonrası, etkinleştirildiyse)
+-- Kaynak: FAGLFLEXT. DONEM, raporun son dönemidir; özel kapanış dönemleri için 16 yazın.
+-- DEFTER öndeki defterdir (çoğunlukla 0L). T881 tablosunda XLEADING = &#x27;X&#x27; olan satırdan kontrol edin.
+WITH P AS (
+    SELECT MANDT, &#x27;1000&#x27; AS BUKRS, &#x27;2026&#x27; AS YIL, 12 AS DONEM, &#x27;0L&#x27; AS DEFTER
+    FROM T000 WHERE MANDT = &#x27;100&#x27;
+), HAREKET AS (
+    SELECT g.RACCT, g.DRCRK, g.HSLVT AS DEVIR,
+            CASE WHEN P.DONEM &gt;= 1 THEN g.HSL01 ELSE 0 END
+          + CASE WHEN P.DONEM &gt;= 2 THEN g.HSL02 ELSE 0 END
+          + CASE WHEN P.DONEM &gt;= 3 THEN g.HSL03 ELSE 0 END
+          + CASE WHEN P.DONEM &gt;= 4 THEN g.HSL04 ELSE 0 END
+          + CASE WHEN P.DONEM &gt;= 5 THEN g.HSL05 ELSE 0 END
+          + CASE WHEN P.DONEM &gt;= 6 THEN g.HSL06 ELSE 0 END
+          + CASE WHEN P.DONEM &gt;= 7 THEN g.HSL07 ELSE 0 END
+          + CASE WHEN P.DONEM &gt;= 8 THEN g.HSL08 ELSE 0 END
+          + CASE WHEN P.DONEM &gt;= 9 THEN g.HSL09 ELSE 0 END
+          + CASE WHEN P.DONEM &gt;= 10 THEN g.HSL10 ELSE 0 END
+          + CASE WHEN P.DONEM &gt;= 11 THEN g.HSL11 ELSE 0 END
+          + CASE WHEN P.DONEM &gt;= 12 THEN g.HSL12 ELSE 0 END
+          + CASE WHEN P.DONEM &gt;= 13 THEN g.HSL13 ELSE 0 END
+          + CASE WHEN P.DONEM &gt;= 14 THEN g.HSL14 ELSE 0 END
+          + CASE WHEN P.DONEM &gt;= 15 THEN g.HSL15 ELSE 0 END
+          + CASE WHEN P.DONEM &gt;= 16 THEN g.HSL16 ELSE 0 END AS TUTAR
+    FROM FAGLFLEXT g
+    JOIN P ON P.MANDT = g.RCLNT AND P.BUKRS = g.RBUKRS AND P.YIL = g.RYEAR AND P.DEFTER = g.RLDNR
+    WHERE g.RRCTY = &#x27;0&#x27;
+      AND g.RVERS = &#x27;001&#x27;
+), TOPLAM AS (
+    SELECT RACCT, SUM(DEVIR) AS DEVIR,
+           SUM(CASE WHEN DRCRK = &#x27;S&#x27; THEN TUTAR ELSE 0 END) AS BORC,
+           SUM(CASE WHEN DRCRK = &#x27;H&#x27; THEN -TUTAR ELSE 0 END) AS ALACAK
+    FROM HAREKET
+    GROUP BY RACCT
+)
+SELECT t.RACCT AS HESAP, a.TXT50 AS HESAP_ADI, t.DEVIR, t.BORC, t.ALACAK,
+       t.DEVIR + t.BORC - t.ALACAK AS BAKIYE, s.WAERS AS PARA_BIRIMI
+FROM TOPLAM t
+CROSS JOIN P
+JOIN T001 s ON s.MANDT = P.MANDT AND s.BUKRS = P.BUKRS
+LEFT JOIN SKAT a ON a.MANDT = P.MANDT AND a.SPRAS = &#x27;T&#x27; AND a.KTOPL = s.KTOPL AND a.SAKNR = t.RACCT
+WHERE t.DEVIR &lt;&gt; 0 OR t.BORC &lt;&gt; 0 OR t.ALACAK &lt;&gt; 0
+ORDER BY t.RACCT;
+</code></pre></div>
+<h2>Dikkat edilecekler</h2><ul><li><code>100</code> üst birim (client) numarasıdır; şirket kodunu ve üst birimi kendinize göre değiştirin.</li></ul>
+<h2>Kullanılan tablo ve alanlar</h2>
+<h3><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/T001.html"><code>T001</code></a> <span>Şirket kodları</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>WAERS</code></td><td>Şirket kodu para birimi</td></tr><tr><td><code>MANDT</code></td><td>Üst birim (client)</td></tr><tr><td><code>BUKRS</code></td><td>Şirket kodu</td></tr><tr><td><code>KTOPL</code></td><td>Hesap planı</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/SKAT.html"><code>SKAT</code></a> <span>Ana hesap adları</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>TXT50</code></td><td>Hesap uzun adı</td></tr><tr><td><code>SAKNR</code></td><td>Ana hesap numarası</td></tr><tr><td><code>MANDT</code></td><td>Üst birim (client)</td></tr><tr><td><code>KTOPL</code></td><td>Hesap planı</td></tr><tr><td><code>SPRAS</code></td><td>Dil anahtarı (Türkçe: T)</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/T000.html"><code>T000</code></a> <span>Üst birimler (client)</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>MANDT</code></td><td>Üst birim numarası (anahtar)</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/tablo/FAGLFLEXT.html"><code>FAGLFLEXT</code></a> <span>Yeni genel muhasebe: ana hesap dönem toplamları (mizan)</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>RACCT</code></td><td>Ana hesap</td></tr><tr><td><code>DRCRK</code></td><td>Borç/alacak göstergesi (S: Borç, H: Alacak)</td></tr><tr><td><code>HSLVT</code></td><td>Devreden bakiye (şirket kodu para birimi)</td></tr><tr><td><code>RLDNR</code></td><td>Defter</td></tr><tr><td><code>RRCTY</code></td><td>Kayıt türü (0: Fiili, 1: Plan)</td></tr><tr><td><code>RVERS</code></td><td>Sürüm (001: Fiili)</td></tr><tr><td><code>HSL16</code></td><td>16. dönem toplamı (şirket kodu para birimi)</td></tr><tr><td><code>RYEAR</code></td><td>Defterin mali yılı</td></tr><tr><td><code>HSL15</code></td><td>15. dönem toplamı (şirket kodu para birimi)</td></tr></tbody></table>
+<h2>İlgili sayfalar</h2><ul><li><a href="sap-ecc-acik-satinalma-siparisleri.html">SAP ECC açık satınalma siparişleri sorgusu (EKKO, EKPO, EKET)</a></li><li><a href="sap-ecc-acik-satis-siparisleri.html">SAP ECC açık satış siparişleri SQL sorgusu (VBAK, VBAP, VBUP)</a></li><li><a href="sap-ecc-aylik-satis.html">SAP ECC aylık satış SQL sorgusu (VBRK, VBRP)</a></li><li><a href="sap-ecc-duran-varlik-listesi.html">SAP ECC duran varlık listesi SQL sorgusu (ANLA, ANLC)</a></li><li><a href="sap-ecc-mal-girisi-fatura-farki.html">SAP ECC mal girişi ve fatura farkı sorgusu (EKBE)</a></li><li><a href="sap-ecc-malzeme-hareketleri.html">SAP ECC malzeme hareketleri SQL sorgusu (MKPF, MSEG)</a></li><li><a href="sap-ecc-malzeme-stoku.html">SAP ECC&#x27;de malzeme stoku hangi tabloda? (MARD)</a></li><li><a href="sap-ecc-masraf-yeri-giderleri.html">SAP ECC masraf yeri giderleri SQL sorgusu (COSP, COSS)</a></li><li><a href="sap-ecc-musteri-acik-kalemler.html">SAP ECC müşteri açık kalemleri sorgusu (BSID)</a></li><li><a href="sap-ecc-stok-degeri.html">SAP ECC stok değeri SQL sorgusu (MBEW)</a></li><li><a href="../sorgu.html?p=r3&amp;t=T001%3BSKAT%3BT000%3BFAGLFLEXT">Bu tablolarla yeni sorgu oluştur</a></li><li><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/?g=sorgular">SAP R/3 (ECC) için diğer hazır sorgular</a></li><li><a href="https://denizcankelle.github.io/sap.r3.tablo.rehberi/">SAP R/3 (ECC) tablolarında ara</a></li><li><a href="../karsilastirma.html#mizan">Aynı bilgi diğer programlarda nerede?</a></li></ul>
+<footer>
+<p><a href="../en/nasil/sap-ecc-mizan.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Sorgular uydurma veriyle denendi; kendi veritabanınızda sonucu programın raporuyla karşılaştırın. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Hata bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Kopyalandı";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

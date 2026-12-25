@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Odoo codes: document type, status and direction</title>
+<meta name="description" content="The 20 most used code fields in the Odoo database and their meanings: move_type, state, usage, display_type, parent_state, account_type.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/kod/odoo.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/kod/odoo.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/kod/odoo.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#714067}@media(prefers-color-scheme:dark){:root{--a:#d9a5cf}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Odoo codes: document type, status and direction", "description": "The 20 most used code fields in the Odoo database and their meanings: move_type, state, usage, display_type, parent_state, account_type.", "inLanguage": "en", "about": "Odoo", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/en/kod/odoo.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Table Guide</a>, <a href="./">Most used codes</a></p>
+<h1>Odoo codes: document type, status and direction</h1>
+<p class="c">The 20 code fields that appear most in the ready queries, with their meanings.</p>
+<ul>
+<li><a href="#k0">Document type</a>: <code>move_type</code> (account_move)</li>
+<li><a href="#k1">Status</a>: <code>state</code> (account_move)</li>
+<li><a href="#k2">Status</a>: <code>state</code> (stock_move)</li>
+<li><a href="#k3">Type</a>: <code>usage</code> (stock_location)</li>
+<li><a href="#k4">Line type</a>: <code>display_type</code> (account_move_line)</li>
+<li><a href="#k5">Document status</a>: <code>parent_state</code> (account_move_line)</li>
+<li><a href="#k6">Account type</a>: <code>account_type</code> (account_account)</li>
+<li><a href="#k7">Address type</a>: <code>type</code> (res_partner)</li>
+<li><a href="#k8">Type</a>: <code>type</code> (product_template)</li>
+<li><a href="#k9">Status</a>: <code>state</code> (sale_order)</li>
+<li><a href="#k10">Status</a>: <code>state</code> (purchase_order)</li>
+<li><a href="#k11">Status</a>: <code>state</code> (mrp_production)</li>
+<li><a href="#k12">Status</a>: <code>state</code> (hr_leave)</li>
+<li><a href="#k13">Type</a>: <code>type</code> (account_journal)</li>
+<li><a href="#k14">Installment type</a>: <code>value</code> (account_payment_term_line)</li>
+<li><a href="#k15">Status</a>: <code>state</code> (account_edi_document)</li>
+<li><a href="#k16">Payment status</a>: <code>payment_state</code> (account_move)</li>
+<li><a href="#k17">Status</a>: <code>state</code> (pos_order)</li>
+<li><a href="#k18">Status</a>: <code>trace_status</code> (mailing_trace)</li>
+<li><a href="#k19">Status</a>: <code>member_status</code> (slide_channel_partner)</li>
+</ul>
+<h2 id="k0"><code>move_type</code> Document type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/account_move.html"><code>account_move</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>entry</code></td><td>Journal entry</td></tr><tr><td><code>in_invoice</code></td><td>Vendor bill</td></tr><tr><td><code>in_receipt</code></td><td>Purchase receipt</td></tr><tr><td><code>in_refund</code></td><td>Vendor credit note</td></tr><tr><td><code>out_invoice</code></td><td>Customer invoice</td></tr><tr><td><code>out_receipt</code></td><td>Sales receipt</td></tr><tr><td><code>out_refund</code></td><td>Customer credit note</td></tr></tbody></table>
+<h2 id="k1"><code>state</code> Status</h2>
+<p>Table: <a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/account_move.html"><code>account_move</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>cancel</code></td><td>Cancelled</td></tr><tr><td><code>draft</code></td><td>Draft</td></tr><tr><td><code>posted</code></td><td>Posted (final)</td></tr></tbody></table>
+<h2 id="k2"><code>state</code> Status</h2>
+<p>Table: <a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/stock_move.html"><code>stock_move</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>assigned</code></td><td>Fully reserved, ready</td></tr><tr><td><code>cancel</code></td><td>Cancelled</td></tr><tr><td><code>confirmed</code></td><td>Waiting for stock</td></tr><tr><td><code>done</code></td><td>Done</td></tr><tr><td><code>draft</code></td><td>New</td></tr><tr><td><code>partially_available</code></td><td>Partly reserved</td></tr><tr><td><code>waiting</code></td><td>Waiting for the previous move to finish</td></tr></tbody></table>
+<h2 id="k3"><code>usage</code> Type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/stock_location.html"><code>stock_location</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>customer</code></td><td>Customer</td></tr><tr><td><code>internal</code></td><td>Inside the warehouse; stock on hand is here</td></tr><tr><td><code>inventory</code></td><td>Inventory adjustment and loss</td></tr><tr><td><code>production</code></td><td>Production</td></tr><tr><td><code>supplier</code></td><td>Vendor</td></tr><tr><td><code>transit</code></td><td>In transit (between warehouses or companies)</td></tr><tr><td><code>view</code></td><td>Heading, holds no stock</td></tr></tbody></table>
+<h2 id="k4"><code>display_type</code> Line type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/account_move_line.html"><code>account_move_line</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>cogs</code></td><td>Cost of goods sold</td></tr><tr><td><code>discount</code></td><td>Discount recorded in a separate account</td></tr><tr><td><code>epd</code></td><td>Early payment discount</td></tr><tr><td><code>line_note</code></td><td>Section, subsection and note; they have no amount</td></tr><tr><td><code>line_section</code></td><td>Section, subsection and note; they have no amount</td></tr><tr><td><code>line_subsection</code></td><td>Section, subsection and note; they have no amount</td></tr><tr><td><code>payment_term</code></td><td>Receivable/payable line; one for each installment</td></tr><tr><td><code>product</code></td><td>Product or service line</td></tr><tr><td><code>rounding</code></td><td>Rounding</td></tr><tr><td><code>tax</code></td><td>Tax line</td></tr></tbody></table>
+<h2 id="k5"><code>parent_state</code> Document status</h2>
+<p>Table: <a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/account_move_line.html"><code>account_move_line</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>draft</code></td><td>Draft</td></tr><tr><td><code>posted</code></td><td>Posted</td></tr><tr><td><code>cancel</code></td><td>Cancelled</td></tr></tbody></table>
+<h2 id="k6"><code>account_type</code> Account type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/account_account.html"><code>account_account</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>asset_cash</code></td><td>Bank and cash</td></tr><tr><td><code>asset_current</code></td><td>Current assets</td></tr><tr><td><code>asset_fixed</code></td><td>Fixed assets</td></tr><tr><td><code>asset_non_current</code></td><td>Non-current assets</td></tr><tr><td><code>asset_prepayments</code></td><td>Prepayments</td></tr><tr><td><code>asset_receivable</code></td><td>Receivable (customers)</td></tr><tr><td><code>equity</code></td><td>Equity</td></tr><tr><td><code>equity_retained</code></td><td>Retained earnings</td></tr><tr><td><code>equity_unaffected</code></td><td>Current year earnings</td></tr><tr><td><code>expense</code></td><td>Expenses</td></tr><tr><td><code>expense_depreciation</code></td><td>Depreciation</td></tr><tr><td><code>expense_direct_cost</code></td><td>Cost of revenue</td></tr><tr><td><code>expense_other</code></td><td>Other expenses</td></tr><tr><td><code>income</code></td><td>Income</td></tr><tr><td><code>income_other</code></td><td>Other income</td></tr><tr><td><code>liability_credit_card</code></td><td>Credit card</td></tr><tr><td><code>liability_current</code></td><td>Current liabilities</td></tr><tr><td><code>liability_non_current</code></td><td>Non-current liabilities</td></tr><tr><td><code>liability_payable</code></td><td>Payable (vendors)</td></tr><tr><td><code>off_balance</code></td><td>Off-balance sheet</td></tr></tbody></table>
+<h2 id="k7"><code>type</code> Address type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/res_partner.html"><code>res_partner</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>contact</code></td><td>Contact</td></tr><tr><td><code>invoice</code></td><td>Invoice address</td></tr><tr><td><code>delivery</code></td><td>Delivery address</td></tr><tr><td><code>other</code></td><td>Other</td></tr></tbody></table>
+<h2 id="k8"><code>type</code> Type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/product_template.html"><code>product_template</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>consu</code></td><td>Goods</td></tr><tr><td><code>service</code></td><td>Service</td></tr><tr><td><code>combo</code></td><td>Combo</td></tr></tbody></table>
+<h2 id="k9"><code>state</code> Status</h2>
+<p>Table: <a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/sale_order.html"><code>sale_order</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>cancel</code></td><td>Cancelled</td></tr><tr><td><code>draft</code></td><td>Quotation</td></tr><tr><td><code>sale</code></td><td>Confirmed order</td></tr><tr><td><code>sent</code></td><td>Quotation sent to the customer</td></tr></tbody></table>
+<h2 id="k10"><code>state</code> Status</h2>
+<p>Table: <a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/purchase_order.html"><code>purchase_order</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>cancel</code></td><td>Cancelled</td></tr><tr><td><code>draft</code></td><td>Request for quotation (RFQ)</td></tr><tr><td><code>purchase</code></td><td>Confirmed order</td></tr><tr><td><code>sent</code></td><td>RFQ sent to the vendor</td></tr></tbody></table>
+<h2 id="k11"><code>state</code> Status</h2>
+<p>Table: <a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/mrp_production.html"><code>mrp_production</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>cancel</code></td><td>Cancelled</td></tr><tr><td><code>confirmed</code></td><td>Confirmed, not started</td></tr><tr><td><code>done</code></td><td>Done</td></tr><tr><td><code>draft</code></td><td>Draft</td></tr><tr><td><code>progress</code></td><td>In progress</td></tr><tr><td><code>to_close</code></td><td>Production finished, order not closed</td></tr></tbody></table>
+<h2 id="k12"><code>state</code> Status</h2>
+<p>Table: <a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/hr_leave.html"><code>hr_leave</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>cancel</code></td><td>Cancelled</td></tr><tr><td><code>confirm</code></td><td>To approve</td></tr><tr><td><code>refuse</code></td><td>Refused</td></tr><tr><td><code>validate</code></td><td>Approved</td></tr><tr><td><code>validate1</code></td><td>First approval given, waiting for the second</td></tr></tbody></table>
+<h2 id="k13"><code>type</code> Type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/account_journal.html"><code>account_journal</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>sale</code></td><td>Sales</td></tr><tr><td><code>purchase</code></td><td>Purchase</td></tr><tr><td><code>cash</code></td><td>Cash</td></tr><tr><td><code>bank</code></td><td>Bank</td></tr><tr><td><code>credit</code></td><td>Credit card</td></tr><tr><td><code>general</code></td><td>Miscellaneous</td></tr></tbody></table>
+<h2 id="k14"><code>value</code> Installment type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/account_payment_term_line.html"><code>account_payment_term_line</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>percent</code></td><td>Percent</td></tr><tr><td><code>fixed</code></td><td>Fixed amount</td></tr></tbody></table>
+<h2 id="k15"><code>state</code> Status</h2>
+<p>Table: <a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/account_edi_document.html"><code>account_edi_document</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>to_send</code></td><td>To send</td></tr><tr><td><code>sent</code></td><td>Sent</td></tr><tr><td><code>to_cancel</code></td><td>To cancel</td></tr><tr><td><code>cancelled</code></td><td>Cancelled</td></tr></tbody></table>
+<h2 id="k16"><code>payment_state</code> Payment status</h2>
+<p>Table: <a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/account_move.html"><code>account_move</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>blocked</code></td><td>Payment blocked</td></tr><tr><td><code>in_payment</code></td><td>Payment entered, not yet matched with a bank transaction</td></tr><tr><td><code>invoicing_legacy</code></td><td>Record left from an old version</td></tr><tr><td><code>not_paid</code></td><td>Not paid</td></tr><tr><td><code>paid</code></td><td>Paid</td></tr><tr><td><code>partial</code></td><td>Partially paid</td></tr><tr><td><code>reversed</code></td><td>Settled by a credit note or reversal</td></tr></tbody></table>
+<h2 id="k17"><code>state</code> Status</h2>
+<p>Table: <a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/pos_order.html"><code>pos_order</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>cancel</code></td><td>Cancelled</td></tr><tr><td><code>done</code></td><td>Session closed, posted to accounting</td></tr><tr><td><code>draft</code></td><td>New</td></tr><tr><td><code>paid</code></td><td>Paid, session open</td></tr></tbody></table>
+<h2 id="k18"><code>trace_status</code> Status</h2>
+<p>Table: <a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/mailing_trace.html"><code>mailing_trace</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>bounce</code></td><td>Bounced</td></tr><tr><td><code>cancel</code></td><td>Not sent (blacklisted, invalid or duplicate address)</td></tr><tr><td><code>error</code></td><td>Error</td></tr><tr><td><code>open</code></td><td>Opened</td></tr><tr><td><code>outgoing</code></td><td>Outgoing</td></tr><tr><td><code>pending</code></td><td>Sent, waiting for delivery information</td></tr><tr><td><code>process</code></td><td>Processing</td></tr><tr><td><code>reply</code></td><td>Replied</td></tr><tr><td><code>sent</code></td><td>Delivered</td></tr></tbody></table>
+<h2 id="k19"><code>member_status</code> Status</h2>
+<p>Table: <a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/slide_channel_partner.html"><code>slide_channel_partner</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>completed</code></td><td>Completed</td></tr><tr><td><code>invited</code></td><td>Invited, has not joined</td></tr><tr><td><code>joined</code></td><td>Joined, has not started</td></tr><tr><td><code>ongoing</code></td><td>Ongoing</td></tr></tbody></table>
+<h2>Related pages</h2><ul><li><a href="../kodlar.html">Search all codes</a></li><li><a href="../nasil/">See the How to questions</a></li><li><a href="../sema/odoo.html">Table relationship diagram</a></li><li><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/">Search Odoo tables</a></li></ul>
+<footer>
+<p><a href="../../kod/odoo.html" hreflang="tr" lang="tr">Türkçe</a></p>
+<p>This is not official vendor documentation. Codes can change by version and setup; check them against a known record. Product names belong to their owners.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=fix-match.yml">Report an error</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

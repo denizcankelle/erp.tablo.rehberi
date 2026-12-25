@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAP S/4HANA satıcı açık kalemleri SQL sorgusu (BSIK)</title>
+<meta name="description" content="Ödenmemiş satıcı kalemleri BSIK görünümündedir. SHKZG H ise borcunuz, S ise satıcıdan alacağınızdır; ödeme blokajı ZLSPR alanındadır.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/sap-s4hana-satici-acik-kalemler.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/sap-s4hana-satici-acik-kalemler.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/sap-s4hana-satici-acik-kalemler.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#8a3b12}@media(prefers-color-scheme:dark){:root{--a:#f0a878}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SAP S/4HANA satıcı açık kalemleri SQL sorgusu (BSIK)", "description": "Ödenmemiş satıcı kalemleri BSIK görünümündedir. SHKZG H ise borcunuz, S ise satıcıdan alacağınızdır; ödeme blokajı ZLSPR alanındadır.", "inLanguage": "tr", "about": "SAP S/4HANA", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/nasil/sap-s4hana-satici-acik-kalemler.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">Nasıl yapılır?</a></p>
+<h1>SAP S/4HANA satıcı açık kalemleri SQL sorgusu (BSIK)</h1>
+<p class="c">Ödenmemiş satıcı kalemleri <code>BSIK</code> görünümündedir. <code>SHKZG</code> H ise borcunuz, S ise satıcıdan alacağınızdır; ödeme blokajı <code>ZLSPR</code> alanındadır.</p>
+<h2>Hazır sorgu</h2>
+<div class="s"><button type="button">Sorguyu kopyala</button><pre tabindex="0"><code>-- Satıcı açık kalemleri (kalem kalem, net vade tarihiyle)
+-- Kaynak: BSIK (S/4HANA&#x27;da uyumluluk görünümü).
+-- Artı tutar satıcıya borcumuzu, eksi tutar satıcıdan alacağımızı (ödeme, borç dekontu) gösterir.
+-- Bir faturaya bağlı olmayan borç kayıtlarının vadesi başlangıç tarihidir.
+WITH P AS (
+    SELECT &#x27;100&#x27; AS MANDT, &#x27;1000&#x27; AS BUKRS, CURRENT_DATE AS TARIH FROM DUMMY
+), KALEM AS (
+    SELECT b.MANDT, b.LIFNR, b.BELNR, b.GJAHR, b.BUZEI, b.BLART, b.XBLNR, b.BLDAT,
+           b.SHKZG, b.DMBTR, b.WRBTR, b.WAERS, b.ZLSPR,
+           ADD_DAYS(
+               TO_DATE(CASE WHEN b.ZFBDT &gt; &#x27;00000000&#x27; THEN b.ZFBDT ELSE b.BLDAT END, &#x27;YYYYMMDD&#x27;),
+               TO_INTEGER(CASE WHEN b.SHKZG = &#x27;S&#x27; AND b.REBZG = &#x27;&#x27; THEN 0
+                    WHEN b.ZBD3T &gt; 0 THEN b.ZBD3T
+                    WHEN b.ZBD2T &gt; 0 THEN b.ZBD2T
+                    ELSE b.ZBD1T END)) AS VADE,
+           P.TARIH
+    FROM SAPHANADB.BSIK b
+    JOIN P ON P.MANDT = b.MANDT AND P.BUKRS = b.BUKRS
+    WHERE b.UMSKZ = &#x27;&#x27;
+      AND b.BSTAT &lt;&gt; &#x27;S&#x27;
+)
+SELECT k.LIFNR AS SATICI, l.NAME1 AS UNVAN, k.BELNR AS BELGE, k.GJAHR AS YIL, k.BUZEI AS KALEM,
+       k.BLART AS BELGE_TURU, k.XBLNR AS SATICI_FATURA_NO, k.BLDAT AS BELGE_TARIHI, k.VADE,
+       DAYS_BETWEEN(k.VADE, k.TARIH) AS GECIKME_GUN,
+       CASE WHEN k.SHKZG = &#x27;H&#x27; THEN k.DMBTR ELSE -k.DMBTR END AS TUTAR_SIRKET_PB,
+       CASE WHEN k.SHKZG = &#x27;H&#x27; THEN k.WRBTR ELSE -k.WRBTR END AS TUTAR_BELGE_PB,
+       k.WAERS AS BELGE_PB, k.ZLSPR AS ODEME_BLOKAJI
+FROM KALEM k
+LEFT JOIN SAPHANADB.LFA1 l ON l.MANDT = k.MANDT AND l.LIFNR = k.LIFNR
+ORDER BY k.VADE, k.LIFNR, k.BELNR, k.BUZEI;
+</code></pre></div>
+<h2>Dikkat edilecekler</h2><ul><li><code>100</code> üst birim (client) numarasıdır; şirket kodunu ve üst birimi kendinize göre değiştirin.</li></ul>
+<h2>Kullanılan tablo ve alanlar</h2>
+<h3><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/LFA1.html"><code>LFA1</code></a> <span>Satıcı ana verileri (genel)</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>NAME1</code></td><td>Ad / unvan 1</td></tr><tr><td><code>MANDT</code></td><td>Üst birim (client)</td></tr><tr><td><code>LIFNR</code></td><td>Satıcı numarası</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/tablo/BSIK.html"><code>BSIK</code></a> <span>Satıcı açık kalemleri</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>MANDT</code></td><td>Üst birim (client)</td></tr><tr><td><code>LIFNR</code></td><td>Satıcı numarası</td></tr><tr><td><code>BELNR</code></td><td>Belge numarası</td></tr><tr><td><code>GJAHR</code></td><td>Mali yıl</td></tr><tr><td><code>BUZEI</code></td><td>Belge içindeki kalem numarası</td></tr><tr><td><code>BLART</code></td><td>Belge türü</td></tr><tr><td><code>XBLNR</code></td><td>Referans belge numarası</td></tr><tr><td><code>BLDAT</code></td><td>Belge tarihi</td></tr><tr><td><code>SHKZG</code></td><td>Borç/alacak göstergesi (S: Borç, H: Alacak)</td></tr></tbody></table>
+<h2>İlgili sayfalar</h2><ul><li><a href="sap-izin-bakiyesi.html">SAP HR izin bakiyesi SQL sorgusu (PA2006)</a></li><li><a href="sap-s4hana-acik-satinalma-siparisleri.html">SAP S/4HANA açık satınalma siparişleri SQL sorgusu</a></li><li><a href="sap-s4hana-acik-satis-siparisleri.html">SAP S/4HANA açık satış siparişleri SQL sorgusu</a></li><li><a href="sap-s4hana-aylik-satis.html">SAP S/4HANA aylık satış SQL sorgusu (VBRK, VBRP)</a></li><li><a href="sap-s4hana-hareketsiz-stok.html">SAP S/4HANA hareketsiz stok SQL sorgusu (MATDOC)</a></li><li><a href="sap-s4hana-mal-girisi-fatura-farki.html">SAP S/4HANA mal girişi ve fatura farkı sorgusu (EKBE)</a></li><li><a href="sap-s4hana-malzeme-stoku.html">SAP S/4HANA&#x27;da malzeme stoku hangi tabloda?</a></li><li><a href="sap-s4hana-mizan.html">SAP S/4HANA mizan SQL sorgusu (ACDOCA)</a></li><li><a href="sap-s4hana-vadesi-gecen-alacaklar.html">SAP S/4HANA vadesi geçen alacaklar SQL sorgusu (BSID)</a></li><li><a href="../sorgu.html?p=sap&amp;t=LFA1%3BBSIK">Bu tablolarla yeni sorgu oluştur</a></li><li><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/?g=sorgular">SAP S/4HANA için diğer hazır sorgular</a></li><li><a href="https://denizcankelle.github.io/sap.hana.tablo.rehberi/">SAP S/4HANA tablolarında ara</a></li><li><a href="../karsilastirma.html#vade-ve-borc-kapama">Aynı bilgi diğer programlarda nerede?</a></li></ul>
+<footer>
+<p><a href="../en/nasil/sap-s4hana-satici-acik-kalemler.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Sorgular uydurma veriyle denendi; kendi veritabanınızda sonucu programın raporuyla karşılaştırın. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Hata bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Kopyalandı";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

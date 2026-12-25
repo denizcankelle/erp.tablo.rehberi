@@ -1,0 +1,59 @@
+@program r3
+@kars Sipariş satırı
+@soru SAP ECC açık satış siparişleri SQL sorgusu (VBAK, VBAP, VBUP) | SAP ECC: open sales orders SQL query (VBAK, VBAP, VBUP)
+@cevap Sipariş kalemleri `VBAP`, teslimat durumu `VBUP` tablosundadır. `LFSTA` A işlenmedi, B kısmen teslim edildi demektir. Ret nedeni `ABGRU` dolu kalemler alınmaz. | Order items are in `VBAP` and the delivery status in `VBUP`. `LFSTA` A means not processed and B partly delivered. Items with a rejection reason in `ABGRU` are left out.
+@alan KNA1: NAME1, MANDT, KUNNR
+@alan T000: MANDT
+@alan LIPS: MANDT, VGBEL, VGPOS, LGMNG
+@alan VBEP: MANDT, VBELN, POSNR, EDATU, WMENG
+@alan VBAK: MANDT, KUNNR, AUART, AUDAT, VKORG, VBELN, VBTYP
+@alan VBUK: MANDT, CMGST, VBELN, GBSTK
+@alan VBAP: MANDT, VBELN, POSNR, MATNR, ARKTX, MEINS, NETWR, WAERK, UMVKN
+@alan VBUP: MANDT, LFSTA, POSNR, VBELN
+@not `100` üst birim (client) numarasıdır; şirket kodunu ve üst birimi kendinize göre değiştirin. | `100` is the client number; change the client and the company code to your own.
+@sql
+-- {{Açık satış siparişleri (teslim edilmemiş miktar)|Open sales orders (undelivered quantity)}}
+-- {{Durum VBUP tablosundan okunur. LFSTA: A işlenmedi, B kısmen teslim edildi. ABGRU dolu kalemler reddedilmiştir.|The status is read from the VBUP table. LFSTA: A not processed, B partially delivered. Items with ABGRU filled were rejected.}}
+-- {{Miktarlar malzemenin temel ölçü birimindedir. Teslimat belgesi açılmış ama mal çıkışı yapılmamış miktar da teslim sayılır.|Quantities are in the base unit of the material. A quantity with a delivery document but no goods issue yet also counts as delivered.}}
+WITH P AS (
+    SELECT MANDT, '1000' AS VKORG
+    FROM T000 WHERE MANDT = '100'
+), {{TESLIM|DELIVERED}} AS (
+    SELECT l.MANDT, l.VGBEL, l.VGPOS, SUM(l.LGMNG) AS {{MIKTAR|QUANTITY}}
+    FROM LIPS l
+    JOIN P ON P.MANDT = l.MANDT
+    GROUP BY l.MANDT, l.VGBEL, l.VGPOS
+), {{TERMIN|SCHEDULE}} AS (
+    SELECT e.MANDT, e.VBELN, e.POSNR, MIN(e.EDATU) AS {{ILK_TERMIN|FIRST_DELIVERY_DATE}}
+    FROM VBEP e
+    JOIN P ON P.MANDT = e.MANDT
+    WHERE e.WMENG > 0
+    GROUP BY e.MANDT, e.VBELN, e.POSNR
+), {{KALEM|ITEM}} AS (
+    SELECT i.MANDT, i.VBELN, i.POSNR, i.MATNR, i.ARKTX, i.MEINS, i.NETWR, i.WAERK,
+           h.KUNNR, h.AUART, h.AUDAT, u.LFSTA, b.CMGST,
+           i.KWMENG * i.UMVKZ / i.UMVKN AS {{SIPARIS_MIKTARI|ORDER_QUANTITY}},
+           COALESCE(t.{{MIKTAR|QUANTITY}}, 0) AS {{TESLIM_MIKTARI|DELIVERED_QUANTITY}}, r.{{ILK_TERMIN|FIRST_DELIVERY_DATE}}
+    FROM VBAK h
+    JOIN P ON P.MANDT = h.MANDT AND P.VKORG = h.VKORG
+    JOIN VBUK b ON b.MANDT = h.MANDT AND b.VBELN = h.VBELN
+    JOIN VBAP i ON i.MANDT = h.MANDT AND i.VBELN = h.VBELN
+    JOIN VBUP u ON u.MANDT = i.MANDT AND u.VBELN = i.VBELN AND u.POSNR = i.POSNR
+    LEFT JOIN {{TESLIM|DELIVERED}} t ON t.MANDT = i.MANDT AND t.VGBEL = i.VBELN AND t.VGPOS = i.POSNR
+    LEFT JOIN {{TERMIN|SCHEDULE}} r ON r.MANDT = i.MANDT AND r.VBELN = i.VBELN AND r.POSNR = i.POSNR
+    WHERE h.VBTYP = 'C'
+      AND b.GBSTK <> 'C'
+      AND i.ABGRU = ' '
+      AND u.LFSTA IN ('A', 'B')
+      AND i.KWMENG > 0
+      AND i.UMVKN > 0
+)
+SELECT k.VBELN AS {{SIPARIS|SALES_ORDER}}, k.POSNR AS {{KALEM|ITEM}}, k.AUART AS {{SIPARIS_TURU|ORDER_TYPE}}, k.AUDAT AS {{SIPARIS_TARIHI|ORDER_DATE}},
+       k.{{ILK_TERMIN|FIRST_DELIVERY_DATE}}, k.KUNNR AS {{MUSTERI|CUSTOMER}}, c.NAME1 AS {{UNVAN|CUSTOMER_NAME}}, k.MATNR AS {{MALZEME|MATERIAL}}, k.ARKTX AS {{TANIM|DESCRIPTION}},
+       k.{{SIPARIS_MIKTARI|ORDER_QUANTITY}}, k.{{TESLIM_MIKTARI|DELIVERED_QUANTITY}}, k.{{SIPARIS_MIKTARI|ORDER_QUANTITY}} - k.{{TESLIM_MIKTARI|DELIVERED_QUANTITY}} AS {{KALAN_MIKTAR|REMAINING_QUANTITY}}, k.MEINS AS {{BIRIM|BASE_UNIT}},
+       ROUND(k.NETWR * (k.{{SIPARIS_MIKTARI|ORDER_QUANTITY}} - k.{{TESLIM_MIKTARI|DELIVERED_QUANTITY}}) / k.{{SIPARIS_MIKTARI|ORDER_QUANTITY}}, 2) AS {{KALAN_NET_TUTAR|REMAINING_NET_AMOUNT}},
+       k.WAERK AS {{PARA_BIRIMI|CURRENCY}}, k.LFSTA AS {{TESLIM_DURUMU|DELIVERY_STATUS}}, k.CMGST AS {{KREDI_DURUMU|CREDIT_STATUS}}
+FROM {{KALEM|ITEM}} k
+LEFT JOIN KNA1 c ON c.MANDT = k.MANDT AND c.KUNNR = k.KUNNR
+WHERE k.{{SIPARIS_MIKTARI|ORDER_QUANTITY}} > k.{{TESLIM_MIKTARI|DELIVERED_QUANTITY}}
+ORDER BY k.{{ILK_TERMIN|FIRST_DELIVERY_DATE}}, k.VBELN, k.POSNR;

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oracle EBS kodları: belge türü, durum ve yön</title>
+<meta name="description" content="Oracle EBS veritabanında en çok kullanılan 20 kod alanı ve anlamları: APPLICATION_ID, TRANSACTION_ACTION_ID, STATUS, ACTUAL_FLAG, STATUS_TYPE.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/kod/oracle-ebs.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/kod/oracle-ebs.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/kod/oracle-ebs.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#a8371f}@media(prefers-color-scheme:dark){:root{--a:#f0a08c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Oracle EBS kodları: belge türü, durum ve yön", "description": "Oracle EBS veritabanında en çok kullanılan 20 kod alanı ve anlamları: APPLICATION_ID, TRANSACTION_ACTION_ID, STATUS, ACTUAL_FLAG, STATUS_TYPE.", "inLanguage": "tr", "about": "Oracle EBS", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/kod/oracle-ebs.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">En çok kullanılan kodlar</a></p>
+<h1>Oracle EBS kodları: belge türü, durum ve yön</h1>
+<p class="c">Hazır sorgularda en çok geçen 20 kod alanı, anlamlarıyla.</p>
+<ul>
+<li><a href="#k0">Uygulama kimliği</a>: <code>APPLICATION_ID</code> (FND_ID_FLEX_SEGMENTS)</li>
+<li><a href="#k1">Hareket işlemi türü</a>: <code>TRANSACTION_ACTION_ID</code> (MTL_MATERIAL_TRANSACTIONS)</li>
+<li><a href="#k2">Durum</a>: <code>STATUS</code> (GL_JE_HEADERS)</li>
+<li><a href="#k3">Durum</a>: <code>STATUS</code> (HZ_PARTIES)</li>
+<li><a href="#k4">Kayıt türü: gerçekleşen, bütçe, taahhüt</a>: <code>ACTUAL_FLAG</code> (GL_JE_HEADERS)</li>
+<li><a href="#k5">Durum</a>: <code>STATUS_TYPE</code> (WIP_DISCRETE_JOBS)</li>
+<li><a href="#k6">Durum</a>: <code>STATUS</code> (AR_PAYMENT_SCHEDULES_ALL)</li>
+<li><a href="#k7">Hareket kaynağı türü</a>: <code>TRANSACTION_SOURCE_TYPE_ID</code> (MTL_MATERIAL_TRANSACTIONS)</li>
+<li><a href="#k8">Belge sınıfı</a>: <code>CLASS</code> (AR_PAYMENT_SCHEDULES_ALL)</li>
+<li><a href="#k9">Sevk durumu</a>: <code>RELEASED_STATUS</code> (WSH_DELIVERY_DETAILS)</li>
+<li><a href="#k10">Durum</a>: <code>STATUS_CODE</code> (WSH_NEW_DELIVERIES)</li>
+<li><a href="#k11">Durum</a>: <code>STATUS</code> (AR_RECEIVABLE_APPLICATIONS_ALL)</li>
+<li><a href="#k12">Dönem durumu</a>: <code>CLOSING_STATUS</code> (GL_PERIOD_STATUSES)</li>
+<li><a href="#k13">İşlemin aşaması</a>: <code>PHASE_CODE</code> (FND_CONCURRENT_REQUESTS)</li>
+<li><a href="#k14">Sonuç</a>: <code>STATUS_CODE</code> (FND_CONCURRENT_REQUESTS)</li>
+<li><a href="#k15">Ödeme durumu</a>: <code>PAYMENT_STATUS_FLAG</code> (AP_INVOICES_ALL)</li>
+<li><a href="#k16">Birincil maliyet yöntemi</a>: <code>PRIMARY_COST_METHOD</code> (MTL_PARAMETERS)</li>
+<li><a href="#k17">Sevkiyat yönü</a>: <code>SHIPMENT_DIRECTION</code> (WSH_NEW_DELIVERIES)</li>
+<li><a href="#k18">Maliyetlendirildi mi?</a>: <code>COSTED_FLAG</code> (MTL_MATERIAL_TRANSACTIONS)</li>
+<li><a href="#k19">Üretim kaydı türü</a>: <code>ENTITY_TYPE</code> (WIP_ENTITIES)</li>
+</ul>
+<h2 id="k0"><code>APPLICATION_ID</code> Uygulama kimliği</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/tablo/FND_ID_FLEX_SEGMENTS.html"><code>FND_ID_FLEX_SEGMENTS</code></a>, <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/tablo/GL_PERIOD_STATUSES.html"><code>GL_PERIOD_STATUSES</code></a>, <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/tablo/XLA_TRANSACTION_ENTITIES.html"><code>XLA_TRANSACTION_ENTITIES</code></a>, <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/tablo/XLA_EVENTS.html"><code>XLA_EVENTS</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>101</code></td><td>Genel muhasebe (GL)</td></tr><tr><td><code>140</code></td><td>Duran varlık (FA)</td></tr><tr><td><code>200</code></td><td>Borçlar (AP)</td></tr><tr><td><code>201</code></td><td>Satınalma (PO)</td></tr><tr><td><code>222</code></td><td>Alacaklar (AR)</td></tr><tr><td><code>260</code></td><td>Nakit yönetimi (CE)</td></tr><tr><td><code>275</code></td><td>Projeler (PA)</td></tr><tr><td><code>401</code></td><td>Stok (INV)</td></tr><tr><td><code>660</code></td><td>Sipariş yönetimi (OM)</td></tr><tr><td><code>707</code></td><td>Maliyet yönetimi (CST)</td></tr></tbody></table>
+<h2 id="k1"><code>TRANSACTION_ACTION_ID</code> Hareket işlemi türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/tablo/MTL_MATERIAL_TRANSACTIONS.html"><code>MTL_MATERIAL_TRANSACTIONS</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>1</code></td><td>Çıkış</td></tr><tr><td><code>2</code></td><td>Alt depo transferi</td></tr><tr><td><code>3</code></td><td>Organizasyonlar arası doğrudan transfer</td></tr><tr><td><code>12</code></td><td>Yoldaki malın girişi</td></tr><tr><td><code>21</code></td><td>Yola çıkış</td></tr><tr><td><code>24</code></td><td>Maliyet güncellemesi</td></tr><tr><td><code>27</code></td><td>Giriş</td></tr><tr><td><code>31</code></td><td>Mamul girişi</td></tr><tr><td><code>32</code></td><td>Mamul iadesi</td></tr></tbody></table>
+<h2 id="k2"><code>STATUS</code> Durum</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/tablo/GL_JE_HEADERS.html"><code>GL_JE_HEADERS</code></a>, <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/tablo/GL_JE_LINES.html"><code>GL_JE_LINES</code></a>, <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/tablo/GL_JE_BATCHES.html"><code>GL_JE_BATCHES</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>P</code></td><td>deftere işlendi</td></tr><tr><td><code>U</code></td><td>işlenmedi</td></tr></tbody></table>
+<h2 id="k3"><code>STATUS</code> Durum</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/tablo/HZ_PARTIES.html"><code>HZ_PARTIES</code></a>, <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/tablo/HZ_CUST_ACCOUNTS.html"><code>HZ_CUST_ACCOUNTS</code></a>, <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/tablo/HZ_CUST_SITE_USES_ALL.html"><code>HZ_CUST_SITE_USES_ALL</code></a>, <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/tablo/JTF_RS_SALESREPS.html"><code>JTF_RS_SALESREPS</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>A</code></td><td>etkin</td></tr><tr><td><code>I</code></td><td>pasif</td></tr></tbody></table>
+<h2 id="k4"><code>ACTUAL_FLAG</code> Kayıt türü: gerçekleşen, bütçe, taahhüt</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/tablo/GL_JE_HEADERS.html"><code>GL_JE_HEADERS</code></a>, <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/tablo/GL_BALANCES.html"><code>GL_BALANCES</code></a>, <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/tablo/GL_DAILY_BALANCES.html"><code>GL_DAILY_BALANCES</code></a>, <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/tablo/GL_INTERFACE.html"><code>GL_INTERFACE</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>A</code></td><td>Gerçekleşen</td></tr><tr><td><code>B</code></td><td>Bütçe</td></tr><tr><td><code>E</code></td><td>Taahhüt</td></tr></tbody></table>
+<h2 id="k5"><code>STATUS_TYPE</code> Durum</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/tablo/WIP_DISCRETE_JOBS.html"><code>WIP_DISCRETE_JOBS</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>1</code></td><td>Serbest bırakılmadı</td></tr><tr><td><code>3</code></td><td>Serbest</td></tr><tr><td><code>4</code></td><td>Tamamlandı</td></tr><tr><td><code>5</code></td><td>Tamamlandı, maliyet girilemez</td></tr><tr><td><code>6</code></td><td>Beklemede</td></tr><tr><td><code>7</code></td><td>İptal</td></tr><tr><td><code>12</code></td><td>Kapalı</td></tr><tr><td><code>14</code></td><td>Kapanış bekliyor, kapanış başarısız</td></tr><tr><td><code>15</code></td><td>Kapanış bekliyor, kapanış başarısız</td></tr></tbody></table>
+<h2 id="k6"><code>STATUS</code> Durum</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/tablo/AR_PAYMENT_SCHEDULES_ALL.html"><code>AR_PAYMENT_SCHEDULES_ALL</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>OP</code></td><td>açık</td></tr><tr><td><code>CL</code></td><td>kapalı</td></tr></tbody></table>
+<h2 id="k7"><code>TRANSACTION_SOURCE_TYPE_ID</code> Hareket kaynağı türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/tablo/MTL_MATERIAL_TRANSACTIONS.html"><code>MTL_MATERIAL_TRANSACTIONS</code></a>, <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/tablo/MTL_MATERIAL_TRANSACTIONS_TEMP.html"><code>MTL_MATERIAL_TRANSACTIONS_TEMP</code></a>, <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/tablo/MTL_TRANSACTIONS_INTERFACE.html"><code>MTL_TRANSACTIONS_INTERFACE</code></a>, <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/tablo/MTL_TRANSACTION_TYPES.html"><code>MTL_TRANSACTION_TYPES</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>1</code></td><td>satınalma</td></tr><tr><td><code>2</code></td><td>satış siparişi</td></tr><tr><td><code>5</code></td><td>iş emri</td></tr><tr><td><code>6</code></td><td>hesap takma adı</td></tr><tr><td><code>8</code></td><td>iç sipariş</td></tr><tr><td><code>13</code></td><td>stok</td></tr></tbody></table>
+<h2 id="k8"><code>CLASS</code> Belge sınıfı</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/tablo/AR_PAYMENT_SCHEDULES_ALL.html"><code>AR_PAYMENT_SCHEDULES_ALL</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>CB</code></td><td>Ters ibraz (chargeback)</td></tr><tr><td><code>CM</code></td><td>Alacak dekontu</td></tr><tr><td><code>DEP</code></td><td>Depozito, garanti</td></tr><tr><td><code>DM</code></td><td>Borç dekontu</td></tr><tr><td><code>GUAR</code></td><td>Depozito, garanti</td></tr><tr><td><code>INV</code></td><td>Fatura</td></tr><tr><td><code>PMT</code></td><td>Tahsilat</td></tr></tbody></table>
+<h2 id="k9"><code>RELEASED_STATUS</code> Sevk durumu</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/tablo/WSH_DELIVERY_DETAILS.html"><code>WSH_DELIVERY_DETAILS</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>B</code></td><td>Stok yetersiz, bekliyor</td></tr><tr><td><code>C</code></td><td>Sevk edildi</td></tr><tr><td><code>D</code></td><td>İptal</td></tr><tr><td><code>N</code></td><td>Ambara verilmeye hazır değil</td></tr><tr><td><code>R</code></td><td>Ambara verilmeye hazır</td></tr><tr><td><code>S</code></td><td>Ambara verildi</td></tr><tr><td><code>Y</code></td><td>Hazırlandı</td></tr></tbody></table>
+<h2 id="k10"><code>STATUS_CODE</code> Durum</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/tablo/WSH_NEW_DELIVERIES.html"><code>WSH_NEW_DELIVERIES</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>OP</code></td><td>açık</td></tr><tr><td><code>CO</code></td><td>onaylandı</td></tr><tr><td><code>IT</code></td><td>yolda</td></tr><tr><td><code>CL</code></td><td>kapandı</td></tr></tbody></table>
+<h2 id="k11"><code>STATUS</code> Durum</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/tablo/AR_RECEIVABLE_APPLICATIONS_ALL.html"><code>AR_RECEIVABLE_APPLICATIONS_ALL</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>ACC</code></td><td>Avans olarak duruyor</td></tr><tr><td><code>APP</code></td><td>Faturaya uygulandı</td></tr><tr><td><code>UNAPP</code></td><td>Uygulanmadı</td></tr><tr><td><code>UNID</code></td><td>Kimden geldiği belirsiz</td></tr></tbody></table>
+<h2 id="k12"><code>CLOSING_STATUS</code> Dönem durumu</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/tablo/GL_PERIOD_STATUSES.html"><code>GL_PERIOD_STATUSES</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>C</code></td><td>Kapalı</td></tr><tr><td><code>F</code></td><td>İleri dönem</td></tr><tr><td><code>N</code></td><td>Hiç açılmadı</td></tr><tr><td><code>O</code></td><td>Açık</td></tr><tr><td><code>P</code></td><td>Kalıcı kapalı</td></tr><tr><td><code>W</code></td><td>Kapanış bekliyor</td></tr></tbody></table>
+<h2 id="k13"><code>PHASE_CODE</code> İşlemin aşaması</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/tablo/FND_CONCURRENT_REQUESTS.html"><code>FND_CONCURRENT_REQUESTS</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>P</code></td><td>bekliyor</td></tr><tr><td><code>R</code></td><td>çalışıyor</td></tr><tr><td><code>C</code></td><td>bitti</td></tr><tr><td><code>I</code></td><td>pasif</td></tr></tbody></table>
+<h2 id="k14"><code>STATUS_CODE</code> Sonuç</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/tablo/FND_CONCURRENT_REQUESTS.html"><code>FND_CONCURRENT_REQUESTS</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>C</code></td><td>normal</td></tr><tr><td><code>G</code></td><td>uyarı</td></tr><tr><td><code>E</code></td><td>hata</td></tr><tr><td><code>X</code></td><td>sonlandırıldı</td></tr><tr><td><code>D</code></td><td>iptal</td></tr><tr><td><code>H</code></td><td>beklemede</td></tr><tr><td><code>W</code></td><td>duraklatıldı</td></tr></tbody></table>
+<h2 id="k15"><code>PAYMENT_STATUS_FLAG</code> Ödeme durumu</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/tablo/AP_INVOICES_ALL.html"><code>AP_INVOICES_ALL</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>N</code></td><td>Ödenmedi</td></tr><tr><td><code>P</code></td><td>Kısmen ödendi</td></tr><tr><td><code>Y</code></td><td>Ödendi</td></tr></tbody></table>
+<h2 id="k16"><code>PRIMARY_COST_METHOD</code> Birincil maliyet yöntemi</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/tablo/MTL_PARAMETERS.html"><code>MTL_PARAMETERS</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>1</code></td><td>Standart</td></tr><tr><td><code>2</code></td><td>Ortalama</td></tr><tr><td><code>5</code></td><td>FIFO</td></tr><tr><td><code>6</code></td><td>LIFO</td></tr></tbody></table>
+<h2 id="k17"><code>SHIPMENT_DIRECTION</code> Sevkiyat yönü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/tablo/WSH_NEW_DELIVERIES.html"><code>WSH_NEW_DELIVERIES</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>O</code></td><td>çıkış</td></tr><tr><td><code>I</code></td><td>giriş</td></tr></tbody></table>
+<h2 id="k18"><code>COSTED_FLAG</code> Maliyetlendirildi mi?</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/tablo/MTL_MATERIAL_TRANSACTIONS.html"><code>MTL_MATERIAL_TRANSACTIONS</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>N</code></td><td>hayır</td></tr><tr><td><code>E</code></td><td>hata, boş evet</td></tr></tbody></table>
+<h2 id="k19"><code>ENTITY_TYPE</code> Üretim kaydı türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/tablo/WIP_ENTITIES.html"><code>WIP_ENTITIES</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>1</code></td><td>iş emri</td></tr><tr><td><code>2</code></td><td>tekrarlı</td></tr><tr><td><code>3</code></td><td>kapalı iş emri</td></tr><tr><td><code>4</code></td><td>akış çizelgesi</td></tr><tr><td><code>6</code></td><td>bakım</td></tr></tbody></table>
+<h2>İlgili sayfalar</h2><ul><li><a href="../kodlar.html">Bütün kodlarda ara</a></li><li><a href="../nasil/">Nasıl yapılır? sorularına bak</a></li><li><a href="../sema/oracle-ebs.html">Tablo ilişki şeması</a></li><li><a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/">Oracle EBS tablolarında ara</a></li></ul>
+<footer>
+<p><a href="../en/kod/oracle-ebs.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Kodlar sürüme ve kuruluma göre değişebilir; bilinen bir kayıtla kontrol edin. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Hata bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

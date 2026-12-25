@@ -1,0 +1,44 @@
+@program sap
+@kars Stok hareketi
+@soru SAP S/4HANA hareketsiz stok SQL sorgusu (MATDOC) | SAP S/4HANA: slow-moving stock SQL query (MATDOC)
+@cevap S/4HANA'da hem stok hem hareket `MATDOC` tablosundan okunur. Son çıkış tarihi, 201, 261 ve 601 gibi hareket türlerinin en yeni `BUDAT` değeridir. | In S/4HANA both stock and movements are read from `MATDOC`. The last issue is the newest `BUDAT` of movement types such as 201, 261 and 601.
+@alan MARA: MEINS, MANDT, MATNR
+@alan MAKT: MAKTX, SPRAS, MANDT, MATNR
+@alan MATDOC: MANDT, WERKS, MATNR, MATBF, STOCK_QTY, SOBKZ, LBBSA_SID, RECORD_TYPE, CANCELLED
+@not `100` üst birim (client) numarasıdır; şirket kodunu ve üst birimi kendinize göre değiştirin. | `100` is the client number; change the client and the company code to your own.
+@sql
+-- {{Hareketsiz stok (belirli gün sayısından uzun süredir çıkışı olmayan malzemeler)|Slow-moving stock (materials with no issue for longer than a given number of days)}}
+-- {{Çıkış sayılan hareket türleri CIKIS bölümündedir (201 masraf yeri, 221 proje, 261 sipariş, 281 ağ, 601 teslimat);|The movement types that count as an issue are in the ISSUES section (201 cost center, 221 project, 261 order, 281 network, 601 delivery);}}
+-- {{kendi Z hareket türlerinizi ekleyin. Depo nakli ve sayım farkı çıkış sayılmaz.|add your own Z movement types. Stock transfers and inventory differences do not count as an issue.}}
+-- {{Hiç çıkışı yoksa ilk giriş tarihine bakılır; böylece yeni gelen malzeme listeye girmez.|If there was never an issue, the first receipt date is used, so newly received materials are not listed.}}
+WITH P AS (
+    SELECT '100' AS MANDT, 180 AS {{GUN|MIN_DAYS}}, CURRENT_DATE AS {{TARIH|KEY_DATE}}, {{'T'|'E'}} AS {{DIL|TEXT_LANGUAGE}} FROM DUMMY
+), {{STOK|STOCK}} AS (
+    SELECT d.MANDT, d.MATBF AS MATNR, d.WERKS, SUM(d.STOCK_QTY) AS {{MIKTAR|QUANTITY}}
+    FROM SAPHANADB.MATDOC d
+    JOIN P ON P.MANDT = d.MANDT
+    WHERE d.SOBKZ = ''
+      AND d.LBBSA_SID IN ('01', '02', '03', '04', '07', '08')
+    GROUP BY d.MANDT, d.MATBF, d.WERKS
+    HAVING SUM(d.STOCK_QTY) > 0
+), {{CIKIS|ISSUES}} AS (
+    SELECT d.MANDT, d.MATNR, d.WERKS,
+           MAX(CASE WHEN d.BWART IN ('201', '221', '261', '281', '601') THEN d.BUDAT END) AS {{SON_CIKIS|LAST_ISSUE}},
+           MIN(CASE WHEN d.SHKZG = 'S' THEN d.BUDAT END) AS {{ILK_GIRIS|FIRST_RECEIPT}}
+    FROM SAPHANADB.MATDOC d
+    JOIN P ON P.MANDT = d.MANDT
+    WHERE d.RECORD_TYPE = 'MDOC'
+      AND d.CANCELLED = ''
+    GROUP BY d.MANDT, d.MATNR, d.WERKS
+)
+SELECT s.MATNR AS {{MALZEME|MATERIAL}}, m.MAKTX AS {{TANIM|DESCRIPTION}}, s.WERKS AS {{URETIM_YERI|PLANT}}, s.{{MIKTAR|QUANTITY}}, a.MEINS AS {{BIRIM|BASE_UNIT}},
+       c.{{SON_CIKIS|LAST_ISSUE}}, c.{{ILK_GIRIS|FIRST_RECEIPT}},
+       DAYS_BETWEEN(TO_DATE(COALESCE(c.{{SON_CIKIS|LAST_ISSUE}}, c.{{ILK_GIRIS|FIRST_RECEIPT}}), 'YYYYMMDD'), P.{{TARIH|KEY_DATE}}) AS {{HAREKETSIZ_GUN|DAYS_WITHOUT_ISSUE}}
+FROM {{STOK|STOCK}} s
+CROSS JOIN P
+JOIN SAPHANADB.MARA a ON a.MANDT = s.MANDT AND a.MATNR = s.MATNR
+LEFT JOIN {{CIKIS|ISSUES}} c ON c.MANDT = s.MANDT AND c.MATNR = s.MATNR AND c.WERKS = s.WERKS
+LEFT JOIN SAPHANADB.MAKT m ON m.MANDT = s.MANDT AND m.MATNR = s.MATNR AND m.SPRAS = P.{{DIL|TEXT_LANGUAGE}}
+WHERE COALESCE(c.{{SON_CIKIS|LAST_ISSUE}}, c.{{ILK_GIRIS|FIRST_RECEIPT}}) IS NULL
+   OR DAYS_BETWEEN(TO_DATE(COALESCE(c.{{SON_CIKIS|LAST_ISSUE}}, c.{{ILK_GIRIS|FIRST_RECEIPT}}), 'YYYYMMDD'), P.{{TARIH|KEY_DATE}}) > P.{{GUN|MIN_DAYS}}
+ORDER BY {{HAREKETSIZ_GUN|DAYS_WITHOUT_ISSUE}} DESC, s.MATNR, s.WERKS;

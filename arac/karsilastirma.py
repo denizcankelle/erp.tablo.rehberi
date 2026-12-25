@@ -125,10 +125,6 @@ BOLUMLER = [
             tiger=[("LG_XXX_XX_DEMANDFICHE", "FICHENO, DATE_, STATUS"), ("LG_XXX_XX_DEMANDLINE", "DEMANDFICHEREF, ITEMREF")],
             netsis=[("TBLTEKLIFMAS", "FATIRS_NO, FTIRSIP")],
             sap=[("EBAN", "BANFN, BNFPO, MATNR, MENGE")]), ""),
-        ("e-Fatura", "e-arşiv e-belge", dict(
-            tiger=[("LG_XXX_XX_EINVOICEDET", "INVOICEREF, PROFILEID, ESTATUS"), ("LG_XXX_XX_EARCHIVEDET", "INVOICEREF, EARCHIVESTATUS")],
-            netsis=[("TBLEFATURA", "GIB_FATIRS_NO, FATIRS_NO, DURUM, UUID"), ("TBLEARSIV", "GIB_FATIRS_NO, FATIRS_NO, DURUM")],
-            sap=[]), "SAP'de e-belge tabloları kullanılan çözüme göre değişir; SAP rehberindeki Türkiye sayfasına bakın."),
     ]),
     ("Finans ve muhasebe", [
         ("Hesap planı", "muhasebe hesabı ana hesap", dict(
@@ -202,6 +198,54 @@ BOLUMLER = [
             netsis=[("TBLKKMAS", "KKNO, STOKKODU"), ("TBLKKTRA", "KKNO, KONTROLMIKTAR, KABULRED")],
             sap=[("QALS", "PRUEFLOS, MATNR, WERK")]), ""),
     ]),
+    ("Personel ve bordro", [
+        ("Çalışan", "personel işçi", dict(
+            tiger=[("LG_XXX_EMPLOYEE", "CODE, NAME"), ("LH_XXX_PERSON", "CODE, NAME, SURNAME")],
+            netsis=[("TBLMRPISCI", "SICILNO, ISIM")],
+            sap=[("PA0001", "PERNR, WERKS"), ("PA0002", "PERNR, VORNA, NACHN")]), "Tiger'daki LG_XXX_EMPLOYEE ve Netsis'teki tablo üretim çalışanıdır. LH_ ile başlayanlar ayrı bir ürün olan Logo Bordro Plus'ındır."),
+        ("Görev ve departman", "pozisyon organizasyon atama kadro", dict(
+            tiger=[("LH_XXX_ASSIGN", "PERREF, TITLE, ENDDATE")],
+            netsis=[],
+            sap=[("PA0001", "PERNR, ORGEH, PLANS, STELL")]), ""),
+        ("Puantaj ve çalışma saati", "zaman çizelgesi mesai devam", dict(
+            tiger=[("LH_XXX_PNTLINE", "PERREF, PERDBEG, TYP, DAY_, HOUR_")],
+            netsis=[],
+            sap=[("CATSDB", "PERNR, WORKDATE, AWART"), ("PA2002", "PERNR, BEGDA, AWART, STDAZ")]), "Logo Bordro Plus puantajı günlük giriş çıkış değil, dönemlik bordro satırıdır."),
+        ("İzin ve devamsızlık", "yıllık izin rapor", dict(
+            tiger=[("LH_XXX_ACTPLNLN", "PERREF, ACTIVITYREF, PERIOD")],
+            netsis=[],
+            sap=[("PA2001", "PERNR, AWART, BEGDA, ENDDA, ABWTG"), ("PA2006", "PERNR, KTART, ANZHL, KVERB")]), ""),
+        ("Ücret tanımı", "maaş brüt", dict(
+            tiger=[("LH_XXX_ASSIGN", "PERREF, WAGE_WAGE, WAGE_CLCTYPE")],
+            netsis=[],
+            sap=[("PA0008", "PERNR, BEGDA, LGA01, BET01, ANSAL")]), ""),
+        ("Bordro sonucu", "maaş tahakkuk ödeme kesinti", dict(
+            tiger=[("LH_XXX_PNTCARD", "PERREF, PERDBEG, BALN_GROSSWAGE"), ("LH_XXX_PNTLINE", "PREF, TYP, GROSSAM, NETAM")],
+            netsis=[],
+            sap=[("PCL2", "RELID, SRTFD"), ("PPOIX", "PERNR, RUNID, LGART, BETRG")]), "SAP'de bordro sonucu PCL2 içinde sıkıştırılmış durur, SQL ile okunamaz; muhasebeye aktarılan satırlar PPOIX tablosundadır. Odoo ve ERPNext'in bordrosu ayrı üründür, rehberde yoktur."),
+    ]),
+    ("e-Belge", [
+        ("e-Fatura", "e-arşiv e-belge", dict(
+            tiger=[("LG_XXX_XX_EINVOICEDET", "INVOICEREF, PROFILEID, ESTATUS"), ("LG_XXX_XX_EARCHIVEDET", "INVOICEREF, EARCHIVESTATUS")],
+            netsis=[("TBLEFATURA", "GIB_FATIRS_NO, FATIRS_NO, DURUM, UUID"), ("TBLEARSIV", "GIB_FATIRS_NO, FATIRS_NO, DURUM")],
+            sap=[]), "SAP'de e-belge tabloları kullanılan çözüme göre değişir; SAP rehberindeki Türkiye sayfasına bakın."),
+        ("e-Belge durumu", "e-fatura gib gönderim yanıt hata", dict(
+            tiger=[("LG_XXX_XX_INVOICE", "EINVOICE, ESTATUS, EINVOICETYP"), ("LG_XXX_XX_RESPONSEHISTORY", "DOCTYPE, DOCREF, ESTATUS, RESPONSECODE, RESPONSEDESC")],
+            netsis=[("TBLEFATURA", "DURUM, RESPONSECODE, ZARFID"), ("TBLEFATYANIT", "YANITID, DURUM, REFZARFID")],
+            sap=[]), ""),
+        ("Gelen e-Fatura", "alış faturası eşleştirme", dict(
+            tiger=[],
+            netsis=[("TBLEFATMAS", "EFATINCKEYNO, FATIRS_NO, CARI_ISIM, GENELTOPLAM"), ("TBLEFATKALEM", "EFATMASINC, STOK_KODU, STRA_GCMIK")],
+            sap=[]), ""),
+        ("e-İrsaliye", "irsaliye sevk plaka şoför", dict(
+            tiger=[("LG_XXX_XX_EINVOICEDET", "STFREF, PROFILEID, ESTATUS")],
+            netsis=[("TBLEIRSMAS", "FATIRS_NO, UUID, DURUM, RESPONSECODE"), ("TBLEIRSEK", "GIB_FATIRS_NO, LICENSEPLATEID, CARRIERVKN")],
+            sap=[]), ""),
+        ("e-Defter", "berat yevmiye kebir", dict(
+            tiger=[("LG_XXX_EBOOKINFO", "PERYEAR, PERMONTH, BOOKSTATUS, REPORTSTARTDATE"), ("LG_XXX_XX_EBOOKDETAILDOC", "EMFICHEREF, DOCUMENTTYPE, DOCUMENTNR")],
+            netsis=[("TBLEDEFTER", "YIL_KODU, AY_KODU, TIP, DURUM, BERAT_DOSYAADI")],
+            sap=[]), ""),
+    ]),
     ("Genel tanımlar", [
         ("Firma veya şirket", "işletme şirket kodu", dict(
             tiger=[("L_CAPIFIRM", "NR, NAME")],
@@ -219,10 +263,6 @@ BOLUMLER = [
             tiger=[("L_CAPIUSER", "NR, NAME")],
             netsis=[("TBLKULLANP", "KULLANICI_NO, KULLANICI_ISIM")],
             sap=[("USR02", "BNAME, UFLAG"), ("USR21", "BNAME, PERSNUMBER")]), ""),
-        ("Çalışan", "personel işçi", dict(
-            tiger=[("LG_XXX_EMPLOYEE", "CODE, NAME"), ("LH_XXX_PERSON", "CODE, NAME, SURNAME")],
-            netsis=[("TBLMRPISCI", "SICILNO, ISIM")],
-            sap=[("PA0001", "PERNR, WERKS"), ("PA0002", "PERNR, VORNA, NACHN")]), "Tiger'daki LG_XXX_EMPLOYEE ve Netsis'teki tablo üretim çalışanıdır. LH_ ile başlayanlar ayrı bir ürün olan Logo Bordro Plus'ındır."),
         ("Kaydı kim oluşturdu", "oluşturan değiştiren tarih log", dict(
             tiger=[("LG_XXX_CLCARD", "CAPIBLOCK_CREATEDBY, CAPIBLOCK_MODIFIEDBY")],
             netsis=[("TBLCASABITEK", "KAYITYAPANKUL, DUZELTMEYAPANKUL")],

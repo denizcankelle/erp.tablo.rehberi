@@ -1,0 +1,23 @@
+@program go
+@kars Depo bakiyesi
+@soru Logo GO ambar bazında stok SQL sorgusu | Logo GO: stock by warehouse SQL query
+@cevap GO 3 ve GO Wings'te ambar toplamları `LV_001_01_STINVTOT` görünümündedir; eldeki miktar `ONHAND` alanıdır. `INVENNO` -1 bütün ambarların toplamı olduğu için alınmaz. | In GO 3 and GO Wings the warehouse totals are in the `LV_001_01_STINVTOT` view; the quantity on hand is `ONHAND`. `INVENNO` -1 is the total of all warehouses, so it is left out.
+@alan LV_XXX_XX_STINVTOT: INVENNO, ONHAND, STOCKREF
+@alan LG_XXX_ITEMS: CODE, NAME, LOGICALREF
+@alan L_CAPIWHOUSE: NAME, NR, FIRMNR
+@not `001` firma, `01` dönem numarasıdır; kendinize göre değiştirin. | `001` is the company and `01` the period number; change them to your own.
+@sql
+-- {{Ambar bazında stok|Stock by warehouse}}
+-- {{Fiili stoku ana birim cinsinden gösterir. INVENNO -1 bütün ambarların toplamıdır, bu yüzden hariç tutulur.|Shows the actual stock in the main unit. INVENNO -1 is the total of all warehouses, so it is excluded.}}
+-- {{GO 3 ve GO Wings'te ambar toplamları LV_ ile başlayan görünümden okunur.|In GO 3 and GO Wings, warehouse totals are read from the view whose name starts with LV_.}}
+-- {{L_CAPIWHOUSE koşulundaki FIRMNR firma numaranızdır.|FIRMNR in the L_CAPIWHOUSE condition is your company number.}}
+SELECT i.CODE AS {{MALZEME_KODU|MATERIAL_CODE}}, i.NAME AS {{MALZEME_ADI|MATERIAL_NAME}},
+       t.INVENNO AS {{AMBAR_NO|WAREHOUSE_NO}}, a.NAME AS {{AMBAR_ADI|WAREHOUSE_NAME}},
+       SUM(t.ONHAND) AS {{STOK|STOCK}}
+FROM LV_001_01_STINVTOT t
+JOIN LG_001_ITEMS i ON i.LOGICALREF = t.STOCKREF
+LEFT JOIN L_CAPIWHOUSE a ON a.NR = t.INVENNO AND a.FIRMNR = 1
+WHERE t.INVENNO <> -1
+GROUP BY i.CODE, i.NAME, t.INVENNO, a.NAME
+HAVING SUM(t.ONHAND) <> 0
+ORDER BY i.CODE, t.INVENNO;

@@ -1,0 +1,41 @@
+@program r3
+@kars Sabit kıymet
+@soru SAP ECC duran varlık listesi SQL sorgusu (ANLA, ANLC) | SAP ECC: fixed asset list SQL query (ANLA, ANLC)
+@cevap Varlık kartı `ANLA`, yıllık değerleri `ANLC` tablosundadır. Net defter değeri, iktisap değerine eksi işaretli amortismanların eklenmesiyle bulunur. | The asset master is in `ANLA` and the yearly values in `ANLC`. The net book value is the acquisition value plus the depreciation, which has a negative sign.
+@alan ANLA: ANLN1, ANLN2, TXT50, ANLKL, AKTIV, DEAKT, MANDT, BUKRS
+@alan T001: WAERS, MANDT, BUKRS
+@alan ANKT: TXK20, ANLKL, MANDT, SPRAS
+@alan ANLZ: KOSTL, ADATU, BDATU, MANDT, ANLN2, ANLN1, BUKRS
+@alan T000: MANDT
+@alan ANLC: MANDT, BUKRS, ANLN1, ANLN2, KANSW, ANSWL, KAAFA, AAFAG, AFABE
+@not `100` üst birim (client) numarasıdır; şirket kodunu ve üst birimi kendinize göre değiştirin. | `100` is the client number; change the client and the company code to your own.
+@sql
+-- {{Duran varlık listesi: iktisap değeri, birikmiş amortisman ve net defter değeri|Fixed asset list: acquisition value, accumulated depreciation and net book value}}
+-- {{Kaynak: ANLA ve ANLC. AFABE 01 defter amortisman alanıdır. Kullanımdan çıkarılmış varlıklar girmez.|Source: ANLA and ANLC. AFABE 01 is the book depreciation area. Deactivated assets are left out.}}
+-- {{Amortisman alanları eksi işaretlidir. Yılın amortismanı olarak yalnızca kaydedilmiş olanlar (NAFAG, SAFAG, AAFAG) alınır.|Depreciation fields are negative. Only posted depreciation (NAFAG, SAFAG, AAFAG) is taken as the depreciation of the year.}}
+-- {{Yıl içinde kısmi çıkışı veya nakli olan varlıklarda ve değer artışı kullanılan kurulumlarda sonuç AW01N'den farklı olabilir.|The result can differ from AW01N for assets with a partial retirement or transfer during the year and in systems that use revaluation.}}
+WITH P AS (
+    SELECT MANDT, '1000' AS BUKRS, '2026' AS {{YIL|FISCAL_YEAR}}, '01' AS {{ALAN|DEPRECIATION_AREA}}, '20261231' AS {{TARIH|KEY_DATE}}
+    FROM T000 WHERE MANDT = '100'
+), {{DEGER|AMOUNTS}} AS (
+    SELECT c.MANDT, c.BUKRS, c.ANLN1, c.ANLN2,
+           SUM(c.KANSW + c.ANSWL) AS {{IKTISAP|ACQUISITION}},
+           SUM(c.KNAFA + c.KSAFA + c.KAAFA) AS {{GECEN_YIL|PRIOR_YEARS}},
+           SUM(c.NAFAG + c.SAFAG + c.AAFAG) AS {{BU_YIL|CURRENT_YEAR}}
+    FROM ANLC c
+    JOIN P ON P.MANDT = c.MANDT AND P.BUKRS = c.BUKRS AND P.{{YIL|FISCAL_YEAR}} = c.GJAHR AND P.{{ALAN|DEPRECIATION_AREA}} = c.AFABE
+    GROUP BY c.MANDT, c.BUKRS, c.ANLN1, c.ANLN2
+)
+SELECT a.ANLN1 AS {{VARLIK|ASSET}}, a.ANLN2 AS {{ALT_NO|SUBNUMBER}}, a.TXT50 AS {{TANIM|DESCRIPTION}}, a.ANLKL AS {{SINIF|ASSET_CLASS}}, t.TXK20 AS {{SINIF_ADI|ASSET_CLASS_NAME}},
+       a.AKTIV AS {{AKTIFLESTIRME|CAPITALIZED_ON}}, z.KOSTL AS {{MASRAF_YERI|COST_CENTER}},
+       d.{{IKTISAP|ACQUISITION}} AS {{IKTISAP_DEGERI|ACQUISITION_VALUE}}, d.{{GECEN_YIL|PRIOR_YEARS}} AS {{ONCEKI_YILLAR_AMORTISMANI|PRIOR_YEARS_DEPRECIATION}}, d.{{BU_YIL|CURRENT_YEAR}} AS {{YILIN_AMORTISMANI|YEAR_DEPRECIATION}},
+       d.{{IKTISAP|ACQUISITION}} + d.{{GECEN_YIL|PRIOR_YEARS}} + d.{{BU_YIL|CURRENT_YEAR}} AS {{NET_DEFTER_DEGERI|NET_BOOK_VALUE}}, s.WAERS AS {{PARA_BIRIMI|CURRENCY}}
+FROM ANLA a
+JOIN P ON P.MANDT = a.MANDT AND P.BUKRS = a.BUKRS
+JOIN {{DEGER|AMOUNTS}} d ON d.MANDT = a.MANDT AND d.BUKRS = a.BUKRS AND d.ANLN1 = a.ANLN1 AND d.ANLN2 = a.ANLN2
+JOIN T001 s ON s.MANDT = a.MANDT AND s.BUKRS = a.BUKRS
+LEFT JOIN ANKT t ON t.MANDT = a.MANDT AND t.SPRAS = {{'T'|'E'}} AND t.ANLKL = a.ANLKL
+LEFT JOIN ANLZ z ON z.MANDT = a.MANDT AND z.BUKRS = a.BUKRS AND z.ANLN1 = a.ANLN1 AND z.ANLN2 = a.ANLN2
+                       AND P.{{TARIH|KEY_DATE}} BETWEEN z.ADATU AND z.BDATU
+WHERE a.DEAKT = '00000000'
+ORDER BY a.ANLKL, a.ANLN1, a.ANLN2;

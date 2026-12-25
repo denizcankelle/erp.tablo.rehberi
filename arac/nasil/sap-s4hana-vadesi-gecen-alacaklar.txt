@@ -1,0 +1,43 @@
+@program sap
+@kars Vade ve borç kapama
+@soru SAP S/4HANA vadesi geçen alacaklar SQL sorgusu (BSID) | SAP S/4HANA: overdue receivables SQL query (BSID)
+@cevap Açık müşteri kalemleri `BSID` görünümünden okunur. Vade ayrı alanda durmaz: `ZFBDT` başlangıç tarihine ödeme koşulundaki net gün eklenir. | Open customer items are read from the `BSID` view. The due date is not stored: add the net days of the payment terms to the baseline date `ZFBDT`.
+@alan KNA1: NAME1, MANDT, KUNNR
+@alan BSID: KUNNR, UMSKZ, BSTAT, DMBTR, MANDT, BUKRS, SHKZG, BLDAT, ZBD1T
+@not `100` üst birim (client) numarasıdır; şirket kodunu ve üst birimi kendinize göre değiştirin. | `100` is the client number; change the client and the company code to your own.
+@sql
+-- {{Müşteri açık kalemleri ve yaşlandırma (net vadeye göre)|Customer open items and aging (by net due date)}}
+-- {{Kaynak: BSID (S/4HANA'da uyumluluk görünümü). Tutarlar şirket kodu para birimindedir.|Source: BSID (a compatibility view in S/4HANA). Amounts are in company code currency.}}
+-- {{Net vade = başlangıç tarihi + net gün. Bir faturaya bağlı olmayan alacak kayıtlarının (tahsilat, alacak dekontu) vadesi başlangıç tarihidir.|Net due date = baseline date + net days. Credit postings not linked to an invoice (incoming payment, credit memo) are due on the baseline date.}}
+-- {{UMSKZ dolu kalemler (avans, senet gibi) yaşlandırmaya girmez, OZEL_GOSTERGELI sütununda net tutar olarak gösterilir.|Items with UMSKZ filled (such as down payments and bills of exchange) are left out of the aging; their net amount is shown in SPECIAL_GL_ITEMS.}}
+-- {{TARIH yalnızca gecikmeyi hesaplar. Geçmiş bir tarihteki açık kalemleri vermez; onun için BSAD de gerekir.|KEY_DATE is only used to calculate the delay. It does not give the items that were open on a past date; that also needs BSAD.}}
+WITH P AS (
+    SELECT '100' AS MANDT, '1000' AS BUKRS, CURRENT_DATE AS {{TARIH|KEY_DATE}} FROM DUMMY
+), {{KALEM|ITEMS}} AS (
+    SELECT b.KUNNR, b.UMSKZ,
+           CASE WHEN b.SHKZG = 'S' THEN b.DMBTR ELSE -b.DMBTR END AS {{TUTAR|AMOUNT}},
+           DAYS_BETWEEN(
+               ADD_DAYS(
+                   TO_DATE(CASE WHEN b.ZFBDT > '00000000' THEN b.ZFBDT ELSE b.BLDAT END, 'YYYYMMDD'),
+                   TO_INTEGER(CASE WHEN b.SHKZG = 'H' AND b.REBZG = '' THEN 0
+                        WHEN b.ZBD3T > 0 THEN b.ZBD3T
+                        WHEN b.ZBD2T > 0 THEN b.ZBD2T
+                        ELSE b.ZBD1T END)),
+               P.{{TARIH|KEY_DATE}}) AS {{GECIKME|DAYS_OVERDUE}}
+    FROM SAPHANADB.BSID b
+    JOIN P ON P.MANDT = b.MANDT AND P.BUKRS = b.BUKRS
+    WHERE b.BSTAT <> 'S'
+)
+SELECT k.KUNNR AS {{MUSTERI|CUSTOMER}}, m.NAME1 AS {{UNVAN|CUSTOMER_NAME}},
+       SUM(CASE WHEN k.UMSKZ = '' THEN k.{{TUTAR|AMOUNT}} ELSE 0 END) AS {{ACIK_TOPLAM|OPEN_TOTAL}},
+       SUM(CASE WHEN k.UMSKZ = '' AND k.{{GECIKME|DAYS_OVERDUE}} <= 0 THEN k.{{TUTAR|AMOUNT}} ELSE 0 END) AS {{VADESI_GELMEYEN|NOT_YET_DUE}},
+       SUM(CASE WHEN k.UMSKZ = '' AND k.{{GECIKME|DAYS_OVERDUE}} BETWEEN 1 AND 30 THEN k.{{TUTAR|AMOUNT}} ELSE 0 END) AS {{GUN_1_30|DAYS_1_30}},
+       SUM(CASE WHEN k.UMSKZ = '' AND k.{{GECIKME|DAYS_OVERDUE}} BETWEEN 31 AND 60 THEN k.{{TUTAR|AMOUNT}} ELSE 0 END) AS {{GUN_31_60|DAYS_31_60}},
+       SUM(CASE WHEN k.UMSKZ = '' AND k.{{GECIKME|DAYS_OVERDUE}} BETWEEN 61 AND 90 THEN k.{{TUTAR|AMOUNT}} ELSE 0 END) AS {{GUN_61_90|DAYS_61_90}},
+       SUM(CASE WHEN k.UMSKZ = '' AND k.{{GECIKME|DAYS_OVERDUE}} > 90 THEN k.{{TUTAR|AMOUNT}} ELSE 0 END) AS {{GUN_90_USTU|DAYS_OVER_90}},
+       SUM(CASE WHEN k.UMSKZ <> '' THEN k.{{TUTAR|AMOUNT}} ELSE 0 END) AS {{OZEL_GOSTERGELI|SPECIAL_GL_ITEMS}}
+FROM {{KALEM|ITEMS}} k
+CROSS JOIN P
+LEFT JOIN SAPHANADB.KNA1 m ON m.MANDT = P.MANDT AND m.KUNNR = k.KUNNR
+GROUP BY k.KUNNR, m.NAME1
+ORDER BY {{ACIK_TOPLAM|OPEN_TOTAL}} DESC, {{MUSTERI|CUSTOMER}};

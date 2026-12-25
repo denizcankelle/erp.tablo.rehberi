@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apache OFBiz codes: document type, status and direction</title>
+<meta name="description" content="The 15 most used code fields in the Apache OFBiz database and their meanings: STATUS_ID, INVOICE_TYPE_ID, WORK_EFFORT_TYPE_ID, CURRENT_STATUS_ID.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/kod/ofbiz.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/kod/ofbiz.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/kod/ofbiz.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#a3431a}@media(prefers-color-scheme:dark){:root{--a:#f2a37e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Apache OFBiz codes: document type, status and direction", "description": "The 15 most used code fields in the Apache OFBiz database and their meanings: STATUS_ID, INVOICE_TYPE_ID, WORK_EFFORT_TYPE_ID, CURRENT_STATUS_ID.", "inLanguage": "en", "about": "Apache OFBiz", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/en/kod/ofbiz.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Table Guide</a>, <a href="./">Most used codes</a></p>
+<h1>Apache OFBiz codes: document type, status and direction</h1>
+<p class="c">The 15 code fields that appear most in the ready queries, with their meanings.</p>
+<ul>
+<li><a href="#k0">Status code</a>: <code>STATUS_ID</code> (INVOICE)</li>
+<li><a href="#k1">Invoice type</a>: <code>INVOICE_TYPE_ID</code> (INVOICE)</li>
+<li><a href="#k2">Status code</a>: <code>STATUS_ID</code> (PAYMENT)</li>
+<li><a href="#k3">Status code</a>: <code>STATUS_ID</code> (ORDER_HEADER)</li>
+<li><a href="#k4">Status code</a>: <code>STATUS_ID</code> (ORDER_ITEM)</li>
+<li><a href="#k5">Work effort type</a>: <code>WORK_EFFORT_TYPE_ID</code> (WORK_EFFORT)</li>
+<li><a href="#k6">Current status</a>: <code>CURRENT_STATUS_ID</code> (WORK_EFFORT)</li>
+<li><a href="#k7">Debit or credit</a>: <code>DEBIT_CREDIT_FLAG</code> (ACCTG_TRANS_ENTRY)</li>
+<li><a href="#k8">Product price type</a>: <code>PRODUCT_PRICE_TYPE_ID</code> (PRODUCT_PRICE)</li>
+<li><a href="#k9">Status code</a>: <code>STATUS_ID</code> (SHIPMENT)</li>
+<li><a href="#k10">Status code</a>: <code>STATUS_ID</code> (SHIPMENT)</li>
+<li><a href="#k11">Product type</a>: <code>PRODUCT_TYPE_ID</code> (PRODUCT)</li>
+<li><a href="#k12">Product assoc type</a>: <code>PRODUCT_ASSOC_TYPE_ID</code> (PRODUCT_ASSOC)</li>
+<li><a href="#k13">Status code</a>: <code>STATUS_ID</code> (RETURN_HEADER)</li>
+<li><a href="#k14">Payment type</a>: <code>PAYMENT_TYPE_ID</code> (PAYMENT)</li>
+</ul>
+<h2 id="k0"><code>STATUS_ID</code> Status code</h2>
+<p>Table: <a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/en/tablo/INVOICE.html"><code>INVOICE</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>INVOICE_APPROVED</code></td><td>Approved</td></tr><tr><td><code>INVOICE_CANCELLED</code></td><td>Cancelled</td></tr><tr><td><code>INVOICE_IN_PROCESS</code></td><td>In process</td></tr><tr><td><code>INVOICE_PAID</code></td><td>Paid</td></tr><tr><td><code>INVOICE_READY</code></td><td>Ready for posting</td></tr><tr><td><code>INVOICE_RECEIVED</code></td><td>Received</td></tr><tr><td><code>INVOICE_SENT</code></td><td>Sent</td></tr><tr><td><code>INVOICE_WRITEOFF</code></td><td>Written off</td></tr></tbody></table>
+<h2 id="k1"><code>INVOICE_TYPE_ID</code> Invoice type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/en/tablo/INVOICE.html"><code>INVOICE</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>COMMISSION_INVOICE</code></td><td>Commission invoice</td></tr><tr><td><code>CUST_RTN_INVOICE</code></td><td>Customer return invoice</td></tr><tr><td><code>INTEREST_INVOICE</code></td><td>Interest invoice</td></tr><tr><td><code>PAYROL_INVOICE</code></td><td>Payroll invoice</td></tr><tr><td><code>PURCHASE_INVOICE</code></td><td>Purchase invoice</td></tr><tr><td><code>PURC_RTN_INVOICE</code></td><td>Purchase return invoice</td></tr><tr><td><code>SALES_INVOICE</code></td><td>Sales invoice</td></tr><tr><td><code>TEMPLATE</code></td><td>Template</td></tr></tbody></table>
+<h2 id="k2"><code>STATUS_ID</code> Status code</h2>
+<p>Table: <a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/en/tablo/PAYMENT.html"><code>PAYMENT</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>PMNT_CANCELLED</code></td><td>Cancelled</td></tr><tr><td><code>PMNT_CONFIRMED</code></td><td>Confirmed</td></tr><tr><td><code>PMNT_NOT_PAID</code></td><td>Not paid</td></tr><tr><td><code>PMNT_RECEIVED</code></td><td>Received</td></tr><tr><td><code>PMNT_SENT</code></td><td>Sent</td></tr><tr><td><code>PMNT_VOID</code></td><td>Voided</td></tr></tbody></table>
+<h2 id="k3"><code>STATUS_ID</code> Status code</h2>
+<p>Table: <a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/en/tablo/ORDER_HEADER.html"><code>ORDER_HEADER</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>ORDER_APPROVED</code></td><td>Approved</td></tr><tr><td><code>ORDER_CANCELLED</code></td><td>Cancelled</td></tr><tr><td><code>ORDER_COMPLETED</code></td><td>Completed</td></tr><tr><td><code>ORDER_CREATED</code></td><td>Created</td></tr><tr><td><code>ORDER_HOLD</code></td><td>Held</td></tr><tr><td><code>ORDER_PROCESSING</code></td><td>Processing</td></tr><tr><td><code>ORDER_REJECTED</code></td><td>Rejected</td></tr><tr><td><code>ORDER_SENT</code></td><td>Sent</td></tr></tbody></table>
+<h2 id="k4"><code>STATUS_ID</code> Status code</h2>
+<p>Table: <a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/en/tablo/ORDER_ITEM.html"><code>ORDER_ITEM</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>ITEM_APPROVED</code></td><td>Approved</td></tr><tr><td><code>ITEM_CANCELLED</code></td><td>Cancelled</td></tr><tr><td><code>ITEM_COMPLETED</code></td><td>Completed</td></tr><tr><td><code>ITEM_CREATED</code></td><td>Created</td></tr><tr><td><code>ITEM_REJECTED</code></td><td>Rejected</td></tr></tbody></table>
+<h2 id="k5"><code>WORK_EFFORT_TYPE_ID</code> Work effort type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/en/tablo/WORK_EFFORT.html"><code>WORK_EFFORT</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>EVENT</code></td><td>Event</td></tr><tr><td><code>MEETING</code></td><td>Meeting</td></tr><tr><td><code>PHASE</code></td><td>Project phase</td></tr><tr><td><code>PROD_ORDER_HEADER</code></td><td>Production run</td></tr><tr><td><code>PROD_ORDER_TASK</code></td><td>Production run task</td></tr><tr><td><code>PROJECT</code></td><td>Project</td></tr><tr><td><code>ROUTING</code></td><td>Routing</td></tr><tr><td><code>ROU_TASK</code></td><td>Routing task</td></tr><tr><td><code>TASK</code></td><td>Task</td></tr></tbody></table>
+<h2 id="k6"><code>CURRENT_STATUS_ID</code> Current status</h2>
+<p>Table: <a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/en/tablo/WORK_EFFORT.html"><code>WORK_EFFORT</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>PRUN_CANCELLED</code></td><td>Cancelled</td></tr><tr><td><code>PRUN_CLOSED</code></td><td>Closed</td></tr><tr><td><code>PRUN_COMPLETED</code></td><td>Completed</td></tr><tr><td><code>PRUN_CREATED</code></td><td>Created</td></tr><tr><td><code>PRUN_DOC_PRINTED</code></td><td>Confirmed (documents printed)</td></tr><tr><td><code>PRUN_RUNNING</code></td><td>Running</td></tr><tr><td><code>PRUN_SCHEDULED</code></td><td>Scheduled</td></tr></tbody></table>
+<h2 id="k7"><code>DEBIT_CREDIT_FLAG</code> Debit or credit</h2>
+<p>Table: <a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/en/tablo/ACCTG_TRANS_ENTRY.html"><code>ACCTG_TRANS_ENTRY</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>C</code></td><td>Credit</td></tr><tr><td><code>D</code></td><td>Debit</td></tr></tbody></table>
+<h2 id="k8"><code>PRODUCT_PRICE_TYPE_ID</code> Product price type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/en/tablo/PRODUCT_PRICE.html"><code>PRODUCT_PRICE</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>AVERAGE_COST</code></td><td>Average cost</td></tr><tr><td><code>DEFAULT_PRICE</code></td><td>Default price</td></tr><tr><td><code>LIST_PRICE</code></td><td>List price</td></tr><tr><td><code>MAXIMUM_PRICE</code></td><td>Maximum price</td></tr><tr><td><code>MINIMUM_PRICE</code></td><td>Minimum price</td></tr><tr><td><code>PROMO_PRICE</code></td><td>Promotional price</td></tr><tr><td><code>SPECIAL_PROMO_PRICE</code></td><td>Special promotional price</td></tr><tr><td><code>WHOLESALE_PRICE</code></td><td>Wholesale price</td></tr></tbody></table>
+<h2 id="k9"><code>STATUS_ID</code> Status code</h2>
+<p>Table: <a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/en/tablo/SHIPMENT.html"><code>SHIPMENT</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>SHIPMENT_CANCELLED</code></td><td>Cancelled</td></tr><tr><td><code>SHIPMENT_DELIVERED</code></td><td>Delivered</td></tr><tr><td><code>SHIPMENT_INPUT</code></td><td>Input</td></tr><tr><td><code>SHIPMENT_PACKED</code></td><td>Packed</td></tr><tr><td><code>SHIPMENT_PICKED</code></td><td>Picked</td></tr><tr><td><code>SHIPMENT_SCHEDULED</code></td><td>Scheduled</td></tr><tr><td><code>SHIPMENT_SHIPPED</code></td><td>Shipped</td></tr></tbody></table>
+<h2 id="k10"><code>STATUS_ID</code> Status code</h2>
+<p>Table: <a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/en/tablo/SHIPMENT.html"><code>SHIPMENT</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>PURCH_SHIP_CREATED</code></td><td>Created</td></tr><tr><td><code>PURCH_SHIP_RECEIVED</code></td><td>Received</td></tr><tr><td><code>PURCH_SHIP_SHIPPED</code></td><td>Shipped</td></tr></tbody></table>
+<h2 id="k11"><code>PRODUCT_TYPE_ID</code> Product type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/en/tablo/PRODUCT.html"><code>PRODUCT</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>AGGREGATED</code></td><td>Configurable good</td></tr><tr><td><code>DIGITAL_GOOD</code></td><td>Digital good</td></tr><tr><td><code>FINISHED_GOOD</code></td><td>Finished good</td></tr><tr><td><code>MARKETING_PKG</code></td><td>Marketing package</td></tr><tr><td><code>RAW_MATERIAL</code></td><td>Raw material</td></tr><tr><td><code>SERVICE</code></td><td>Service</td></tr><tr><td><code>SUBASSEMBLY</code></td><td>Subassembly</td></tr><tr><td><code>WIP</code></td><td>Work in process</td></tr></tbody></table>
+<h2 id="k12"><code>PRODUCT_ASSOC_TYPE_ID</code> Product assoc type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/en/tablo/PRODUCT_ASSOC.html"><code>PRODUCT_ASSOC</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>ENGINEER_COMPONENT</code></td><td>Engineering bill of materials</td></tr><tr><td><code>MANUF_COMPONENT</code></td><td>Manufacturing bill of materials</td></tr><tr><td><code>PRODUCT_ACCESSORY</code></td><td>Accessory</td></tr><tr><td><code>PRODUCT_COMPLEMENT</code></td><td>Cross-sell</td></tr><tr><td><code>PRODUCT_COMPONENT</code></td><td>Product component</td></tr><tr><td><code>PRODUCT_SUBSTITUTE</code></td><td>Substitute</td></tr><tr><td><code>PRODUCT_UPGRADE</code></td><td>Up-sell</td></tr><tr><td><code>PRODUCT_VARIANT</code></td><td>Variant</td></tr></tbody></table>
+<h2 id="k13"><code>STATUS_ID</code> Status code</h2>
+<p>Table: <a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/en/tablo/RETURN_HEADER.html"><code>RETURN_HEADER</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>RETURN_ACCEPTED</code></td><td>Accepted</td></tr><tr><td><code>RETURN_CANCELLED</code></td><td>Cancelled</td></tr><tr><td><code>RETURN_COMPLETED</code></td><td>Completed</td></tr><tr><td><code>RETURN_MAN_REFUND</code></td><td>Manual refund required</td></tr><tr><td><code>RETURN_RECEIVED</code></td><td>Received</td></tr><tr><td><code>RETURN_REQUESTED</code></td><td>Requested</td></tr></tbody></table>
+<h2 id="k14"><code>PAYMENT_TYPE_ID</code> Payment type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/en/tablo/PAYMENT.html"><code>PAYMENT</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>CUSTOMER_DEPOSIT</code></td><td>Customer deposit</td></tr><tr><td><code>CUSTOMER_PAYMENT</code></td><td>Customer payment</td></tr><tr><td><code>CUSTOMER_REFUND</code></td><td>Customer refund</td></tr><tr><td><code>INCOME_TAX_PAYMENT</code></td><td>Income tax payment</td></tr><tr><td><code>PAY_CHECK</code></td><td>Pay cheque</td></tr><tr><td><code>SALES_TAX_PAYMENT</code></td><td>Sales tax payment</td></tr><tr><td><code>VENDOR_PAYMENT</code></td><td>Vendor payment</td></tr><tr><td><code>VENDOR_PREPAY</code></td><td>Vendor prepayment</td></tr></tbody></table>
+<h2>Related pages</h2><ul><li><a href="../kodlar.html">Search all codes</a></li><li><a href="../nasil/">See the How to questions</a></li><li><a href="../sema/ofbiz.html">Table relationship diagram</a></li><li><a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/en/">Search Apache OFBiz tables</a></li></ul>
+<footer>
+<p><a href="../../kod/ofbiz.html" hreflang="tr" lang="tr">Türkçe</a></p>
+<p>This is not official vendor documentation. Codes can change by version and setup; check them against a known record. Product names belong to their owners.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=fix-match.yml">Report an error</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

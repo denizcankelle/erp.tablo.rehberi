@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAP Business One kodları: belge türü, durum ve yön</title>
+<meta name="description" content="SAP Business One veritabanında en çok kullanılan 20 kod alanı ve anlamları: CANCELED, DocStatus, LineStatus, DocType, TransType, Canceled, InvntItem.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/kod/sap-business-one.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/kod/sap-business-one.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/kod/sap-business-one.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#5b3a9c}@media(prefers-color-scheme:dark){:root{--a:#c3a9f5}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SAP Business One kodları: belge türü, durum ve yön", "description": "SAP Business One veritabanında en çok kullanılan 20 kod alanı ve anlamları: CANCELED, DocStatus, LineStatus, DocType, TransType, Canceled, InvntItem.", "inLanguage": "tr", "about": "SAP Business One", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/kod/sap-business-one.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">En çok kullanılan kodlar</a></p>
+<h1>SAP Business One kodları: belge türü, durum ve yön</h1>
+<p class="c">Hazır sorgularda en çok geçen 20 kod alanı, anlamlarıyla.</p>
+<ul>
+<li><a href="#k0">İptal durumu</a>: <code>CANCELED</code> (OQUT)</li>
+<li><a href="#k1">Belge durumu</a>: <code>DocStatus</code> (OQUT)</li>
+<li><a href="#k2">Satır durumu</a>: <code>LineStatus</code> (RDR1)</li>
+<li><a href="#k3">Belgenin nesne türü</a>: <code>DocType</code> (OJDT)</li>
+<li><a href="#k4">İşlemin nesne türü</a>: <code>TransType</code> (OJDT)</li>
+<li><a href="#k5">İptal edildi mi</a>: <code>Canceled</code> (OITM)</li>
+<li><a href="#k6">Stok kalemi mi</a>: <code>InvntItem</code> (OITM)</li>
+<li><a href="#k7">Durum</a>: <code>Status</code> (OWOR)</li>
+<li><a href="#k8">Nakit hesabı mı</a>: <code>Finanse</code> (OACT)</li>
+<li><a href="#k9">Yatırılma durumu</a>: <code>Deposited</code> (OCHH)</li>
+<li><a href="#k10">Stok hareketi yapılmasın mı</a>: <code>NoInvtryMv</code> (RDR1)</li>
+<li><a href="#k11">Satır türü</a>: <code>ItemType</code> (RDR1)</li>
+<li><a href="#k12">Reçete satırı türü</a>: <code>TreeType</code> (RDR1)</li>
+<li><a href="#k13">Muhatap türü</a>: <code>CardType</code> (OCRD)</li>
+<li><a href="#k14">Durum</a>: <code>BoeStatus</code> (OBOE)</li>
+<li><a href="#k15">Adres türü</a>: <code>AdresType</code> (CRD1)</li>
+<li><a href="#k16">Yönü</a>: <code>BoeType</code> (OBOE)</li>
+<li><a href="#k17">Kaynak türü</a>: <code>ResType</code> (ORSC)</li>
+<li><a href="#k18">Belgenin nesne türü</a>: <code>ObjType</code> (ADOC)</li>
+<li><a href="#k19">Onay süreci durumu</a>: <code>WddStatus</code> (OQUT)</li>
+</ul>
+<h2 id="k0"><code>CANCELED</code> İptal durumu</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/OQUT.html"><code>OQUT</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/ORDR.html"><code>ORDR</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/ODLN.html"><code>ODLN</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/OINV.html"><code>OINV</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>C</code></td><td>Başka bir belgeyi iptal eden belge</td></tr><tr><td><code>N</code></td><td>Geçerli belge</td></tr><tr><td><code>Y</code></td><td>İptal edilmiş belge</td></tr></tbody></table>
+<h2 id="k1"><code>DocStatus</code> Belge durumu</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/OQUT.html"><code>OQUT</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/ORDR.html"><code>ORDR</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/ODLN.html"><code>ODLN</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/OINV.html"><code>OINV</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>C</code></td><td>Kapalı</td></tr><tr><td><code>O</code></td><td>Açık</td></tr></tbody></table>
+<h2 id="k2"><code>LineStatus</code> Satır durumu</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/RDR1.html"><code>RDR1</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/INV1.html"><code>INV1</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/PRQ1.html"><code>PRQ1</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/POR1.html"><code>POR1</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>C</code></td><td>Kapalı</td></tr><tr><td><code>O</code></td><td>Açık</td></tr></tbody></table>
+<h2 id="k3"><code>DocType</code> Belgenin nesne türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/OJDT.html"><code>OJDT</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/JDT1.html"><code>JDT1</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/OQUT.html"><code>OQUT</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/ORDR.html"><code>ORDR</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>I</code></td><td>Kalemli belge</td></tr><tr><td><code>S</code></td><td>Hizmet belgesi (satırda kalem kodu yoktur)</td></tr></tbody></table>
+<h2 id="k4"><code>TransType</code> İşlemin nesne türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/OJDT.html"><code>OJDT</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/JDT1.html"><code>JDT1</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/OINM.html"><code>OINM</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/OIVL.html"><code>OIVL</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>13</code></td><td>Müşteri faturası</td></tr><tr><td><code>24</code></td><td>Tahsilat</td></tr><tr><td><code>30</code></td><td>Elle girilen fiş</td></tr></tbody></table>
+<h2 id="k5"><code>Canceled</code> İptal edildi mi</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/OITM.html"><code>OITM</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/OCHH.html"><code>OCHH</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/OCHO.html"><code>OCHO</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/OITR.html"><code>OITR</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>Y</code></td><td>Evet</td></tr><tr><td><code>N</code></td><td>Hayır</td></tr></tbody></table>
+<h2 id="k6"><code>InvntItem</code> Stok kalemi mi</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/OITM.html"><code>OITM</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/AITM.html"><code>AITM</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>Y</code></td><td>Evet</td></tr><tr><td><code>N</code></td><td>Hayır</td></tr></tbody></table>
+<h2 id="k7"><code>Status</code> Durum</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/OWOR.html"><code>OWOR</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>C</code></td><td>İptal</td></tr><tr><td><code>L</code></td><td>Kapandı</td></tr><tr><td><code>P</code></td><td>Planlandı</td></tr><tr><td><code>R</code></td><td>Onaylandı (üretime açık)</td></tr></tbody></table>
+<h2 id="k8"><code>Finanse</code> Nakit hesabı mı</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/OACT.html"><code>OACT</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>Y</code></td><td>Evet</td></tr><tr><td><code>N</code></td><td>Hayır</td></tr></tbody></table>
+<h2 id="k9"><code>Deposited</code> Yatırılma durumu</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/OCHH.html"><code>OCHH</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>N</code></td><td>Yatırılmadı</td></tr><tr><td><code>C</code></td><td>Nakit çek olarak yatırıldı</td></tr><tr><td><code>S</code></td><td>Vadeli olarak yatırıldı</td></tr></tbody></table>
+<h2 id="k10"><code>NoInvtryMv</code> Stok hareketi yapılmasın mı</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/RDR1.html"><code>RDR1</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/INV1.html"><code>INV1</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/PRQ1.html"><code>PRQ1</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/POR1.html"><code>POR1</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>Y</code></td><td>Evet</td></tr><tr><td><code>N</code></td><td>Hayır</td></tr></tbody></table>
+<h2 id="k11"><code>ItemType</code> Satır türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/RDR1.html"><code>RDR1</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/INV1.html"><code>INV1</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/POR1.html"><code>POR1</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/PCH1.html"><code>PCH1</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>F</code></td><td>Duran varlık</td></tr><tr><td><code>I</code></td><td>Kalem</td></tr><tr><td><code>L</code></td><td>İşçilik</td></tr><tr><td><code>T</code></td><td>Seyahat</td></tr></tbody></table>
+<h2 id="k12"><code>TreeType</code> Reçete satırı türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/RDR1.html"><code>RDR1</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/INV1.html"><code>INV1</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/PRQ1.html"><code>PRQ1</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/POR1.html"><code>POR1</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>A</code></td><td>Montaj</td></tr><tr><td><code>N</code></td><td>Reçete yok</td></tr><tr><td><code>P</code></td><td>Üretim</td></tr><tr><td><code>S</code></td><td>Satış</td></tr><tr><td><code>T</code></td><td>Şablon</td></tr></tbody></table>
+<h2 id="k13"><code>CardType</code> Muhatap türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/OCRD.html"><code>OCRD</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/ACRD.html"><code>ACRD</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/PWZ1.html"><code>PWZ1</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>C</code></td><td>Müşteri</td></tr><tr><td><code>L</code></td><td>Potansiyel müşteri</td></tr><tr><td><code>S</code></td><td>Satıcı</td></tr></tbody></table>
+<h2 id="k14"><code>BoeStatus</code> Durum</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/OBOE.html"><code>OBOE</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>C</code></td><td>İptal</td></tr><tr><td><code>D</code></td><td>Yatırıldı</td></tr><tr><td><code>F</code></td><td>Başarısız</td></tr><tr><td><code>G</code></td><td>Oluşturuldu</td></tr><tr><td><code>L</code></td><td>Kapalı</td></tr><tr><td><code>P</code></td><td>Ödendi</td></tr><tr><td><code>S</code></td><td>Gönderildi</td></tr><tr><td><code>V</code></td><td>Satıcıya verildi</td></tr></tbody></table>
+<h2 id="k15"><code>AdresType</code> Adres türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/CRD1.html"><code>CRD1</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/ACR1.html"><code>ACR1</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>B</code></td><td>Fatura</td></tr><tr><td><code>S</code></td><td>Teslimat</td></tr></tbody></table>
+<h2 id="k16"><code>BoeType</code> Yönü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/OBOE.html"><code>OBOE</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/BOT1.html"><code>BOT1</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/ABOE.html"><code>ABOE</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>I</code></td><td>Alınan</td></tr><tr><td><code>O</code></td><td>Verilen</td></tr></tbody></table>
+<h2 id="k17"><code>ResType</code> Kaynak türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/ORSC.html"><code>ORSC</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/ORSB.html"><code>ORSB</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/ARSC.html"><code>ARSC</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/ARSB.html"><code>ARSB</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>M</code></td><td>Makine</td></tr><tr><td><code>L</code></td><td>İşçilik</td></tr><tr><td><code>O</code></td><td>Diğer</td></tr></tbody></table>
+<h2 id="k18"><code>ObjType</code> Belgenin nesne türü</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/ADOC.html"><code>ADOC</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>13</code></td><td>Fatura</td></tr><tr><td><code>17</code></td><td>Satış siparişi</td></tr></tbody></table>
+<h2 id="k19"><code>WddStatus</code> Onay süreci durumu</h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/OQUT.html"><code>OQUT</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/ORDR.html"><code>ORDR</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/ODLN.html"><code>ODLN</code></a>, <a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/tablo/OINV.html"><code>OINV</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>A</code></td><td>Onaylayan oluşturdu</td></tr><tr><td><code>C</code></td><td>İptal</td></tr><tr><td><code>N</code></td><td>Reddedildi</td></tr><tr><td><code>P</code></td><td>Belge oluşturuldu</td></tr><tr><td><code>W</code></td><td>Bekliyor</td></tr><tr><td><code>Y</code></td><td>Onaylandı</td></tr></tbody></table>
+<h2>İlgili sayfalar</h2><ul><li><a href="../kodlar.html">Bütün kodlarda ara</a></li><li><a href="../nasil/">Nasıl yapılır? sorularına bak</a></li><li><a href="../sema/sap-business-one.html">Tablo ilişki şeması</a></li><li><a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/">SAP Business One tablolarında ara</a></li></ul>
+<footer>
+<p><a href="../en/kod/sap-business-one.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Kodlar sürüme ve kuruluma göre değişebilir; bilinen bir kayıtla kontrol edin. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Hata bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAP Business One: open sales orders SQL query</title>
+<meta name="description" content="The order header is in ORDR and the lines in RDR1; the undelivered quantity is OpenQty. Open lines have LineStatus O.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/sap-business-one-acik-satis-siparisleri.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/sap-business-one-acik-satis-siparisleri.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/sap-business-one-acik-satis-siparisleri.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#5b3a9c}@media(prefers-color-scheme:dark){:root{--a:#c3a9f5}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SAP Business One: open sales orders SQL query", "description": "The order header is in ORDR and the lines in RDR1; the undelivered quantity is OpenQty. Open lines have LineStatus O.", "inLanguage": "en", "about": "SAP Business One", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/sap-business-one-acik-satis-siparisleri.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Table Guide</a>, <a href="./">How to</a></p>
+<h1>SAP Business One: open sales orders SQL query</h1>
+<p class="c">The order header is in <code>ORDR</code> and the lines in <code>RDR1</code>; the undelivered quantity is <code>OpenQty</code>. Open lines have <code>LineStatus</code> O.</p>
+<h2>Ready query</h2>
+<div class="s"><button type="button">Copy the query</button><pre tabindex="0"><code>-- Open sales orders: item lines not yet delivered
+-- REMAINING_AMOUNT is in local currency, excludes VAT, and is net of line and document discounts. Service orders are left out.
+WITH P AS (
+    SELECT CAST(GETDATE() AS date) AS AS_OF_DATE
+)
+SELECT b.DocNum AS ORDER_NO, b.DocDate AS ORDER_DATE, b.CardCode AS CUSTOMER_CODE, b.CardName AS CUSTOMER_NAME,
+       s.LineNum AS LINE_NO, s.ItemCode AS ITEM_CODE, s.Dscription AS DESCRIPTION,
+       s.Quantity AS ORDERED_QTY, s.OpenQty AS REMAINING_QTY,
+       CASE WHEN s.Quantity = 0 THEN 0
+            ELSE s.LineTotal * s.OpenQty / s.Quantity * (1 - COALESCE(b.DiscPrcnt, 0) / 100) END AS REMAINING_AMOUNT,
+       COALESCE(s.ShipDate, b.DocDueDate) AS DELIVERY_DATE,
+       DATEDIFF(day, COALESCE(s.ShipDate, b.DocDueDate), p.AS_OF_DATE) AS DAYS_LATE
+FROM [ORDR] b
+JOIN [RDR1] s ON s.DocEntry = b.DocEntry
+CROSS JOIN P p
+WHERE b.CANCELED = &#x27;N&#x27; AND b.DocStatus = &#x27;O&#x27; AND s.LineStatus = &#x27;O&#x27;
+  AND b.DocType = &#x27;I&#x27;
+ORDER BY DELIVERY_DATE, ORDER_NO, LINE_NO;
+</code></pre></div>
+<h2>Things to watch</h2><ul><li>The query is for SQL Server; the ready queries page has a HANA version.</li></ul>
+<h2>Tables and fields used</h2>
+<h3><a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/ORDR.html"><code>ORDR</code></a> <span>Sales order headers</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>DocNum</code></td><td>Document number (shown on screen)</td></tr><tr><td><code>DocDate</code></td><td>Posting date</td></tr><tr><td><code>CardCode</code></td><td>Customer code</td></tr><tr><td><code>CardName</code></td><td>Customer name (at the time of the document)</td></tr><tr><td><code>DocDueDate</code></td><td>Delivery date</td></tr><tr><td><code>DocEntry</code></td><td>Internal number of the document (record key)</td></tr><tr><td><code>DocType</code></td><td>Document type (I: Item, S: Service)</td></tr><tr><td><code>CANCELED</code></td><td>Cancellation status (N: Valid, Y: Canceled document, C: Cancellation document)</td></tr><tr><td><code>DocStatus</code></td><td>Document status (O: Open, C: Closed)</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/tablo/RDR1.html"><code>RDR1</code></a> <span>Sales order: item and service lines</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>LineNum</code></td><td>Line number (starts at 0; deleted lines leave gaps)</td></tr><tr><td><code>ItemCode</code></td><td>Item code</td></tr><tr><td><code>Dscription</code></td><td>Item or service description</td></tr><tr><td><code>Quantity</code></td><td>Quantity</td></tr><tr><td><code>OpenQty</code></td><td>Open quantity</td></tr><tr><td><code>ShipDate</code></td><td>Line delivery date</td></tr><tr><td><code>DocEntry</code></td><td>Internal number of the document (record key)</td></tr><tr><td><code>LineStatus</code></td><td>Line status (O: Open, C: Closed)</td></tr><tr><td><code>LineTotal</code></td><td>Line total excluding VAT (local currency)</td></tr></tbody></table>
+<h2>Related pages</h2><ul><li><a href="sap-business-one-acik-satinalma-siparisleri.html">SAP Business One: open purchase orders SQL query</a></li><li><a href="sap-business-one-acik-uretim-emirleri.html">SAP Business One: open production orders SQL query</a></li><li><a href="sap-business-one-cari-bakiye.html">SAP Business One: business partner balance query</a></li><li><a href="sap-business-one-cek-vadeleri.html">SAP Business One: cheques due soon SQL query</a></li><li><a href="sap-business-one-faturasiz-mal-girisleri.html">SAP Business One: goods receipts without an invoice query</a></li><li><a href="sap-business-one-hareketsiz-stok.html">SAP Business One: slow-moving stock SQL query</a></li><li><a href="sap-business-one-kasa-banka-bakiyesi.html">SAP Business One: cash and bank balance SQL query</a></li><li><a href="sap-business-one-mizan.html">SAP Business One: trial balance SQL query</a></li><li><a href="sap-business-one-satis-faturalari.html">SAP Business One: sales invoice and lines query</a></li><li><a href="sap-business-one-stok-durumu.html">SAP Business One: stock by warehouse SQL query</a></li><li><a href="sap-business-one-vadesi-gecen-alacaklar.html">SAP Business One: overdue receivables SQL query</a></li><li><a href="../sorgu.html?p=b1&amp;t=ORDR%3BRDR1">Build a new query with these tables</a></li><li><a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/?g=sorgular">Other ready queries for SAP Business One</a></li><li><a href="https://denizcankelle.github.io/sap.b1.tablo.rehberi/en/">Search SAP Business One tables</a></li><li><a href="../karsilastirma.html#order-line">Where is this in other programs?</a></li></ul>
+<footer>
+<p><a href="../../nasil/sap-business-one-acik-satis-siparisleri.html" hreflang="tr" lang="tr">Türkçe</a></p>
+<p>This is not official vendor documentation. The queries were tested with made-up data; compare the result with the program's own report on your database. Product names belong to their owners.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=fix-match.yml">Report an error</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Copied";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>
