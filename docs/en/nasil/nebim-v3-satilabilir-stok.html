@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nebim V3: available stock with barcodes</title>
+<meta name="description" content="In the ItemInventory view InventoryQty1 is the quantity on hand and AvailableInventoryQty1 the quantity after reservations.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/nebim-v3-satilabilir-stok.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/nebim-v3-satilabilir-stok.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/nebim-v3-satilabilir-stok.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#a01f5c}@media(prefers-color-scheme:dark){:root{--a:#f291bd}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Nebim V3: available stock with barcodes", "description": "In the ItemInventory view InventoryQty1 is the quantity on hand and AvailableInventoryQty1 the quantity after reservations. The barcode comes from prItemBarcode, matched by color and size.", "inLanguage": "en", "about": "Nebim V3", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/nebim-v3-satilabilir-stok.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Table Guide</a>, <a href="./">How to</a></p>
+<h1>Nebim V3: available stock with barcodes</h1>
+<p class="c">In the <code>ItemInventory</code> view <code>InventoryQty1</code> is the quantity on hand and <code>AvailableInventoryQty1</code> the quantity after reservations. The barcode comes from <code>prItemBarcode</code>, matched by color and size.</p>
+<h2>Ready query</h2>
+<div class="s"><button type="button">Copy the query</button><pre tabindex="0"><code>-- On-hand and available stock, with barcode
+-- Source: the ItemInventory view. It only shows the current status.
+-- WAREHOUSE is required; running without a filter calculates all warehouses and slows the system down.
+WITH P AS (
+    SELECT &#x27;D01&#x27; AS WAREHOUSE
+), BARCODE_NO AS (
+    SELECT ItemTypeCode, ItemCode, ColorCode, ItemDim1Code, ItemDim2Code, ItemDim3Code,
+           MIN(Barcode) AS BARCODE_NO, COUNT(*) AS BARCODE_COUNT
+    FROM dbo.prItemBarcode
+    GROUP BY ItemTypeCode, ItemCode, ColorCode, ItemDim1Code, ItemDim2Code, ItemDim3Code
+)
+SELECT i.WarehouseCode AS WAREHOUSE_CODE,
+       i.ItemCode AS PRODUCT_CODE,
+       u.ItemDescription AS PRODUCT_NAME,
+       i.ColorCode AS COLOR_CODE,
+       i.ItemDim1Code AS SIZE,
+       b.BARCODE_NO,
+       b.BARCODE_COUNT,
+       i.InventoryQty1 AS ON_HAND,
+       i.AvailableInventoryQty1 AS AVAILABLE,
+       i.InventoryQty1 - i.AvailableInventoryQty1 AS ALLOCATED
+FROM dbo.ItemInventory i
+JOIN P ON P.WAREHOUSE = i.WarehouseCode
+LEFT JOIN BARCODE_NO b ON b.ItemTypeCode = i.ItemTypeCode AND b.ItemCode = i.ItemCode AND b.ColorCode = i.ColorCode
+                  AND b.ItemDim1Code = i.ItemDim1Code AND b.ItemDim2Code = i.ItemDim2Code AND b.ItemDim3Code = i.ItemDim3Code
+LEFT JOIN dbo.cdItemDesc u ON u.ItemTypeCode = i.ItemTypeCode AND u.ItemCode = i.ItemCode AND u.LangCode = &#x27;TR&#x27;
+WHERE i.ItemTypeCode = 1
+ORDER BY PRODUCT_CODE, COLOR_CODE, SIZE;
+</code></pre></div>
+<h2>Things to watch</h2><ul><li>Always give a warehouse code; without the filter the query calculates every warehouse and gets slow.</li></ul>
+<h2>Tables and fields used</h2>
+<h3><a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/ItemInventory.html"><code>ItemInventory</code></a> <span>On-hand and available stock by warehouse and variant (view)</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>WarehouseCode</code></td><td>Warehouse code</td></tr><tr><td><code>ItemCode</code></td><td>Product (model) code</td></tr><tr><td><code>ColorCode</code></td><td>Color code; empty text for products without a color</td></tr><tr><td><code>ItemDim1Code</code></td><td>First dimension, usually the size</td></tr><tr><td><code>InventoryQty1</code></td><td>Quantity in stock</td></tr><tr><td><code>AvailableInventoryQty1</code></td><td>Available quantity</td></tr><tr><td><code>ItemTypeCode</code></td><td>Item type (1 product)</td></tr><tr><td><code>ItemDim3Code</code></td><td>Third dimension; empty text if not used</td></tr><tr><td><code>ItemDim2Code</code></td><td>Second dimension (such as length); empty text if not used</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/cdItemDesc.html"><code>cdItemDesc</code></a> <span>Product names, one row per language</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>ItemDescription</code></td><td>Product name</td></tr><tr><td><code>LangCode</code></td><td>Language code (such as TR, EN)</td></tr><tr><td><code>ItemTypeCode</code></td><td>Item type (1 product)</td></tr><tr><td><code>ItemCode</code></td><td>Product (model) code</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/prItemBarcode.html"><code>prItemBarcode</code></a> <span>Variant barcodes</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>ItemTypeCode</code></td><td>Item type (1 product)</td></tr><tr><td><code>ItemCode</code></td><td>Product (model) code</td></tr><tr><td><code>ColorCode</code></td><td>Color code; empty text for products without a color</td></tr><tr><td><code>ItemDim1Code</code></td><td>First dimension, usually the size</td></tr><tr><td><code>ItemDim2Code</code></td><td>Second dimension (such as length); empty text if not used</td></tr><tr><td><code>ItemDim3Code</code></td><td>Third dimension; empty text if not used</td></tr><tr><td><code>Barcode</code></td><td>Barcode</td></tr></tbody></table>
+<h2>Related pages</h2><ul><li><a href="nebim-v3-acik-siparisler.html">Nebim V3: open orders SQL query</a></li><li><a href="nebim-v3-aylik-satis.html">Nebim V3: monthly sales SQL query</a></li><li><a href="nebim-v3-barkodsuz-urunler.html">Nebim V3: find products without a barcode</a></li><li><a href="nebim-v3-eksi-stok.html">Nebim V3: negative stock query</a></li><li><a href="nebim-v3-en-cok-satan-urunler.html">Nebim V3: best-selling products SQL query</a></li><li><a href="nebim-v3-hareketsiz-stok.html">Nebim V3: slow-moving stock SQL query</a></li><li><a href="nebim-v3-siparis-karsilama.html">Nebim V3: order fulfillment rate query</a></li><li><a href="nebim-v3-stok-renk-beden.html">Nebim V3: stock by color and size</a></li><li><a href="../sorgu.html?p=nebim&amp;t=ItemInventory%3BcdItemDesc%3BprItemBarcode">Build a new query with these tables</a></li><li><a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/?g=sorgular">Other ready queries for Nebim V3</a></li><li><a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/">Search Nebim V3 tables</a></li><li><a href="../karsilastirma.html#stock-by-warehouse">Where is this in other programs?</a></li></ul>
+<footer>
+<p><a href="../../nasil/nebim-v3-satilabilir-stok.html" hreflang="tr" lang="tr">Türkçe</a></p>
+<p>This is not official vendor documentation. The queries were tested with made-up data; compare the result with the program's own report on your database. Product names belong to their owners.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=fix-match.yml">Report an error</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Copied";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

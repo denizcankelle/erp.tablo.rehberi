@@ -1,0 +1,34 @@
+@program nebim
+@kars Fatura satırı
+@soru Nebim V3 aylık satış SQL sorgusu | Nebim V3: monthly sales SQL query
+@cevap Satışlar `trInvoiceHeader` ve `trInvoiceLine` tablolarındadır. Satış mı iade mi olduğunu `IsReturn` alanı, perakende veya toptan olduğunu `ProcessCode` alanı belirler. | Sales are in `trInvoiceHeader` and `trInvoiceLine`. `IsReturn` tells sales from returns and `ProcessCode` tells retail from wholesale.
+@alan trInvoiceHeader: IsReturn, InvoiceHeaderID, InvoiceDate, ProcessCode
+@alan trInvoiceLine: Qty1, InvoiceHeaderID, Price
+@not Tutar, miktar ile birim fiyatın çarpımıdır; iskonto düşülmez ve döviz çevrilmez. | The amount is quantity times unit price; discounts are not deducted and currencies are not converted.
+@sql
+-- {{Aylık satış, iade ve net satış|Monthly sales, returns and net sales}}
+-- {{Kaynak: trInvoiceHeader, trInvoiceLine. Masraf ve hizmet satırları da dahildir.|Source: trInvoiceHeader, trInvoiceLine. Expense and service lines are included.}}
+-- {{Tutar = miktar x birim fiyat. İskonto düşülmez, döviz çevrilmez; muhasebe cirosu değildir.|Amount = quantity x unit price. Discounts are not deducted and currencies are not converted; this is not accounting revenue.}}
+-- {{İade miktarı veritabanında artı ya da eksi yazılmış olabilir. ABS işareti atar, yönü IsReturn belirler.|Return quantities can be stored as positive or negative. ABS drops the sign, IsReturn sets the direction.}}
+WITH P AS (
+    SELECT CAST('2026-01-01' AS date) AS {{BASLANGIC|START_DATE}}, CAST('2026-12-31' AS date) AS {{BITIS|END_DATE}}
+), {{SATIR|LINES}} AS (
+    SELECT YEAR(h.InvoiceDate) AS {{YIL|SALES_YEAR}}, MONTH(h.InvoiceDate) AS {{AY|SALES_MONTH}}, h.IsReturn,
+           ABS(l.Qty1) AS {{MIKTAR|QTY}}, ABS(l.Qty1 * l.Price) AS {{TUTAR|AMOUNT}}
+    FROM dbo.trInvoiceHeader h
+    JOIN dbo.trInvoiceLine l ON l.InvoiceHeaderID = h.InvoiceHeaderID
+    CROSS JOIN P
+    WHERE h.ProcessCode IN ('R', 'WS')
+      AND h.InvoiceDate >= P.{{BASLANGIC|START_DATE}}
+      AND h.InvoiceDate < DATEADD(day, 1, P.{{BITIS|END_DATE}})
+)
+SELECT {{YIL|SALES_YEAR}}, {{AY|SALES_MONTH}},
+       SUM(CASE WHEN IsReturn = 0 THEN {{MIKTAR|QTY}} ELSE 0 END) AS {{SATIS_MIKTARI|SOLD_QTY}},
+       SUM(CASE WHEN IsReturn = 1 THEN {{MIKTAR|QTY}} ELSE 0 END) AS {{IADE_MIKTARI|RETURNED_QTY}},
+       SUM(CASE WHEN IsReturn = 1 THEN -{{MIKTAR|QTY}} ELSE {{MIKTAR|QTY}} END) AS {{NET_MIKTAR|NET_QTY}},
+       SUM(CASE WHEN IsReturn = 0 THEN {{TUTAR|AMOUNT}} ELSE 0 END) AS {{SATIS_TUTARI|SALES_AMOUNT}},
+       SUM(CASE WHEN IsReturn = 1 THEN {{TUTAR|AMOUNT}} ELSE 0 END) AS {{IADE_TUTARI|RETURN_AMOUNT}},
+       SUM(CASE WHEN IsReturn = 1 THEN -{{TUTAR|AMOUNT}} ELSE {{TUTAR|AMOUNT}} END) AS {{NET_TUTAR|NET_AMOUNT}}
+FROM {{SATIR|LINES}}
+GROUP BY {{YIL|SALES_YEAR}}, {{AY|SALES_MONTH}}
+ORDER BY {{YIL|SALES_YEAR}}, {{AY|SALES_MONTH}};

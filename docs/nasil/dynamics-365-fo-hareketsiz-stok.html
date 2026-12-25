@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dynamics 365 F&amp;O hareketsiz stok SQL sorgusu</title>
+<meta name="description" content="Eldeki miktar InventSum, hareket tarihleri InventTrans tablosundadır. Transfer ve sayım hareketlerini ayırmak için InventTransOrigin tablosundaki...">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/dynamics-365-fo-hareketsiz-stok.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/dynamics-365-fo-hareketsiz-stok.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/dynamics-365-fo-hareketsiz-stok.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#0f6b5c}@media(prefers-color-scheme:dark){:root{--a:#74d3c1}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dynamics 365 F&O hareketsiz stok SQL sorgusu", "description": "Eldeki miktar InventSum, hareket tarihleri InventTrans tablosundadır. Transfer ve sayım hareketlerini ayırmak için InventTransOrigin tablosundaki ReferenceCategory alanına bakılır.", "inLanguage": "tr", "about": "Dynamics 365 F&O", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/nasil/dynamics-365-fo-hareketsiz-stok.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">Nasıl yapılır?</a></p>
+<h1>Dynamics 365 F&amp;O hareketsiz stok SQL sorgusu</h1>
+<p class="c">Eldeki miktar <code>InventSum</code>, hareket tarihleri <code>InventTrans</code> tablosundadır. Transfer ve sayım hareketlerini ayırmak için <code>InventTransOrigin</code> tablosundaki <code>ReferenceCategory</code> alanına bakılır.</p>
+<h2>Hazır sorgu</h2>
+<div class="s"><button type="button">Sorguyu kopyala</button><pre tabindex="0"><code>-- Hareketsiz stok: elde olup seçilen gün sayısından uzun süredir çıkışı olmayan stoklar
+-- Transfer (6, 21, 22) ve sayım (13) hareketleri sayılmaz. Son girişi yeni olan stoklar listelenmez.
+WITH p AS (
+    SELECT &#x27;usmf&#x27; AS sirket, 180 AS gun, CAST(GETDATE() AS date) AS tarih
+), stok AS (
+    SELECT s.ItemId, SUM(s.PhysicalInvent) AS eldeki, SUM(s.PostedValue + s.PhysicalValue) AS deger
+    FROM p
+    JOIN InventSum s ON s.DataAreaId = p.sirket AND s.Closed = 0
+    GROUP BY s.ItemId
+    HAVING SUM(s.PhysicalInvent) &gt; 0
+), hareket AS (
+    SELECT h.ItemId,
+           MAX(CASE WHEN h.StatusIssue IN (1, 2) THEN h.DatePhysical END) AS son_cikis,
+           MAX(CASE WHEN h.StatusReceipt IN (1, 2) THEN h.DatePhysical END) AS son_giris
+    FROM p
+    JOIN InventTrans h ON h.DataAreaId = p.sirket
+    JOIN InventTransOrigin o ON o.RecId = h.InventTransOrigin
+    WHERE o.ReferenceCategory NOT IN (6, 13, 21, 22)
+    GROUP BY h.ItemId
+)
+SELECT s.ItemId AS stok_kodu, i.NameAlias AS arama_adi, s.eldeki, s.deger, h.son_giris, h.son_cikis,
+       DATEDIFF(day, COALESCE(h.son_cikis, h.son_giris), p.tarih) AS hareketsiz_gun
+FROM stok s
+CROSS JOIN p
+JOIN InventTable i ON i.ItemId = s.ItemId AND i.DataAreaId = p.sirket
+LEFT JOIN hareket h ON h.ItemId = s.ItemId
+WHERE COALESCE(h.son_cikis, CAST(&#x27;1900-01-01&#x27; AS date)) &lt; DATEADD(day, -p.gun, p.tarih)
+  AND COALESCE(h.son_giris, CAST(&#x27;1900-01-01&#x27; AS date)) &lt; DATEADD(day, -p.gun, p.tarih)
+ORDER BY s.deger DESC, stok_kodu;
+</code></pre></div>
+<h2>Dikkat edilecekler</h2><ul><li><code>usmf</code> yerine kendi şirket kodunuzu yazın.</li></ul>
+<h2>Kullanılan tablo ve alanlar</h2>
+<h3><a href="https://denizcankelle.github.io/dynamics.fo.tablo.rehberi/tablo/InventTable.html"><code>InventTable</code></a> <span>Şirkete açılmış stok kartı</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>NameAlias</code></td><td>Arama adı</td></tr><tr><td><code>ItemId</code></td><td>Stok kodu</td></tr><tr><td><code>DataAreaId</code></td><td>Şirket kodu</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/dynamics.fo.tablo.rehberi/tablo/InventSum.html"><code>InventSum</code></a> <span>Eldeki stok (stok ve boyut bazında)</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>ItemId</code></td><td>Stok kodu</td></tr><tr><td><code>PhysicalInvent</code></td><td>Fiziksel stok</td></tr><tr><td><code>PostedValue</code></td><td>Kaydedilen değer</td></tr><tr><td><code>PhysicalValue</code></td><td>Fiziksel değer</td></tr><tr><td><code>DataAreaId</code></td><td>Şirket kodu</td></tr><tr><td><code>Closed</code></td><td>Kapalı</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/dynamics.fo.tablo.rehberi/tablo/InventTrans.html"><code>InventTrans</code></a> <span>Stok hareketleri</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>ItemId</code></td><td>Stok kodu</td></tr><tr><td><code>DataAreaId</code></td><td>Şirket kodu</td></tr><tr><td><code>InventTransOrigin</code></td><td>Stok hareketinin kaynağı</td></tr><tr><td><code>DatePhysical</code></td><td>Fiziksel güncelleme tarihi</td></tr><tr><td><code>StatusIssue</code></td><td>Çıkış durumu (0 yok (giriş hareketi), 1 satıldı, 2 düşüldü, 3 toplandı, 4 fiziksel rezerve, 5 siparişten rezerve, 6 siparişte, 7 teklif) *</td></tr><tr><td><code>StatusReceipt</code></td><td>Giriş durumu (0 yok (çıkış hareketi), 1 satın alındı, 2 teslim alındı, 3 tescil edildi, 4 vardı, 5 sipariş edildi, 6 teklif) *</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/dynamics.fo.tablo.rehberi/tablo/InventTransOrigin.html"><code>InventTransOrigin</code></a> <span>Stok hareketinin kaynağı (belge ve lot kimliği)</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>RecId</code></td><td>Kayıt numarası (birincil anahtar)</td></tr><tr><td><code>ReferenceCategory</code></td><td>Hareketin kaynağı (0 satış siparişi, 2 üretim, 3 satınalma siparişi, 4 stok hareketi, 5 stok düzeltme, 6 transfer günlüğü, 7 ağırlıklı ortalama kapanışı, 8 üretim malzemesi, 9 ürün ağacı satırı, 10 ürün ağacı, 12 proje, 13 sayım, 15 karantina, 20 duran varlık, 21 transfer emri sevki)</td></tr></tbody></table>
+<h2>İlgili sayfalar</h2><ul><li><a href="dynamics-365-fo-acik-satinalma-siparisleri.html">Dynamics 365 F&amp;O açık satınalma siparişleri SQL sorgusu</a></li><li><a href="dynamics-365-fo-acik-siparisler.html">Dynamics 365 F&amp;O (AX) açık satış siparişleri sorgusu</a></li><li><a href="dynamics-365-fo-acik-uretim-emirleri.html">Dynamics 365 F&amp;O açık üretim emirleri SQL sorgusu</a></li><li><a href="dynamics-365-fo-aylik-satis.html">Dynamics 365 F&amp;O aylık satış SQL sorgusu</a></li><li><a href="dynamics-365-fo-banka-bakiyeleri.html">Dynamics 365 F&amp;O banka bakiyesi SQL sorgusu</a></li><li><a href="dynamics-365-fo-en-cok-satan-urunler.html">Dynamics 365 F&amp;O en çok satan ürünler SQL sorgusu</a></li><li><a href="dynamics-365-fo-kdv-ozeti.html">Dynamics 365 F&amp;O KDV özeti SQL sorgusu</a></li><li><a href="dynamics-365-fo-mizan.html">Dynamics 365 F&amp;O mizan SQL sorgusu</a></li><li><a href="dynamics-365-fo-musteri-bakiyesi.html">Dynamics 365 F&amp;O (AX) müşteri bakiyesi sorgusu</a></li><li><a href="dynamics-365-fo-stok-miktari.html">Dynamics 365 F&amp;O (AX) eldeki stok hangi tabloda?</a></li><li><a href="dynamics-365-fo-vadesi-gecen-alacaklar.html">Dynamics 365 F&amp;O vadesi geçen alacaklar SQL sorgusu</a></li><li><a href="../sorgu.html?p=fo&amp;t=InventTable%3BInventSum%3BInventTrans%3BInventTransOrigin">Bu tablolarla yeni sorgu oluştur</a></li><li><a href="https://denizcankelle.github.io/dynamics.fo.tablo.rehberi/?g=sorgular">Dynamics 365 F&amp;O için diğer hazır sorgular</a></li><li><a href="https://denizcankelle.github.io/dynamics.fo.tablo.rehberi/">Dynamics 365 F&amp;O tablolarında ara</a></li><li><a href="../karsilastirma.html#stok-hareketi">Aynı bilgi diğer programlarda nerede?</a></li></ul>
+<footer>
+<p><a href="../en/nasil/dynamics-365-fo-hareketsiz-stok.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Sorgular uydurma veriyle denendi; kendi veritabanınızda sonucu programın raporuyla karşılaştırın. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Hata bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Kopyalandı";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

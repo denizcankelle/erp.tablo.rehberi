@@ -1,0 +1,27 @@
+@program bc
+@kars Sipariş satırı
+@soru Business Central açık satış siparişleri SQL sorgusu | Business Central: open sales orders SQL query
+@cevap Sevk edilmemiş miktar `Sales Line` tablosundaki `Outstanding Quantity` alanındadır. Sipariş için `Document Type` 1 olmalıdır; aynı tabloda teklif ve faturalar da durur. | The quantity not shipped is `Outstanding Quantity` in `Sales Line`. `Document Type` must be 1 for orders; quotes and invoices are in the same table.
+@alan Sales Header: No., Order Date, Status, Sell-to Customer No., Sell-to Customer Name, Document Type
+@alan Sales Line: Line No., No., Description, Quantity, Quantity Shipped, Outstanding Quantity, Outstanding Amount (LCY), Shipment Date, Document Type
+@not `CRONUS` yerine şirket adınızı yazın. Bulut sürümünde veritabanına doğrudan SQL ile bağlanılamaz; sorgu şirket içi kurulum veya aktarılmış kopya içindir. | Replace `CRONUS` with your company name. The cloud version gives no direct SQL access; the query is for on-premises installations or an exported copy.
+@sql
+-- {{Açık satış siparişleri: sevk edilmemiş satırlar|Open sales orders: lines not fully shipped}}
+-- {{Document Type 1 = sipariş. Status: 0 açık, 1 serbest, 2 onay bekliyor, 3 ön ödeme bekliyor.|Document Type 1 = order. Status: 0 open, 1 released, 2 pending approval, 3 pending prepayment.}}
+-- {{Outstanding Amount (LCY) KDV dahildir.|Outstanding Amount (LCY) includes VAT.}}
+WITH P AS (
+    SELECT CAST('2026-12-31' AS date) AS {{TARIH|AS_OF}}
+)
+SELECT h.[No_] AS {{SIPARIS|ORDER_NO}}, h.[Order Date] AS {{SIPARIS_TARIHI|ORDER_DATE}}, h.[Status] AS {{DURUM|STATUS}},
+       h.[Sell-to Customer No_] AS {{MUSTERI|CUSTOMER_NO}}, h.[Sell-to Customer Name] AS {{UNVAN|NAME}},
+       l.[Line No_] AS {{SATIR|LINE_NO}}, l.[No_] AS {{STOK|ITEM_NO}}, l.[Description] AS {{ACIKLAMA|DESCRIPTION}},
+       l.[Quantity] AS {{MIKTAR|QUANTITY}}, l.[Quantity Shipped] AS {{SEVK_EDILEN|SHIPPED}}, l.[Outstanding Quantity] AS {{KALAN|REMAINING}},
+       l.[Outstanding Amount (LCY)] AS {{KALAN_TUTAR|OUTSTANDING_AMOUNT}}, l.[Shipment Date] AS {{SEVK_TARIHI|SHIPMENT_DATE}},
+       CASE WHEN l.[Shipment Date] < P.{{TARIH|AS_OF}} THEN DATEDIFF(day, l.[Shipment Date], P.{{TARIH|AS_OF}}) ELSE 0 END AS {{GECIKEN_GUN|DAYS_OVERDUE}}
+FROM dbo.[CRONUS$Sales Header$437dbf0e-84ff-417a-965d-ed2bb9650972] h
+JOIN dbo.[CRONUS$Sales Line$437dbf0e-84ff-417a-965d-ed2bb9650972] l
+  ON l.[Document Type] = h.[Document Type] AND l.[Document No_] = h.[No_]
+CROSS JOIN P
+WHERE h.[Document Type] = 1
+  AND l.[Outstanding Quantity] <> 0
+ORDER BY l.[Shipment Date], h.[No_], l.[Line No_];

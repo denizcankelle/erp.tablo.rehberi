@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Odoo mizan SQL sorgusu</title>
+<meta name="description" content="Mizan, account_move_line satırlarının account_account bazında toplamıdır. Hesap kodu 18.0 sürümünden beri code_store alanında şirkete göre JSON olarak durur.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/odoo-mizan.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/odoo-mizan.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/odoo-mizan.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#714067}@media(prefers-color-scheme:dark){:root{--a:#d9a5cf}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Odoo mizan SQL sorgusu", "description": "Mizan, account_move_line satırlarının account_account bazında toplamıdır. Hesap kodu 18.0 sürümünden beri code_store alanında şirkete göre JSON olarak durur.", "inLanguage": "tr", "about": "Odoo", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/nasil/odoo-mizan.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">Nasıl yapılır?</a></p>
+<h1>Odoo mizan SQL sorgusu</h1>
+<p class="c">Mizan, <code>account_move_line</code> satırlarının <code>account_account</code> bazında toplamıdır. Hesap kodu 18.0 sürümünden beri <code>code_store</code> alanında şirkete göre JSON olarak durur.</p>
+<h2>Hazır sorgu</h2>
+<div class="s"><button type="button">Sorguyu kopyala</button><pre tabindex="0"><code>-- Mizan: hesap bazında devir, dönem borç ve alacak, bakiye
+-- yil_basi, raporun ilk gününün bulunduğu mali yılın ilk günüdür.
+-- Gelir ve gider hesapları her yıl sıfırdan başlar. Önceki yılların kapatılmamış sonucu son satırda gösterilir, böylece bakiyeler toplamı sıfır olur.
+-- Hesap kodu code_store içinde kök şirketin numarasıyla durur (18.0 ve sonrası).
+WITH p AS (
+    SELECT 1 AS sirket, DATE &#x27;2026-01-01&#x27; AS yil_basi, DATE &#x27;2026-01-01&#x27; AS ilk_gun, DATE &#x27;2026-12-31&#x27; AS son_gun
+), hareket AS (
+    SELECT l.account_id, l.date, l.debit, l.credit, l.balance,
+           a.account_type LIKE &#x27;income%&#x27; OR a.account_type LIKE &#x27;expense%&#x27; AS sonuc_hesabi
+    FROM p
+    JOIN account_move_line l ON l.company_id = p.sirket AND l.date &lt;= p.son_gun
+    JOIN account_account a ON a.id = l.account_id
+    WHERE l.parent_state = &#x27;posted&#x27;
+), toplam AS (
+    SELECT h.account_id,
+           SUM(CASE WHEN h.date &lt; p.ilk_gun THEN h.balance ELSE 0 END) AS devir,
+           SUM(CASE WHEN h.date &gt;= p.ilk_gun THEN h.debit ELSE 0 END) AS borc,
+           SUM(CASE WHEN h.date &gt;= p.ilk_gun THEN h.credit ELSE 0 END) AS alacak,
+           SUM(h.balance) AS bakiye
+    FROM hareket h
+    CROSS JOIN p
+    WHERE NOT h.sonuc_hesabi OR h.date &gt;= p.yil_basi
+    GROUP BY h.account_id
+)
+SELECT a.code_store -&gt;&gt; split_part(s.parent_path, &#x27;/&#x27;, 1) AS hesap_kodu,
+       COALESCE(a.name -&gt;&gt; &#x27;tr_TR&#x27;, a.name -&gt;&gt; &#x27;en_US&#x27;) AS hesap_adi,
+       t.devir, t.borc, t.alacak, t.bakiye
+FROM toplam t
+JOIN account_account a ON a.id = t.account_id
+CROSS JOIN p
+JOIN res_company s ON s.id = p.sirket
+UNION ALL
+SELECT NULL, &#x27;Önceki yılların kapatılmamış sonucu&#x27;, SUM(h.balance), 0, 0, SUM(h.balance)
+FROM hareket h
+CROSS JOIN p
+WHERE h.sonuc_hesabi AND h.date &lt; p.yil_basi
+HAVING SUM(h.balance) &lt;&gt; 0
+ORDER BY hesap_kodu NULLS LAST;
+</code></pre></div>
+<h2>Dikkat edilecekler</h2><ul><li>17.0 ve öncesinde hesap kodu düz metindir; <code>a.code</code> yazın.</li><li><code>1</code> yerine kendi şirket numaranızı yazın.</li></ul>
+<h2>Kullanılan tablo ve alanlar</h2>
+<h3><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/tablo/account_account.html"><code>account_account</code></a> <span>Hesap planı</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>code_store</code></td><td>Hesap kodu; anahtar kök şirketin numarası, değer koddur [şirkete göre]</td></tr><tr><td><code>name</code></td><td>Hesap adı [çevrilebilir]</td></tr><tr><td><code>account_type</code></td><td>Hesap türü (asset_receivable: Ticari alacak, asset_cash: Banka ve kasa, asset_current: Dönen varlık, asset_non_current: Duran varlık, asset_prepayments: Peşin ödenen, asset_fixed: Maddi duran varlık, liability_payable: Ticari borç, liability_credit_card: Kredi kartı, liability_current: Kısa vadeli yükümlülük, liability_non_current: Uzun vadeli yükümlülük, equity: Özkaynak, equity_unaffected: Dönem kârı, equity_retained: Geçmiş yıl kârı, income: Gelir, income_other: Diğer gelir, expense: Gider, expense_other: Diğer gider, expense_depreciation: Amortisman, expense_direct_cost: Satışların maliyeti, off_balance: Nazım hesap)</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/tablo/res_company.html"><code>res_company</code></a> <span>Şirketler ve şirket ayarları</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>parent_path</code></td><td>Üst kayıtların numaraları, eğik çizgiyle (ör. 1/5/12/)</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/tablo/account_move_line.html"><code>account_move_line</code></a> <span>Muhasebe kalemleri (fiş ve fatura satırları)</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>account_id</code></td><td>Muhasebe hesabı</td></tr><tr><td><code>date</code></td><td>Muhasebe tarihi</td></tr><tr><td><code>debit</code></td><td>Borç (şirket para birimi)</td></tr><tr><td><code>credit</code></td><td>Alacak (şirket para birimi)</td></tr><tr><td><code>balance</code></td><td>Borç eksi alacak (şirket para birimi)</td></tr><tr><td><code>parent_state</code></td><td>Belgenin durumu (draft: Taslak, posted: Kaydedildi, cancel: İptal)</td></tr><tr><td><code>company_id</code></td><td>Şirket</td></tr></tbody></table>
+<h2>İlgili sayfalar</h2><ul><li><a href="odoo-acik-satinalma-siparisleri.html">Odoo açık satınalma siparişleri SQL sorgusu</a></li><li><a href="odoo-acik-satis-siparisleri.html">Odoo teslim edilmemiş siparişler SQL sorgusu</a></li><li><a href="odoo-acik-uretim-emirleri.html">Odoo açık üretim emirleri SQL sorgusu</a></li><li><a href="odoo-aylik-satis.html">Odoo aylık satış SQL sorgusu</a></li><li><a href="odoo-cari-bakiye.html">Odoo cari bakiye SQL sorgusu</a></li><li><a href="odoo-en-cok-satan-urunler.html">Odoo en çok satan ürünler SQL sorgusu</a></li><li><a href="odoo-hareketsiz-stok.html">Odoo hareketsiz stok SQL sorgusu</a></li><li><a href="odoo-stok-miktari.html">Odoo stok miktarı hangi tabloda?</a></li><li><a href="odoo-vadesi-gecen-alacaklar.html">Odoo vadesi geçen alacaklar SQL sorgusu</a></li><li><a href="../sorgu.html?p=odoo&amp;t=account_account%3Bres_company%3Baccount_move_line">Bu tablolarla yeni sorgu oluştur</a></li><li><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/?g=sorgular">Odoo için diğer hazır sorgular</a></li><li><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/">Odoo tablolarında ara</a></li><li><a href="../karsilastirma.html#mizan">Aynı bilgi diğer programlarda nerede?</a></li></ul>
+<footer>
+<p><a href="../en/nasil/odoo-mizan.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Sorgular uydurma veriyle denendi; kendi veritabanınızda sonucu programın raporuyla karşılaştırın. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Hata bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Kopyalandı";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

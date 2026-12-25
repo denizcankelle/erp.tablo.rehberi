@@ -1,0 +1,38 @@
+@program nebim
+@kars Stok hareketi
+@soru Nebim V3 hareketsiz stok SQL sorgusu | Nebim V3: slow-moving stock SQL query
+@cevap Ürün ve renk bazında stok `trStock` tablosundan, son satış tarihi aynı tablodaki `R` ve `WS` süreçli çıkışlardan bulunur. Hiç satılmamış ürünlerde süre ilk girişten hesaplanır. | Stock by product and color comes from `trStock`, and the last sale from its issues with process `R` or `WS`. For products never sold the time runs from the first receipt.
+@alan cdItemDesc: ItemDescription, LangCode, ItemTypeCode, ItemCode
+@alan cdColorDesc: ColorDescription, ColorCode, LangCode
+@alan trStock: ItemCode, ColorCode, ItemTypeCode, In_Qty1, Out_Qty1, OperationDate, ProcessCode, IsReturn
+@not Gün sayısını sorgunun başındaki `P` bölümünden değiştirin. | Change the number of days in the `P` section at the top of the query.
+@sql
+-- {{Hareketsiz stok (belirli süredir satılmayan ürünler)|Slow-moving stock (products not sold for a given time)}}
+-- {{Kaynak: trStock. Satış, perakende (R) ve toptan (WS) çıkışlarıdır; transfer ve sayım satış sayılmaz.|Source: trStock. Sales are retail (R) and wholesale (WS) issues; transfers and stock counts are not sales.}}
+-- {{Hiç satılmamış ürünlerde son satış tarihi boştur ve süre ilk girişten hesaplanır.|For products never sold, the last sale date is empty and the time is counted from the first receipt.}}
+WITH P AS (
+    SELECT CAST(GETDATE() AS date) AS {{TARIH|AS_OF}}, 90 AS {{GUN|DAYS}}
+), {{OZET|SUMMARY}} AS (
+    SELECT s.ItemCode, s.ColorCode,
+           SUM(s.In_Qty1 - s.Out_Qty1) AS {{STOK|STOCK}},
+           MIN(CASE WHEN s.In_Qty1 > 0 THEN s.OperationDate END) AS {{ILK_GIRIS|FIRST_RECEIPT}},
+           MAX(CASE WHEN s.Out_Qty1 > 0 AND s.IsReturn = 0 AND s.ProcessCode IN ('R', 'WS') THEN s.OperationDate END) AS {{SON_SATIS|LAST_SALE}}
+    FROM dbo.trStock s
+    WHERE s.ItemTypeCode = 1
+    GROUP BY s.ItemCode, s.ColorCode
+)
+SELECT o.ItemCode AS {{URUN_KODU|PRODUCT_CODE}},
+       u.ItemDescription AS {{URUN_ADI|PRODUCT_NAME}},
+       o.ColorCode AS {{RENK_KODU|COLOR_CODE}},
+       r.ColorDescription AS {{RENK_ADI|COLOR_NAME}},
+       o.{{STOK|STOCK}},
+       o.{{ILK_GIRIS|FIRST_RECEIPT}},
+       o.{{SON_SATIS|LAST_SALE}},
+       DATEDIFF(day, COALESCE(o.{{SON_SATIS|LAST_SALE}}, o.{{ILK_GIRIS|FIRST_RECEIPT}}), P.{{TARIH|AS_OF}}) AS {{HAREKETSIZ_GUN|IDLE_DAYS}}
+FROM {{OZET|SUMMARY}} o
+CROSS JOIN P
+LEFT JOIN dbo.cdItemDesc u ON u.ItemTypeCode = 1 AND u.ItemCode = o.ItemCode AND u.LangCode = 'TR'
+LEFT JOIN dbo.cdColorDesc r ON r.ColorCode = o.ColorCode AND r.LangCode = 'TR'
+WHERE o.{{STOK|STOCK}} > 0
+  AND DATEDIFF(day, COALESCE(o.{{SON_SATIS|LAST_SALE}}, o.{{ILK_GIRIS|FIRST_RECEIPT}}), P.{{TARIH|AS_OF}}) >= P.{{GUN|DAYS}}
+ORDER BY {{HAREKETSIZ_GUN|IDLE_DAYS}} DESC, {{URUN_KODU|PRODUCT_CODE}}, {{RENK_KODU|COLOR_CODE}};

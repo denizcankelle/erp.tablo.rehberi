@@ -1,0 +1,30 @@
+@program bc
+@kars Mizan
+@soru Business Central mizan SQL sorgusu | Business Central: trial balance SQL query
+@cevap Mizan `G/L Entry` tablosundaki muhasebe hareketlerinin hesap bazında toplamıdır. Hesap adı `G/L Account` tablosundadır; yalnızca `Account Type` 0 olan hesaplarda hareket olur. | The trial balance is the total of `G/L Entry` by account. The name is in `G/L Account`; only accounts with `Account Type` 0 have entries.
+@alan G/L Account: Name, No., Account Type
+@alan G/L Entry: G/L Account No., Amount, Posting Date, Debit Amount, Credit Amount
+@not `CRONUS` yerine şirket adınızı yazın. Bulut sürümünde veritabanına doğrudan SQL ile bağlanılamaz; sorgu şirket içi kurulum veya aktarılmış kopya içindir. | Replace `CRONUS` with your company name. The cloud version gives no direct SQL access; the query is for on-premises installations or an exported copy.
+@sql
+-- {{Mizan: ana hesap bazında devir, dönem borç ve alacağı, bakiye|Trial balance: opening balance, debit, credit and balance by G/L account}}
+-- {{Kaynak: G/L Entry. Yalnızca kayıt hesapları (Account Type = 0) gelir, toplam hesaplarında hareket yoktur.|Source: G/L Entry. Only posting accounts (Account Type = 0) are listed; total accounts have no entries.}}
+-- {{Yıl sonu kapanış kayıtları son günün 23:59:59 saatiyle durur; bitiş tarihi o günü de kapsar.|Year-end closing entries are stored at 23:59:59 on the last day; the end date includes that day.}}
+WITH P AS (
+    SELECT CAST('2026-01-01' AS date) AS {{BASLANGIC|START_DATE}}, CAST('2026-12-31' AS date) AS {{BITIS|END_DATE}}
+), {{HAREKET|ACCOUNT_TOTALS}} AS (
+    SELECT g.[G_L Account No_] AS {{HESAP|ACCOUNT_NO}},
+           SUM(CASE WHEN g.[Posting Date] < P.{{BASLANGIC|START_DATE}} THEN g.[Amount] ELSE 0 END) AS {{DEVIR|OPENING_BALANCE}},
+           SUM(CASE WHEN g.[Posting Date] >= P.{{BASLANGIC|START_DATE}} THEN g.[Debit Amount] ELSE 0 END) AS {{BORC|DEBIT}},
+           SUM(CASE WHEN g.[Posting Date] >= P.{{BASLANGIC|START_DATE}} THEN g.[Credit Amount] ELSE 0 END) AS {{ALACAK|CREDIT}},
+           SUM(g.[Amount]) AS {{BAKIYE|BALANCE}}
+    FROM dbo.[CRONUS$G_L Entry$437dbf0e-84ff-417a-965d-ed2bb9650972] g
+    CROSS JOIN P
+    WHERE g.[Posting Date] < DATEADD(day, 1, P.{{BITIS|END_DATE}})
+    GROUP BY g.[G_L Account No_]
+)
+SELECT h.{{HESAP|ACCOUNT_NO}}, a.[Name] AS {{HESAP_ADI|ACCOUNT_NAME}}, h.{{DEVIR|OPENING_BALANCE}}, h.{{BORC|DEBIT}}, h.{{ALACAK|CREDIT}}, h.{{BAKIYE|BALANCE}}
+FROM {{HAREKET|ACCOUNT_TOTALS}} h
+JOIN dbo.[CRONUS$G_L Account$437dbf0e-84ff-417a-965d-ed2bb9650972] a ON a.[No_] = h.{{HESAP|ACCOUNT_NO}}
+WHERE a.[Account Type] = 0
+  AND (h.{{DEVIR|OPENING_BALANCE}} <> 0 OR h.{{BORC|DEBIT}} <> 0 OR h.{{ALACAK|CREDIT}} <> 0)
+ORDER BY h.{{HESAP|ACCOUNT_NO}};

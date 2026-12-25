@@ -1,0 +1,22 @@
+@program erpnext
+@kars Banka hareketi
+@soru ERPNext kasa ve banka bakiyesi SQL sorgusu | ERPNext: cash and bank balance SQL query
+@cevap Bakiye `tabGL Entry` tablosunda, `account_type` değeri `Bank` veya `Cash` olan hesapların borç eksi alacak toplamıdır. | The balance is debit minus credit in `tabGL Entry` for accounts whose `account_type` is `Bank` or `Cash`.
+@alan tabGL Entry: posting_date, is_cancelled, debit_in_account_currency, credit_in_account_currency, debit, credit, company, account
+@alan tabAccount: account_number, account_name, account_type, account_currency, name
+@not `Şirket Adı` yerine kendi şirketinizin adını yazın. | Replace `Company Name` with the name of your own company.
+@sql
+-- {{Kasa ve banka hesaplarının bakiyesi|Balances of cash and bank accounts}}
+WITH p AS (
+    SELECT {{'Şirket Adı'|'Company Name'}} AS {{sirket|company}}, CURDATE() AS {{tarih|as_of}}
+)
+SELECT a.account_number AS {{hesap_no|account_no}}, a.account_name AS {{hesap_adi|account_name}}, a.account_type AS {{hesap_turu|account_type}}, a.account_currency AS {{para_birimi|currency}},
+       SUM(g.debit_in_account_currency - g.credit_in_account_currency) AS {{hesap_bakiyesi|account_balance}},
+       SUM(g.debit - g.credit) AS {{sirket_bakiyesi|company_balance}},
+       MAX(g.posting_date) AS {{son_hareket|last_movement}}
+FROM p
+JOIN `tabGL Entry` g ON g.company = p.{{sirket|company}} AND g.posting_date <= p.{{tarih|as_of}}
+JOIN `tabAccount` a ON a.name = g.account AND a.account_type IN ('Bank', 'Cash')
+WHERE g.is_cancelled = 0
+GROUP BY a.name, a.account_number, a.account_name, a.account_type, a.account_currency
+ORDER BY {{hesap_turu|account_type}}, {{hesap_no|account_no}}, {{hesap_adi|account_name}};

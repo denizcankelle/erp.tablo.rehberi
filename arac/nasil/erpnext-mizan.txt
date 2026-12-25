@@ -1,0 +1,27 @@
+@program erpnext
+@kars Mizan
+@soru ERPNext mizan SQL sorgusu | ERPNext: trial balance SQL query
+@cevap Mizan `tabGL Entry` tablosundaki `debit` ve `credit` toplamıdır; hesap adı `tabAccount` tablosundadır. İptal edilen kayıtlar için `is_cancelled = 0` koşulu gerekir. | The trial balance is the total of `debit` and `credit` in `tabGL Entry`; the account name is in `tabAccount`. Use `is_cancelled = 0` to leave out cancelled entries.
+@alan tabGL Entry: account, company, debit, credit, posting_date, is_cancelled, finance_book, is_opening
+@alan tabAccount: account_number, account_name, root_type, name
+@alan tabCompany: name, default_finance_book
+@not `Şirket Adı` yerine kendi şirketinizin adını yazın. | Replace `Company Name` with the name of your own company.
+@sql
+-- {{Mizan|Trial balance}}
+-- {{Devir: başlangıç tarihinden önceki hareketler ile açılış fişleri. Varsayılan mali deftere ait olmayan kayıtlar alınmaz.|Opening: movements before the start date plus opening entries. Entries of a separate finance book are left out.}}
+WITH p AS (
+    SELECT {{'Şirket Adı'|'Company Name'}} AS {{sirket|company}}, '2026-01-01' AS {{ilk|date_from}}, '2026-12-31' AS {{son|date_to}}
+)
+SELECT a.account_number AS {{hesap_no|account_no}}, a.account_name AS {{hesap_adi|account_name}}, a.root_type AS {{kok_tur|root_type}},
+       SUM(CASE WHEN g.posting_date < p.{{ilk|date_from}} OR g.is_opening = 'Yes' THEN g.debit - g.credit ELSE 0 END) AS {{devir|opening}},
+       SUM(CASE WHEN g.posting_date >= p.{{ilk|date_from}} AND g.is_opening <> 'Yes' THEN g.debit ELSE 0 END) AS {{borc|debit}},
+       SUM(CASE WHEN g.posting_date >= p.{{ilk|date_from}} AND g.is_opening <> 'Yes' THEN g.credit ELSE 0 END) AS {{alacak|credit}},
+       SUM(g.debit - g.credit) AS {{bakiye|balance}}
+FROM p
+JOIN `tabGL Entry` g ON g.company = p.{{sirket|company}} AND g.posting_date <= p.{{son|date_to}}
+JOIN `tabAccount` a ON a.name = g.account
+JOIN `tabCompany` s ON s.name = g.company
+WHERE g.is_cancelled = 0
+  AND COALESCE(g.finance_book, '') IN ('', COALESCE(s.default_finance_book, ''))
+GROUP BY a.name, a.account_number, a.account_name, a.root_type
+ORDER BY a.account_number, a.account_name;

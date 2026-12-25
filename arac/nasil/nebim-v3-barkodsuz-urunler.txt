@@ -1,0 +1,36 @@
+@program nebim
+@kars Barkod
+@soru Nebim V3 barkodu olmayan ürünleri bulma | Nebim V3: find products without a barcode
+@cevap Renk ve beden çeşitleri `prItemVariant`, barkodlar `prItemBarcode` tablosundadır. İkinci tabloda karşılığı olmayan çeşitlerin barkodu yoktur. | Color and size variants are in `prItemVariant` and barcodes in `prItemBarcode`. A variant with no match in the second table has no barcode.
+@alan prItemVariant: ItemCode, ColorCode, ItemDim1Code, ItemDim3Code, ItemTypeCode, ItemDim2Code
+@alan cdItem: IsBlocked, ItemTypeCode, ItemCode
+@alan cdItemDesc: ItemDescription, LangCode, ItemTypeCode, ItemCode
+@alan trStock: ItemTypeCode, ItemCode, ColorCode, ItemDim1Code, ItemDim2Code, ItemDim3Code, In_Qty1, Out_Qty1
+@alan prItemBarcode: ItemTypeCode, ItemCode, ColorCode, ItemDim1Code, ItemDim2Code, ItemDim3Code
+@not Liste stoğu olan çeşitleri önce getirir; düzeltmeye oradan başlayın. | Variants with stock come first; start fixing from there.
+@sql
+-- {{Barkodu olmayan varyantlar|Variants without a barcode}}
+-- {{Kaynak: prItemVariant, prItemBarcode. Kasada ve sayımda okutulamayan renk ve bedenleri bulur.|Source: prItemVariant, prItemBarcode. Finds colors and sizes that cannot be scanned at the register or in a stock count.}}
+-- {{STOK bütün depoların toplamıdır; önce stoğu olanları düzeltin.|STOCK is the total of all warehouses; fix the ones in stock first.}}
+WITH {{STOK|STOCK}} AS (
+    SELECT ItemTypeCode, ItemCode, ColorCode, ItemDim1Code, ItemDim2Code, ItemDim3Code,
+           SUM(In_Qty1 - Out_Qty1) AS {{MIKTAR|QTY}}
+    FROM dbo.trStock
+    WHERE ItemTypeCode = 1
+    GROUP BY ItemTypeCode, ItemCode, ColorCode, ItemDim1Code, ItemDim2Code, ItemDim3Code
+)
+SELECT v.ItemCode AS {{URUN_KODU|PRODUCT_CODE}},
+       u.ItemDescription AS {{URUN_ADI|PRODUCT_NAME}},
+       v.ColorCode AS {{RENK_KODU|COLOR_CODE}},
+       v.ItemDim1Code AS {{BEDEN|SIZE}},
+       COALESCE(s.{{MIKTAR|QTY}}, 0) AS {{STOK|STOCK}}
+FROM dbo.prItemVariant v
+JOIN dbo.cdItem k ON k.ItemTypeCode = v.ItemTypeCode AND k.ItemCode = v.ItemCode AND k.IsBlocked = 0
+LEFT JOIN dbo.cdItemDesc u ON u.ItemTypeCode = v.ItemTypeCode AND u.ItemCode = v.ItemCode AND u.LangCode = 'TR'
+LEFT JOIN {{STOK|STOCK}} s ON s.ItemTypeCode = v.ItemTypeCode AND s.ItemCode = v.ItemCode AND s.ColorCode = v.ColorCode
+                AND s.ItemDim1Code = v.ItemDim1Code AND s.ItemDim2Code = v.ItemDim2Code AND s.ItemDim3Code = v.ItemDim3Code
+WHERE v.ItemTypeCode = 1
+  AND NOT EXISTS (SELECT 1 FROM dbo.prItemBarcode b
+                  WHERE b.ItemTypeCode = v.ItemTypeCode AND b.ItemCode = v.ItemCode AND b.ColorCode = v.ColorCode
+                    AND b.ItemDim1Code = v.ItemDim1Code AND b.ItemDim2Code = v.ItemDim2Code AND b.ItemDim3Code = v.ItemDim3Code)
+ORDER BY {{STOK|STOCK}} DESC, {{URUN_KODU|PRODUCT_CODE}}, {{RENK_KODU|COLOR_CODE}}, {{BEDEN|SIZE}};

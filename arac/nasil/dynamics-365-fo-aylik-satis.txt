@@ -1,0 +1,20 @@
+@program fo
+@kars Fatura satırı
+@soru Dynamics 365 F&O aylık satış SQL sorgusu | Dynamics 365 F&O: monthly sales SQL query
+@cevap Kaydedilmiş müşteri faturalarının satırları `CustInvoiceTrans` tablosundadır. İade ve alacak dekontu satırları eksi durur, ayrıca düşmeniz gerekmez. | The lines of posted customer invoices are in `CustInvoiceTrans`. Returns and credit notes are negative, so there is no need to deduct them.
+@alan CustInvoiceTrans: LineAmountMST, InvoiceDate, DataAreaId
+@not `usmf` yerine kendi şirket kodunuzu yazın. | Replace `usmf` with your own company code.
+@sql
+-- {{Aylık satış (vergi hariç, şirket para birimi)|Monthly sales (before tax, company currency)}}
+-- {{Kaydedilmiş müşteri faturalarını verir. İade ve alacak dekontu satırlarında tutar eksidir. Serbest metin faturaları da bu tablodadır.|Shows posted customer invoices. Lines of returns and credit notes are negative. Free text invoices are in the same table.}}
+WITH p AS (
+    SELECT 'usmf' AS {{sirket|company}}, CAST('2026-01-01' AS date) AS {{ilk|date_from}}, CAST('2026-12-31' AS date) AS {{son|date_to}}
+)
+SELECT YEAR(l.InvoiceDate) AS {{yil|year}}, MONTH(l.InvoiceDate) AS {{ay|month}},
+       SUM(CASE WHEN l.LineAmountMST > 0 THEN l.LineAmountMST ELSE 0 END) AS {{satis|sales}},
+       SUM(CASE WHEN l.LineAmountMST < 0 THEN -l.LineAmountMST ELSE 0 END) AS {{iade|returns}},
+       SUM(l.LineAmountMST) AS {{net_satis|net_sales}}
+FROM p
+JOIN CustInvoiceTrans l ON l.DataAreaId = p.{{sirket|company}} AND l.InvoiceDate BETWEEN p.{{ilk|date_from}} AND p.{{son|date_to}}
+GROUP BY YEAR(l.InvoiceDate), MONTH(l.InvoiceDate)
+ORDER BY {{yil|year}}, {{ay|month}};

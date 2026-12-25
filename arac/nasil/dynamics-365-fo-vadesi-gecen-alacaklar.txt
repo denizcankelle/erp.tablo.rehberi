@@ -1,0 +1,32 @@
+@program fo
+@kars Vade ve borç kapama
+@soru Dynamics 365 F&O vadesi geçen alacaklar SQL sorgusu | Dynamics 365 F&O: overdue receivables SQL query
+@cevap Müşterilerin açık kalemleri `CustTransOpen` tablosundadır; tutar `AmountMST`, vade `DueDate` alanındadır. Kapanan kalemler bu tablodan silinir. | Open customer transactions are in `CustTransOpen`; the amount is `AmountMST` and the due date `DueDate`. Settled transactions are removed from this table.
+@alan CustTable: AccountNum, CustGroup, Party, DataAreaId
+@alan DirPartyTable: Name, RecId
+@alan CustTransOpen: AccountNum, DueDate, AmountMST, DataAreaId
+@not `usmf` yerine kendi şirket kodunuzu yazın. | Replace `usmf` with your own company code.
+@sql
+-- {{Müşteri açık kalemleri ve yaşlandırma (vadeye göre)|Open customer items and aging (by due date)}}
+-- {{Kaynak: CustTransOpen, bugünkü açık kalemler. Tutarlar şirket para birimindedir; tahsilat ve iadeler eksidir.|Source: CustTransOpen, items open today. Amounts are in the company currency; payments and credit notes are negative.}}
+WITH p AS (
+    SELECT 'usmf' AS {{sirket|company}}, CAST(GETDATE() AS date) AS {{tarih|as_of}}
+), k AS (
+    SELECT o.AccountNum, o.DueDate, o.AmountMST AS {{tutar|amount}}
+    FROM p
+    JOIN CustTransOpen o ON o.DataAreaId = p.{{sirket|company}}
+)
+SELECT c.AccountNum AS {{musteri|customer}}, t.Name AS {{musteri_adi|customer_name}}, c.CustGroup AS {{grup|customer_group}},
+       SUM(k.{{tutar|amount}}) AS {{acik_toplam|total_open}},
+       SUM(CASE WHEN DATEDIFF(day, k.DueDate, p.{{tarih|as_of}}) <= 0 THEN k.{{tutar|amount}} ELSE 0 END) AS {{vadesi_gelmeyen|not_due}},
+       SUM(CASE WHEN DATEDIFF(day, k.DueDate, p.{{tarih|as_of}}) BETWEEN 1 AND 30 THEN k.{{tutar|amount}} ELSE 0 END) AS {{gun_1_30|days_1_30}},
+       SUM(CASE WHEN DATEDIFF(day, k.DueDate, p.{{tarih|as_of}}) BETWEEN 31 AND 60 THEN k.{{tutar|amount}} ELSE 0 END) AS {{gun_31_60|days_31_60}},
+       SUM(CASE WHEN DATEDIFF(day, k.DueDate, p.{{tarih|as_of}}) BETWEEN 61 AND 90 THEN k.{{tutar|amount}} ELSE 0 END) AS {{gun_61_90|days_61_90}},
+       SUM(CASE WHEN DATEDIFF(day, k.DueDate, p.{{tarih|as_of}}) > 90 THEN k.{{tutar|amount}} ELSE 0 END) AS {{gun_90_ustu|over_90_days}}
+FROM k
+CROSS JOIN p
+JOIN CustTable c ON c.AccountNum = k.AccountNum AND c.DataAreaId = p.{{sirket|company}}
+LEFT JOIN DirPartyTable t ON t.RecId = c.Party
+GROUP BY c.AccountNum, t.Name, c.CustGroup
+HAVING SUM(k.{{tutar|amount}}) <> 0
+ORDER BY {{acik_toplam|total_open}} DESC, {{musteri|customer}};

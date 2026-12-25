@@ -1,0 +1,22 @@
+@program erpnext
+@kars Fatura başlığı
+@soru ERPNext aylık satış SQL sorgusu | ERPNext: monthly sales SQL query
+@cevap Satış faturaları `tabSales Invoice` tablosundadır; vergi hariç tutar `base_net_total` alanıdır. İade faturaları zaten eksi durur. | Sales invoices are in `tabSales Invoice`; the amount excluding tax is `base_net_total`. Return invoices are already negative.
+@alan tabSales Invoice: base_net_total, posting_date, company, docstatus, is_opening, is_return
+@not `Şirket Adı` yerine kendi şirketinizin adını yazın. | Replace `Company Name` with the name of your own company.
+@sql
+-- {{Aylık satış (vergi hariç, şirket para birimi)|Monthly sales (before tax, company currency)}}
+-- {{İade faturalarında tutar zaten eksidir; ayrıca işaret çevirmeyin. POS faturaları kapanışta satış faturasına aktarılır, ikinci kez eklenmez.|Return invoices already carry negative amounts; do not change the sign again. POS invoices are consolidated into sales invoices at closing and are not added twice.}}
+WITH p AS (
+    SELECT {{'Şirket Adı'|'Company Name'}} AS {{sirket|company}}, '2026-01-01' AS {{ilk|date_from}}, '2026-12-31' AS {{son|date_to}}
+)
+SELECT DATE_FORMAT(f.posting_date, '%Y-%m') AS {{ay|month}},
+       SUM(CASE WHEN f.is_return = 0 THEN f.base_net_total ELSE 0 END) AS {{satis|sales}},
+       SUM(CASE WHEN f.is_return = 1 THEN -f.base_net_total ELSE 0 END) AS {{iade|returns}},
+       SUM(f.base_net_total) AS {{net_satis|net_sales}},
+       SUM(CASE WHEN f.is_return = 0 THEN 1 ELSE 0 END) AS {{fatura_sayisi|invoice_count}}
+FROM p
+JOIN `tabSales Invoice` f ON f.company = p.{{sirket|company}} AND f.posting_date BETWEEN p.{{ilk|date_from}} AND p.{{son|date_to}}
+WHERE f.docstatus = 1 AND f.is_opening <> 'Yes'
+GROUP BY DATE_FORMAT(f.posting_date, '%Y-%m')
+ORDER BY {{ay|month}};

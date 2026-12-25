@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Business Central açık satınalma siparişleri SQL sorgusu</title>
+<meta name="description" content="Teslim alınmamış miktar Purchase Line tablosundaki Outstanding Quantity alanındadır. Satıcı ve sipariş tarihi Purchase Header tablosundan gelir.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/business-central-acik-satinalma-siparisleri.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/business-central-acik-satinalma-siparisleri.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/business-central-acik-satinalma-siparisleri.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#0b5c8a}@media(prefers-color-scheme:dark){:root{--a:#7cc4ea}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Business Central açık satınalma siparişleri SQL sorgusu", "description": "Teslim alınmamış miktar Purchase Line tablosundaki Outstanding Quantity alanındadır. Satıcı ve sipariş tarihi Purchase Header tablosundan gelir.", "inLanguage": "tr", "about": "Business Central", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/nasil/business-central-acik-satinalma-siparisleri.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">Nasıl yapılır?</a></p>
+<h1>Business Central açık satınalma siparişleri SQL sorgusu</h1>
+<p class="c">Teslim alınmamış miktar <code>Purchase Line</code> tablosundaki <code>Outstanding Quantity</code> alanındadır. Satıcı ve sipariş tarihi <code>Purchase Header</code> tablosundan gelir.</p>
+<h2>Hazır sorgu</h2>
+<div class="s"><button type="button">Sorguyu kopyala</button><pre tabindex="0"><code>-- Açık satınalma siparişleri: teslim alınmamış satırlar
+-- Document Type 1 = sipariş. Outstanding Amount (LCY) KDV dahildir.
+WITH P AS (
+    SELECT CAST(&#x27;2026-12-31&#x27; AS date) AS TARIH
+)
+SELECT h.[No_] AS SIPARIS, h.[Order Date] AS SIPARIS_TARIHI, h.[Status] AS DURUM,
+       h.[Buy-from Vendor No_] AS SATICI, h.[Buy-from Vendor Name] AS UNVAN,
+       l.[Line No_] AS SATIR, l.[No_] AS STOK, l.[Description] AS ACIKLAMA,
+       l.[Quantity] AS MIKTAR, l.[Quantity Received] AS GELEN, l.[Outstanding Quantity] AS KALAN,
+       l.[Outstanding Amount (LCY)] AS KALAN_TUTAR, l.[Expected Receipt Date] AS BEKLENEN_TARIH,
+       CASE WHEN l.[Expected Receipt Date] &lt; P.TARIH THEN DATEDIFF(day, l.[Expected Receipt Date], P.TARIH) ELSE 0 END AS GECIKEN_GUN
+FROM dbo.[CRONUS$Purchase Header$437dbf0e-84ff-417a-965d-ed2bb9650972] h
+JOIN dbo.[CRONUS$Purchase Line$437dbf0e-84ff-417a-965d-ed2bb9650972] l
+  ON l.[Document Type] = h.[Document Type] AND l.[Document No_] = h.[No_]
+CROSS JOIN P
+WHERE h.[Document Type] = 1
+  AND l.[Outstanding Quantity] &lt;&gt; 0
+  AND l.[Expected Receipt Date] &gt; &#x27;1753-01-01&#x27;
+ORDER BY l.[Expected Receipt Date], h.[No_], l.[Line No_];
+</code></pre></div>
+<h2>Dikkat edilecekler</h2><ul><li><code>CRONUS</code> yerine şirket adınızı yazın. Bulut sürümünde veritabanına doğrudan SQL ile bağlanılamaz; sorgu şirket içi kurulum veya aktarılmış kopya içindir.</li></ul>
+<h2>Kullanılan tablo ve alanlar</h2>
+<h3><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Purchase_Header.html"><code>Purchase Header</code></a> <span>Açık satınalma belgesi başlıkları: teklif, sipariş, fatura, iade, alacak dekontu</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>No.</code></td><td>Belge numarası</td></tr><tr><td><code>Order Date</code></td><td>Sipariş tarihi</td></tr><tr><td><code>Status</code></td><td>Durum (0 Açık, 1 Serbest bırakıldı, 2 Onay bekliyor, 3 Ön ödeme bekliyor)</td></tr><tr><td><code>Buy-from Vendor No.</code></td><td>Siparişin verildiği satıcı numarası</td></tr><tr><td><code>Buy-from Vendor Name</code></td><td>Sipariş verilen satıcı: satıcı adı</td></tr><tr><td><code>Document Type</code></td><td>Belge türü (0 Teklif, 1 Sipariş, 2 Fatura, 3 Alacak dekontu, 4 Çerçeve sipariş, 5 İade siparişi)</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/tablo/Purchase_Line.html"><code>Purchase Line</code></a> <span>Açık satınalma belgesi satırları</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>Line No.</code></td><td>Satır numarası</td></tr><tr><td><code>No.</code></td><td>Stok, hesap veya kaynak numarası (Type alanına göre)</td></tr><tr><td><code>Description</code></td><td>Açıklama</td></tr><tr><td><code>Quantity</code></td><td>Miktar</td></tr><tr><td><code>Quantity Received</code></td><td>Teslim alınan miktar</td></tr><tr><td><code>Outstanding Quantity</code></td><td>Açık (bekleyen) miktar</td></tr><tr><td><code>Outstanding Amount (LCY)</code></td><td>Açık (bekleyen) tutar, yerel para biriminde</td></tr><tr><td><code>Expected Receipt Date</code></td><td>Beklenen teslim alma tarihi</td></tr><tr><td><code>Document Type</code></td><td>Belge türü (0 Teklif, 1 Sipariş, 2 Fatura, 3 Alacak dekontu, 4 Çerçeve sipariş, 5 İade siparişi)</td></tr></tbody></table>
+<h2>İlgili sayfalar</h2><ul><li><a href="business-central-acik-satis-siparisleri.html">Business Central açık satış siparişleri SQL sorgusu</a></li><li><a href="business-central-aylik-satis.html">Business Central aylık satış SQL sorgusu</a></li><li><a href="business-central-banka-bakiyeleri.html">Business Central banka bakiyesi SQL sorgusu</a></li><li><a href="business-central-en-cok-satan-urunler.html">Business Central en çok satan ürünler ve kâr sorgusu</a></li><li><a href="business-central-hareketsiz-stok.html">Business Central hareketsiz stok SQL sorgusu</a></li><li><a href="business-central-kdv-ozeti.html">Business Central KDV özeti SQL sorgusu</a></li><li><a href="business-central-mizan.html">Business Central mizan SQL sorgusu</a></li><li><a href="business-central-musteri-bakiyesi.html">Business Central müşteri bakiyesi SQL sorgusu</a></li><li><a href="business-central-satis-faturalari.html">Business Central kaydedilmiş satış faturaları sorgusu</a></li><li><a href="business-central-stok-miktari.html">Business Central stok miktarı hangi tabloda?</a></li><li><a href="business-central-vadesi-gecen-alacaklar.html">Business Central vadesi geçen alacaklar SQL sorgusu</a></li><li><a href="../sorgu.html?p=bc&amp;t=Purchase%20Header%3BPurchase%20Line">Bu tablolarla yeni sorgu oluştur</a></li><li><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/?g=sorgular">Business Central için diğer hazır sorgular</a></li><li><a href="https://denizcankelle.github.io/dynamics.bc.tablo.rehberi/">Business Central tablolarında ara</a></li><li><a href="../karsilastirma.html#siparis-satiri">Aynı bilgi diğer programlarda nerede?</a></li></ul>
+<footer>
+<p><a href="../en/nasil/business-central-acik-satinalma-siparisleri.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Sorgular uydurma veriyle denendi; kendi veritabanınızda sonucu programın raporuyla karşılaştırın. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Hata bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Kopyalandı";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

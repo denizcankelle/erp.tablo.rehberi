@@ -92,6 +92,8 @@ def hazirla(alan):
         bcad = {re.sub(r"[.\"\\/'%\]\[]", "_", t): t for t in A} if s["program"] == "bc" else {}
         ham = [next(filter(None, x)) for x in re.findall(r"\b(?:FROM|JOIN)\s+(?:dbo\.|SAPHANADB\.)?(?:\[CRONUS\$([^$]+)\$[^\]]+\]|`([^`]+)`|(\w+))", sql)]
         gorulen = {bcad.get(x) or genel(x) for x in ham} - cte - {"DUMMY"}
+        if s["program"] == "ebs":  # Oracle büyük küçük harf ayırmaz
+            gorulen = {t.upper() for t in gorulen} - {"DUAL"}
         listede = {t for t, _ in s["alan"]}
         hatalar += [f"{yol.name}: sorgudaki {t} tablosu rehberde yok" for t in gorulen if t not in A]
         hatalar += [f"{yol.name}: {t} sorguda var, @alan listesinde yok" for t in gorulen - listede]

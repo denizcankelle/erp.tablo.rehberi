@@ -1,0 +1,27 @@
+@program bc
+@kars Sipariş satırı
+@soru Business Central açık satınalma siparişleri SQL sorgusu | Business Central: open purchase orders SQL query
+@cevap Teslim alınmamış miktar `Purchase Line` tablosundaki `Outstanding Quantity` alanındadır. Satıcı ve sipariş tarihi `Purchase Header` tablosundan gelir. | The quantity not received is `Outstanding Quantity` in `Purchase Line`. The vendor and order date come from `Purchase Header`.
+@alan Purchase Header: No., Order Date, Status, Buy-from Vendor No., Buy-from Vendor Name, Document Type
+@alan Purchase Line: Line No., No., Description, Quantity, Quantity Received, Outstanding Quantity, Outstanding Amount (LCY), Expected Receipt Date, Document Type
+@not `CRONUS` yerine şirket adınızı yazın. Bulut sürümünde veritabanına doğrudan SQL ile bağlanılamaz; sorgu şirket içi kurulum veya aktarılmış kopya içindir. | Replace `CRONUS` with your company name. The cloud version gives no direct SQL access; the query is for on-premises installations or an exported copy.
+@sql
+-- {{Açık satınalma siparişleri: teslim alınmamış satırlar|Open purchase orders: lines not fully received}}
+-- {{Document Type 1 = sipariş. Outstanding Amount (LCY) KDV dahildir.|Document Type 1 = order. Outstanding Amount (LCY) includes VAT.}}
+WITH P AS (
+    SELECT CAST('2026-12-31' AS date) AS {{TARIH|AS_OF}}
+)
+SELECT h.[No_] AS {{SIPARIS|ORDER_NO}}, h.[Order Date] AS {{SIPARIS_TARIHI|ORDER_DATE}}, h.[Status] AS {{DURUM|STATUS}},
+       h.[Buy-from Vendor No_] AS {{SATICI|VENDOR_NO}}, h.[Buy-from Vendor Name] AS {{UNVAN|NAME}},
+       l.[Line No_] AS {{SATIR|LINE_NO}}, l.[No_] AS {{STOK|ITEM_NO}}, l.[Description] AS {{ACIKLAMA|DESCRIPTION}},
+       l.[Quantity] AS {{MIKTAR|QUANTITY}}, l.[Quantity Received] AS {{GELEN|RECEIVED}}, l.[Outstanding Quantity] AS {{KALAN|REMAINING}},
+       l.[Outstanding Amount (LCY)] AS {{KALAN_TUTAR|OUTSTANDING_AMOUNT}}, l.[Expected Receipt Date] AS {{BEKLENEN_TARIH|EXPECTED_DATE}},
+       CASE WHEN l.[Expected Receipt Date] < P.{{TARIH|AS_OF}} THEN DATEDIFF(day, l.[Expected Receipt Date], P.{{TARIH|AS_OF}}) ELSE 0 END AS {{GECIKEN_GUN|DAYS_OVERDUE}}
+FROM dbo.[CRONUS$Purchase Header$437dbf0e-84ff-417a-965d-ed2bb9650972] h
+JOIN dbo.[CRONUS$Purchase Line$437dbf0e-84ff-417a-965d-ed2bb9650972] l
+  ON l.[Document Type] = h.[Document Type] AND l.[Document No_] = h.[No_]
+CROSS JOIN P
+WHERE h.[Document Type] = 1
+  AND l.[Outstanding Quantity] <> 0
+  AND l.[Expected Receipt Date] > '1753-01-01'
+ORDER BY l.[Expected Receipt Date], h.[No_], l.[Line No_];

@@ -1,0 +1,18 @@
+@program bc
+@kars Banka hareketi
+@soru Business Central banka bakiyesi SQL sorgusu | Business Central: bank balance SQL query
+@cevap Banka bakiyesi `Bank Account Ledger Entry` tablosundaki hareketlerin toplamıdır. Ayrı kasa tablosu yoktur; kasa da `Bank Account` kartı olarak açılır. | The bank balance is the total of the entries in `Bank Account Ledger Entry`. There is no separate cash table; cash is also a `Bank Account` card.
+@alan Bank Account: No., Name, Currency Code, IBAN
+@alan Bank Account Ledger Entry: Posting Date, Bank Account No., Amount, Amount (LCY)
+@not `CRONUS` yerine şirket adınızı yazın. Bulut sürümünde veritabanına doğrudan SQL ile bağlanılamaz; sorgu şirket içi kurulum veya aktarılmış kopya içindir. | Replace `CRONUS` with your company name. The cloud version gives no direct SQL access; the query is for on-premises installations or an exported copy.
+@sql
+-- {{Banka ve kasa bakiyeleri|Bank and cash balances}}
+-- {{Business Central'da ayrı kasa tablosu yoktur, kasa da banka hesabı kartı olarak açılır.|Business Central has no separate cash table; a cash account is also set up as a bank account card.}}
+SELECT b.[No_] AS {{HESAP|ACCOUNT_NO}}, b.[Name] AS {{HESAP_ADI|ACCOUNT_NAME}}, b.[Currency Code] AS {{PARA_BIRIMI|CURRENCY}}, b.[IBAN] AS IBAN,
+       COALESCE(SUM(e.[Amount]), 0) AS {{BAKIYE|BALANCE}},
+       COALESCE(SUM(e.[Amount (LCY)]), 0) AS {{BAKIYE_YEREL|BALANCE_LCY}},
+       MAX(e.[Posting Date]) AS {{SON_HAREKET|LAST_ENTRY}}
+FROM dbo.[CRONUS$Bank Account$437dbf0e-84ff-417a-965d-ed2bb9650972] b
+LEFT JOIN dbo.[CRONUS$Bank Account Ledger Entry$437dbf0e-84ff-417a-965d-ed2bb9650972] e ON e.[Bank Account No_] = b.[No_]
+GROUP BY b.[No_], b.[Name], b.[Currency Code], b.[IBAN]
+ORDER BY b.[No_];

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nebim V3: open orders SQL query</title>
+<meta name="description" content="The remaining quantity is ready in stOrder; Nebim calculates it after cancellations.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/nebim-v3-acik-siparisler.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/nebim-v3-acik-siparisler.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/nebim-v3-acik-siparisler.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#a01f5c}@media(prefers-color-scheme:dark){:root{--a:#f291bd}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Nebim V3: open orders SQL query", "description": "The remaining quantity is ready in stOrder; Nebim calculates it after cancellations. The order number and account come from trOrderHeader, the product and delivery date from trOrderLine.", "inLanguage": "en", "about": "Nebim V3", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/nebim-v3-acik-siparisler.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Table Guide</a>, <a href="./">How to</a></p>
+<h1>Nebim V3: open orders SQL query</h1>
+<p class="c">The remaining quantity is ready in <code>stOrder</code>; Nebim calculates it after cancellations. The order number and account come from <code>trOrderHeader</code>, the product and delivery date from <code>trOrderLine</code>.</p>
+<h2>Ready query</h2>
+<div class="s"><button type="button">Copy the query</button><pre tabindex="0"><code>-- Open orders (remaining quantities not yet shipped)
+-- Source: stOrder. Nebim calculates the remaining quantity; cancellations are already deducted.
+-- PROCESS: WS wholesale order, R retail order, BP wholesale purchase order. Choose one process; do not mix sales and purchases.
+WITH P AS (
+    SELECT &#x27;WS&#x27; AS PROCESS, CAST(GETDATE() AS date) AS AS_OF
+)
+SELECT h.OrderNumber AS ORDER_NO,
+       h.OrderDate AS ORDER_DATE,
+       h.CurrAccCode AS ACCOUNT_CODE,
+       c.CurrAccDescription AS ACCOUNT_NAME,
+       l.ItemCode AS PRODUCT_CODE,
+       l.ColorCode AS COLOR_CODE,
+       l.ItemDim1Code AS SIZE,
+       l.Qty1 AS ORDERED_QTY,
+       l.CancelQty1 AS CANCELLED_QTY,
+       s.Qty1 AS REMAINING_QTY,
+       l.DeliveryDate AS DELIVERY_DATE,
+       CASE WHEN l.DeliveryDate &gt; CAST(&#x27;1900-01-01&#x27; AS date) AND l.DeliveryDate &lt; P.AS_OF
+            THEN DATEDIFF(day, l.DeliveryDate, P.AS_OF) ELSE 0 END AS DAYS_LATE
+FROM dbo.stOrder s
+JOIN dbo.trOrderLine l ON l.OrderLineID = s.OrderLineID
+JOIN dbo.trOrderHeader h ON h.OrderHeaderID = l.OrderHeaderID
+JOIN P ON P.PROCESS = h.ProcessCode
+LEFT JOIN dbo.cdCurrAccDesc c ON c.CurrAccTypeCode = h.CurrAccTypeCode AND c.CurrAccCode = h.CurrAccCode AND c.LangCode = &#x27;TR&#x27;
+WHERE s.Qty1 &gt; 0
+ORDER BY DAYS_LATE DESC, ORDER_NO, PRODUCT_CODE, COLOR_CODE, SIZE;
+</code></pre></div>
+<h2>Things to watch</h2><ul><li><code>PROCESS</code> is <code>WS</code> for wholesale, <code>R</code> for retail and <code>BP</code> for wholesale purchase orders.</li></ul>
+<h2>Tables and fields used</h2>
+<h3><a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/stOrder.html"><code>stOrder</code></a> <span>Open orders: remaining quantities not yet shipped</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>Qty1</code></td><td>Remaining quantity</td></tr><tr><td><code>OrderLineID</code></td><td>ID of the order line</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/trOrderLine.html"><code>trOrderLine</code></a> <span>Order lines</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>ItemCode</code></td><td>Product (model) code</td></tr><tr><td><code>ColorCode</code></td><td>Color code; empty text for products without a color</td></tr><tr><td><code>ItemDim1Code</code></td><td>First dimension, usually the size</td></tr><tr><td><code>Qty1</code></td><td>Order quantity</td></tr><tr><td><code>CancelQty1</code></td><td>Cancelled quantity</td></tr><tr><td><code>DeliveryDate</code></td><td>Delivery date</td></tr><tr><td><code>OrderLineID</code></td><td>ID of the order line</td></tr><tr><td><code>OrderHeaderID</code></td><td>ID of the order header</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/trOrderHeader.html"><code>trOrderHeader</code></a> <span>Order headers; sales, purchase and transfer orders are in the same table</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>OrderNumber</code></td><td>Nebim number of the order</td></tr><tr><td><code>OrderDate</code></td><td>Order date</td></tr><tr><td><code>CurrAccCode</code></td><td>Customer/vendor account code</td></tr><tr><td><code>OrderHeaderID</code></td><td>ID of the order header</td></tr><tr><td><code>ProcessCode</code></td><td>Process code (R retail sales, WS wholesale, BP wholesale purchase, S transfer to a store)</td></tr><tr><td><code>CurrAccTypeCode</code></td><td>Account type (1 vendor, 3 wholesale customer, 4 retail customer, 5 store)</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/cdCurrAccDesc.html"><code>cdCurrAccDesc</code></a> <span>Account names, one row per language</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>CurrAccDescription</code></td><td>Customer/vendor account name</td></tr><tr><td><code>LangCode</code></td><td>Language code (such as TR, EN)</td></tr><tr><td><code>CurrAccTypeCode</code></td><td>Account type (1 vendor, 3 wholesale customer, 4 retail customer, 5 store)</td></tr><tr><td><code>CurrAccCode</code></td><td>Customer/vendor account code</td></tr></tbody></table>
+<h2>Related pages</h2><ul><li><a href="nebim-v3-aylik-satis.html">Nebim V3: monthly sales SQL query</a></li><li><a href="nebim-v3-barkodsuz-urunler.html">Nebim V3: find products without a barcode</a></li><li><a href="nebim-v3-eksi-stok.html">Nebim V3: negative stock query</a></li><li><a href="nebim-v3-en-cok-satan-urunler.html">Nebim V3: best-selling products SQL query</a></li><li><a href="nebim-v3-hareketsiz-stok.html">Nebim V3: slow-moving stock SQL query</a></li><li><a href="nebim-v3-satilabilir-stok.html">Nebim V3: available stock with barcodes</a></li><li><a href="nebim-v3-siparis-karsilama.html">Nebim V3: order fulfillment rate query</a></li><li><a href="nebim-v3-stok-renk-beden.html">Nebim V3: stock by color and size</a></li><li><a href="../sorgu.html?p=nebim&amp;t=stOrder%3BtrOrderLine%3BtrOrderHeader%3BcdCurrAccDesc">Build a new query with these tables</a></li><li><a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/?g=sorgular">Other ready queries for Nebim V3</a></li><li><a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/">Search Nebim V3 tables</a></li><li><a href="../karsilastirma.html#order-line">Where is this in other programs?</a></li></ul>
+<footer>
+<p><a href="../../nasil/nebim-v3-acik-siparisler.html" hreflang="tr" lang="tr">Türkçe</a></p>
+<p>This is not official vendor documentation. The queries were tested with made-up data; compare the result with the program's own report on your database. Product names belong to their owners.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=fix-match.yml">Report an error</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Copied";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+@program erpnext
+@kars Depo bakiyesi
+@soru ERPNext kritik stok SQL sorgusu | ERPNext: reorder level SQL query
+@cevap Yeniden sipariş düzeyi depo bazında `tabItem Reorder` tablosundadır. `tabBin` içindeki `projected_qty` bu düzeye inen stoklar listelenir. | The reorder level by warehouse is in `tabItem Reorder`. Items whose `projected_qty` in `tabBin` falls to that level are listed.
+@alan tabWarehouse: warehouse_name, company, name
+@alan tabItem Reorder: warehouse_reorder_level, warehouse_reorder_qty, material_request_type, warehouse, parenttype, parent
+@alan tabItem: item_code, item_name, name, disabled
+@alan tabBin: actual_qty, projected_qty, item_code, warehouse
+@not `Şirket Adı` yerine kendi şirketinizin adını yazın. | Replace `Company Name` with the name of your own company.
+@sql
+-- {{Öngörülen miktarı yeniden sipariş düzeyine inen stoklar|Items whose projected quantity has reached the reorder level}}
+WITH p AS (
+    SELECT {{'Şirket Adı'|'Company Name'}} AS {{sirket|company}}
+)
+SELECT i.item_code AS {{stok_kodu|item_code}}, i.item_name AS {{stok_adi|item_name}}, w.warehouse_name AS {{depo|warehouse}},
+       COALESCE(b.actual_qty, 0) AS {{eldeki|on_hand}}, COALESCE(b.projected_qty, 0) AS {{ongorulen|projected}},
+       r.warehouse_reorder_level AS {{siparis_duzeyi|reorder_level}}, r.warehouse_reorder_qty AS {{siparis_miktari|reorder_qty}}, r.material_request_type AS {{talep_turu|request_type}}
+FROM p
+JOIN `tabWarehouse` w ON w.company = p.{{sirket|company}}
+JOIN `tabItem Reorder` r ON r.warehouse = w.name AND r.parenttype = 'Item'
+JOIN `tabItem` i ON i.name = r.parent AND i.disabled = 0
+LEFT JOIN `tabBin` b ON b.item_code = i.name AND b.warehouse = r.warehouse
+WHERE r.warehouse_reorder_level > 0
+  AND COALESCE(b.projected_qty, 0) <= r.warehouse_reorder_level
+ORDER BY {{stok_kodu|item_code}}, {{depo|warehouse}};

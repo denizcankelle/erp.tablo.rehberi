@@ -1,0 +1,39 @@
+@program fo
+@kars Stok hareketi
+@soru Dynamics 365 F&O hareketsiz stok SQL sorgusu | Dynamics 365 F&O: slow-moving stock SQL query
+@cevap Eldeki miktar `InventSum`, hareket tarihleri `InventTrans` tablosundadır. Transfer ve sayım hareketlerini ayırmak için `InventTransOrigin` tablosundaki `ReferenceCategory` alanına bakılır. | The quantity on hand is in `InventSum` and the movement dates in `InventTrans`. `ReferenceCategory` in `InventTransOrigin` separates transfers and counts.
+@alan InventTable: NameAlias, ItemId, DataAreaId
+@alan InventSum: ItemId, PhysicalInvent, PostedValue, PhysicalValue, DataAreaId, Closed
+@alan InventTrans: ItemId, DataAreaId, InventTransOrigin, DatePhysical, StatusIssue, StatusReceipt
+@alan InventTransOrigin: RecId, ReferenceCategory
+@not `usmf` yerine kendi şirket kodunuzu yazın. | Replace `usmf` with your own company code.
+@sql
+-- {{Hareketsiz stok: elde olup seçilen gün sayısından uzun süredir çıkışı olmayan stoklar|Slow-moving stock: items on hand with no issue for more than the given number of days}}
+-- {{Transfer (6, 21, 22) ve sayım (13) hareketleri sayılmaz. Son girişi yeni olan stoklar listelenmez.|Transfers (6, 21, 22) and counting (13) are ignored. Items received recently are not listed.}}
+WITH p AS (
+    SELECT 'usmf' AS {{sirket|company}}, 180 AS {{gun|days}}, CAST(GETDATE() AS date) AS {{tarih|as_of}}
+), {{stok|stock}} AS (
+    SELECT s.ItemId, SUM(s.PhysicalInvent) AS {{eldeki|on_hand}}, SUM(s.PostedValue + s.PhysicalValue) AS {{deger|stock_value}}
+    FROM p
+    JOIN InventSum s ON s.DataAreaId = p.{{sirket|company}} AND s.Closed = 0
+    GROUP BY s.ItemId
+    HAVING SUM(s.PhysicalInvent) > 0
+), {{hareket|movement}} AS (
+    SELECT h.ItemId,
+           MAX(CASE WHEN h.StatusIssue IN (1, 2) THEN h.DatePhysical END) AS {{son_cikis|last_issue}},
+           MAX(CASE WHEN h.StatusReceipt IN (1, 2) THEN h.DatePhysical END) AS {{son_giris|last_receipt}}
+    FROM p
+    JOIN InventTrans h ON h.DataAreaId = p.{{sirket|company}}
+    JOIN InventTransOrigin o ON o.RecId = h.InventTransOrigin
+    WHERE o.ReferenceCategory NOT IN (6, 13, 21, 22)
+    GROUP BY h.ItemId
+)
+SELECT s.ItemId AS {{stok_kodu|item}}, i.NameAlias AS {{arama_adi|search_name}}, s.{{eldeki|on_hand}}, s.{{deger|stock_value}}, h.{{son_giris|last_receipt}}, h.{{son_cikis|last_issue}},
+       DATEDIFF(day, COALESCE(h.{{son_cikis|last_issue}}, h.{{son_giris|last_receipt}}), p.{{tarih|as_of}}) AS {{hareketsiz_gun|idle_days}}
+FROM {{stok|stock}} s
+CROSS JOIN p
+JOIN InventTable i ON i.ItemId = s.ItemId AND i.DataAreaId = p.{{sirket|company}}
+LEFT JOIN {{hareket|movement}} h ON h.ItemId = s.ItemId
+WHERE COALESCE(h.{{son_cikis|last_issue}}, CAST('1900-01-01' AS date)) < DATEADD(day, -p.{{gun|days}}, p.{{tarih|as_of}})
+  AND COALESCE(h.{{son_giris|last_receipt}}, CAST('1900-01-01' AS date)) < DATEADD(day, -p.{{gun|days}}, p.{{tarih|as_of}})
+ORDER BY s.{{deger|stock_value}} DESC, {{stok_kodu|item}};

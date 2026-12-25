@@ -1,0 +1,44 @@
+@program erpnext
+@kars Stok hareketi
+@soru ERPNext hareketsiz stok SQL sorgusu | ERPNext: slow-moving stock SQL query
+@cevap Eldeki miktar `tabBin`, son çıkış tarihi `tabStock Ledger Entry` tablosundan bulunur. Depolar arası aktarımlar çıkış sayılmaz. | The quantity on hand comes from `tabBin` and the last issue from `tabStock Ledger Entry`. Transfers between warehouses do not count as issues.
+@alan tabItem: item_name, stock_uom, name
+@alan tabWarehouse: company, name
+@alan tabBin: item_code, actual_qty, stock_value, warehouse
+@alan tabStock Ledger Entry: item_code, company, voucher_type, voucher_no, posting_date, is_cancelled, actual_qty
+@alan tabStock Entry: name, purpose
+@not `Şirket Adı` yerine kendi şirketinizin adını yazın. | Replace `Company Name` with the name of your own company.
+@sql
+-- {{Hareketsiz stok: elde olup seçilen gün sayısından uzun süredir çıkışı olmayan stoklar|Slow-moving stock: items on hand with no issue for more than the given number of days}}
+-- {{Depolar arası aktarım ve sayım farkı çıkış sayılmaz. Son girişi yeni olan stoklar listelenmez.|Transfers between warehouses and stock count differences are not issues. Items received recently are not listed.}}
+WITH p AS (
+    SELECT {{'Şirket Adı'|'Company Name'}} AS {{sirket|company}}, 180 AS {{gun|days}}, CURDATE() AS {{tarih|as_of}}
+), {{stok|stock}} AS (
+    SELECT b.item_code, SUM(b.actual_qty) AS {{eldeki|on_hand}}, SUM(b.stock_value) AS {{deger|stock_value}}
+    FROM p
+    JOIN `tabWarehouse` w ON w.company = p.{{sirket|company}}
+    JOIN `tabBin` b ON b.warehouse = w.name
+    GROUP BY b.item_code
+    HAVING SUM(b.actual_qty) > 0
+), {{hareket|movement}} AS (
+    SELECT l.item_code,
+           MAX(CASE WHEN l.actual_qty < 0 THEN l.posting_date END) AS {{son_cikis|last_issue}},
+           MAX(CASE WHEN l.actual_qty > 0 THEN l.posting_date END) AS {{son_giris|last_receipt}}
+    FROM p
+    JOIN `tabStock Ledger Entry` l ON l.company = p.{{sirket|company}}
+    LEFT JOIN `tabStock Entry` e ON l.voucher_type = 'Stock Entry' AND e.name = l.voucher_no
+    WHERE l.is_cancelled = 0
+      AND l.voucher_type <> 'Stock Reconciliation'
+      AND COALESCE(e.purpose, '') NOT IN ('Material Transfer', 'Material Transfer for Manufacture', 'Send to Subcontractor')
+    GROUP BY l.item_code
+)
+SELECT s.item_code AS {{stok_kodu|item_code}}, i.item_name AS {{stok_adi|item_name}}, s.{{eldeki|on_hand}}, i.stock_uom AS {{birim|unit}}, s.{{deger|stock_value}},
+       h.{{son_giris|last_receipt}}, h.{{son_cikis|last_issue}},
+       DATEDIFF(p.{{tarih|as_of}}, COALESCE(h.{{son_cikis|last_issue}}, h.{{son_giris|last_receipt}})) AS {{hareketsiz_gun|idle_days}}
+FROM {{stok|stock}} s
+CROSS JOIN p
+JOIN `tabItem` i ON i.name = s.item_code
+LEFT JOIN {{hareket|movement}} h ON h.item_code = s.item_code
+WHERE COALESCE(h.{{son_cikis|last_issue}}, '1900-01-01') < DATE_SUB(p.{{tarih|as_of}}, INTERVAL p.{{gun|days}} DAY)
+  AND COALESCE(h.{{son_giris|last_receipt}}, '1900-01-01') < DATE_SUB(p.{{tarih|as_of}}, INTERVAL p.{{gun|days}} DAY)
+ORDER BY s.{{deger|stock_value}} DESC, {{stok_kodu|item_code}};

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ERPNext: slow-moving stock SQL query</title>
+<meta name="description" content="The quantity on hand comes from tabBin and the last issue from tabStock Ledger Entry. Transfers between warehouses do not count as issues.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/erpnext-hareketsiz-stok.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/erpnext-hareketsiz-stok.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/erpnext-hareketsiz-stok.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#1f5fa8}@media(prefers-color-scheme:dark){:root{--a:#8cbcf2}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ERPNext: slow-moving stock SQL query", "description": "The quantity on hand comes from tabBin and the last issue from tabStock Ledger Entry. Transfers between warehouses do not count as issues.", "inLanguage": "en", "about": "ERPNext", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/erpnext-hareketsiz-stok.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Table Guide</a>, <a href="./">How to</a></p>
+<h1>ERPNext: slow-moving stock SQL query</h1>
+<p class="c">The quantity on hand comes from <code>tabBin</code> and the last issue from <code>tabStock Ledger Entry</code>. Transfers between warehouses do not count as issues.</p>
+<h2>Ready query</h2>
+<div class="s"><button type="button">Copy the query</button><pre tabindex="0"><code>-- Slow-moving stock: items on hand with no issue for more than the given number of days
+-- Transfers between warehouses and stock count differences are not issues. Items received recently are not listed.
+WITH p AS (
+    SELECT &#x27;Company Name&#x27; AS company, 180 AS days, CURDATE() AS as_of
+), stock AS (
+    SELECT b.item_code, SUM(b.actual_qty) AS on_hand, SUM(b.stock_value) AS stock_value
+    FROM p
+    JOIN `tabWarehouse` w ON w.company = p.company
+    JOIN `tabBin` b ON b.warehouse = w.name
+    GROUP BY b.item_code
+    HAVING SUM(b.actual_qty) &gt; 0
+), movement AS (
+    SELECT l.item_code,
+           MAX(CASE WHEN l.actual_qty &lt; 0 THEN l.posting_date END) AS last_issue,
+           MAX(CASE WHEN l.actual_qty &gt; 0 THEN l.posting_date END) AS last_receipt
+    FROM p
+    JOIN `tabStock Ledger Entry` l ON l.company = p.company
+    LEFT JOIN `tabStock Entry` e ON l.voucher_type = &#x27;Stock Entry&#x27; AND e.name = l.voucher_no
+    WHERE l.is_cancelled = 0
+      AND l.voucher_type &lt;&gt; &#x27;Stock Reconciliation&#x27;
+      AND COALESCE(e.purpose, &#x27;&#x27;) NOT IN (&#x27;Material Transfer&#x27;, &#x27;Material Transfer for Manufacture&#x27;, &#x27;Send to Subcontractor&#x27;)
+    GROUP BY l.item_code
+)
+SELECT s.item_code AS item_code, i.item_name AS item_name, s.on_hand, i.stock_uom AS unit, s.stock_value,
+       h.last_receipt, h.last_issue,
+       DATEDIFF(p.as_of, COALESCE(h.last_issue, h.last_receipt)) AS idle_days
+FROM stock s
+CROSS JOIN p
+JOIN `tabItem` i ON i.name = s.item_code
+LEFT JOIN movement h ON h.item_code = s.item_code
+WHERE COALESCE(h.last_issue, &#x27;1900-01-01&#x27;) &lt; DATE_SUB(p.as_of, INTERVAL p.days DAY)
+  AND COALESCE(h.last_receipt, &#x27;1900-01-01&#x27;) &lt; DATE_SUB(p.as_of, INTERVAL p.days DAY)
+ORDER BY s.stock_value DESC, item_code;
+</code></pre></div>
+<h2>Things to watch</h2><ul><li>Replace <code>Company Name</code> with the name of your own company.</li></ul>
+<h2>Tables and fields used</h2>
+<h3><a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/en/tablo/tabItem.html"><code>tabItem</code></a> <span>Item master</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>item_name</code></td><td>Item Name</td></tr><tr><td><code>stock_uom</code></td><td>Default Unit of Measure</td></tr><tr><td><code>name</code></td><td>Record name (primary key)</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/en/tablo/tabWarehouse.html"><code>tabWarehouse</code></a> <span>Warehouses</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>company</code></td><td>Company</td></tr><tr><td><code>name</code></td><td>Record name (primary key)</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/en/tablo/tabBin.html"><code>tabBin</code></a> <span>Current quantities by item and warehouse</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>item_code</code></td><td>Item Code</td></tr><tr><td><code>actual_qty</code></td><td>Current quantity in the warehouse</td></tr><tr><td><code>stock_value</code></td><td>Stock Value</td></tr><tr><td><code>warehouse</code></td><td>Warehouse</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/en/tablo/tabStock_Ledger_Entry.html"><code>tabStock Ledger Entry</code></a> <span>Stock ledger (receipts, issues, balance and cost)</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>item_code</code></td><td>Item Code</td></tr><tr><td><code>company</code></td><td>Company</td></tr><tr><td><code>voucher_type</code></td><td>Voucher Type</td></tr><tr><td><code>voucher_no</code></td><td>Voucher No; document type is in <code>voucher_type</code></td></tr><tr><td><code>posting_date</code></td><td>Posting Date</td></tr><tr><td><code>is_cancelled</code></td><td>Is cancelled? Filter with <code>is_cancelled = 0</code> in reports</td></tr><tr><td><code>actual_qty</code></td><td>Movement quantity (receipts positive, issues negative)</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/en/tablo/tabStock_Entry.html"><code>tabStock Entry</code></a> <span>Stock entry (receipt, issue, transfer, manufacture)</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>name</code></td><td>Record name (primary key)</td></tr><tr><td><code>purpose</code></td><td>Purpose (<code>Material Issue</code>, <code>Material Receipt</code>, <code>Material Transfer</code>, <code>Material Transfer for Manufacture</code>, <code>Material Consumption for Manufacture</code>, <code>Manufacture</code>, <code>Repack</code>, <code>Send to Subcontractor</code>, <code>Disassemble</code>, <code>Receive from Customer</code>, <code>Return Raw Material to Customer</code>, <code>Subcontracting Delivery</code>, <code>Subcontracting Return</code>)</td></tr></tbody></table>
+<h2>Related pages</h2><ul><li><a href="erpnext-acik-satinalma-siparisleri.html">ERPNext: open purchase orders SQL query</a></li><li><a href="erpnext-acik-satis-siparisleri.html">ERPNext: undelivered sales orders SQL query</a></li><li><a href="erpnext-aylik-satis.html">ERPNext: monthly sales SQL query</a></li><li><a href="erpnext-cari-bakiye.html">ERPNext: customer and supplier balance query</a></li><li><a href="erpnext-en-cok-satan-urunler.html">ERPNext: best-selling items SQL query</a></li><li><a href="erpnext-kasa-banka-bakiyesi.html">ERPNext: cash and bank balance SQL query</a></li><li><a href="erpnext-kritik-stok.html">ERPNext: reorder level SQL query</a></li><li><a href="erpnext-mizan.html">ERPNext: trial balance SQL query</a></li><li><a href="erpnext-satis-faturalari.html">ERPNext: sales invoice and items query</a></li><li><a href="erpnext-stok-miktari.html">ERPNext: which table holds the stock quantity?</a></li><li><a href="erpnext-vadesi-gecen-alacaklar.html">ERPNext: overdue receivables SQL query</a></li><li><a href="../sorgu.html?p=erpnext&amp;t=tabItem%3BtabWarehouse%3BtabBin%3BtabStock%20Ledger%20Entry%3BtabStock%20Entry">Build a new query with these tables</a></li><li><a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/en/?g=sorgular">Other ready queries for ERPNext</a></li><li><a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/en/">Search ERPNext tables</a></li><li><a href="../karsilastirma.html#inventory-transactions">Where is this in other programs?</a></li></ul>
+<footer>
+<p><a href="../../nasil/erpnext-hareketsiz-stok.html" hreflang="tr" lang="tr">Türkçe</a></p>
+<p>This is not official vendor documentation. The queries were tested with made-up data; compare the result with the program's own report on your database. Product names belong to their owners.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=fix-match.yml">Report an error</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Copied";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+@program ebs
+@kars Sipariş satırı
+@soru Oracle EBS açık satış siparişleri SQL sorgusu | Oracle EBS: open sales orders SQL query
+@cevap Sipariş satırları `OE_ORDER_LINES_ALL` tablosundadır; açık satırlarda `OPEN_FLAG` `Y` olur. Kalan, `ORDERED_QUANTITY` eksi `SHIPPED_QUANTITY` değeridir. | Order lines are in `OE_ORDER_LINES_ALL`; open ones have `OPEN_FLAG` `Y`. The remaining quantity is `ORDERED_QUANTITY` minus `SHIPPED_QUANTITY`.
+@alan OE_ORDER_HEADERS_ALL: ORDER_NUMBER, ORDERED_DATE, TRANSACTIONAL_CURR_CODE, ORG_ID, HEADER_ID, SOLD_TO_ORG_ID
+@alan OE_ORDER_LINES_ALL: LINE_NUMBER, ORDERED_ITEM, ORDERED_QUANTITY, ORDER_QUANTITY_UOM, SCHEDULE_SHIP_DATE, FLOW_STATUS_CODE, SHIPPED_QUANTITY, UNIT_SELLING_PRICE, HEADER_ID
+@alan HZ_CUST_ACCOUNTS: CUST_ACCOUNT_ID, PARTY_ID
+@alan HZ_PARTIES: PARTY_NAME, PARTY_ID
+@not `204` yerine kendi `ORG_ID` değerinizi yazın. | Replace `204` with your own `ORG_ID`.
+@sql
+-- {{Kesinleşmiş, henüz tamamı sevk edilmemiş sipariş satırları (iadeler hariç)|Booked order lines not fully shipped yet (returns excluded)}}
+WITH p AS (
+    SELECT 204 AS org_id FROM dual
+)
+SELECT h.order_number AS {{siparis_no|order_no}}, h.ordered_date AS {{siparis_tarihi|order_date}}, hp.party_name AS {{musteri|customer}}, l.line_number AS {{satir|line}},
+       l.ordered_item AS {{stok|item}}, l.ordered_quantity AS {{siparis_miktari|ordered}}, NVL(l.shipped_quantity, 0) AS {{sevk_edilen|shipped}},
+       l.ordered_quantity - NVL(l.shipped_quantity, 0) AS {{kalan|remaining}}, l.order_quantity_uom AS {{birim|unit}},
+       (l.ordered_quantity - NVL(l.shipped_quantity, 0)) * l.unit_selling_price AS {{kalan_tutar|remaining_amount}}, h.transactional_curr_code AS {{para_birimi|currency}},
+       l.schedule_ship_date AS {{planlanan_sevk|scheduled_ship}}, l.flow_status_code AS {{durum|line_status}}
+FROM p
+JOIN oe_order_headers_all h ON h.org_id = p.org_id
+JOIN oe_order_lines_all l ON l.header_id = h.header_id
+LEFT JOIN hz_cust_accounts ca ON ca.cust_account_id = h.sold_to_org_id
+LEFT JOIN hz_parties hp ON hp.party_id = ca.party_id
+WHERE l.open_flag = 'Y'
+  AND NVL(l.cancelled_flag, 'N') = 'N'
+  AND l.line_category_code = 'ORDER'
+  AND l.flow_status_code NOT IN ('ENTERED', 'CLOSED', 'CANCELLED')
+  AND l.ordered_quantity > NVL(l.shipped_quantity, 0)
+ORDER BY l.schedule_ship_date, {{siparis_no|order_no}}, {{satir|line}};

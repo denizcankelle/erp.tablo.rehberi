@@ -1,0 +1,37 @@
+@program odoo
+@kars Vade ve borç kapama
+@soru Odoo vadesi geçen alacaklar SQL sorgusu | Odoo: overdue receivables SQL query
+@cevap Açık tutar `account_move_line` tablosundaki `amount_residual`, vade `date_maturity` alanındadır. Müşteri alacakları için hesabın `account_type` değeri `asset_receivable` olmalıdır. | The open amount is `amount_residual` in `account_move_line` and the due date is `date_maturity`. For customer receivables the account must have `account_type` = `asset_receivable`.
+@alan res_partner: name
+@alan account_move_line: partner_id, amount_residual, company_id, account_id, date_maturity, date, parent_state
+@alan account_account: account_type
+@not Tedarikçi borçları için `liability_payable` yazın; orada borcunuz eksi görünür. | Use `liability_payable` for vendors; what you owe is negative there.
+@not `1` yerine kendi şirket numaranızı yazın. | Replace `1` with your own company number.
+@sql
+-- {{Müşteri açık kalemleri ve yaşlandırma (vadeye göre)|Customer open items and aging (by due date)}}
+-- {{Kaynak: alacak hesaplarındaki kapanmamış muhasebe kalemleri. Tutarlar şirket para birimindedir.|Source: unreconciled journal items on receivable accounts. Amounts are in the company currency.}}
+-- {{Bugünkü durumu verir; geçmiş bir tarihteki açık kalemler için kapamaların tarihi (account_partial_reconcile.max_date) de gerekir.|Shows today's situation; open items as of a past date also require the reconciliation dates (account_partial_reconcile.max_date).}}
+-- {{Kapatılmamış tahsilat ve iadeler eksi tutarla, kendi tarihlerine göre dağılıma girer.|Unreconciled payments and credit notes enter the aging as negative amounts, based on their own dates.}}
+WITH p AS (
+    SELECT 1 AS {{sirket|company}}, CURRENT_DATE AS {{tarih|as_of}}
+), {{kalem|item}} AS (
+    SELECT l.partner_id, l.amount_residual AS {{tutar|amount}},
+           p.{{tarih|as_of}} - COALESCE(l.date_maturity, l.date) AS {{gecikme|days_late}}
+    FROM p
+    JOIN account_move_line l ON l.company_id = p.{{sirket|company}}
+    JOIN account_account a ON a.id = l.account_id
+    WHERE l.parent_state = 'posted'
+      AND a.account_type = 'asset_receivable'
+      AND l.amount_residual <> 0
+)
+SELECT k.partner_id AS {{cari_no|partner_no}}, r.name AS {{cari|partner}},
+       SUM(k.{{tutar|amount}}) AS {{acik_toplam|total_open}},
+       SUM(CASE WHEN k.{{gecikme|days_late}} <= 0 THEN k.{{tutar|amount}} ELSE 0 END) AS {{vadesi_gelmeyen|not_due}},
+       SUM(CASE WHEN k.{{gecikme|days_late}} BETWEEN 1 AND 30 THEN k.{{tutar|amount}} ELSE 0 END) AS {{gun_1_30|days_1_30}},
+       SUM(CASE WHEN k.{{gecikme|days_late}} BETWEEN 31 AND 60 THEN k.{{tutar|amount}} ELSE 0 END) AS {{gun_31_60|days_31_60}},
+       SUM(CASE WHEN k.{{gecikme|days_late}} BETWEEN 61 AND 90 THEN k.{{tutar|amount}} ELSE 0 END) AS {{gun_61_90|days_61_90}},
+       SUM(CASE WHEN k.{{gecikme|days_late}} > 90 THEN k.{{tutar|amount}} ELSE 0 END) AS {{gun_90_ustu|over_90_days}}
+FROM {{kalem|item}} k
+LEFT JOIN res_partner r ON r.id = k.partner_id
+GROUP BY k.partner_id, r.name
+ORDER BY {{acik_toplam|total_open}} DESC, {{cari|partner}};

@@ -1,0 +1,19 @@
+@program fo
+@kars Banka hareketi
+@soru Dynamics 365 F&O banka bakiyesi SQL sorgusu | Dynamics 365 F&O: bank balance SQL query
+@cevap Banka hesapları `BankAccountTable`, hareketler `BankAccountTrans` tablosundadır. Bakiye, seçilen tarihe kadarki hareketlerin toplamıdır. | Bank accounts are in `BankAccountTable` and transactions in `BankAccountTrans`. The balance is the total of transactions up to the chosen date.
+@alan BankAccountTable: AccountID, Name, CurrencyCode, DataAreaId
+@alan BankAccountTrans: BankTransAmountCur, AmountMST, TransDate, AccountId, DataAreaId
+@not `usmf` yerine kendi şirket kodunuzu yazın. | Replace `usmf` with your own company code.
+@sql
+-- {{Banka hesaplarının bakiyesi|Balances of bank accounts}}
+WITH p AS (
+    SELECT 'usmf' AS {{sirket|company}}, CAST(GETDATE() AS date) AS {{tarih|as_of}}
+)
+SELECT b.AccountID AS {{banka_hesabi|bank_account}}, b.Name AS {{ad|name}}, b.CurrencyCode AS {{para_birimi|currency}},
+       SUM(h.BankTransAmountCur) AS {{hesap_bakiyesi|account_balance}}, SUM(h.AmountMST) AS {{sirket_bakiyesi|company_balance}}, MAX(h.TransDate) AS {{son_hareket|last_transaction}}
+FROM p
+JOIN BankAccountTable b ON b.DataAreaId = p.{{sirket|company}}
+JOIN BankAccountTrans h ON h.AccountId = b.AccountID AND h.DataAreaId = b.DataAreaId AND h.TransDate <= p.{{tarih|as_of}}
+GROUP BY b.AccountID, b.Name, b.CurrencyCode
+ORDER BY {{banka_hesabi|bank_account}};

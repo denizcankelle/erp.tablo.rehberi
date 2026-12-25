@@ -1,0 +1,21 @@
+@program ebs
+@kars Vade ve borç kapama
+@soru Oracle EBS tedarikçi ödemeleri SQL sorgusu | Oracle EBS: supplier payments SQL query
+@cevap Ödemeler `AP_CHECKS_ALL` tablosundadır; hangi faturaya sayıldıkları `AP_INVOICE_PAYMENTS_ALL` tablosundan bulunur. İptal edilen ödemelerde `VOID_DATE` doludur. | Payments are in `AP_CHECKS_ALL`, and `AP_INVOICE_PAYMENTS_ALL` shows which invoice they were applied to. Voided payments have a `VOID_DATE`.
+@alan AP_CHECKS_ALL: CHECK_DATE, CHECK_NUMBER, VENDOR_NAME, PAYMENT_METHOD_CODE, CURRENCY_CODE, STATUS_LOOKUP_CODE, CHECK_ID, VOID_DATE, ORG_ID
+@alan AP_INVOICE_PAYMENTS_ALL: AMOUNT, CHECK_ID, INVOICE_ID
+@alan AP_INVOICES_ALL: INVOICE_NUM, INVOICE_ID
+@not `204` yerine kendi `ORG_ID` değerinizi yazın. | Replace `204` with your own `ORG_ID`.
+@sql
+-- {{Ödemeler ve uygulandıkları faturalar (iptal edilen ödemeler hariç)|Payments and the invoices they were applied to (voided payments excluded)}}
+WITH p AS (
+    SELECT 204 AS org_id, DATE '2026-01-01' AS {{baslangic|date_from}}, DATE '2026-12-31' AS {{bitis|date_to}} FROM dual
+)
+SELECT c.check_date AS {{odeme_tarihi|payment_date}}, c.check_number AS {{odeme_no|payment_no}}, c.vendor_name AS {{tedarikci|supplier}}, c.payment_method_code AS {{yontem|method}},
+       i.invoice_num AS {{fatura_no|invoice_no}}, ip.amount AS {{tutar|amount}}, c.currency_code AS {{para_birimi|currency}}, c.status_lookup_code AS {{durum|payment_status}}
+FROM p
+JOIN ap_checks_all c ON c.org_id = p.org_id AND c.check_date >= p.{{baslangic|date_from}} AND c.check_date < p.{{bitis|date_to}} + 1
+JOIN ap_invoice_payments_all ip ON ip.check_id = c.check_id
+JOIN ap_invoices_all i ON i.invoice_id = ip.invoice_id
+WHERE c.void_date IS NULL
+ORDER BY {{odeme_tarihi|payment_date}}, {{odeme_no|payment_no}}, {{fatura_no|invoice_no}};

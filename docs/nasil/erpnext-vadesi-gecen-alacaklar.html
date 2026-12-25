@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ERPNext vadesi geçen alacaklar SQL sorgusu</title>
+<meta name="description" content="Açık tutar tabPayment Ledger Entry tablosundaki kayıtların belge bazında toplamıdır. İptal edilen eşleşmeler delinked alanında 1 olur ve alınmaz.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/erpnext-vadesi-gecen-alacaklar.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/erpnext-vadesi-gecen-alacaklar.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/erpnext-vadesi-gecen-alacaklar.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#1f5fa8}@media(prefers-color-scheme:dark){:root{--a:#8cbcf2}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ERPNext vadesi geçen alacaklar SQL sorgusu", "description": "Açık tutar tabPayment Ledger Entry tablosundaki kayıtların belge bazında toplamıdır. İptal edilen eşleşmeler delinked alanında 1 olur ve alınmaz.", "inLanguage": "tr", "about": "ERPNext", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/nasil/erpnext-vadesi-gecen-alacaklar.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">Nasıl yapılır?</a></p>
+<h1>ERPNext vadesi geçen alacaklar SQL sorgusu</h1>
+<p class="c">Açık tutar <code>tabPayment Ledger Entry</code> tablosundaki kayıtların belge bazında toplamıdır. İptal edilen eşleşmeler <code>delinked</code> alanında 1 olur ve alınmaz.</p>
+<h2>Hazır sorgu</h2>
+<div class="s"><button type="button">Sorguyu kopyala</button><pre tabindex="0"><code>-- Müşteri açık faturaları ve yaşlandırma (vadeye göre)
+-- Kaynak: cari hareketler (Payment Ledger Entry). Tutarlar şirket para birimindedir.
+-- Faturaya bağlanmamış tahsilatlar eksi tutarla, kendi tarihlerine göre dağılıma girer.
+WITH p AS (
+    SELECT &#x27;Şirket Adı&#x27; AS sirket, CURDATE() AS tarih
+), belge AS (
+    SELECT l.party, l.against_voucher_type, l.against_voucher_no,
+           SUM(l.amount) AS kalan,
+           COALESCE(MAX(CASE WHEN l.voucher_no = l.against_voucher_no THEN l.due_date END),
+                    MIN(l.posting_date)) AS vade
+    FROM p
+    JOIN `tabPayment Ledger Entry` l ON l.company = p.sirket AND l.posting_date &lt;= p.tarih
+    WHERE l.delinked = 0 AND l.account_type = &#x27;Receivable&#x27; AND l.party_type = &#x27;Customer&#x27;
+    GROUP BY l.party, l.against_voucher_type, l.against_voucher_no
+    HAVING ABS(SUM(l.amount)) &gt; 0.005
+)
+SELECT b.party AS musteri, c.customer_name AS musteri_adi,
+       SUM(b.kalan) AS acik_toplam,
+       SUM(CASE WHEN DATEDIFF(p.tarih, b.vade) &lt;= 0 THEN b.kalan ELSE 0 END) AS vadesi_gelmeyen,
+       SUM(CASE WHEN DATEDIFF(p.tarih, b.vade) BETWEEN 1 AND 30 THEN b.kalan ELSE 0 END) AS gun_1_30,
+       SUM(CASE WHEN DATEDIFF(p.tarih, b.vade) BETWEEN 31 AND 60 THEN b.kalan ELSE 0 END) AS gun_31_60,
+       SUM(CASE WHEN DATEDIFF(p.tarih, b.vade) BETWEEN 61 AND 90 THEN b.kalan ELSE 0 END) AS gun_61_90,
+       SUM(CASE WHEN DATEDIFF(p.tarih, b.vade) &gt; 90 THEN b.kalan ELSE 0 END) AS gun_90_ustu
+FROM belge b
+CROSS JOIN p
+LEFT JOIN `tabCustomer` c ON c.name = b.party
+GROUP BY b.party, c.customer_name
+ORDER BY acik_toplam DESC, musteri;
+</code></pre></div>
+<h2>Dikkat edilecekler</h2><ul><li><code>Şirket Adı</code> yerine kendi şirketinizin adını yazın.</li></ul>
+<h2>Kullanılan tablo ve alanlar</h2>
+<h3><a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/tablo/tabCustomer.html"><code>tabCustomer</code></a> <span>Müşteriler</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>customer_name</code></td><td>Müşteri adı</td></tr><tr><td><code>name</code></td><td>Kaydın adı (birincil anahtar)</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/tablo/tabPayment_Ledger_Entry.html"><code>tabPayment Ledger Entry</code></a> <span>Alıcı ve satıcı hesaplarının cari hareketleri; açık tutar buradan hesaplanır</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>party</code></td><td>Cari; belge türü <code>party_type</code> alanında</td></tr><tr><td><code>against_voucher_type</code></td><td>Bağlı fişin türü</td></tr><tr><td><code>against_voucher_no</code></td><td>Bağlı fişin numarası; belge türü <code>against_voucher_type</code> alanında</td></tr><tr><td><code>amount</code></td><td>Tutar</td></tr><tr><td><code>posting_date</code></td><td>Kayıt tarihi</td></tr><tr><td><code>company</code></td><td>Şirket</td></tr><tr><td><code>party_type</code></td><td>Cari türü</td></tr><tr><td><code>delinked</code></td><td>Bağı kaldırıldı (geçersiz hareket); raporda <code>delinked = 0</code> süzün</td></tr><tr><td><code>account_type</code></td><td>Hesap türü (<code>Receivable</code> Alacak (alıcılar), <code>Payable</code> Borç (satıcılar))</td></tr></tbody></table>
+<h2>İlgili sayfalar</h2><ul><li><a href="erpnext-acik-satinalma-siparisleri.html">ERPNext açık satınalma siparişleri SQL sorgusu</a></li><li><a href="erpnext-acik-satis-siparisleri.html">ERPNext teslim edilmemiş siparişler SQL sorgusu</a></li><li><a href="erpnext-aylik-satis.html">ERPNext aylık satış SQL sorgusu</a></li><li><a href="erpnext-cari-bakiye.html">ERPNext müşteri ve tedarikçi bakiyesi sorgusu</a></li><li><a href="erpnext-en-cok-satan-urunler.html">ERPNext en çok satan ürünler SQL sorgusu</a></li><li><a href="erpnext-hareketsiz-stok.html">ERPNext hareketsiz stok SQL sorgusu</a></li><li><a href="erpnext-kasa-banka-bakiyesi.html">ERPNext kasa ve banka bakiyesi SQL sorgusu</a></li><li><a href="erpnext-kritik-stok.html">ERPNext kritik stok SQL sorgusu</a></li><li><a href="erpnext-mizan.html">ERPNext mizan SQL sorgusu</a></li><li><a href="erpnext-satis-faturalari.html">ERPNext satış faturası ve satırları sorgusu</a></li><li><a href="erpnext-stok-miktari.html">ERPNext stok miktarı hangi tabloda?</a></li><li><a href="../sorgu.html?p=erpnext&amp;t=tabCustomer%3BtabPayment%20Ledger%20Entry">Bu tablolarla yeni sorgu oluştur</a></li><li><a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/?g=sorgular">ERPNext için diğer hazır sorgular</a></li><li><a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/">ERPNext tablolarında ara</a></li><li><a href="../karsilastirma.html#vade-ve-borc-kapama">Aynı bilgi diğer programlarda nerede?</a></li></ul>
+<footer>
+<p><a href="../en/nasil/erpnext-vadesi-gecen-alacaklar.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Sorgular uydurma veriyle denendi; kendi veritabanınızda sonucu programın raporuyla karşılaştırın. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Hata bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Kopyalandı";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

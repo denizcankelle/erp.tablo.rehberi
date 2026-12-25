@@ -1,0 +1,27 @@
+@program ebs
+@kars Üretim emri
+@soru Oracle EBS açık iş emirleri SQL sorgusu | Oracle EBS: open work orders SQL query
+@cevap İş emirleri `WIP_DISCRETE_JOBS`, numaraları `WIP_ENTITIES` tablosundadır. `STATUS_TYPE` 1, 3 ve 6 olanlar bitmemiş emirlerdir. | Work orders are in `WIP_DISCRETE_JOBS` and their numbers in `WIP_ENTITIES`. Those with `STATUS_TYPE` 1, 3 and 6 are not finished.
+@alan MTL_PARAMETERS: ORGANIZATION_CODE, ORGANIZATION_ID
+@alan WIP_DISCRETE_JOBS: START_QUANTITY, QUANTITY_COMPLETED, QUANTITY_SCRAPPED, SCHEDULED_COMPLETION_DATE, STATUS_TYPE, ORGANIZATION_ID, WIP_ENTITY_ID, PRIMARY_ITEM_ID
+@alan WIP_ENTITIES: WIP_ENTITY_NAME, WIP_ENTITY_ID, ORGANIZATION_ID
+@alan MTL_SYSTEM_ITEMS_B: SEGMENT1, DESCRIPTION, INVENTORY_ITEM_ID, ORGANIZATION_ID
+@not `M1` yerine kendi organizasyon kodunuzu yazın. | Replace `M1` with your own organization code.
+@sql
+-- {{Kalan üretimi olan iş emirleri|Jobs with remaining production}}
+WITH p AS (
+    SELECT 'M1' AS {{organizasyon|organization}} FROM dual
+)
+SELECT e.wip_entity_name AS {{is_emri|job}}, i.segment1 AS {{stok|item}}, i.description AS {{stok_adi|item_name}},
+       CASE j.status_type WHEN 1 THEN {{'serbest değil'|'unreleased'}} WHEN 3 THEN {{'serbest'|'released'}} WHEN 6 THEN {{'beklemede'|'on hold'}} ELSE TO_CHAR(j.status_type) END AS {{durum|job_status}},
+       j.start_quantity AS {{baslanan|started}}, j.quantity_completed AS {{tamamlanan|completed}}, j.quantity_scrapped AS {{hurda|scrapped}},
+       j.start_quantity - j.quantity_completed - j.quantity_scrapped AS {{kalan|remaining}},
+       j.scheduled_completion_date AS {{planlanan_bitis|due}}, GREATEST(TRUNC(SYSDATE) - TRUNC(j.scheduled_completion_date), 0) AS {{gecikme_gun|days_late}}
+FROM p
+JOIN mtl_parameters mp ON mp.organization_code = p.{{organizasyon|organization}}
+JOIN wip_discrete_jobs j ON j.organization_id = mp.organization_id
+JOIN wip_entities e ON e.wip_entity_id = j.wip_entity_id AND e.organization_id = j.organization_id
+LEFT JOIN mtl_system_items_b i ON i.inventory_item_id = j.primary_item_id AND i.organization_id = j.organization_id
+WHERE j.status_type IN (1, 3, 6)
+  AND j.start_quantity > j.quantity_completed + j.quantity_scrapped
+ORDER BY j.scheduled_completion_date, {{is_emri|job}};

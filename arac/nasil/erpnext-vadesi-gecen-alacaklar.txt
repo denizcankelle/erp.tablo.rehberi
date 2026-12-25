@@ -1,0 +1,36 @@
+@program erpnext
+@kars Vade ve borç kapama
+@soru ERPNext vadesi geçen alacaklar SQL sorgusu | ERPNext: overdue receivables SQL query
+@cevap Açık tutar `tabPayment Ledger Entry` tablosundaki kayıtların belge bazında toplamıdır. İptal edilen eşleşmeler `delinked` alanında 1 olur ve alınmaz. | The open amount is the total of `tabPayment Ledger Entry` by document. Cancelled links have `delinked` 1 and are left out.
+@alan tabCustomer: customer_name, name
+@alan tabPayment Ledger Entry: party, against_voucher_type, against_voucher_no, amount, posting_date, company, party_type, delinked, account_type
+@not `Şirket Adı` yerine kendi şirketinizin adını yazın. | Replace `Company Name` with the name of your own company.
+@sql
+-- {{Müşteri açık faturaları ve yaşlandırma (vadeye göre)|Open customer invoices and aging (by due date)}}
+-- {{Kaynak: cari hareketler (Payment Ledger Entry). Tutarlar şirket para birimindedir.|Source: Payment Ledger Entry. Amounts are in the company currency.}}
+-- {{Faturaya bağlanmamış tahsilatlar eksi tutarla, kendi tarihlerine göre dağılıma girer.|Payments not allocated to an invoice enter the aging as negative amounts, based on their own dates.}}
+WITH p AS (
+    SELECT {{'Şirket Adı'|'Company Name'}} AS {{sirket|company}}, CURDATE() AS {{tarih|as_of}}
+), {{belge|doc}} AS (
+    SELECT l.party, l.against_voucher_type, l.against_voucher_no,
+           SUM(l.amount) AS {{kalan|open_amount}},
+           COALESCE(MAX(CASE WHEN l.voucher_no = l.against_voucher_no THEN l.due_date END),
+                    MIN(l.posting_date)) AS {{vade|due}}
+    FROM p
+    JOIN `tabPayment Ledger Entry` l ON l.company = p.{{sirket|company}} AND l.posting_date <= p.{{tarih|as_of}}
+    WHERE l.delinked = 0 AND l.account_type = 'Receivable' AND l.party_type = 'Customer'
+    GROUP BY l.party, l.against_voucher_type, l.against_voucher_no
+    HAVING ABS(SUM(l.amount)) > 0.005
+)
+SELECT b.party AS {{musteri|customer}}, c.customer_name AS {{musteri_adi|customer_name}},
+       SUM(b.{{kalan|open_amount}}) AS {{acik_toplam|total_open}},
+       SUM(CASE WHEN DATEDIFF(p.{{tarih|as_of}}, b.{{vade|due}}) <= 0 THEN b.{{kalan|open_amount}} ELSE 0 END) AS {{vadesi_gelmeyen|not_due}},
+       SUM(CASE WHEN DATEDIFF(p.{{tarih|as_of}}, b.{{vade|due}}) BETWEEN 1 AND 30 THEN b.{{kalan|open_amount}} ELSE 0 END) AS {{gun_1_30|days_1_30}},
+       SUM(CASE WHEN DATEDIFF(p.{{tarih|as_of}}, b.{{vade|due}}) BETWEEN 31 AND 60 THEN b.{{kalan|open_amount}} ELSE 0 END) AS {{gun_31_60|days_31_60}},
+       SUM(CASE WHEN DATEDIFF(p.{{tarih|as_of}}, b.{{vade|due}}) BETWEEN 61 AND 90 THEN b.{{kalan|open_amount}} ELSE 0 END) AS {{gun_61_90|days_61_90}},
+       SUM(CASE WHEN DATEDIFF(p.{{tarih|as_of}}, b.{{vade|due}}) > 90 THEN b.{{kalan|open_amount}} ELSE 0 END) AS {{gun_90_ustu|over_90_days}}
+FROM {{belge|doc}} b
+CROSS JOIN p
+LEFT JOIN `tabCustomer` c ON c.name = b.party
+GROUP BY b.party, c.customer_name
+ORDER BY {{acik_toplam|total_open}} DESC, {{musteri|customer}};

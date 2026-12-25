@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oracle EBS hareketsiz stok SQL sorgusu</title>
+<meta name="description" content="Eldeki stok MTL_ONHAND_QUANTITIES_DETAIL, hareketler MTL_MATERIAL_TRANSACTIONS tablosundadır. Miktarı eksi olan hareketlerin son tarihi, son çıkış tarihidir.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/oracle-ebs-hareketsiz-stok.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/oracle-ebs-hareketsiz-stok.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/oracle-ebs-hareketsiz-stok.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#a8371f}@media(prefers-color-scheme:dark){:root{--a:#f0a08c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Oracle EBS hareketsiz stok SQL sorgusu", "description": "Eldeki stok MTL_ONHAND_QUANTITIES_DETAIL, hareketler MTL_MATERIAL_TRANSACTIONS tablosundadır. Miktarı eksi olan hareketlerin son tarihi, son çıkış tarihidir.", "inLanguage": "tr", "about": "Oracle EBS", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/nasil/oracle-ebs-hareketsiz-stok.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">Nasıl yapılır?</a></p>
+<h1>Oracle EBS hareketsiz stok SQL sorgusu</h1>
+<p class="c">Eldeki stok <code>MTL_ONHAND_QUANTITIES_DETAIL</code>, hareketler <code>MTL_MATERIAL_TRANSACTIONS</code> tablosundadır. Miktarı eksi olan hareketlerin son tarihi, son çıkış tarihidir.</p>
+<h2>Hazır sorgu</h2>
+<div class="s"><button type="button">Sorguyu kopyala</button><pre tabindex="0"><code>-- Seçilen gün sayısından beri çıkışı olmayan, elde bulunan stoklar
+-- Alt depo transferleri (2) ve maliyet güncellemeleri (24) çıkış sayılmaz.
+WITH p AS (
+    SELECT &#x27;M1&#x27; AS organizasyon, 180 AS gun FROM dual
+), s AS (
+    SELECT q.organization_id, q.inventory_item_id, SUM(q.primary_transaction_quantity) AS miktar
+    FROM mtl_onhand_quantities_detail q
+    GROUP BY q.organization_id, q.inventory_item_id
+), h AS (
+    SELECT t.organization_id, t.inventory_item_id, MAX(t.transaction_date) AS son_cikis
+    FROM mtl_material_transactions t
+    WHERE t.primary_quantity &lt; 0
+      AND t.transaction_action_id NOT IN (2, 24)
+    GROUP BY t.organization_id, t.inventory_item_id
+)
+SELECT i.segment1 AS stok, i.description AS stok_adi, s.miktar, i.primary_uom_code AS birim, h.son_cikis
+FROM p
+JOIN mtl_parameters mp ON mp.organization_code = p.organizasyon
+JOIN s ON s.organization_id = mp.organization_id
+JOIN mtl_system_items_b i ON i.inventory_item_id = s.inventory_item_id AND i.organization_id = s.organization_id
+LEFT JOIN h ON h.inventory_item_id = s.inventory_item_id AND h.organization_id = s.organization_id
+WHERE s.miktar &gt; 0
+  AND (h.son_cikis IS NULL OR h.son_cikis &lt; TRUNC(SYSDATE) - p.gun)
+ORDER BY h.son_cikis NULLS FIRST, stok;
+</code></pre></div>
+<h2>Dikkat edilecekler</h2><ul><li><code>M1</code> yerine kendi organizasyon kodunuzu yazın.</li></ul>
+<h2>Kullanılan tablo ve alanlar</h2>
+<h3><a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/tablo/MTL_PARAMETERS.html"><code>MTL_PARAMETERS</code></a> <span>Depo organizasyonları ve ayarları</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>ORGANIZATION_CODE</code></td><td>Organizasyon kodu</td></tr><tr><td><code>ORGANIZATION_ID</code></td><td>Depo organizasyonu kimliği</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/tablo/MTL_SYSTEM_ITEMS_B.html"><code>MTL_SYSTEM_ITEMS_B</code></a> <span>Stok kartları (depo organizasyonu bazında)</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>SEGMENT1</code></td><td>Stok kodu (kurulumda tek segmentse)</td></tr><tr><td><code>DESCRIPTION</code></td><td>Açıklama</td></tr><tr><td><code>PRIMARY_UOM_CODE</code></td><td>Ana birim kodu</td></tr><tr><td><code>INVENTORY_ITEM_ID</code></td><td>Stok kimliği</td></tr><tr><td><code>ORGANIZATION_ID</code></td><td>Organizasyon</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/tablo/MTL_ONHAND_QUANTITIES_DETAIL.html"><code>MTL_ONHAND_QUANTITIES_DETAIL</code></a> <span>Eldeki stok</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>ORGANIZATION_ID</code></td><td>Organizasyon</td></tr><tr><td><code>INVENTORY_ITEM_ID</code></td><td>Stok kimliği</td></tr><tr><td><code>PRIMARY_TRANSACTION_QUANTITY</code></td><td>Hareket miktarı (ana birim)</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/tablo/MTL_MATERIAL_TRANSACTIONS.html"><code>MTL_MATERIAL_TRANSACTIONS</code></a> <span>Stok hareketleri</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>ORGANIZATION_ID</code></td><td>Organizasyon</td></tr><tr><td><code>INVENTORY_ITEM_ID</code></td><td>Stok kimliği</td></tr><tr><td><code>TRANSACTION_DATE</code></td><td>Hareket tarihi</td></tr><tr><td><code>PRIMARY_QUANTITY</code></td><td>Miktar (ana birim)</td></tr><tr><td><code>TRANSACTION_ACTION_ID</code></td><td>Hareket işlemi türü (1 çıkış, 2 alt depo transferi, 3 organizasyon transferi, 21 yola çıkış, 27 giriş)</td></tr></tbody></table>
+<h2>İlgili sayfalar</h2><ul><li><a href="oracle-ebs-acik-is-emirleri.html">Oracle EBS açık iş emirleri SQL sorgusu</a></li><li><a href="oracle-ebs-acik-satinalma-siparisleri.html">Oracle EBS açık satınalma siparişleri sorgusu</a></li><li><a href="oracle-ebs-acik-satis-siparisleri.html">Oracle EBS açık satış siparişleri SQL sorgusu</a></li><li><a href="oracle-ebs-aylik-satis.html">Oracle EBS aylık satış SQL sorgusu</a></li><li><a href="oracle-ebs-duran-varlik-degeri.html">Oracle EBS duran varlık değeri SQL sorgusu</a></li><li><a href="oracle-ebs-kdv-ozeti.html">Oracle EBS vergi özeti SQL sorgusu</a></li><li><a href="oracle-ebs-mizan.html">Oracle EBS mizan SQL sorgusu</a></li><li><a href="oracle-ebs-musteri-acik-faturalari.html">Oracle EBS müşteri açık faturaları sorgusu</a></li><li><a href="oracle-ebs-stok-miktari.html">Oracle EBS eldeki stok hangi tabloda?</a></li><li><a href="oracle-ebs-tedarikci-odemeleri.html">Oracle EBS tedarikçi ödemeleri SQL sorgusu</a></li><li><a href="../sorgu.html?p=ebs&amp;t=MTL_PARAMETERS%3BMTL_SYSTEM_ITEMS_B%3BMTL_ONHAND_QUANTITIES_DETAIL%3BMTL_MATERIAL_TRANSACTIONS">Bu tablolarla yeni sorgu oluştur</a></li><li><a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/?g=sorgular">Oracle EBS için diğer hazır sorgular</a></li><li><a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/">Oracle EBS tablolarında ara</a></li><li><a href="../karsilastirma.html#stok-hareketi">Aynı bilgi diğer programlarda nerede?</a></li></ul>
+<footer>
+<p><a href="../en/nasil/oracle-ebs-hareketsiz-stok.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Sorgular uydurma veriyle denendi; kendi veritabanınızda sonucu programın raporuyla karşılaştırın. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Hata bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Kopyalandı";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

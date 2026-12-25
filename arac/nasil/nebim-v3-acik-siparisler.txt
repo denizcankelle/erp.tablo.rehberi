@@ -1,0 +1,36 @@
+@program nebim
+@kars Sipariş satırı
+@soru Nebim V3 açık siparişler SQL sorgusu | Nebim V3: open orders SQL query
+@cevap Kalan miktar `stOrder` tablosunda hazır durur; Nebim onu iptalleri düşerek hesaplar. Sipariş numarası ve cari `trOrderHeader`, ürün ve teslim tarihi `trOrderLine` tablosundan gelir. | The remaining quantity is ready in `stOrder`; Nebim calculates it after cancellations. The order number and account come from `trOrderHeader`, the product and delivery date from `trOrderLine`.
+@alan stOrder: Qty1, OrderLineID
+@alan trOrderLine: ItemCode, ColorCode, ItemDim1Code, Qty1, CancelQty1, DeliveryDate, OrderLineID, OrderHeaderID
+@alan trOrderHeader: OrderNumber, OrderDate, CurrAccCode, OrderHeaderID, ProcessCode, CurrAccTypeCode
+@alan cdCurrAccDesc: CurrAccDescription, LangCode, CurrAccTypeCode, CurrAccCode
+@not `SUREC` değeri `WS` toptan satış, `R` perakende satış, `BP` toptan alış siparişidir. | `PROCESS` is `WS` for wholesale, `R` for retail and `BP` for wholesale purchase orders.
+@sql
+-- {{Açık siparişler (sevk edilmemiş kalan miktarlar)|Open orders (remaining quantities not yet shipped)}}
+-- {{Kaynak: stOrder. Kalan miktarı Nebim hesaplar, iptaller düşülmüştür.|Source: stOrder. Nebim calculates the remaining quantity; cancellations are already deducted.}}
+-- {{SUREC: WS toptan satış, R perakende satış, BP toptan alış siparişi. Tek süreç seçin, satışla alışı karıştırmayın.|PROCESS: WS wholesale order, R retail order, BP wholesale purchase order. Choose one process; do not mix sales and purchases.}}
+WITH P AS (
+    SELECT 'WS' AS {{SUREC|PROCESS}}, CAST(GETDATE() AS date) AS {{TARIH|AS_OF}}
+)
+SELECT h.OrderNumber AS {{SIPARIS_NO|ORDER_NO}},
+       h.OrderDate AS {{SIPARIS_TARIHI|ORDER_DATE}},
+       h.CurrAccCode AS {{CARI_KODU|ACCOUNT_CODE}},
+       c.CurrAccDescription AS {{CARI_ADI|ACCOUNT_NAME}},
+       l.ItemCode AS {{URUN_KODU|PRODUCT_CODE}},
+       l.ColorCode AS {{RENK_KODU|COLOR_CODE}},
+       l.ItemDim1Code AS {{BEDEN|SIZE}},
+       l.Qty1 AS {{SIPARIS_MIKTARI|ORDERED_QTY}},
+       l.CancelQty1 AS {{IPTAL_MIKTARI|CANCELLED_QTY}},
+       s.Qty1 AS {{KALAN_MIKTAR|REMAINING_QTY}},
+       l.DeliveryDate AS {{TESLIM_TARIHI|DELIVERY_DATE}},
+       CASE WHEN l.DeliveryDate > CAST('1900-01-01' AS date) AND l.DeliveryDate < P.{{TARIH|AS_OF}}
+            THEN DATEDIFF(day, l.DeliveryDate, P.{{TARIH|AS_OF}}) ELSE 0 END AS {{GECIKME_GUN|DAYS_LATE}}
+FROM dbo.stOrder s
+JOIN dbo.trOrderLine l ON l.OrderLineID = s.OrderLineID
+JOIN dbo.trOrderHeader h ON h.OrderHeaderID = l.OrderHeaderID
+JOIN P ON P.{{SUREC|PROCESS}} = h.ProcessCode
+LEFT JOIN dbo.cdCurrAccDesc c ON c.CurrAccTypeCode = h.CurrAccTypeCode AND c.CurrAccCode = h.CurrAccCode AND c.LangCode = 'TR'
+WHERE s.Qty1 > 0
+ORDER BY {{GECIKME_GUN|DAYS_LATE}} DESC, {{SIPARIS_NO|ORDER_NO}}, {{URUN_KODU|PRODUCT_CODE}}, {{RENK_KODU|COLOR_CODE}}, {{BEDEN|SIZE}};

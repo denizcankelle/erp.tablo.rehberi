@@ -1,0 +1,35 @@
+@program odoo
+@kars Fatura satırı
+@soru Odoo en çok satan ürünler SQL sorgusu | Odoo: best-selling products SQL query
+@cevap Faturalanan ürünler `account_move_line` tablosunda `display_type = 'product'` satırlarıdır. Miktar `uom_uom` tablosundaki katsayıyla ürünün ana birimine çevrilir, iadeler düşülür. | Invoiced products are the lines of `account_move_line` with `display_type = 'product'`. The quantity is converted to the main unit with the factor in `uom_uom`, and returns are deducted.
+@alan account_move: company_id, invoice_date, state, move_type
+@alan account_move_line: product_id, product_uom_id, balance, move_id, display_type, quantity
+@alan product_product: default_code, product_tmpl_id
+@alan product_template: name, uom_id
+@alan uom_uom: name, factor
+@not Birim katsayısı 19.0 sürümüne göredir; 18.0 için yorum satırındaki yazımı kullanın. | The unit factor follows version 19.0; for 18.0 use the form given in the comment.
+@not `1` yerine kendi şirket numaranızı yazın. | Replace `1` with your own company number.
+@sql
+-- {{En çok satan ürünler: iadeler düşülmüş miktar ve tutar|Best-selling products: quantity and amount after credit notes}}
+-- {{Miktar, fatura satırının biriminden ürünün ana birimine çevrilir. Çevrim 19.0 ve sonrası içindir;|The quantity is converted from the invoice line's unit to the product's base unit. The conversion is for 19.0 and later;}}
+-- {{18.0'da uom_uom.factor ters anlamlıdır, orada l.quantity * b.factor / a.factor yazın.|in 18.0 uom_uom.factor has the inverse meaning, so write l.quantity * b.factor / a.factor there.}}
+WITH p AS (
+    SELECT 1 AS {{sirket|company}}, DATE '2026-01-01' AS {{ilk_gun|first_day}}, DATE '2026-12-31' AS {{son_gun|last_day}}
+)
+SELECT u.default_code AS {{stok_kodu|product_code}}, COALESCE(t.name ->> 'tr_TR', t.name ->> 'en_US') AS {{urun|product}},
+       ROUND(SUM(CASE WHEN m.move_type = 'out_refund' THEN -1 ELSE 1 END
+                 * l.quantity * COALESCE(a.factor / b.factor, 1)), 3) AS {{net_miktar|net_qty}},
+       COALESCE(b.name ->> 'tr_TR', b.name ->> 'en_US') AS {{birim|unit}},
+       SUM(-l.balance) AS {{net_tutar|net_amount}}
+FROM p
+JOIN account_move m ON m.company_id = p.{{sirket|company}} AND m.invoice_date BETWEEN p.{{ilk_gun|first_day}} AND p.{{son_gun|last_day}}
+JOIN account_move_line l ON l.move_id = m.id AND l.display_type = 'product'
+JOIN product_product u ON u.id = l.product_id
+JOIN product_template t ON t.id = u.product_tmpl_id
+JOIN uom_uom b ON b.id = t.uom_id
+LEFT JOIN uom_uom a ON a.id = l.product_uom_id
+WHERE m.state = 'posted'
+  AND m.move_type IN ('out_invoice', 'out_receipt', 'out_refund')
+GROUP BY u.id, u.default_code, t.name, b.name
+ORDER BY {{net_tutar|net_amount}} DESC, {{stok_kodu|product_code}}
+LIMIT 50;

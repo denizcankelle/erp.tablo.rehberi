@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oracle EBS açık satış siparişleri SQL sorgusu</title>
+<meta name="description" content="Sipariş satırları OE_ORDER_LINES_ALL tablosundadır; açık satırlarda OPEN_FLAG Y olur. Kalan, ORDERED_QUANTITY eksi SHIPPED_QUANTITY değeridir.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/oracle-ebs-acik-satis-siparisleri.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/oracle-ebs-acik-satis-siparisleri.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/oracle-ebs-acik-satis-siparisleri.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#a8371f}@media(prefers-color-scheme:dark){:root{--a:#f0a08c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Oracle EBS açık satış siparişleri SQL sorgusu", "description": "Sipariş satırları OE_ORDER_LINES_ALL tablosundadır; açık satırlarda OPEN_FLAG Y olur. Kalan, ORDERED_QUANTITY eksi SHIPPED_QUANTITY değeridir.", "inLanguage": "tr", "about": "Oracle EBS", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/nasil/oracle-ebs-acik-satis-siparisleri.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">Nasıl yapılır?</a></p>
+<h1>Oracle EBS açık satış siparişleri SQL sorgusu</h1>
+<p class="c">Sipariş satırları <code>OE_ORDER_LINES_ALL</code> tablosundadır; açık satırlarda <code>OPEN_FLAG</code> <code>Y</code> olur. Kalan, <code>ORDERED_QUANTITY</code> eksi <code>SHIPPED_QUANTITY</code> değeridir.</p>
+<h2>Hazır sorgu</h2>
+<div class="s"><button type="button">Sorguyu kopyala</button><pre tabindex="0"><code>-- Kesinleşmiş, henüz tamamı sevk edilmemiş sipariş satırları (iadeler hariç)
+WITH p AS (
+    SELECT 204 AS org_id FROM dual
+)
+SELECT h.order_number AS siparis_no, h.ordered_date AS siparis_tarihi, hp.party_name AS musteri, l.line_number AS satir,
+       l.ordered_item AS stok, l.ordered_quantity AS siparis_miktari, NVL(l.shipped_quantity, 0) AS sevk_edilen,
+       l.ordered_quantity - NVL(l.shipped_quantity, 0) AS kalan, l.order_quantity_uom AS birim,
+       (l.ordered_quantity - NVL(l.shipped_quantity, 0)) * l.unit_selling_price AS kalan_tutar, h.transactional_curr_code AS para_birimi,
+       l.schedule_ship_date AS planlanan_sevk, l.flow_status_code AS durum
+FROM p
+JOIN oe_order_headers_all h ON h.org_id = p.org_id
+JOIN oe_order_lines_all l ON l.header_id = h.header_id
+LEFT JOIN hz_cust_accounts ca ON ca.cust_account_id = h.sold_to_org_id
+LEFT JOIN hz_parties hp ON hp.party_id = ca.party_id
+WHERE l.open_flag = &#x27;Y&#x27;
+  AND NVL(l.cancelled_flag, &#x27;N&#x27;) = &#x27;N&#x27;
+  AND l.line_category_code = &#x27;ORDER&#x27;
+  AND l.flow_status_code NOT IN (&#x27;ENTERED&#x27;, &#x27;CLOSED&#x27;, &#x27;CANCELLED&#x27;)
+  AND l.ordered_quantity &gt; NVL(l.shipped_quantity, 0)
+ORDER BY l.schedule_ship_date, siparis_no, satir;
+</code></pre></div>
+<h2>Dikkat edilecekler</h2><ul><li><code>204</code> yerine kendi <code>ORG_ID</code> değerinizi yazın.</li></ul>
+<h2>Kullanılan tablo ve alanlar</h2>
+<h3><a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/tablo/OE_ORDER_HEADERS_ALL.html"><code>OE_ORDER_HEADERS_ALL</code></a> <span>Satış siparişi başlıkları</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>ORDER_NUMBER</code></td><td>Sipariş numarası</td></tr><tr><td><code>ORDERED_DATE</code></td><td>Sipariş tarihi</td></tr><tr><td><code>TRANSACTIONAL_CURR_CODE</code></td><td>İşlem para birimi</td></tr><tr><td><code>ORG_ID</code></td><td>Faaliyet birimi (org_id)</td></tr><tr><td><code>HEADER_ID</code></td><td>Sipariş kimliği</td></tr><tr><td><code>SOLD_TO_ORG_ID</code></td><td>Satılan müşteri hesabı</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/tablo/OE_ORDER_LINES_ALL.html"><code>OE_ORDER_LINES_ALL</code></a> <span>Satış siparişi satırları</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>LINE_NUMBER</code></td><td>Satır no</td></tr><tr><td><code>ORDERED_ITEM</code></td><td>Sipariş edilen stok</td></tr><tr><td><code>ORDERED_QUANTITY</code></td><td>Sipariş miktarı</td></tr><tr><td><code>ORDER_QUANTITY_UOM</code></td><td>Sipariş birimi</td></tr><tr><td><code>SCHEDULE_SHIP_DATE</code></td><td>Planlanan sevk tarihi</td></tr><tr><td><code>FLOW_STATUS_CODE</code></td><td>Satır durumu (ENTERED, BOOKED, AWAITING_SHIPPING, SHIPPED, CLOSED, CANCELLED)</td></tr><tr><td><code>SHIPPED_QUANTITY</code></td><td>Sevk edilen miktar</td></tr><tr><td><code>UNIT_SELLING_PRICE</code></td><td>Birim satış fiyatı</td></tr><tr><td><code>HEADER_ID</code></td><td>Sipariş kimliği</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/tablo/HZ_CUST_ACCOUNTS.html"><code>HZ_CUST_ACCOUNTS</code></a> <span>Müşteri hesapları</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>CUST_ACCOUNT_ID</code></td><td>Müşteri hesabı</td></tr><tr><td><code>PARTY_ID</code></td><td>Taraf</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/tablo/HZ_PARTIES.html"><code>HZ_PARTIES</code></a> <span>Taraflar: kuruluş ve kişiler</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>PARTY_NAME</code></td><td>Taraf adı</td></tr><tr><td><code>PARTY_ID</code></td><td>Taraf</td></tr></tbody></table>
+<h2>İlgili sayfalar</h2><ul><li><a href="oracle-ebs-acik-is-emirleri.html">Oracle EBS açık iş emirleri SQL sorgusu</a></li><li><a href="oracle-ebs-acik-satinalma-siparisleri.html">Oracle EBS açık satınalma siparişleri sorgusu</a></li><li><a href="oracle-ebs-aylik-satis.html">Oracle EBS aylık satış SQL sorgusu</a></li><li><a href="oracle-ebs-duran-varlik-degeri.html">Oracle EBS duran varlık değeri SQL sorgusu</a></li><li><a href="oracle-ebs-hareketsiz-stok.html">Oracle EBS hareketsiz stok SQL sorgusu</a></li><li><a href="oracle-ebs-kdv-ozeti.html">Oracle EBS vergi özeti SQL sorgusu</a></li><li><a href="oracle-ebs-mizan.html">Oracle EBS mizan SQL sorgusu</a></li><li><a href="oracle-ebs-musteri-acik-faturalari.html">Oracle EBS müşteri açık faturaları sorgusu</a></li><li><a href="oracle-ebs-stok-miktari.html">Oracle EBS eldeki stok hangi tabloda?</a></li><li><a href="oracle-ebs-tedarikci-odemeleri.html">Oracle EBS tedarikçi ödemeleri SQL sorgusu</a></li><li><a href="../sorgu.html?p=ebs&amp;t=OE_ORDER_HEADERS_ALL%3BOE_ORDER_LINES_ALL%3BHZ_CUST_ACCOUNTS%3BHZ_PARTIES">Bu tablolarla yeni sorgu oluştur</a></li><li><a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/?g=sorgular">Oracle EBS için diğer hazır sorgular</a></li><li><a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/">Oracle EBS tablolarında ara</a></li><li><a href="../karsilastirma.html#siparis-satiri">Aynı bilgi diğer programlarda nerede?</a></li></ul>
+<footer>
+<p><a href="../en/nasil/oracle-ebs-acik-satis-siparisleri.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Sorgular uydurma veriyle denendi; kendi veritabanınızda sonucu programın raporuyla karşılaştırın. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Hata bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Kopyalandı";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

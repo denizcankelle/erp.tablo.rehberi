@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ERPNext aylık satış SQL sorgusu</title>
+<meta name="description" content="Satış faturaları tabSales Invoice tablosundadır; vergi hariç tutar base_net_total alanıdır. İade faturaları zaten eksi durur.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/erpnext-aylik-satis.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/erpnext-aylik-satis.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/erpnext-aylik-satis.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#1f5fa8}@media(prefers-color-scheme:dark){:root{--a:#8cbcf2}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ERPNext aylık satış SQL sorgusu", "description": "Satış faturaları tabSales Invoice tablosundadır; vergi hariç tutar base_net_total alanıdır. İade faturaları zaten eksi durur.", "inLanguage": "tr", "about": "ERPNext", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/nasil/erpnext-aylik-satis.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">Nasıl yapılır?</a></p>
+<h1>ERPNext aylık satış SQL sorgusu</h1>
+<p class="c">Satış faturaları <code>tabSales Invoice</code> tablosundadır; vergi hariç tutar <code>base_net_total</code> alanıdır. İade faturaları zaten eksi durur.</p>
+<h2>Hazır sorgu</h2>
+<div class="s"><button type="button">Sorguyu kopyala</button><pre tabindex="0"><code>-- Aylık satış (vergi hariç, şirket para birimi)
+-- İade faturalarında tutar zaten eksidir; ayrıca işaret çevirmeyin. POS faturaları kapanışta satış faturasına aktarılır, ikinci kez eklenmez.
+WITH p AS (
+    SELECT &#x27;Şirket Adı&#x27; AS sirket, &#x27;2026-01-01&#x27; AS ilk, &#x27;2026-12-31&#x27; AS son
+)
+SELECT DATE_FORMAT(f.posting_date, &#x27;%Y-%m&#x27;) AS ay,
+       SUM(CASE WHEN f.is_return = 0 THEN f.base_net_total ELSE 0 END) AS satis,
+       SUM(CASE WHEN f.is_return = 1 THEN -f.base_net_total ELSE 0 END) AS iade,
+       SUM(f.base_net_total) AS net_satis,
+       SUM(CASE WHEN f.is_return = 0 THEN 1 ELSE 0 END) AS fatura_sayisi
+FROM p
+JOIN `tabSales Invoice` f ON f.company = p.sirket AND f.posting_date BETWEEN p.ilk AND p.son
+WHERE f.docstatus = 1 AND f.is_opening &lt;&gt; &#x27;Yes&#x27;
+GROUP BY DATE_FORMAT(f.posting_date, &#x27;%Y-%m&#x27;)
+ORDER BY ay;
+</code></pre></div>
+<h2>Dikkat edilecekler</h2><ul><li><code>Şirket Adı</code> yerine kendi şirketinizin adını yazın.</li></ul>
+<h2>Kullanılan tablo ve alanlar</h2>
+<h3><a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/tablo/tabSales_Invoice.html"><code>tabSales Invoice</code></a> <span>Satış faturası</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>base_net_total</code></td><td>Net toplam (şirket para birimi)</td></tr><tr><td><code>posting_date</code></td><td>Kayıt tarihi</td></tr><tr><td><code>company</code></td><td>Şirket</td></tr><tr><td><code>docstatus</code></td><td>Onay durumu (0 taslak, 1 onaylı, 2 iptal)</td></tr><tr><td><code>is_opening</code></td><td>Açılış fişi mi? (<code>No</code> Hayır, <code>Yes</code> Evet)</td></tr><tr><td><code>is_return</code></td><td>İade mi (alacak dekontu)?</td></tr></tbody></table>
+<h2>İlgili sayfalar</h2><ul><li><a href="erpnext-acik-satinalma-siparisleri.html">ERPNext açık satınalma siparişleri SQL sorgusu</a></li><li><a href="erpnext-acik-satis-siparisleri.html">ERPNext teslim edilmemiş siparişler SQL sorgusu</a></li><li><a href="erpnext-cari-bakiye.html">ERPNext müşteri ve tedarikçi bakiyesi sorgusu</a></li><li><a href="erpnext-en-cok-satan-urunler.html">ERPNext en çok satan ürünler SQL sorgusu</a></li><li><a href="erpnext-hareketsiz-stok.html">ERPNext hareketsiz stok SQL sorgusu</a></li><li><a href="erpnext-kasa-banka-bakiyesi.html">ERPNext kasa ve banka bakiyesi SQL sorgusu</a></li><li><a href="erpnext-kritik-stok.html">ERPNext kritik stok SQL sorgusu</a></li><li><a href="erpnext-mizan.html">ERPNext mizan SQL sorgusu</a></li><li><a href="erpnext-satis-faturalari.html">ERPNext satış faturası ve satırları sorgusu</a></li><li><a href="erpnext-stok-miktari.html">ERPNext stok miktarı hangi tabloda?</a></li><li><a href="erpnext-vadesi-gecen-alacaklar.html">ERPNext vadesi geçen alacaklar SQL sorgusu</a></li><li><a href="../sorgu.html?p=erpnext&amp;t=tabSales%20Invoice">Bu tablolarla yeni sorgu oluştur</a></li><li><a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/?g=sorgular">ERPNext için diğer hazır sorgular</a></li><li><a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/">ERPNext tablolarında ara</a></li><li><a href="../karsilastirma.html#fatura-basligi">Aynı bilgi diğer programlarda nerede?</a></li></ul>
+<footer>
+<p><a href="../en/nasil/erpnext-aylik-satis.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Sorgular uydurma veriyle denendi; kendi veritabanınızda sonucu programın raporuyla karşılaştırın. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Hata bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Kopyalandı";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

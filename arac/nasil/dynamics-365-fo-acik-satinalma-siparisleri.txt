@@ -1,0 +1,25 @@
+@program fo
+@kars Sipariş satırı
+@soru Dynamics 365 F&O açık satınalma siparişleri SQL sorgusu | Dynamics 365 F&O: open purchase orders SQL query
+@cevap Teslim alınmamış miktar `PurchLine` tablosundaki `RemainPurchPhysical` alanındadır. Açık satırlarda `PurchStatus` 1 olur; satıcı `PurchTable` tablosundan gelir. | The quantity not received is `RemainPurchPhysical` in `PurchLine`. Open lines have `PurchStatus` 1; the vendor comes from `PurchTable`.
+@alan PurchTable: PurchId, OrderAccount, PurchName, DataAreaId
+@alan PurchLine: ItemId, Name, PurchUnit, PurchQty, RemainPurchPhysical, CurrencyCode, DeliveryDate, LineNumber, PurchId
+@not `usmf` yerine kendi şirket kodunuzu yazın. | Replace `usmf` with your own company code.
+@sql
+-- {{Teslim alınmamış satınalma siparişi satırları|Purchase order lines not yet received}}
+WITH p AS (
+    SELECT 'usmf' AS {{sirket|company}}, CAST(GETDATE() AS date) AS {{tarih|as_of}}
+)
+SELECT h.PurchId AS {{siparis|order_no}}, h.OrderAccount AS {{satici|vendor}}, h.PurchName AS {{satici_adi|vendor_name}},
+       l.ItemId AS {{stok_kodu|item}}, l.Name AS {{stok_adi|item_name}}, l.PurchUnit AS {{birim|unit}},
+       l.PurchQty AS {{siparis_miktari|ordered}}, l.RemainPurchPhysical AS {{kalan|remaining}},
+       CASE WHEN l.PurchQty <> 0 THEN ROUND(l.LineAmount * l.RemainPurchPhysical / l.PurchQty, 2) ELSE 0 END AS {{kalan_tutar|remaining_amount}},
+       l.CurrencyCode AS {{para_birimi|currency}}, l.DeliveryDate AS {{teslim_tarihi|delivery_date}},
+       CASE WHEN DATEDIFF(day, l.DeliveryDate, p.{{tarih|as_of}}) > 0 THEN DATEDIFF(day, l.DeliveryDate, p.{{tarih|as_of}}) ELSE 0 END AS {{geciken_gun|days_late}}
+FROM p
+JOIN PurchTable h ON h.DataAreaId = p.{{sirket|company}}
+JOIN PurchLine l ON l.PurchId = h.PurchId AND l.DataAreaId = h.DataAreaId
+WHERE l.PurchStatus = 1
+  AND l.IsDeleted = 0
+  AND l.RemainPurchPhysical > 0
+ORDER BY l.DeliveryDate, h.PurchId, l.LineNumber;

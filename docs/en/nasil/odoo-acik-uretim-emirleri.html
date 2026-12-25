@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Odoo: open manufacturing orders SQL query</title>
+<meta name="description" content="Manufacturing orders are in mrp_production; open ones have state confirmed, progress or to_close. The finished quantity is added up from stock_move.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/odoo-acik-uretim-emirleri.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/odoo-acik-uretim-emirleri.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/odoo-acik-uretim-emirleri.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#714067}@media(prefers-color-scheme:dark){:root{--a:#d9a5cf}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Odoo: open manufacturing orders SQL query", "description": "Manufacturing orders are in mrp_production; open ones have state confirmed, progress or to_close. The finished quantity is added up from stock_move.", "inLanguage": "en", "about": "Odoo", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/odoo-acik-uretim-emirleri.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Table Guide</a>, <a href="./">How to</a></p>
+<h1>Odoo: open manufacturing orders SQL query</h1>
+<p class="c">Manufacturing orders are in <code>mrp_production</code>; open ones have <code>state</code> <code>confirmed</code>, <code>progress</code> or <code>to_close</code>. The finished quantity is added up from <code>stock_move</code>.</p>
+<h2>Ready query</h2>
+<div class="s"><button type="button">Copy the query</button><pre tabindex="0"><code>-- Open manufacturing orders, completed quantity and delays
+-- The completed quantity is the total of the completed stock moves that brought in the order&#x27;s product (excluding by-products).
+WITH p AS (
+    SELECT 1 AS company, CURRENT_DATE AS as_of
+), received AS (
+    SELECT o.id, SUM(m.quantity_product_uom) AS quantity
+    FROM mrp_production o
+    JOIN stock_move m ON m.production_id = o.id AND m.product_id = o.product_id AND m.state = &#x27;done&#x27;
+    GROUP BY o.id
+)
+SELECT o.name AS order_no, u.default_code AS product_code,
+       COALESCE(t.name -&gt;&gt; &#x27;tr_TR&#x27;, t.name -&gt;&gt; &#x27;en_US&#x27;) AS product,
+       o.state AS status, o.product_uom_qty AS planned, COALESCE(g.quantity, 0) AS completed,
+       CAST(o.date_start AT TIME ZONE &#x27;UTC&#x27; AT TIME ZONE &#x27;Europe/Istanbul&#x27; AS date) AS start_date,
+       CAST(o.date_deadline AT TIME ZONE &#x27;UTC&#x27; AT TIME ZONE &#x27;Europe/Istanbul&#x27; AS date) AS deadline,
+       CASE WHEN CAST(o.date_deadline AS date) &lt; p.as_of THEN &#x27;Overdue&#x27; ELSE &#x27;&#x27; END AS delay
+FROM p
+JOIN mrp_production o ON o.company_id = p.company AND o.state IN (&#x27;confirmed&#x27;, &#x27;progress&#x27;, &#x27;to_close&#x27;)
+JOIN product_product u ON u.id = o.product_id
+JOIN product_template t ON t.id = u.product_tmpl_id
+LEFT JOIN received g ON g.id = o.id
+ORDER BY o.date_deadline NULLS LAST, o.name;
+</code></pre></div>
+<h2>Things to watch</h2><ul><li>By-products are not counted in the finished quantity.</li><li>Replace <code>1</code> with your own company number.</li></ul>
+<h2>Tables and fields used</h2>
+<h3><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/mrp_production.html"><code>mrp_production</code></a> <span>Manufacturing orders</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>name</code></td><td>Manufacturing order number</td></tr><tr><td><code>state</code></td><td>Status (draft: Draft, confirmed: Confirmed, progress: In progress, to_close: To close, done: Done, cancel: Cancelled)</td></tr><tr><td><code>product_uom_qty</code></td><td>Quantity to produce; in the product&#x27;s base unit</td></tr><tr><td><code>product_id</code></td><td>Product to manufacture</td></tr><tr><td><code>date_deadline</code></td><td>Deadline</td></tr><tr><td><code>company_id</code></td><td>Company</td></tr><tr><td><code>date_start</code></td><td>Planned start; the actual start once production begins</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/product_product.html"><code>product_product</code></a> <span>Product variants (the item that is actually moved)</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>default_code</code></td><td>Internal reference (item code)</td></tr><tr><td><code>product_tmpl_id</code></td><td>Product template</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/product_template.html"><code>product_template</code></a> <span>Product templates (product records)</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>name</code></td><td>Product name [translatable]</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/stock_move.html"><code>stock_move</code></a> <span>Stock moves</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>quantity_product_uom</code></td><td>Done quantity; in the product&#x27;s base unit</td></tr><tr><td><code>state</code></td><td>Status (draft: New, waiting: Waiting for another move, confirmed: Waiting for stock, partially_available: Partially available, assigned: Ready, done: Done, cancel: Cancelled)</td></tr><tr><td><code>production_id</code></td><td>Manufacturing order that produced the product with this move [<code>mrp</code> module]</td></tr><tr><td><code>product_id</code></td><td>Product variant</td></tr></tbody></table>
+<h2>Related pages</h2><ul><li><a href="odoo-acik-satinalma-siparisleri.html">Odoo: open purchase orders SQL query</a></li><li><a href="odoo-acik-satis-siparisleri.html">Odoo: undelivered sales orders SQL query</a></li><li><a href="odoo-aylik-satis.html">Odoo: monthly sales SQL query</a></li><li><a href="odoo-cari-bakiye.html">Odoo: partner balance SQL query</a></li><li><a href="odoo-en-cok-satan-urunler.html">Odoo: best-selling products SQL query</a></li><li><a href="odoo-hareketsiz-stok.html">Odoo: slow-moving stock SQL query</a></li><li><a href="odoo-mizan.html">Odoo: trial balance SQL query</a></li><li><a href="odoo-stok-miktari.html">Odoo: which table holds the stock quantity?</a></li><li><a href="odoo-vadesi-gecen-alacaklar.html">Odoo: overdue receivables SQL query</a></li><li><a href="../sorgu.html?p=odoo&amp;t=mrp_production%3Bproduct_product%3Bproduct_template%3Bstock_move">Build a new query with these tables</a></li><li><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/?g=sorgular">Other ready queries for Odoo</a></li><li><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/">Search Odoo tables</a></li><li><a href="../karsilastirma.html#production-order">Where is this in other programs?</a></li></ul>
+<footer>
+<p><a href="../../nasil/odoo-acik-uretim-emirleri.html" hreflang="tr" lang="tr">Türkçe</a></p>
+<p>This is not official vendor documentation. The queries were tested with made-up data; compare the result with the program's own report on your database. Product names belong to their owners.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=fix-match.yml">Report an error</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Copied";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

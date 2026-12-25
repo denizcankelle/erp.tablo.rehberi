@@ -1,0 +1,36 @@
+@program nebim
+@kars Fatura satırı
+@soru Nebim V3 en çok satan ürünler SQL sorgusu | Nebim V3: best-selling products SQL query
+@cevap Fatura satırları `trInvoiceLine` tablosundadır; ürün bazında `Qty1` toplanır ve `IsReturn` 1 olan belgeler düşülür. Ürün adı `cdItemDesc` tablosundan dil koduyla alınır. | Invoice lines are in `trInvoiceLine`; add up `Qty1` by product and deduct documents with `IsReturn` 1. The product name comes from `cdItemDesc` with a language code.
+@alan cdItem: ItemTypeCode, ItemCode
+@alan cdItemDesc: ItemDescription, LangCode, ItemTypeCode, ItemCode
+@alan trInvoiceHeader: InvoiceHeaderID, InvoiceDate, ProcessCode, IsReturn
+@alan trInvoiceLine: ItemCode, InvoiceHeaderID, Qty1, Price
+@not İlk 50 ürün gelir; sayıyı `TOP` satırından değiştirin. | The first 50 products are listed; change the number in the `TOP` line.
+@sql
+-- {{En çok satan ürünler (iadeler düşülmüş)|Best-selling products (net of returns)}}
+-- {{Kaynak: trInvoiceHeader, trInvoiceLine. Yalnızca ürün kartı (madde tipi 1) olan kodlar gelir.|Source: trInvoiceHeader, trInvoiceLine. Only codes with a product card (item type 1) are returned.}}
+-- {{Tutar = miktar x birim fiyat. İskonto düşülmez, döviz çevrilmez.|Amount = quantity x unit price. Discounts are not deducted and currencies are not converted.}}
+WITH P AS (
+    SELECT CAST('2026-01-01' AS date) AS {{BASLANGIC|START_DATE}}, CAST('2026-12-31' AS date) AS {{BITIS|END_DATE}}
+), {{SATIS|SALES}} AS (
+    SELECT l.ItemCode,
+           SUM(CASE WHEN h.IsReturn = 1 THEN -ABS(l.Qty1) ELSE ABS(l.Qty1) END) AS {{NET_MIKTAR|NET_QTY}},
+           SUM(CASE WHEN h.IsReturn = 1 THEN -ABS(l.Qty1 * l.Price) ELSE ABS(l.Qty1 * l.Price) END) AS {{NET_TUTAR|NET_AMOUNT}}
+    FROM dbo.trInvoiceHeader h
+    JOIN dbo.trInvoiceLine l ON l.InvoiceHeaderID = h.InvoiceHeaderID
+    CROSS JOIN P
+    WHERE h.ProcessCode IN ('R', 'WS')
+      AND h.InvoiceDate >= P.{{BASLANGIC|START_DATE}}
+      AND h.InvoiceDate < DATEADD(day, 1, P.{{BITIS|END_DATE}})
+    GROUP BY l.ItemCode
+)
+SELECT TOP 50
+       s.ItemCode AS {{URUN_KODU|PRODUCT_CODE}},
+       u.ItemDescription AS {{URUN_ADI|PRODUCT_NAME}},
+       s.{{NET_MIKTAR|NET_QTY}},
+       s.{{NET_TUTAR|NET_AMOUNT}}
+FROM {{SATIS|SALES}} s
+JOIN dbo.cdItem k ON k.ItemTypeCode = 1 AND k.ItemCode = s.ItemCode
+LEFT JOIN dbo.cdItemDesc u ON u.ItemTypeCode = 1 AND u.ItemCode = s.ItemCode AND u.LangCode = 'TR'
+ORDER BY s.{{NET_MIKTAR|NET_QTY}} DESC, {{URUN_KODU|PRODUCT_CODE}};

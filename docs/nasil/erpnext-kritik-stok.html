@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ERPNext kritik stok SQL sorgusu</title>
+<meta name="description" content="Yeniden sipariş düzeyi depo bazında tabItem Reorder tablosundadır. tabBin içindeki projected_qty bu düzeye inen stoklar listelenir.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/erpnext-kritik-stok.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/erpnext-kritik-stok.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/erpnext-kritik-stok.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#1f5fa8}@media(prefers-color-scheme:dark){:root{--a:#8cbcf2}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ERPNext kritik stok SQL sorgusu", "description": "Yeniden sipariş düzeyi depo bazında tabItem Reorder tablosundadır. tabBin içindeki projected_qty bu düzeye inen stoklar listelenir.", "inLanguage": "tr", "about": "ERPNext", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/nasil/erpnext-kritik-stok.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">Nasıl yapılır?</a></p>
+<h1>ERPNext kritik stok SQL sorgusu</h1>
+<p class="c">Yeniden sipariş düzeyi depo bazında <code>tabItem Reorder</code> tablosundadır. <code>tabBin</code> içindeki <code>projected_qty</code> bu düzeye inen stoklar listelenir.</p>
+<h2>Hazır sorgu</h2>
+<div class="s"><button type="button">Sorguyu kopyala</button><pre tabindex="0"><code>-- Öngörülen miktarı yeniden sipariş düzeyine inen stoklar
+WITH p AS (
+    SELECT &#x27;Şirket Adı&#x27; AS sirket
+)
+SELECT i.item_code AS stok_kodu, i.item_name AS stok_adi, w.warehouse_name AS depo,
+       COALESCE(b.actual_qty, 0) AS eldeki, COALESCE(b.projected_qty, 0) AS ongorulen,
+       r.warehouse_reorder_level AS siparis_duzeyi, r.warehouse_reorder_qty AS siparis_miktari, r.material_request_type AS talep_turu
+FROM p
+JOIN `tabWarehouse` w ON w.company = p.sirket
+JOIN `tabItem Reorder` r ON r.warehouse = w.name AND r.parenttype = &#x27;Item&#x27;
+JOIN `tabItem` i ON i.name = r.parent AND i.disabled = 0
+LEFT JOIN `tabBin` b ON b.item_code = i.name AND b.warehouse = r.warehouse
+WHERE r.warehouse_reorder_level &gt; 0
+  AND COALESCE(b.projected_qty, 0) &lt;= r.warehouse_reorder_level
+ORDER BY stok_kodu, depo;
+</code></pre></div>
+<h2>Dikkat edilecekler</h2><ul><li><code>Şirket Adı</code> yerine kendi şirketinizin adını yazın.</li></ul>
+<h2>Kullanılan tablo ve alanlar</h2>
+<h3><a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/tablo/tabWarehouse.html"><code>tabWarehouse</code></a> <span>Depolar</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>warehouse_name</code></td><td>Depo adı</td></tr><tr><td><code>company</code></td><td>Şirket</td></tr><tr><td><code>name</code></td><td>Kaydın adı (birincil anahtar)</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/tablo/tabItem_Reorder.html"><code>tabItem Reorder</code></a> <span>Depo bazında yeniden sipariş düzeyleri</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>warehouse_reorder_level</code></td><td>Yeniden sipariş düzeyi</td></tr><tr><td><code>warehouse_reorder_qty</code></td><td>Yeniden sipariş miktarı</td></tr><tr><td><code>material_request_type</code></td><td>Malzeme talebi türü (<code>Purchase</code> Alış, <code>Transfer</code> Aktarım, <code>Material Issue</code> Malzeme çıkışı, <code>Manufacture</code> Üretim)</td></tr><tr><td><code>warehouse</code></td><td>Talebin konusu</td></tr><tr><td><code>parenttype</code></td><td>Bağlı olduğu belge türü</td></tr><tr><td><code>parent</code></td><td>Bağlı olduğu kaydın adı</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/tablo/tabItem.html"><code>tabItem</code></a> <span>Stok kartı</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>item_code</code></td><td>Stok kodu</td></tr><tr><td><code>item_name</code></td><td>Stok adı</td></tr><tr><td><code>name</code></td><td>Kaydın adı (birincil anahtar)</td></tr><tr><td><code>disabled</code></td><td>Devre dışı</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/tablo/tabBin.html"><code>tabBin</code></a> <span>Stok ve depo bazında güncel miktarlar</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>actual_qty</code></td><td>Depodaki güncel miktar</td></tr><tr><td><code>projected_qty</code></td><td>Öngörülen miktar</td></tr><tr><td><code>item_code</code></td><td>Stok kodu</td></tr><tr><td><code>warehouse</code></td><td>Depo</td></tr></tbody></table>
+<h2>İlgili sayfalar</h2><ul><li><a href="erpnext-acik-satinalma-siparisleri.html">ERPNext açık satınalma siparişleri SQL sorgusu</a></li><li><a href="erpnext-acik-satis-siparisleri.html">ERPNext teslim edilmemiş siparişler SQL sorgusu</a></li><li><a href="erpnext-aylik-satis.html">ERPNext aylık satış SQL sorgusu</a></li><li><a href="erpnext-cari-bakiye.html">ERPNext müşteri ve tedarikçi bakiyesi sorgusu</a></li><li><a href="erpnext-en-cok-satan-urunler.html">ERPNext en çok satan ürünler SQL sorgusu</a></li><li><a href="erpnext-hareketsiz-stok.html">ERPNext hareketsiz stok SQL sorgusu</a></li><li><a href="erpnext-kasa-banka-bakiyesi.html">ERPNext kasa ve banka bakiyesi SQL sorgusu</a></li><li><a href="erpnext-mizan.html">ERPNext mizan SQL sorgusu</a></li><li><a href="erpnext-satis-faturalari.html">ERPNext satış faturası ve satırları sorgusu</a></li><li><a href="erpnext-stok-miktari.html">ERPNext stok miktarı hangi tabloda?</a></li><li><a href="erpnext-vadesi-gecen-alacaklar.html">ERPNext vadesi geçen alacaklar SQL sorgusu</a></li><li><a href="../sorgu.html?p=erpnext&amp;t=tabWarehouse%3BtabItem%20Reorder%3BtabItem%3BtabBin">Bu tablolarla yeni sorgu oluştur</a></li><li><a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/?g=sorgular">ERPNext için diğer hazır sorgular</a></li><li><a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/">ERPNext tablolarında ara</a></li><li><a href="../karsilastirma.html#depo-bakiyesi">Aynı bilgi diğer programlarda nerede?</a></li></ul>
+<footer>
+<p><a href="../en/nasil/erpnext-kritik-stok.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Sorgular uydurma veriyle denendi; kendi veritabanınızda sonucu programın raporuyla karşılaştırın. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Hata bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Kopyalandı";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

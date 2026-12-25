@@ -1,0 +1,25 @@
+@program erpnext
+@kars Sipariş satırı
+@soru ERPNext açık satınalma siparişleri SQL sorgusu | ERPNext: open purchase orders SQL query
+@cevap `tabPurchase Order Item` tablosunda `qty` sipariş, `received_qty` teslim alınan miktardır. Satır, siparişe `parent` alanıyla bağlanır. | In `tabPurchase Order Item` `qty` is the ordered and `received_qty` the received quantity. The line links to the order through `parent`.
+@alan tabPurchase Order: name, transaction_date, supplier_name, company, docstatus, status
+@alan tabPurchase Order Item: item_code, item_name, uom, qty, received_qty, schedule_date, idx, base_net_rate, parent
+@not `Şirket Adı` yerine kendi şirketinizin adını yazın. | Replace `Company Name` with the name of your own company.
+@sql
+-- {{Teslim alınmamış satınalma siparişi satırları|Purchase order lines not yet received}}
+WITH p AS (
+    SELECT {{'Şirket Adı'|'Company Name'}} AS {{sirket|company}}, CURDATE() AS {{tarih|as_of}}
+)
+SELECT s.name AS {{siparis|order_no}}, s.transaction_date AS {{siparis_tarihi|order_date}}, s.supplier_name AS {{tedarikci|supplier}},
+       k.item_code AS {{stok_kodu|item_code}}, k.item_name AS {{stok_adi|item_name}}, k.uom AS {{birim|unit}},
+       k.qty AS {{siparis_miktari|ordered}}, k.received_qty AS {{gelen|received}}, k.qty - k.received_qty AS {{kalan|remaining}},
+       ROUND((k.qty - k.received_qty) * k.base_net_rate, 2) AS {{kalan_tutar|remaining_amount}},
+       k.schedule_date AS {{istenen_tarih|required_by}},
+       GREATEST(DATEDIFF(p.{{tarih|as_of}}, k.schedule_date), 0) AS {{geciken_gun|days_late}}
+FROM p
+JOIN `tabPurchase Order` s ON s.company = p.{{sirket|company}}
+JOIN `tabPurchase Order Item` k ON k.parent = s.name AND k.parenttype = 'Purchase Order'
+WHERE s.docstatus = 1
+  AND s.status NOT IN ('Closed', 'Completed', 'Cancelled', 'Delivered')
+  AND k.qty > k.received_qty
+ORDER BY {{istenen_tarih|required_by}}, {{siparis|order_no}}, k.idx;

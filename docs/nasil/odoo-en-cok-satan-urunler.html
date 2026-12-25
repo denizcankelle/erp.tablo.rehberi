@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Odoo en çok satan ürünler SQL sorgusu</title>
+<meta name="description" content="Faturalanan ürünler account_move_line tablosunda display_type = &#x27;product&#x27; satırlarıdır.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/odoo-en-cok-satan-urunler.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/odoo-en-cok-satan-urunler.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/odoo-en-cok-satan-urunler.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#714067}@media(prefers-color-scheme:dark){:root{--a:#d9a5cf}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Odoo en çok satan ürünler SQL sorgusu", "description": "Faturalanan ürünler account_move_line tablosunda display_type = 'product' satırlarıdır. Miktar uom_uom tablosundaki katsayıyla ürünün ana birimine çevrilir, iadeler düşülür.", "inLanguage": "tr", "about": "Odoo", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/nasil/odoo-en-cok-satan-urunler.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">Nasıl yapılır?</a></p>
+<h1>Odoo en çok satan ürünler SQL sorgusu</h1>
+<p class="c">Faturalanan ürünler <code>account_move_line</code> tablosunda <code>display_type = &#x27;product&#x27;</code> satırlarıdır. Miktar <code>uom_uom</code> tablosundaki katsayıyla ürünün ana birimine çevrilir, iadeler düşülür.</p>
+<h2>Hazır sorgu</h2>
+<div class="s"><button type="button">Sorguyu kopyala</button><pre tabindex="0"><code>-- En çok satan ürünler: iadeler düşülmüş miktar ve tutar
+-- Miktar, fatura satırının biriminden ürünün ana birimine çevrilir. Çevrim 19.0 ve sonrası içindir;
+-- 18.0&#x27;da uom_uom.factor ters anlamlıdır, orada l.quantity * b.factor / a.factor yazın.
+WITH p AS (
+    SELECT 1 AS sirket, DATE &#x27;2026-01-01&#x27; AS ilk_gun, DATE &#x27;2026-12-31&#x27; AS son_gun
+)
+SELECT u.default_code AS stok_kodu, COALESCE(t.name -&gt;&gt; &#x27;tr_TR&#x27;, t.name -&gt;&gt; &#x27;en_US&#x27;) AS urun,
+       ROUND(SUM(CASE WHEN m.move_type = &#x27;out_refund&#x27; THEN -1 ELSE 1 END
+                 * l.quantity * COALESCE(a.factor / b.factor, 1)), 3) AS net_miktar,
+       COALESCE(b.name -&gt;&gt; &#x27;tr_TR&#x27;, b.name -&gt;&gt; &#x27;en_US&#x27;) AS birim,
+       SUM(-l.balance) AS net_tutar
+FROM p
+JOIN account_move m ON m.company_id = p.sirket AND m.invoice_date BETWEEN p.ilk_gun AND p.son_gun
+JOIN account_move_line l ON l.move_id = m.id AND l.display_type = &#x27;product&#x27;
+JOIN product_product u ON u.id = l.product_id
+JOIN product_template t ON t.id = u.product_tmpl_id
+JOIN uom_uom b ON b.id = t.uom_id
+LEFT JOIN uom_uom a ON a.id = l.product_uom_id
+WHERE m.state = &#x27;posted&#x27;
+  AND m.move_type IN (&#x27;out_invoice&#x27;, &#x27;out_receipt&#x27;, &#x27;out_refund&#x27;)
+GROUP BY u.id, u.default_code, t.name, b.name
+ORDER BY net_tutar DESC, stok_kodu
+LIMIT 50;
+</code></pre></div>
+<h2>Dikkat edilecekler</h2><ul><li>Birim katsayısı 19.0 sürümüne göredir; 18.0 için yorum satırındaki yazımı kullanın.</li><li><code>1</code> yerine kendi şirket numaranızı yazın.</li></ul>
+<h2>Kullanılan tablo ve alanlar</h2>
+<h3><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/tablo/account_move.html"><code>account_move</code></a> <span>Muhasebe belgeleri: fiş, fatura, iade, makbuz</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>company_id</code></td><td>Şirket</td></tr><tr><td><code>invoice_date</code></td><td>Fatura tarihi</td></tr><tr><td><code>state</code></td><td>Durum (draft: Taslak, posted: Kaydedildi, cancel: İptal)</td></tr><tr><td><code>move_type</code></td><td>Belge türü (entry: Muhasebe fişi, out_invoice: Satış faturası, out_refund: Satış iadesi, in_invoice: Alış faturası, in_refund: Alış iadesi, out_receipt: Satış makbuzu, in_receipt: Alış makbuzu)</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/tablo/account_move_line.html"><code>account_move_line</code></a> <span>Muhasebe kalemleri (fiş ve fatura satırları)</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>product_id</code></td><td>Ürün varyantı</td></tr><tr><td><code>product_uom_id</code></td><td>Satırın ölçü birimi</td></tr><tr><td><code>balance</code></td><td>Borç eksi alacak (şirket para birimi)</td></tr><tr><td><code>move_id</code></td><td>Bağlı olduğu belge</td></tr><tr><td><code>display_type</code></td><td>Satır türü (product: Ürün, tax: Vergi, payment_term: Cari (vade) satırı, cogs: Satılan malın maliyeti, discount: İskonto, rounding: Yuvarlama, epd: Erken ödeme iskontosu, line_section: Bölüm, line_subsection: Alt bölüm, line_note: Not, non_deductible_product: Kabul edilmeyen gider, non_deductible_product_total: Kabul edilmeyen gider toplamı, non_deductible_tax: Kabul edilmeyen vergi)</td></tr><tr><td><code>quantity</code></td><td>Miktar; satır biriminde ve işaretsiz</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/tablo/product_product.html"><code>product_product</code></a> <span>Ürün varyantları (hareket gören ürün)</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>default_code</code></td><td>Stok kodu (dahili referans)</td></tr><tr><td><code>product_tmpl_id</code></td><td>Ürün şablonu</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/tablo/product_template.html"><code>product_template</code></a> <span>Ürün şablonları (ürün kartı)</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>name</code></td><td>Ürün adı [çevrilebilir]</td></tr><tr><td><code>uom_id</code></td><td>Ürünün ana ölçü birimi; stok bu birimde tutulur</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/tablo/uom_uom.html"><code>uom_uom</code></a> <span>Ölçü birimleri</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>name</code></td><td>Ad [çevrilebilir]</td></tr><tr><td><code>factor</code></td><td>Kök birimdeki karşılığı</td></tr></tbody></table>
+<h2>İlgili sayfalar</h2><ul><li><a href="odoo-acik-satinalma-siparisleri.html">Odoo açık satınalma siparişleri SQL sorgusu</a></li><li><a href="odoo-acik-satis-siparisleri.html">Odoo teslim edilmemiş siparişler SQL sorgusu</a></li><li><a href="odoo-acik-uretim-emirleri.html">Odoo açık üretim emirleri SQL sorgusu</a></li><li><a href="odoo-aylik-satis.html">Odoo aylık satış SQL sorgusu</a></li><li><a href="odoo-cari-bakiye.html">Odoo cari bakiye SQL sorgusu</a></li><li><a href="odoo-hareketsiz-stok.html">Odoo hareketsiz stok SQL sorgusu</a></li><li><a href="odoo-mizan.html">Odoo mizan SQL sorgusu</a></li><li><a href="odoo-stok-miktari.html">Odoo stok miktarı hangi tabloda?</a></li><li><a href="odoo-vadesi-gecen-alacaklar.html">Odoo vadesi geçen alacaklar SQL sorgusu</a></li><li><a href="../sorgu.html?p=odoo&amp;t=account_move%3Baccount_move_line%3Bproduct_product%3Bproduct_template%3Buom_uom">Bu tablolarla yeni sorgu oluştur</a></li><li><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/?g=sorgular">Odoo için diğer hazır sorgular</a></li><li><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/">Odoo tablolarında ara</a></li><li><a href="../karsilastirma.html#fatura-satiri">Aynı bilgi diğer programlarda nerede?</a></li></ul>
+<footer>
+<p><a href="../en/nasil/odoo-en-cok-satan-urunler.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Sorgular uydurma veriyle denendi; kendi veritabanınızda sonucu programın raporuyla karşılaştırın. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Hata bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Kopyalandı";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>
