@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apache OFBiz: open production runs SQL query</title>
+<meta name="description" content="Production runs have no table of their own; they are of type PROD_ORDER_HEADER in WORK_EFFORT. The product comes from WORK_EFFORT_GOOD_STANDARD.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/ofbiz-acik-uretim-emirleri.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/ofbiz-acik-uretim-emirleri.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/ofbiz-acik-uretim-emirleri.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#a3431a}@media(prefers-color-scheme:dark){:root{--a:#f2a37e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Apache OFBiz: open production runs SQL query", "description": "Production runs have no table of their own; they are of type PROD_ORDER_HEADER in WORK_EFFORT. The product comes from WORK_EFFORT_GOOD_STANDARD.", "inLanguage": "en", "about": "Apache OFBiz", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/ofbiz-acik-uretim-emirleri.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Table Guide</a>, <a href="./">How to</a></p>
+<h1>Apache OFBiz: open production runs SQL query</h1>
+<p class="c">Production runs have no table of their own; they are of type <code>PROD_ORDER_HEADER</code> in <code>WORK_EFFORT</code>. The product comes from <code>WORK_EFFORT_GOOD_STANDARD</code>.</p>
+<h2>Ready query</h2>
+<div class="s"><button type="button">Copy the query</button><pre tabindex="0"><code>-- Unfinished production runs. A production run is a WORK_EFFORT of type PROD_ORDER_HEADER
+SELECT we.WORK_EFFORT_ID, we.WORK_EFFORT_NAME, we.CURRENT_STATUS_ID, g.PRODUCT_ID, p.INTERNAL_NAME,
+       we.QUANTITY_TO_PRODUCE, COALESCE(we.QUANTITY_PRODUCED, 0) AS produced, CAST(we.ESTIMATED_START_DATE AS DATE) AS planned_start
+FROM WORK_EFFORT we
+JOIN WORK_EFFORT_GOOD_STANDARD g ON g.WORK_EFFORT_ID = we.WORK_EFFORT_ID AND g.WORK_EFFORT_GOOD_STD_TYPE_ID = &#x27;PRUN_PROD_DELIV&#x27;
+JOIN PRODUCT p ON p.PRODUCT_ID = g.PRODUCT_ID
+WHERE we.WORK_EFFORT_TYPE_ID = &#x27;PROD_ORDER_HEADER&#x27;
+  AND we.CURRENT_STATUS_ID IN (&#x27;PRUN_CREATED&#x27;, &#x27;PRUN_SCHEDULED&#x27;, &#x27;PRUN_DOC_PRINTED&#x27;, &#x27;PRUN_RUNNING&#x27;)
+ORDER BY 8, 1;
+</code></pre></div>
+<h2>Things to watch</h2><ul><li>Replace <code>Company</code> with the <code>PARTY_ID</code> of your own company.</li><li>The query is in PostgreSQL syntax; adapt the date arithmetic for MySQL.</li></ul>
+<h2>Tables and fields used</h2>
+<h3><a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/en/tablo/WORK_EFFORT.html"><code>WORK_EFFORT</code></a> <span>Work efforts: production runs, operations, projects, tasks, meetings</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>WORK_EFFORT_ID</code></td><td>Record ID (primary key)</td></tr><tr><td><code>WORK_EFFORT_NAME</code></td><td>Name of the work effort</td></tr><tr><td><code>CURRENT_STATUS_ID</code></td><td>Current status</td></tr><tr><td><code>QUANTITY_TO_PRODUCE</code></td><td>Quantity to produce</td></tr><tr><td><code>QUANTITY_PRODUCED</code></td><td>Quantity produced</td></tr><tr><td><code>ESTIMATED_START_DATE</code></td><td>Estimated start date</td></tr><tr><td><code>WORK_EFFORT_TYPE_ID</code></td><td>Work effort type</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/en/tablo/WORK_EFFORT_GOOD_STANDARD.html"><code>WORK_EFFORT_GOOD_STANDARD</code></a> <span>Products required or produced by a work effort</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>PRODUCT_ID</code></td><td>Product</td></tr><tr><td><code>WORK_EFFORT_ID</code></td><td>Work effort</td></tr><tr><td><code>WORK_EFFORT_GOOD_STD_TYPE_ID</code></td><td>How the product is used in the work effort</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/en/tablo/PRODUCT.html"><code>PRODUCT</code></a> <span>Products and services</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>INTERNAL_NAME</code></td><td>Internal name</td></tr><tr><td><code>PRODUCT_ID</code></td><td>Record ID (primary key)</td></tr></tbody></table>
+<h2>Related pages</h2><ul><li><a href="ofbiz-acik-satinalma-siparisleri.html">Apache OFBiz: open purchase orders SQL query</a></li><li><a href="ofbiz-acik-siparisler.html">Apache OFBiz: open orders SQL query</a></li><li><a href="ofbiz-aylik-satis.html">Apache OFBiz: monthly sales SQL query</a></li><li><a href="ofbiz-en-cok-satan-urunler.html">Apache OFBiz: best-selling products SQL query</a></li><li><a href="ofbiz-hareketsiz-stok.html">Apache OFBiz: slow-moving stock SQL query</a></li><li><a href="ofbiz-kritik-stok.html">Apache OFBiz: low stock SQL query</a></li><li><a href="ofbiz-mizan.html">Apache OFBiz: trial balance SQL query</a></li><li><a href="ofbiz-musteri-acik-faturalari.html">Apache OFBiz: unpaid customer invoices SQL query</a></li><li><a href="ofbiz-stok-miktari.html">Apache OFBiz: stock quantity SQL query</a></li><li><a href="ofbiz-tedarikci-borclari.html">Apache OFBiz: vendor payables SQL query</a></li><li><a href="../sorgu.html?p=ofbiz&amp;t=WORK_EFFORT%3BWORK_EFFORT_GOOD_STANDARD%3BPRODUCT">Build a new query with these tables</a></li><li><a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/en/?g=sorgular">Other ready queries for Apache OFBiz</a></li><li><a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/en/">Search Apache OFBiz tables</a></li><li><a href="../karsilastirma.html#production-order">Where is this in other programs?</a></li></ul>
+<footer>
+<p><a href="../../nasil/ofbiz-acik-uretim-emirleri.html" hreflang="tr" lang="tr">Türkçe</a></p>
+<p>This is not official vendor documentation. The queries were tested with made-up data; compare the result with the program's own report on your database. Product names belong to their owners.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=fix-match.yml">Report an error</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Copied";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

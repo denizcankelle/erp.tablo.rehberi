@@ -1,0 +1,98 @@
+@kaynak dolibarr
+@hedef erpnext
+@giris Dolibarr'daki kart ve açık kayıtların ERPNext'te hangi alana yazılacağı. Tablo ön eki llx_ varsayılmıştır; ERPNext tablolarının adı tab ile başlar ve boşluk içerebilir. | Where the master data and open items of Dolibarr go in ERPNext. The table prefix is assumed to be llx_; ERPNext table names start with tab and may contain spaces.
+@uyari ERPNext tablolarına doğrudan yazmayın; belge kontrolleri ve stok ile muhasebe kayıtları oluşmaz. Aktarımı Data Import ekranıyla veya REST API ile yapın. | Do not write to the ERPNext tables directly; checks are skipped and no stock or ledger entries are made. Use the Data Import screen or the REST API.
+@sira Hesap planı; depolar; müşteri, tedarikçi ve adresler; ürün grupları, ürünler ve fiyatlar; stok açılışı; açık faturalar; açık siparişler | Chart of accounts; warehouses; customers, suppliers and addresses; item groups, items and prices; opening stock; open invoices; open orders
+@kontrol Müşteri ve tedarikçi bakiyeleri, depo bazında stok miktarı, mizan ve açık sipariş kalanı iki programda aynı olmalı. | Customer and supplier balances, stock by warehouse, the trial balance and open order quantities must match in both programs.
+
+# Müşteri | Customers
+llx_societe => tabCustomer
+> client alanı 1 veya 3 olanlar müşteridir. | Those with client 1 or 3 are customers.
+nom => customer_name
+code_client => name :: Kodla açılması için adlandırmayı Naming Series yapın. | Set naming to Naming Series to keep the code.
+tva_intra => tax_id
+cond_reglement => payment_terms
+multicurrency_code => default_currency
+url => website
+note_private => customer_details
+
+# Tedarikçi | Suppliers
+llx_societe => tabSupplier
+> fournisseur = 1 olanlar. Hem müşteri hem tedarikçi olan cari iki ayrı kayıt olur. | Those with fournisseur = 1. A partner that is both becomes two records.
+nom => supplier_name
+code_fournisseur => name
+tva_intra => tax_id
+cond_reglement_supplier => payment_terms
+fk_pays => country
+
+# Adres | Addresses
+llx_societe => tabAddress, tabDynamic Link
+> Adres ayrı belgedir; cariye tabDynamic Link satırıyla bağlanır. | An address is a separate document linked to the partner by a row in tabDynamic Link.
+nom => tabAddress.address_title
+address => tabAddress.address_line1, tabAddress.address_line2
+town => tabAddress.city
+zip => tabAddress.pincode
+fk_departement => tabAddress.state
+fk_pays => tabAddress.country
+phone => tabAddress.phone
+email => tabAddress.email_id
+rowid => tabDynamic Link.link_name :: link_doctype Customer veya Supplier olur. | link_doctype is Customer or Supplier.
+
+# Ürün | Items
+llx_product => tabItem, tabItem Barcode
+ref => tabItem.item_code
+label => tabItem.item_name
+description => tabItem.description
+fk_product_type => tabItem.is_stock_item :: 0 ürün: 1, 1 hizmet: 0. | 0 product: 1, 1 service: 0.
+fk_unit => tabItem.stock_uom
+barcode => tabItem Barcode.barcode
+tosell, tobuy => tabItem.is_sales_item, tabItem.is_purchase_item
+tobatch => tabItem.has_batch_no, tabItem.has_serial_no :: 1 parti, 2 seri numarası. | 1 lot, 2 serial number.
+customcode => tabItem.customs_tariff_number
+weight => tabItem.weight_per_unit
+seuil_stock_alerte => tabItem.safety_stock
+
+# Fiyat | Prices
+llx_product => tabItem Price
+ref => item_code
+price => price_list_rate :: KDV hariç satış fiyatı; selling = 1 ve bir satış fiyat listesi seçin. | Sales price without VAT; set selling = 1 and choose a selling price list.
+
+# Depo ve stok açılışı | Warehouses and opening stock
+llx_entrepot, llx_product_stock, llx_product => tabWarehouse, tabStock Reconciliation Item
+> Stock Reconciliation belgesiyle açılış girin (amaç: Opening Stock). | Enter opening stock with a Stock Reconciliation (purpose: Opening Stock).
+llx_entrepot.ref => tabWarehouse.warehouse_name
+llx_product_stock.fk_product => tabStock Reconciliation Item.item_code
+llx_product_stock.fk_entrepot => tabStock Reconciliation Item.warehouse
+llx_product_stock.reel => tabStock Reconciliation Item.qty
+llx_product.pmp => tabStock Reconciliation Item.valuation_rate
+
+# Açık fatura | Open invoices
+llx_facture => tabOpening Invoice Creation Tool Item
+> Ödenmemiş faturaları açılış faturası aracıyla girin; yaşlandırma vade tarihiyle doğru çalışır. | Enter unpaid invoices with the opening invoice tool; ageing then works with the due dates.
+ref => invoice_number
+fk_soc => party :: party_type Customer olur. | party_type is Customer.
+datef => posting_date
+date_lim_reglement => due_date
+total_ttc => outstanding_amount :: Yapılan ödemeleri düşün. | Deduct payments already made.
+
+# Açık sipariş | Open orders
+llx_commande, llx_commandedet => tabSales Order, tabSales Order Item
+> Onaylı ve kapanmamış siparişleri (fk_statut 1 ve 2) sevk edilmeyen miktarla aktarın. | Move validated, open orders (fk_statut 1 and 2) with the quantity not shipped yet.
+llx_commande.ref => tabSales Order.name
+llx_commande.ref_client => tabSales Order.po_no
+llx_commande.fk_soc => tabSales Order.customer
+llx_commande.date_commande => tabSales Order.transaction_date
+llx_commande.date_livraison => tabSales Order.delivery_date
+llx_commandedet.fk_product => tabSales Order Item.item_code
+llx_commandedet.qty => tabSales Order Item.qty
+llx_commandedet.subprice => tabSales Order Item.price_list_rate
+llx_commandedet.remise_percent => tabSales Order Item.discount_percentage
+
+# Hesap planı ve açılış | Chart of accounts and opening entry
+llx_accounting_account, llx_accounting_bookkeeping => tabAccount, tabJournal Entry Account
+llx_accounting_account.account_number => tabAccount.account_number
+llx_accounting_account.label => tabAccount.account_name
+llx_accounting_account.pcg_type => tabAccount.root_type :: Asset, Liability, Equity, Income veya Expense. | Asset, Liability, Equity, Income or Expense.
+llx_accounting_bookkeeping.numero_compte => tabJournal Entry Account.account
+llx_accounting_bookkeeping.debit => tabJournal Entry Account.debit_in_account_currency
+llx_accounting_bookkeeping.credit => tabJournal Entry Account.credit_in_account_currency

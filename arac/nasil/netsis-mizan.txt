@@ -1,0 +1,27 @@
+@program netsis
+@kars Mizan
+@soru Netsis mizan SQL sorgusu | Netsis: trial balance SQL query
+@cevap Mizan `TBLMUHFIS` tablosundaki fiş satırlarından alınır. `BA` alanı 1 ise borç, 2 ise alacaktır; hesap adı `TBLMUPLAN` tablosundadır. | The trial balance comes from the entry lines in `TBLMUHFIS`. `BA` is 1 for debit and 2 for credit; the account name is in `TBLMUPLAN`.
+@alan TBLMUPLAN: HS_ADI, HESAP_KODU
+@alan TBLMUHFIS: HES_KOD, TARIH, TUTAR, BA
+@not Birden çok şubeniz varsa `SUBE_KODU` filtresi ekleyin. | Add a filter on `SUBE_KODU` if you have more than one branch.
+@sql
+-- {{Mizan: muhasebe hesaplarının borç, alacak ve bakiyesi|Trial balance: debit, credit and balance of ledger accounts}}
+-- {{TBLMUHFIS.BA alanı 1 borç, 2 alacaktır. Fişler ay koduyla da ayrılır (AY_KODU).|TBLMUHFIS.BA is 1 for debit and 2 for credit. Entries are also split by month code (AY_KODU).}}
+WITH P AS (
+    SELECT CAST('2026-01-01' AS date) AS BAS, CAST('2026-12-31' AS date) AS BIT
+), T AS (
+    SELECT f.HES_KOD,
+           SUM(CASE WHEN f.BA = 1 THEN f.TUTAR ELSE 0 END) AS BORC,
+           SUM(CASE WHEN f.BA = 2 THEN f.TUTAR ELSE 0 END) AS ALACAK
+    FROM TBLMUHFIS f
+    JOIN P ON f.TARIH BETWEEN P.BAS AND P.BIT
+    GROUP BY f.HES_KOD
+)
+SELECT t.HES_KOD AS {{HESAP_KODU|ACCOUNT_CODE}}, h.HS_ADI AS {{HESAP_ADI|ACCOUNT_NAME}},
+       t.BORC AS {{BORC_TOPLAM|TOTAL_DEBIT}}, t.ALACAK AS {{ALACAK_TOPLAM|TOTAL_CREDIT}},
+       CASE WHEN t.BORC > t.ALACAK THEN t.BORC - t.ALACAK ELSE 0 END AS {{BORC_BAKIYE|DEBIT_BALANCE}},
+       CASE WHEN t.ALACAK > t.BORC THEN t.ALACAK - t.BORC ELSE 0 END AS {{ALACAK_BAKIYE|CREDIT_BALANCE}}
+FROM T t
+LEFT JOIN TBLMUPLAN h ON h.HESAP_KODU = t.HES_KOD
+ORDER BY t.HES_KOD;

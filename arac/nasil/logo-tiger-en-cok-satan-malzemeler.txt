@@ -1,0 +1,23 @@
+@program tiger
+@kars Fatura satırı
+@soru Logo Tiger en çok satan malzemeler SQL sorgusu | Logo Tiger: best-selling items SQL query
+@cevap Satışlar `STLINE` tablosunda `TRCODE` 7 ve 8, iadeler 2 ve 3 olan satırlardır. Tutar için KDV hariç `LINENET` alanını toplayın. | Sales are the rows of `STLINE` with `TRCODE` 7 and 8, returns 2 and 3. Add up `LINENET`, which excludes VAT.
+@alan LG_XXX_XX_STLINE: DATE_, STOCKREF, LINENET, CLIENTREF, BILLED, AMOUNT, CANCELLED, UINFO2, TRCODE, LINETYPE, UINFO1
+@alan LG_XXX_ITEMS: CODE, NAME, LOGICALREF
+@not `001` firma, `01` dönem numarasıdır; kendinize göre değiştirin. | `001` is the company and `01` the period number; change them to your own.
+@sql
+-- {{En çok satan 20 malzeme|Top 20 items by sales}}
+-- {{Faturalanmış perakende (7) ve toptan (8) satışlardan iadeler (2, 3) düşülür; tutar KDV hariçtir.|Returns (2, 3) are deducted from invoiced retail (7) and wholesale (8) sales; amounts exclude VAT.}}
+WITH P AS (
+    SELECT CAST('2026-01-01' AS date) AS BAS, CAST('2026-12-31' AS date) AS BIT
+)
+SELECT TOP 20 i.CODE AS {{MALZEME_KODU|ITEM_CODE}}, i.NAME AS {{MALZEME_ADI|ITEM_NAME}},
+       SUM(CASE WHEN h.TRCODE IN (7, 8) THEN 1 ELSE -1 END * h.AMOUNT * COALESCE(h.UINFO2 / NULLIF(h.UINFO1, 0), 1)) AS {{NET_MIKTAR|NET_QUANTITY}},
+       SUM(CASE WHEN h.TRCODE IN (7, 8) THEN 1 ELSE -1 END * h.LINENET) AS {{NET_SATIS|NET_SALES}},
+       COUNT(DISTINCT h.CLIENTREF) AS {{MUSTERI_SAYISI|CUSTOMER_COUNT}}
+FROM LG_001_01_STLINE h
+JOIN P ON h.DATE_ BETWEEN P.BAS AND P.BIT
+JOIN LG_001_ITEMS i ON i.LOGICALREF = h.STOCKREF
+WHERE h.TRCODE IN (2, 3, 7, 8) AND h.LINETYPE = 0 AND h.CANCELLED = 0 AND h.BILLED = 1
+GROUP BY i.CODE, i.NAME
+ORDER BY {{NET_SATIS|NET_SALES}} DESC, i.CODE;

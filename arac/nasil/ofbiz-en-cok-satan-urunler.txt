@@ -1,0 +1,22 @@
+@program ofbiz
+@kars Fatura satırı
+@soru Apache OFBiz en çok satan ürünler SQL sorgusu | Apache OFBiz: best-selling products SQL query
+@cevap Ürün satışları `INVOICE_ITEM` tablosunda, türü `INV` ile başlayıp `PROD` içeren satırlardır. Miktar ve tutar bu satırlardan toplanır. | Product sales are the lines of `INVOICE_ITEM` whose type starts with `INV` and contains `PROD`. The quantity and amount are added up from them.
+@alan INVOICE: INVOICE_ID, INVOICE_DATE, INVOICE_TYPE_ID, PARTY_ID_FROM, STATUS_ID
+@alan INVOICE_ITEM: INVOICE_ID, PRODUCT_ID, QUANTITY, AMOUNT, INVOICE_ITEM_TYPE_ID
+@alan PRODUCT: PRODUCT_ID, INTERNAL_NAME
+@not `Company` yerine kendi şirketinizin `PARTY_ID` değerini yazın. | Replace `Company` with the `PARTY_ID` of your own company.
+@not Sorgu PostgreSQL yazımıyladır; MySQL'de tarih işlemlerini uyarlayın. | The query is in PostgreSQL syntax; adapt the date arithmetic for MySQL.
+@sql
+-- {{Ürün bazında faturalanan satış, vergi hariç|Invoiced sales by product, without tax}}
+SELECT p.PRODUCT_ID, p.INTERNAL_NAME, SUM(COALESCE(ii.QUANTITY, 1)) AS {{miktar|quantity}},
+       SUM(ROUND(COALESCE(ii.QUANTITY, 1) * ii.AMOUNT, 2)) AS {{tutar|amount}}
+FROM INVOICE i
+JOIN INVOICE_ITEM ii ON ii.INVOICE_ID = i.INVOICE_ID
+JOIN PRODUCT p ON p.PRODUCT_ID = ii.PRODUCT_ID
+WHERE i.INVOICE_TYPE_ID = 'SALES_INVOICE' AND i.PARTY_ID_FROM = 'Company'
+  AND i.STATUS_ID NOT IN ('INVOICE_IN_PROCESS', 'INVOICE_CANCELLED')
+  AND ii.INVOICE_ITEM_TYPE_ID LIKE 'INV%PROD%'
+  AND i.INVOICE_DATE >= DATE '2026-01-01' AND i.INVOICE_DATE < DATE '2027-01-01'
+GROUP BY p.PRODUCT_ID, p.INTERNAL_NAME
+ORDER BY 4 DESC, 1;

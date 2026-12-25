@@ -1,0 +1,24 @@
+@program tiger
+@kars Depo bakiyesi
+@soru Logo Tiger asgari stok SQL sorgusu | Logo Tiger: minimum stock SQL query
+@cevap Asgari ve azami seviyeler ambar bazında `INVDEF` tablosundadır. Eldeki miktar `STINVTOT` tablosundaki `ONHAND` toplamıdır. | Minimum and maximum levels are kept by warehouse in `INVDEF`. The quantity on hand is the sum of `ONHAND` in `STINVTOT`.
+@alan LG_XXX_INVDEF: INVENNO, MINLEVEL, MAXLEVEL, ITEMREF
+@alan LG_XXX_ITEMS: CODE, NAME, LOGICALREF, ACTIVE
+@alan LG_XXX_XX_STINVTOT: STOCKREF, INVENNO, ONHAND
+@not `001` firma, `01` dönem numarasıdır; kendinize göre değiştirin. | `001` is the company and `01` the period number; change them to your own.
+@sql
+-- {{Asgari stok seviyesinin altına inen malzemeler|Items below the minimum stock level}}
+-- {{Seviyeler ambar bazında INVDEF tablosundadır. Seviye girilmemişse (0) malzeme listelenmez.|Levels are kept by warehouse in INVDEF. Items without a level (0) are not listed.}}
+WITH STOK AS (
+    SELECT STOCKREF, INVENNO, SUM(ONHAND) AS MIKTAR
+    FROM LG_001_01_STINVTOT
+    GROUP BY STOCKREF, INVENNO
+)
+SELECT i.CODE AS {{MALZEME_KODU|ITEM_CODE}}, i.NAME AS {{MALZEME_ADI|ITEM_NAME}}, d.INVENNO AS {{AMBAR_NO|WAREHOUSE_NO}},
+       COALESCE(s.MIKTAR, 0) AS {{ELDEKI|ON_HAND}}, d.MINLEVEL AS {{ASGARI|MINIMUM_LEVEL}}, d.MAXLEVEL AS {{AZAMI|MAXIMUM_LEVEL}},
+       d.MINLEVEL - COALESCE(s.MIKTAR, 0) AS {{EKSIK|SHORTAGE}}
+FROM LG_001_INVDEF d
+JOIN LG_001_ITEMS i ON i.LOGICALREF = d.ITEMREF
+LEFT JOIN STOK s ON s.STOCKREF = d.ITEMREF AND s.INVENNO = d.INVENNO
+WHERE d.MINLEVEL > 0 AND i.ACTIVE = 0 AND COALESCE(s.MIKTAR, 0) < d.MINLEVEL
+ORDER BY {{EKSIK|SHORTAGE}} DESC, i.CODE;

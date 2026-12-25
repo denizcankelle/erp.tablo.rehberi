@@ -1,0 +1,27 @@
+@program tiger
+@kars Fatura başlığı
+@soru Logo Tiger satış elemanı cirosu SQL sorgusu | Logo Tiger: sales by salesperson SQL query
+@cevap Satış elemanı fatura başlığındaki `SALESMANREF` alanından alınır. Adı `LG_SLSMAN` tablosundadır; bazı sürümlerde tablo firma bazındadır. | The salesperson comes from `SALESMANREF` in the invoice header. The name is in `LG_SLSMAN`; in some versions this table is kept by company.
+@alan LG_SLSMAN: CODE, DEFINITION_, LOGICALREF
+@alan LG_XXX_XX_INVOICE: SALESMANREF, DATE_, TRCODE, CANCELLED, NETTOTAL, TOTALVAT
+@not `001` firma, `01` dönem numarasıdır; kendinize göre değiştirin. | `001` is the company and `01` the period number; change them to your own.
+@sql
+-- {{Satış elemanı bazında net satış|Net sales by salesperson}}
+-- {{Satış elemanı fatura başlığından alınır. Elemanı girilmemiş faturalar "Belirtilmemiş" satırında toplanır.|The salesperson comes from the invoice header. Invoices without one are added up in the "Not set" row.}}
+-- {{Satış elemanı tablosu bazı sürümlerde LG_SLSMAN adıyla ortaktır ve FIRMNR alanıyla firmaya ayrılır.|In some versions the salesperson table is shared as LG_SLSMAN and split by company in FIRMNR.}}
+WITH P AS (
+    SELECT CAST('2026-01-01' AS date) AS BAS, CAST('2026-12-31' AS date) AS BIT
+), C AS (
+    SELECT f.SALESMANREF, COUNT(*) AS FATURA,
+           SUM(CASE WHEN f.TRCODE IN (7, 8, 9) THEN 1 ELSE -1 END * (f.NETTOTAL - f.TOTALVAT)) AS CIRO
+    FROM LG_001_01_INVOICE f
+    JOIN P ON f.DATE_ BETWEEN P.BAS AND P.BIT
+    WHERE f.TRCODE IN (2, 3, 7, 8, 9) AND f.CANCELLED = 0
+    GROUP BY f.SALESMANREF
+)
+SELECT COALESCE(s.CODE, '-') AS {{ELEMAN_KODU|SALESPERSON_CODE}}, COALESCE(s.DEFINITION_, '{{Belirtilmemiş|Not set}}') AS {{ELEMAN_ADI|SALESPERSON_NAME}},
+       c.FATURA AS {{FATURA_SAYISI|INVOICE_COUNT}}, c.CIRO AS {{NET_SATIS|NET_SALES}},
+       ROUND(100.0 * c.CIRO / NULLIF(SUM(c.CIRO) OVER (), 0), 2) AS {{PAY_YUZDESI|SHARE_PERCENT}}
+FROM C c
+LEFT JOIN LG_SLSMAN s ON s.LOGICALREF = c.SALESMANREF
+ORDER BY c.CIRO DESC;

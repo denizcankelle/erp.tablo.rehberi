@@ -1,0 +1,19 @@
+@program netsis
+@kars Banka hareketi
+@soru Netsis banka bakiyesi SQL sorgusu | Netsis: bank balances SQL query
+@cevap Banka hareketleri `TBLBNKHESTRA`, hesap kartları `TBLBNKHESSABIT` tablosundadır. `BA` alanı `B` ise hesaba giriş, `A` ise çıkıştır. | Bank movements are in `TBLBNKHESTRA` and account cards in `TBLBNKHESSABIT`. `BA` is `B` for money in and `A` for money out.
+@alan TBLBNKHESTRA: NETHESKODU, TUTAR, BA
+@alan TBLBNKHESSABIT: NETHESKODU, ACIKLAMA, BANKAHESNO, HESAPTIPI
+@not Birden çok şubeniz varsa `SUBE_KODU` filtresi ekleyin. | Add a filter on `SUBE_KODU` if you have more than one branch.
+@sql
+-- {{Banka hesaplarının bakiyesi|Balance of bank accounts}}
+-- {{BA alanı B borç (hesaba giriş), A alacaktır (çıkış). HESAPTIPI 0 vadesiz mevduattır; bütün hesaplar için koşulu kaldırın.|BA is B for debit (money in) and A for credit (money out). HESAPTIPI 0 is a demand deposit; remove the condition for all accounts.}}
+SELECT s.NETHESKODU AS {{HESAP_KODU|ACCOUNT_CODE}}, s.ACIKLAMA AS {{HESAP_ADI|ACCOUNT_NAME}}, s.BANKAHESNO AS {{HESAP_NO|ACCOUNT_NO}},
+       SUM(CASE WHEN h.BA = 'B' THEN h.TUTAR ELSE 0 END) AS {{GIREN|MONEY_IN}},
+       SUM(CASE WHEN h.BA = 'A' THEN h.TUTAR ELSE 0 END) AS {{CIKAN|MONEY_OUT}},
+       SUM(CASE WHEN h.BA = 'B' THEN h.TUTAR ELSE -h.TUTAR END) AS {{BAKIYE|BALANCE}}
+FROM TBLBNKHESTRA h
+JOIN TBLBNKHESSABIT s ON s.NETHESKODU = h.NETHESKODU
+WHERE s.HESAPTIPI = 0
+GROUP BY s.NETHESKODU, s.ACIKLAMA, s.BANKAHESNO
+ORDER BY s.NETHESKODU;

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>iDempiere: slow-moving stock SQL query</title>
+<meta name="description" content="The last shipment date comes from the rows of M_Transaction with MovementType = &#x27;C-&#x27;. The quantity on hand is in M_StorageOnHand.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/idempiere-hareketsiz-stok.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/idempiere-hareketsiz-stok.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/idempiere-hareketsiz-stok.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#8a2b4e}@media(prefers-color-scheme:dark){:root{--a:#ef9ab8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "iDempiere: slow-moving stock SQL query", "description": "The last shipment date comes from the rows of M_Transaction with MovementType = 'C-'. The quantity on hand is in M_StorageOnHand.", "inLanguage": "en", "about": "iDempiere", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/idempiere-hareketsiz-stok.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Table Guide</a>, <a href="./">How to</a></p>
+<h1>iDempiere: slow-moving stock SQL query</h1>
+<p class="c">The last shipment date comes from the rows of <code>M_Transaction</code> with <code>MovementType = &#x27;C-&#x27;</code>. The quantity on hand is in <code>M_StorageOnHand</code>.</p>
+<h2>Ready query</h2>
+<div class="s"><button type="button">Copy the query</button><pre tabindex="0"><code>-- Products in stock not shipped to customers for 180 days. MovementType C- is a customer shipment
+SELECT p.Value AS product_code, p.Name AS product, s.on_hand, t.last_shipment
+FROM M_Product p
+JOIN (SELECT M_Product_ID, SUM(QtyOnHand) AS on_hand FROM M_StorageOnHand GROUP BY M_Product_ID) s ON s.M_Product_ID = p.M_Product_ID
+LEFT JOIN (SELECT M_Product_ID, MAX(MovementDate) AS last_shipment FROM M_Transaction WHERE MovementType = &#x27;C-&#x27; GROUP BY M_Product_ID) t ON t.M_Product_ID = p.M_Product_ID
+WHERE p.AD_Client_ID = 1000000 AND s.on_hand &gt; 0
+  AND (t.last_shipment IS NULL OR t.last_shipment &lt; DATE &#x27;2026-12-31&#x27; - 180)
+ORDER BY 3 DESC, 1;
+</code></pre></div>
+<h2>Things to watch</h2><ul><li>Replace <code>AD_Client_ID = 1000000</code> with your own client number.</li><li>If the tables are not found, first run <code>SET search_path TO adempiere, public;</code>.</li></ul>
+<h2>Tables and fields used</h2>
+<h3><a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/en/tablo/M_Product.html"><code>M_Product</code></a> <span>Products</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>Value</code></td><td>Search Key</td></tr><tr><td><code>Name</code></td><td>Name</td></tr><tr><td><code>M_Product_ID</code></td><td>Record number (primary key)</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/en/tablo/M_StorageOnHand.html"><code>M_StorageOnHand</code></a> <span>Stock on hand</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>M_Product_ID</code></td><td>Product</td></tr><tr><td><code>QtyOnHand</code></td><td>On Hand Quantity</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/en/tablo/M_Transaction.html"><code>M_Transaction</code></a> <span>Stock movements</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>M_Product_ID</code></td><td>Product</td></tr><tr><td><code>MovementDate</code></td><td>Movement Date</td></tr><tr><td><code>MovementType</code></td><td>Movement Type (<code>C+</code> customer returns, <code>C-</code> customer shipment, <code>I+</code> inventory in, <code>I-</code> inventory out, <code>M+</code> movement to, <code>M-</code> movement from, <code>P+</code> production +, <code>P-</code> production -, <code>V+</code> vendor receipts, <code>V-</code> vendor returns, <code>W+</code> work order +, <code>W-</code> work order -)</td></tr></tbody></table>
+<h2>Related pages</h2><ul><li><a href="idempiere-acik-satinalma-siparisleri.html">iDempiere: open purchase orders SQL query</a></li><li><a href="idempiere-acik-siparisler.html">iDempiere: open sales orders SQL query</a></li><li><a href="idempiere-aylik-satis.html">iDempiere: monthly sales SQL query</a></li><li><a href="idempiere-en-cok-satan-urunler.html">iDempiere: best-selling products SQL query</a></li><li><a href="idempiere-mizan.html">iDempiere: trial balance SQL query</a></li><li><a href="idempiere-musteri-acik-faturalari.html">iDempiere: unpaid customer invoices SQL query</a></li><li><a href="idempiere-satici-borclari.html">iDempiere: vendor payables SQL query</a></li><li><a href="idempiere-stok-miktari.html">iDempiere: stock quantity SQL query</a></li><li><a href="idempiere-tahsilat-odeme.html">iDempiere: receipts and payments SQL query</a></li><li><a href="idempiere-vergi-ozeti.html">iDempiere: tax summary SQL query</a></li><li><a href="../sorgu.html?p=idempiere&amp;t=M_Product%3BM_StorageOnHand%3BM_Transaction">Build a new query with these tables</a></li><li><a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/en/?g=sorgular">Other ready queries for iDempiere</a></li><li><a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/en/">Search iDempiere tables</a></li><li><a href="../karsilastirma.html#inventory-transactions">Where is this in other programs?</a></li></ul>
+<footer>
+<p><a href="../../nasil/idempiere-hareketsiz-stok.html" hreflang="tr" lang="tr">Türkçe</a></p>
+<p>This is not official vendor documentation. The queries were tested with made-up data; compare the result with the program's own report on your database. Product names belong to their owners.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=fix-match.yml">Report an error</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Copied";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

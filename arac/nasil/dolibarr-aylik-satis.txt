@@ -1,0 +1,16 @@
+@program dolibarr
+@kars Fatura başlığı
+@soru Dolibarr aylık satış SQL sorgusu | Dolibarr: monthly sales SQL query
+@cevap Satış faturaları `llx_facture` tablosundadır. İade faturalarının (`type = 2`) tutarı eksi tutulur, bu yüzden doğrudan toplanır. | Sales invoices are in `llx_facture`. Credit notes (`type = 2`) are stored with negative amounts, so they are simply added up.
+@alan llx_facture: total_ht, total_tva, total_ttc, datef, type, entity, fk_statut
+@not Tablo ön ekiniz `llx_` değilse sorguda değiştirin. | If your table prefix is not `llx_`, change it in the query.
+@not `entity = 1` ilk şirkettir; çok şirketli kurulumda kendi numaranızı yazın. | `entity = 1` is the first company; use your own number in a multi-company installation.
+@sql
+-- {{Aylık satış; iade faturalarının tutarı zaten eksidir|Monthly sales; credit note amounts are already negative}}
+SELECT DATE_FORMAT(f.datef, '%Y-%m') AS {{ay|mth}}, COUNT(*) AS {{fatura_sayisi|invoices}},
+       SUM(f.total_ht) AS {{kdv_haric|excl_vat}}, SUM(f.total_tva) AS {{kdv|vat}}, SUM(f.total_ttc) AS {{kdv_dahil|incl_vat}}
+FROM llx_facture f
+WHERE f.entity = 1 AND f.fk_statut IN (1, 2) AND f.type IN (0, 1, 2, 5)
+  AND f.datef >= '2026-01-01' AND f.datef < '2027-01-01'
+GROUP BY DATE_FORMAT(f.datef, '%Y-%m')
+ORDER BY 1;

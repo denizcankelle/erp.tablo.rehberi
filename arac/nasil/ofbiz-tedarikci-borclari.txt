@@ -1,0 +1,29 @@
+@program ofbiz
+@kars Vade ve borç kapama
+@soru Apache OFBiz tedarikçi borçları SQL sorgusu | Apache OFBiz: vendor payables SQL query
+@cevap Alış faturaları `INVOICE` tablosunda `PURCHASE_INVOICE` türündedir ve faturayı kesen `PARTY_ID_FROM` alanındadır. Kalan tutar için `PAYMENT_APPLICATION` düşülür. | Purchase invoices are of type `PURCHASE_INVOICE` in `INVOICE`, with the issuer in `PARTY_ID_FROM`. Deduct `PAYMENT_APPLICATION` for the remaining amount.
+@alan INVOICE: INVOICE_ID, REFERENCE_NUMBER, CURRENCY_UOM_ID, PARTY_ID_FROM, INVOICE_DATE, DUE_DATE, STATUS_ID, PARTY_ID, INVOICE_TYPE_ID
+@alan PARTY_GROUP: GROUP_NAME, PARTY_ID
+@alan PERSON: PARTY_ID, FIRST_NAME, LAST_NAME
+@alan INVOICE_ITEM: INVOICE_ID, AMOUNT, QUANTITY
+@alan PAYMENT_APPLICATION: AMOUNT_APPLIED, PAYMENT_ID, INVOICE_ID
+@alan PAYMENT: PAYMENT_ID, STATUS_ID
+@not `Company` yerine kendi şirketinizin `PARTY_ID` değerini yazın. | Replace `Company` with the `PARTY_ID` of your own company.
+@not Sorgu PostgreSQL yazımıyladır; MySQL'de tarih işlemlerini uyarlayın. | The query is in PostgreSQL syntax; adapt the date arithmetic for MySQL.
+@sql
+-- {{Ödenmemiş alış faturaları. Faturayı kesen taraf PARTY_ID_FROM alanındadır|Unpaid purchase invoices. The issuing party is in PARTY_ID_FROM}}
+SELECT i.PARTY_ID_FROM AS {{cari_kodu|vendor_code}}, COALESCE(pg.GROUP_NAME, TRIM(CONCAT(pr.FIRST_NAME, ' ', pr.LAST_NAME))) AS {{tedarikci|vendor}}, i.INVOICE_ID, i.REFERENCE_NUMBER,
+       CAST(i.INVOICE_DATE AS DATE) AS {{fatura_tarihi|invoice_date}}, CAST(i.DUE_DATE AS DATE) AS {{vade|due}}, i.CURRENCY_UOM_ID,
+       COALESCE((SELECT SUM(ROUND(COALESCE(ii.QUANTITY, 1) * ii.AMOUNT, 2)) FROM INVOICE_ITEM ii WHERE ii.INVOICE_ID = i.INVOICE_ID), 0) AS {{tutar|amount}},
+       COALESCE((SELECT SUM(ROUND(COALESCE(ii.QUANTITY, 1) * ii.AMOUNT, 2)) FROM INVOICE_ITEM ii WHERE ii.INVOICE_ID = i.INVOICE_ID), 0)
+       - COALESCE((SELECT SUM(pa.AMOUNT_APPLIED)
+                       FROM PAYMENT_APPLICATION pa
+                       LEFT JOIN PAYMENT p ON p.PAYMENT_ID = pa.PAYMENT_ID
+                       WHERE pa.INVOICE_ID = i.INVOICE_ID
+                         AND (p.PAYMENT_ID IS NULL OR p.STATUS_ID IN ('PMNT_RECEIVED', 'PMNT_SENT', 'PMNT_CONFIRMED'))), 0) AS {{kalan|remaining}}
+FROM INVOICE i
+LEFT JOIN PARTY_GROUP pg ON pg.PARTY_ID = i.PARTY_ID_FROM
+LEFT JOIN PERSON pr ON pr.PARTY_ID = i.PARTY_ID_FROM
+WHERE i.PARTY_ID = 'Company' AND i.INVOICE_TYPE_ID = 'PURCHASE_INVOICE'
+  AND i.STATUS_ID IN ('INVOICE_READY', 'INVOICE_SENT', 'INVOICE_RECEIVED')
+ORDER BY 6, 3;

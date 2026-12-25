@@ -1,0 +1,22 @@
+@program ofbiz
+@kars Stok hareketi
+@soru Apache OFBiz hareketsiz stok SQL sorgusu | Apache OFBiz: slow-moving stock SQL query
+@cevap Siparişe çıkışlar `ITEM_ISSUANCE` tablosundadır. Son çıkışı eski olan ve elde miktarı bulunan ürünler hareketsizdir. | Issues to orders are in `ITEM_ISSUANCE`. Products with an old last issue and quantity on hand are slow-moving.
+@alan PRODUCT: PRODUCT_ID, INTERNAL_NAME
+@alan INVENTORY_ITEM: PRODUCT_ID, QUANTITY_ON_HAND_TOTAL, INVENTORY_ITEM_ID
+@alan ITEM_ISSUANCE: INVENTORY_ITEM_ID, ORDER_ID, ISSUED_DATE_TIME
+@not `Company` yerine kendi şirketinizin `PARTY_ID` değerini yazın. | Replace `Company` with the `PARTY_ID` of your own company.
+@not Sorgu PostgreSQL yazımıyladır; MySQL'de tarih işlemlerini uyarlayın. | The query is in PostgreSQL syntax; adapt the date arithmetic for MySQL.
+@sql
+-- {{180 gündür siparişe çıkışı olmayan, elde kalan ürünler|Products in stock with no issue to an order for 180 days}}
+SELECT p.PRODUCT_ID, p.INTERNAL_NAME, s.{{eldeki|on_hand}}, c.{{son_cikis|last_issue}}
+FROM PRODUCT p
+JOIN (SELECT PRODUCT_ID, SUM(QUANTITY_ON_HAND_TOTAL) AS {{eldeki|on_hand}} FROM INVENTORY_ITEM GROUP BY PRODUCT_ID) s ON s.PRODUCT_ID = p.PRODUCT_ID
+LEFT JOIN (SELECT it.PRODUCT_ID, MAX(CAST(iss.ISSUED_DATE_TIME AS DATE)) AS {{son_cikis|last_issue}}
+           FROM ITEM_ISSUANCE iss
+           JOIN INVENTORY_ITEM it ON it.INVENTORY_ITEM_ID = iss.INVENTORY_ITEM_ID
+           WHERE iss.ORDER_ID IS NOT NULL
+           GROUP BY it.PRODUCT_ID) c ON c.PRODUCT_ID = p.PRODUCT_ID
+WHERE s.{{eldeki|on_hand}} > 0
+  AND (c.{{son_cikis|last_issue}} IS NULL OR c.{{son_cikis|last_issue}} < DATE '2026-12-31' - 180)
+ORDER BY 3 DESC, 1;

@@ -1,0 +1,19 @@
+@program dolibarr
+@kars Üretim emri
+@soru Dolibarr açık üretim emirleri SQL sorgusu | Dolibarr: open manufacturing orders SQL query
+@cevap Üretim emirleri `llx_mrp_mo` tablosundadır; `status` 1 onaylı, 2 üretimdedir. Üretilen miktar `llx_mrp_production` tablosunda `role = 'produced'` satırlarıdır. | Manufacturing orders are in `llx_mrp_mo`; `status` is 1 for validated and 2 for in progress. The produced quantity is in the `role = 'produced'` rows of `llx_mrp_production`.
+@alan llx_mrp_mo: ref, date_end_planned, qty, rowid, fk_product, entity, status
+@alan llx_product: label, ref, rowid
+@alan llx_mrp_production: fk_mo, qty, role
+@not Tablo ön ekiniz `llx_` değilse sorguda değiştirin. | If your table prefix is not `llx_`, change it in the query.
+@not `entity = 1` ilk şirkettir; çok şirketli kurulumda kendi numaranızı yazın. | `entity = 1` is the first company; use your own number in a multi-company installation.
+@sql
+-- {{Açık üretim emirleri. status: 1 onaylı, 2 üretimde|Open manufacturing orders. status: 1 validated, 2 in progress}}
+SELECT o.ref, p.ref AS {{urun|product}}, p.label, o.qty AS {{planlanan|planned}},
+       COALESCE(SUM(CASE WHEN r.role = 'produced' THEN r.qty ELSE 0 END), 0) AS {{uretilen|produced_qty}}, o.date_end_planned
+FROM llx_mrp_mo o
+JOIN llx_product p ON p.rowid = o.fk_product
+LEFT JOIN llx_mrp_production r ON r.fk_mo = o.rowid
+WHERE o.entity = 1 AND o.status IN (1, 2)
+GROUP BY o.rowid, o.ref, p.ref, p.label, o.qty, o.date_end_planned
+ORDER BY o.date_end_planned, o.ref;

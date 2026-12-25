@@ -1,0 +1,20 @@
+@program dolibarr
+@kars Vade ve borç kapama
+@soru Dolibarr tedarikçi borçları SQL sorgusu | Dolibarr: vendor payables SQL query
+@cevap Ödenmemiş alış faturaları `llx_facture_fourn` tablosunda `fk_statut = 1` olanlardır. Ödemeler `llx_paiementfourn_facturefourn` tablosundan düşülür. | Unpaid vendor invoices have `fk_statut = 1` in `llx_facture_fourn`. Payments are deducted from `llx_paiementfourn_facturefourn`.
+@alan llx_facture_fourn: ref, ref_supplier, datef, date_lim_reglement, total_ttc, fk_soc, type, entity, fk_statut, rowid
+@alan llx_societe: nom, rowid
+@alan llx_societe_remise_except: amount_ttc, fk_invoice_supplier
+@alan llx_paiementfourn_facturefourn: amount, fk_facturefourn
+@not Tablo ön ekiniz `llx_` değilse sorguda değiştirin. | If your table prefix is not `llx_`, change it in the query.
+@not `entity = 1` ilk şirkettir; çok şirketli kurulumda kendi numaranızı yazın. | `entity = 1` is the first company; use your own number in a multi-company installation.
+@sql
+-- {{Ödenmemiş tedarikçi faturaları|Unpaid vendor invoices}}
+SELECT s.nom AS {{tedarikci|vendor}}, f.ref, f.ref_supplier, f.datef, f.date_lim_reglement, f.total_ttc,
+       f.total_ttc
+       - COALESCE((SELECT SUM(pf.amount) FROM llx_paiementfourn_facturefourn pf WHERE pf.fk_facturefourn = f.rowid), 0)
+       - COALESCE((SELECT SUM(re.amount_ttc) FROM llx_societe_remise_except re WHERE re.fk_invoice_supplier = f.rowid), 0) AS {{kalan|remaining}}
+FROM llx_facture_fourn f
+JOIN llx_societe s ON s.rowid = f.fk_soc
+WHERE f.entity = 1 AND f.fk_statut = 1 AND f.type IN (0, 1, 3)
+ORDER BY f.date_lim_reglement, s.nom;

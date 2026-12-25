@@ -1,0 +1,24 @@
+@program ofbiz
+@kars Sipariş satırı
+@soru Apache OFBiz açık satınalma siparişleri SQL sorgusu | Apache OFBiz: open purchase orders SQL query
+@cevap Satınalma siparişleri `ORDER_HEADER` tablosunda `PURCHASE_ORDER` türündedir. Teslim alınan miktar `SHIPMENT_RECEIPT` tablosundadır. | Purchase orders are of type `PURCHASE_ORDER` in `ORDER_HEADER`. The received quantity is in `SHIPMENT_RECEIPT`.
+@alan ORDER_HEADER: ORDER_ID, ORDER_DATE, ORDER_TYPE_ID
+@alan ORDER_ITEM: PRODUCT_ID, ITEM_DESCRIPTION, QUANTITY, ORDER_ID, CANCEL_QUANTITY, ORDER_ITEM_SEQ_ID, STATUS_ID
+@alan ORDER_ROLE: PARTY_ID, ORDER_ID, ROLE_TYPE_ID
+@alan SHIPMENT_RECEIPT: ORDER_ID, ORDER_ITEM_SEQ_ID, QUANTITY_ACCEPTED
+@not `Company` yerine kendi şirketinizin `PARTY_ID` değerini yazın. | Replace `Company` with the `PARTY_ID` of your own company.
+@not Sorgu PostgreSQL yazımıyladır; MySQL'de tarih işlemlerini uyarlayın. | The query is in PostgreSQL syntax; adapt the date arithmetic for MySQL.
+@sql
+-- {{Teslim alınmamış satınalma siparişi satırları. Mal kabul SHIPMENT_RECEIPT tablosundadır|Purchase order lines not received yet. Receipts are in SHIPMENT_RECEIPT}}
+SELECT oh.ORDER_ID, CAST(oh.ORDER_DATE AS DATE) AS {{siparis_tarihi|order_date}}, orl.PARTY_ID AS {{tedarikci|supplier}}, oi.PRODUCT_ID, oi.ITEM_DESCRIPTION,
+       oi.QUANTITY - COALESCE(oi.CANCEL_QUANTITY, 0) AS {{siparis|ordered}}, COALESCE(g.{{gelen|received}}, 0) AS {{gelen|received}},
+       oi.QUANTITY - COALESCE(oi.CANCEL_QUANTITY, 0) - COALESCE(g.{{gelen|received}}, 0) AS {{kalan|remaining}}
+FROM ORDER_HEADER oh
+JOIN ORDER_ITEM oi ON oi.ORDER_ID = oh.ORDER_ID
+LEFT JOIN ORDER_ROLE orl ON orl.ORDER_ID = oh.ORDER_ID AND orl.ROLE_TYPE_ID = 'BILL_FROM_VENDOR'
+LEFT JOIN (SELECT ORDER_ID, ORDER_ITEM_SEQ_ID, SUM(QUANTITY_ACCEPTED) AS {{gelen|received}}
+           FROM SHIPMENT_RECEIPT GROUP BY ORDER_ID, ORDER_ITEM_SEQ_ID) g
+       ON g.ORDER_ID = oi.ORDER_ID AND g.ORDER_ITEM_SEQ_ID = oi.ORDER_ITEM_SEQ_ID
+WHERE oh.ORDER_TYPE_ID = 'PURCHASE_ORDER' AND oi.STATUS_ID IN ('ITEM_CREATED', 'ITEM_APPROVED')
+  AND oi.QUANTITY - COALESCE(oi.CANCEL_QUANTITY, 0) - COALESCE(g.{{gelen|received}}, 0) > 0
+ORDER BY 2, 1, 4;

@@ -1,0 +1,22 @@
+@program netsis
+@kars Depo bakiyesi
+@soru Netsis asgari stok SQL sorgusu | Netsis: minimum stock SQL query
+@cevap Asgari seviye stok kartında, `TBLSTSABIT.ASGARI_STOK` alanındadır. Bakiye `TBLSTOKPH` tablosundaki giriş ve çıkış toplamlarının farkıdır. | The minimum level is on the item card in `TBLSTSABIT.ASGARI_STOK`. The balance is total receipts minus total issues in `TBLSTOKPH`.
+@alan TBLSTSABIT: STOK_KODU, STOK_ADI, OLCU_BR1, ASGARI_STOK, AZAMI_STOK, SATICI_KODU, TEMIN_SURESI
+@alan TBLSTOKPH: STOK_KODU, TOP_GIRIS_MIK, TOP_CIKIS_MIK
+@not Birden çok şubeniz varsa `SUBE_KODU` filtresi ekleyin. | Add a filter on `SUBE_KODU` if you have more than one branch.
+@sql
+-- {{Asgari stok seviyesinin altına inen stoklar|Items below the minimum stock level}}
+-- {{Bakiye TBLSTOKPH tablosundan, bütün depolar toplanarak alınır. Seviye girilmemişse (0) stok listelenmez.|The balance comes from TBLSTOKPH, adding up all warehouses. Items without a level (0) are not listed.}}
+WITH BAKIYE AS (
+    SELECT STOK_KODU, SUM(ISNULL(TOP_GIRIS_MIK, 0) - ISNULL(TOP_CIKIS_MIK, 0)) AS MIKTAR
+    FROM TBLSTOKPH
+    GROUP BY STOK_KODU
+)
+SELECT s.STOK_KODU AS {{STOK_KOD|ITEM_CODE}}, s.STOK_ADI AS {{STOK_ISMI|ITEM_NAME}}, s.OLCU_BR1 AS {{BIRIM|UNIT}},
+       COALESCE(b.MIKTAR, 0) AS {{ELDEKI|ON_HAND}}, s.ASGARI_STOK AS {{ASGARI|MINIMUM_LEVEL}}, s.AZAMI_STOK AS {{AZAMI|MAXIMUM_LEVEL}},
+       s.ASGARI_STOK - COALESCE(b.MIKTAR, 0) AS {{EKSIK|SHORTAGE}}, s.SATICI_KODU AS {{SATICI|VENDOR_CODE}}, s.TEMIN_SURESI AS {{TEMIN_GUN|LEAD_TIME}}
+FROM TBLSTSABIT s
+LEFT JOIN BAKIYE b ON b.STOK_KODU = s.STOK_KODU
+WHERE s.ASGARI_STOK > 0 AND COALESCE(b.MIKTAR, 0) < s.ASGARI_STOK
+ORDER BY {{EKSIK|SHORTAGE}} DESC, s.STOK_KODU;

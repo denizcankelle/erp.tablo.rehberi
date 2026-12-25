@@ -1,0 +1,18 @@
+@program netsis
+@kars Fatura başlığı
+@soru Netsis faturalanmamış irsaliyeler SQL sorgusu | Netsis: delivery notes not invoiced SQL query
+@cevap Satış irsaliyesi `TBLFATUIRS` tablosunda `FTIRSIP = '3'` ile durur. Faturalanınca bu değer `A` olur, bu yüzden 3 kalanlar faturalanmamıştır. | A sales delivery note has `FTIRSIP = '3'` in `TBLFATUIRS`. The value becomes `A` when it is invoiced, so those still at 3 are not invoiced.
+@alan TBLFATUIRS: FATIRS_NO, TARIH, CARI_KODU, FATKALEM_ADEDI, GENELTOPLAM, FTIRSIP
+@alan TBLCASABIT: CARI_ISIM, CARI_KOD
+@not Birden çok şubeniz varsa `SUBE_KODU` filtresi ekleyin. | Add a filter on `SUBE_KODU` if you have more than one branch.
+@sql
+-- {{Faturalanmamış satış irsaliyeleri|Sales delivery notes that are not invoiced}}
+-- {{Satış irsaliyesinin FTIRSIP değeri 3'tür; faturalanınca A olur. Alış irsaliyeleri için 4 yazın.|FTIRSIP is 3 for a sales delivery note and becomes A when it is invoiced. Use 4 for purchase delivery notes.}}
+SELECT f.FATIRS_NO AS {{IRSALIYE_NO|DELIVERY_NO}}, f.TARIH AS {{IRSALIYE_TARIHI|DELIVERY_DATE}},
+       f.CARI_KODU AS {{CARI_KOD|ACCOUNT_CODE}}, c.CARI_ISIM AS {{CARI_ADI|ACCOUNT_NAME}},
+       f.FATKALEM_ADEDI AS {{KALEM_SAYISI|LINE_COUNT}}, f.GENELTOPLAM AS {{TUTAR|TOTAL}},
+       DATEDIFF(DAY, f.TARIH, CAST(GETDATE() AS DATE)) AS {{BEKLEME_GUN|DAYS_WAITING}}
+FROM TBLFATUIRS f
+LEFT JOIN TBLCASABIT c ON c.CARI_KOD = f.CARI_KODU
+WHERE f.FTIRSIP = '3'
+ORDER BY f.TARIH, f.FATIRS_NO;

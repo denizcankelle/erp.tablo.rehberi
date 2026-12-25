@@ -1,0 +1,20 @@
+@program ofbiz
+@kars Depo bakiyesi
+@soru Apache OFBiz kritik stok SQL sorgusu | Apache OFBiz: low stock SQL query
+@cevap En az stok miktarı ürün ve tesis bazında `PRODUCT_FACILITY.MINIMUM_STOCK` alanındadır. Kullanılabilir miktar `INVENTORY_ITEM` tablosundan toplanır. | The minimum stock is kept by product and facility in `PRODUCT_FACILITY.MINIMUM_STOCK`. The available quantity is added up from `INVENTORY_ITEM`.
+@alan PRODUCT_FACILITY: FACILITY_ID, MINIMUM_STOCK, REORDER_QUANTITY, PRODUCT_ID
+@alan PRODUCT: PRODUCT_ID, INTERNAL_NAME, FACILITY_ID
+@alan INVENTORY_ITEM: PRODUCT_ID, FACILITY_ID, AVAILABLE_TO_PROMISE_TOTAL
+@not `Company` yerine kendi şirketinizin `PARTY_ID` değerini yazın. | Replace `Company` with the `PARTY_ID` of your own company.
+@not Sorgu PostgreSQL yazımıyladır; MySQL'de tarih işlemlerini uyarlayın. | The query is in PostgreSQL syntax; adapt the date arithmetic for MySQL.
+@sql
+-- {{Tesiste tanımlı en az stokun altına inen ürünler|Products below the minimum stock defined for the facility}}
+SELECT pf.FACILITY_ID, p.PRODUCT_ID, p.INTERNAL_NAME, pf.MINIMUM_STOCK, pf.REORDER_QUANTITY,
+       COALESCE(s.{{kullanilabilir|available}}, 0) AS {{kullanilabilir|available}}
+FROM PRODUCT_FACILITY pf
+JOIN PRODUCT p ON p.PRODUCT_ID = pf.PRODUCT_ID
+LEFT JOIN (SELECT PRODUCT_ID, FACILITY_ID, SUM(AVAILABLE_TO_PROMISE_TOTAL) AS {{kullanilabilir|available}}
+           FROM INVENTORY_ITEM GROUP BY PRODUCT_ID, FACILITY_ID) s
+       ON s.PRODUCT_ID = pf.PRODUCT_ID AND s.FACILITY_ID = pf.FACILITY_ID
+WHERE pf.MINIMUM_STOCK > 0 AND COALESCE(s.{{kullanilabilir|available}}, 0) < pf.MINIMUM_STOCK
+ORDER BY 1, 2;

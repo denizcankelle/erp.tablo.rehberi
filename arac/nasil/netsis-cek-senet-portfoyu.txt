@@ -1,0 +1,28 @@
+@program netsis
+@kars Çek ve senet
+@soru Netsis çek ve senet portföyü SQL sorgusu | Netsis: checks and notes on hand SQL query
+@cevap Müşteri çekleri `TBLMCEK`, senetleri `TBLMSEN` tablosundadır. Bekleyenlerde `SC_SONDUR = 'B'` olur; `SC_YERI` alanı `P` portföy, `T` tahsildir. | Customer checks are in `TBLMCEK` and notes in `TBLMSEN`. Pending ones have `SC_SONDUR = 'B'`; `SC_YERI` is `P` on hand and `T` at the bank.
+@alan TBLCASABIT: CARI_ISIM, CARI_KOD
+@alan TBLMCEK: SC_NO, SC_VERENK, SC_ABORCLU, VADETRH, TUTAR, SC_YERI, SC_SONDUR
+@alan TBLMSEN: SC_NO, SC_VERENK, SC_ABORCLU, VADETRH, TUTAR, SC_YERI, SC_SONDUR
+@not Birden çok şubeniz varsa `SUBE_KODU` filtresi ekleyin. | Add a filter on `SUBE_KODU` if you have more than one branch.
+@sql
+-- {{Portföyde veya tahsilde bekleyen müşteri çek ve senetleri|Customer checks and notes on hand or at the bank}}
+-- {{SC_SONDUR B bekleyen evraktır. SC_YERI P portföy, T tahsildir. Kendi verinizde bu kodların dağılımına bakın.|SC_SONDUR B is a pending document. SC_YERI is P on hand and T at the bank. Check how these codes are used in your own data.}}
+WITH EVRAK AS (
+    SELECT '{{Çek|Check}}' AS TUR, SC_NO, SC_VERENK, SC_ABORCLU, VADETRH, TUTAR, SC_YERI
+    FROM TBLMCEK
+    WHERE SC_SONDUR = 'B'
+    UNION ALL
+    SELECT '{{Senet|Note}}', SC_NO, SC_VERENK, SC_ABORCLU, VADETRH, TUTAR, SC_YERI
+    FROM TBLMSEN
+    WHERE SC_SONDUR = 'B'
+)
+SELECT e.TUR AS {{EVRAK_TURU|KIND}}, e.SC_NO AS {{EVRAK_NO|DOCUMENT_NO}}, c.CARI_ISIM AS {{CARI|ACCOUNT_NAME}}, e.SC_ABORCLU AS {{ASIL_BORCLU|DRAWER}},
+       e.VADETRH AS {{VADE|DUE_DATE}}, e.TUTAR AS {{EVRAK_TUTARI|TOTAL}},
+       CASE e.SC_YERI WHEN 'P' THEN '{{Portföy|On hand}}' WHEN 'T' THEN '{{Tahsilde|At the bank}}' ELSE e.SC_YERI END AS {{YERI|PLACE}},
+       SUM(e.TUTAR) OVER (ORDER BY e.VADETRH, e.SC_NO ROWS UNBOUNDED PRECEDING) AS {{BIRIKIMLI|CUMULATIVE_TOTAL}}
+FROM EVRAK e
+LEFT JOIN TBLCASABIT c ON c.CARI_KOD = e.SC_VERENK
+WHERE e.SC_YERI IN ('P', 'T')
+ORDER BY e.VADETRH, e.SC_NO;

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dolibarr aylık satış SQL sorgusu</title>
+<meta name="description" content="Satış faturaları llx_facture tablosundadır. İade faturalarının (type = 2) tutarı eksi tutulur, bu yüzden doğrudan toplanır.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/dolibarr-aylik-satis.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/dolibarr-aylik-satis.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/dolibarr-aylik-satis.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#7a4b12}@media(prefers-color-scheme:dark){:root{--a:#e0b36a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dolibarr aylık satış SQL sorgusu", "description": "Satış faturaları llx_facture tablosundadır. İade faturalarının (type = 2) tutarı eksi tutulur, bu yüzden doğrudan toplanır.", "inLanguage": "tr", "about": "Dolibarr", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/nasil/dolibarr-aylik-satis.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">Nasıl yapılır?</a></p>
+<h1>Dolibarr aylık satış SQL sorgusu</h1>
+<p class="c">Satış faturaları <code>llx_facture</code> tablosundadır. İade faturalarının (<code>type = 2</code>) tutarı eksi tutulur, bu yüzden doğrudan toplanır.</p>
+<h2>Hazır sorgu</h2>
+<div class="s"><button type="button">Sorguyu kopyala</button><pre tabindex="0"><code>-- Aylık satış; iade faturalarının tutarı zaten eksidir
+SELECT DATE_FORMAT(f.datef, &#x27;%Y-%m&#x27;) AS ay, COUNT(*) AS fatura_sayisi,
+       SUM(f.total_ht) AS kdv_haric, SUM(f.total_tva) AS kdv, SUM(f.total_ttc) AS kdv_dahil
+FROM llx_facture f
+WHERE f.entity = 1 AND f.fk_statut IN (1, 2) AND f.type IN (0, 1, 2, 5)
+  AND f.datef &gt;= &#x27;2026-01-01&#x27; AND f.datef &lt; &#x27;2027-01-01&#x27;
+GROUP BY DATE_FORMAT(f.datef, &#x27;%Y-%m&#x27;)
+ORDER BY 1;
+</code></pre></div>
+<h2>Dikkat edilecekler</h2><ul><li>Tablo ön ekiniz <code>llx_</code> değilse sorguda değiştirin.</li><li><code>entity = 1</code> ilk şirkettir; çok şirketli kurulumda kendi numaranızı yazın.</li></ul>
+<h2>Kullanılan tablo ve alanlar</h2>
+<h3><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/tablo/llx_facture.html"><code>llx_facture</code></a> <span>Müşteri faturaları</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>total_ht</code></td><td>KDV hariç toplam</td></tr><tr><td><code>total_tva</code></td><td>Toplam KDV</td></tr><tr><td><code>total_ttc</code></td><td>KDV dahil toplam</td></tr><tr><td><code>datef</code></td><td>Fatura tarihi</td></tr><tr><td><code>type</code></td><td>Fatura türü (0 normal, 1 düzeltme, 2 iade, 3 avans, 4 proforma, 5 hakediş)</td></tr><tr><td><code>entity</code></td><td>Şirket numarası (çok şirketli kullanımda)</td></tr><tr><td><code>fk_statut</code></td><td>Durum (0 taslak, 1 onaylı ve ödenmemiş, 2 kapalı, 3 terk edilmiş)</td></tr></tbody></table>
+<h2>İlgili sayfalar</h2><ul><li><a href="dolibarr-acik-siparisler.html">Dolibarr açık siparişler SQL sorgusu</a></li><li><a href="dolibarr-banka-bakiyeleri.html">Dolibarr banka ve kasa bakiyesi SQL sorgusu</a></li><li><a href="dolibarr-en-cok-satan-urunler.html">Dolibarr en çok satan ürünler SQL sorgusu</a></li><li><a href="dolibarr-hareketsiz-stok.html">Dolibarr hareketsiz stok SQL sorgusu</a></li><li><a href="dolibarr-kdv-ozeti.html">Dolibarr KDV özeti SQL sorgusu</a></li><li><a href="dolibarr-mizan.html">Dolibarr mizan SQL sorgusu</a></li><li><a href="dolibarr-musteri-acik-faturalari.html">Dolibarr ödenmemiş müşteri faturaları SQL sorgusu</a></li><li><a href="dolibarr-stok-miktari.html">Dolibarr stok miktarı SQL sorgusu</a></li><li><a href="dolibarr-tedarikci-borclari.html">Dolibarr tedarikçi borçları SQL sorgusu</a></li><li><a href="dolibarr-uretim-emirleri.html">Dolibarr açık üretim emirleri SQL sorgusu</a></li><li><a href="../sorgu.html?p=dolibarr&amp;t=llx_facture">Bu tablolarla yeni sorgu oluştur</a></li><li><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/?g=sorgular">Dolibarr için diğer hazır sorgular</a></li><li><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/">Dolibarr tablolarında ara</a></li><li><a href="../karsilastirma.html#fatura-basligi">Aynı bilgi diğer programlarda nerede?</a></li></ul>
+<footer>
+<p><a href="../en/nasil/dolibarr-aylik-satis.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Sorgular uydurma veriyle denendi; kendi veritabanınızda sonucu programın raporuyla karşılaştırın. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Hata bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Kopyalandı";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

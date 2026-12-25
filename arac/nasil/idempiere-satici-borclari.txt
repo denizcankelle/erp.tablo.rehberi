@@ -1,0 +1,26 @@
+@program idempiere
+@kars Vade ve borç kapama
+@soru iDempiere satıcı borçları SQL sorgusu | iDempiere: vendor payables SQL query
+@cevap Alış faturaları `C_Invoice` tablosunda `IsSOTrx = 'N'` olanlardır. Kapamalar `C_AllocationLine` tablosunda eksi tutarla durur, bu yüzden toplanır. | Vendor invoices have `IsSOTrx = 'N'` in `C_Invoice`. Allocations are stored as negative amounts in `C_AllocationLine`, so they are added.
+@alan C_Invoice: DocumentNo, DateInvoiced, GrandTotal, C_DocType_ID, C_BPartner_ID, C_Currency_ID, IsPaid, IsSOTrx, DocStatus, C_Invoice_ID
+@alan C_DocType: C_DocType_ID, DocBaseType
+@alan C_BPartner: Name, C_BPartner_ID
+@alan C_Currency: ISO_Code, C_Currency_ID
+@alan C_AllocationLine: WriteOffAmt, C_AllocationHdr_ID, Amount, DiscountAmt, C_Invoice_ID
+@alan C_AllocationHdr: C_AllocationHdr_ID, DocStatus
+@not `AD_Client_ID = 1000000` yerine kendi şirket numaranızı yazın. | Replace `AD_Client_ID = 1000000` with your own client number.
+@not Tablolar bulunamazsa önce `SET search_path TO adempiere, public;` çalıştırın. | If the tables are not found, first run `SET search_path TO adempiere, public;`.
+@sql
+-- {{Ödenmemiş alış faturaları. Eşleştirme satırlarında alış ödemeleri eksi tutardır, bu yüzden toplanır|Unpaid vendor invoices. Vendor payments are negative in allocation lines, so they are added}}
+SELECT bp.Name AS {{satici|vendor}}, i.DocumentNo, i.DateInvoiced, c.ISO_Code, i.GrandTotal,
+       i.GrandTotal * CASE WHEN dt.DocBaseType = 'APC' THEN -1 ELSE 1 END
+       + COALESCE((SELECT SUM(al.Amount + al.DiscountAmt + al.WriteOffAmt)
+                   FROM C_AllocationLine al
+                   JOIN C_AllocationHdr ah ON ah.C_AllocationHdr_ID = al.C_AllocationHdr_ID
+                   WHERE al.C_Invoice_ID = i.C_Invoice_ID AND ah.DocStatus IN ('CO', 'CL')), 0) AS {{kalan|remaining}}
+FROM C_Invoice i
+JOIN C_DocType dt ON dt.C_DocType_ID = i.C_DocType_ID
+JOIN C_BPartner bp ON bp.C_BPartner_ID = i.C_BPartner_ID
+JOIN C_Currency c ON c.C_Currency_ID = i.C_Currency_ID
+WHERE i.AD_Client_ID = 1000000 AND i.DocStatus IN ('CO', 'CL') AND i.IsSOTrx = 'N' AND i.IsPaid = 'N'
+ORDER BY i.DateInvoiced, bp.Name;

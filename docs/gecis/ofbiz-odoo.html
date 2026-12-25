@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apache OFBiz → Odoo geçişi: alan eşleştirme</title>
+<meta name="description" content="Apache OFBiz verisini Odoo programına aktarırken hangi tablo ve alan nereye yazılır? 44 alan eşleşmesi, kod dönüşümleri ve aktarım sırası.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/gecis/ofbiz-odoo.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/gecis/ofbiz-odoo.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/gecis/ofbiz-odoo.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;--b:#5b3a9c}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#a3431a;--b:#714067}@media(prefers-color-scheme:dark){:root{--a:#f2a37e;--b:#d9a5cf}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0;text-wrap:balance}
+h2{font-size:1.2rem;margin:36px 0 4px;scroll-margin-top:12px}
+p{margin:.4rem 0;color:var(--mut);max-width:75ch}
+p.u{color:var(--fg);border:1px solid var(--line);background:var(--card);border-radius:6px;padding:10px 12px;margin:14px 0}
+p b{color:var(--fg)}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul{padding-left:1.2em;margin:.6rem 0}li{margin:6px 0}
+nav ul{columns:2;list-style:none;padding:0}nav li{break-inside:avoid;margin:0}nav a{display:block;padding:7px 0}
+table{width:100%;border-collapse:collapse;margin:10px 0;table-layout:fixed}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:nth-child(1){width:29%}th:nth-child(2){width:31%}
+th,td{border-top:1px solid var(--line);padding:8px 12px 8px 0;vertical-align:top}
+td:nth-child(1) code{color:var(--a)}td:nth-child(2) code{color:var(--b)}
+td small{display:block;color:var(--mut);font-size:.82rem;line-height:1.35}td:nth-child(3){font-size:.92rem}
+.t a:first-child{font-weight:600}.a{color:var(--a);font-weight:600}.b{color:var(--b);font-weight:600}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem}
+@media(max-width:640px){nav ul{columns:1}thead{position:absolute;clip-path:inset(50%)}tr{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;border-top:1px solid var(--line);padding:9px 0}td{border:0;padding:0}td:nth-child(3){grid-column:1/-1;margin-top:4px}td:empty{display:none}}
+</style>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">Geçiş sayfaları</a></p>
+<h1>Apache OFBiz → Odoo geçişi: alan eşleştirme</h1>
+<p>Apache OFBiz&#x27;deki kart ve açık kayıtların Odoo&#x27;da hangi alana yazılacağı. OFBiz bir bilgiyi birçok küçük tabloya böler; Odoo&#x27;da çoğu tek kayıtta toplanır.</p>
+<p class="u">Odoo tablolarına doğrudan yazmayın; hesaplanan alanlar ve ilişkiler bozulur. Aktarımı Odoo&#x27;nun CSV/Excel içe aktarma ekranıyla veya API ile yapın. Tablo adları neyin nereye gittiğini göstermek içindir.</p>
+<p><b>Aktarım sırası:</b> Hesap planı; depolar; cari ve adresler; ürün kategorileri, ürünler ve fiyatlar; stok açılışı; açık siparişler; cari ve muhasebe açılışı.</p>
+<p><b>Aktarımdan sonra kontrol:</b> Cari bakiyeleri, depo bazında stok miktarı, mizan ve açık sipariş kalanı iki programda aynı olmalı.</p>
+<nav aria-label="Bölümler"><ul><li><a href="#cari-kart">Cari kart</a></li><li><a href="#adres-ve-iletisim">Adres ve iletişim</a></li><li><a href="#urun">Ürün</a></li><li><a href="#tesis-ve-stok-acilisi">Tesis ve stok açılışı</a></li><li><a href="#acik-satis-siparisi">Açık satış siparişi</a></li><li><a href="#hesap-plani-ve-acilis">Hesap planı ve açılış</a></li></ul></nav>
+<h2 id="cari-kart">Cari kart</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/tablo/PARTY.html"><code>PARTY</code></a>, <a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/tablo/PARTY_GROUP.html"><code>PARTY_GROUP</code></a>, <a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/tablo/PERSON.html"><code>PERSON</code></a>, <a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/tablo/PARTY_ROLE.html"><code>PARTY_ROLE</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/tablo/res_partner.html"><code>res_partner</code></a></span></p>
+<p>Şirket adı PARTY_GROUP, kişi adı PERSON tablosundadır.</p>
+<table><thead><tr><th scope="col">Apache OFBiz</th><th scope="col">Odoo</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>PARTY_ID</code><small>PARTY</small></td><td><code>ref</code></td><td></td></tr>
+<tr><td><code>GROUP_NAME</code><small>PARTY_GROUP</small></td><td><code>name</code></td><td>is_company alanını işaretleyin.</td></tr>
+<tr><td><code>FIRST_NAME</code>, <code>LAST_NAME</code><small>PERSON</small></td><td><code>name</code></td><td></td></tr>
+<tr><td><code>ROLE_TYPE_ID</code><small>PARTY_ROLE</small></td><td><code>customer_rank</code>, <code>supplier_rank</code></td><td>CUSTOMER veya BILL_TO_CUSTOMER müşteri, SUPPLIER tedarikçidir.</td></tr>
+<tr><td><code>STATUS_ID</code><small>PARTY</small></td><td>karşılığı yok</td><td>PARTY_DISABLED olanları aktardıktan sonra arşivleyin.</td></tr>
+</tbody></table>
+<h2 id="adres-ve-iletisim">Adres ve iletişim</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/tablo/PARTY_CONTACT_MECH.html"><code>PARTY_CONTACT_MECH</code></a>, <a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/tablo/CONTACT_MECH.html"><code>CONTACT_MECH</code></a>, <a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/tablo/POSTAL_ADDRESS.html"><code>POSTAL_ADDRESS</code></a>, <a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/tablo/TELECOM_NUMBER.html"><code>TELECOM_NUMBER</code></a>, <a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/tablo/PARTY_TAX_AUTH_INFO.html"><code>PARTY_TAX_AUTH_INFO</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/tablo/res_partner.html"><code>res_partner</code></a></span></p>
+<p>Süresi dolmuş kayıtları (THRU_DATE geçmişte) almayın.</p>
+<table><thead><tr><th scope="col">Apache OFBiz</th><th scope="col">Odoo</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>ADDRESS1</code><small>POSTAL_ADDRESS</small></td><td><code>street</code></td><td></td></tr>
+<tr><td><code>ADDRESS2</code><small>POSTAL_ADDRESS</small></td><td><code>street2</code></td><td></td></tr>
+<tr><td><code>CITY</code><small>POSTAL_ADDRESS</small></td><td><code>city</code></td><td></td></tr>
+<tr><td><code>POSTAL_CODE</code><small>POSTAL_ADDRESS</small></td><td><code>zip</code></td><td></td></tr>
+<tr><td><code>COUNTRY_GEO_ID</code><small>POSTAL_ADDRESS</small></td><td><code>country_id</code></td><td>OFBiz üç harfli ülke kodu kullanır (TUR gibi).</td></tr>
+<tr><td><code>STATE_PROVINCE_GEO_ID</code><small>POSTAL_ADDRESS</small></td><td><code>state_id</code></td><td></td></tr>
+<tr><td><code>COUNTRY_CODE</code>, <code>AREA_CODE</code>, <code>CONTACT_NUMBER</code><small>TELECOM_NUMBER</small></td><td><code>phone</code></td><td>Üç parçayı birleştirin.</td></tr>
+<tr><td><code>INFO_STRING</code><small>CONTACT_MECH</small></td><td><code>email</code>, <code>website</code></td><td>CONTACT_MECH_TYPE_ID değeri EMAIL_ADDRESS veya WEB_ADDRESS olur.</td></tr>
+<tr><td><code>PARTY_TAX_ID</code><small>PARTY_TAX_AUTH_INFO</small></td><td><code>vat</code></td><td></td></tr>
+</tbody></table>
+<h2 id="urun">Ürün</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/tablo/PRODUCT.html"><code>PRODUCT</code></a>, <a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/tablo/GOOD_IDENTIFICATION.html"><code>GOOD_IDENTIFICATION</code></a>, <a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/tablo/PRODUCT_PRICE.html"><code>PRODUCT_PRICE</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/tablo/product_template.html"><code>product_template</code></a>, <a href="https://denizcankelle.github.io/odoo.tablo.rehberi/tablo/product_product.html"><code>product_product</code></a></span></p>
+<table><thead><tr><th scope="col">Apache OFBiz</th><th scope="col">Odoo</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>PRODUCT_ID</code><small>PRODUCT</small></td><td><code>default_code</code><small>product_template</small></td><td></td></tr>
+<tr><td><code>INTERNAL_NAME</code>, <code>PRODUCT_NAME</code><small>PRODUCT</small></td><td><code>name</code><small>product_template</small></td><td></td></tr>
+<tr><td><code>DESCRIPTION</code><small>PRODUCT</small></td><td><code>description_sale</code><small>product_template</small></td><td></td></tr>
+<tr><td><code>PRODUCT_TYPE_ID</code><small>PRODUCT</small></td><td><code>type</code><small>product_template</small></td><td>FINISHED_GOOD ve RAW_MATERIAL: consu ve is_storable; SERVICE: service.</td></tr>
+<tr><td><code>PRIMARY_PRODUCT_CATEGORY_ID</code><small>PRODUCT</small></td><td><code>categ_id</code><small>product_template</small></td><td></td></tr>
+<tr><td><code>QUANTITY_UOM_ID</code><small>PRODUCT</small></td><td><code>uom_id</code><small>product_template</small></td><td></td></tr>
+<tr><td><code>PRODUCT_WEIGHT</code><small>PRODUCT</small></td><td><code>weight</code><small>product_template</small></td><td></td></tr>
+<tr><td><code>IS_VIRTUAL</code>, <code>IS_VARIANT</code><small>PRODUCT</small></td><td>karşılığı yok</td><td>Sanal ürünü şablon, varyantlarını özellik değeri olarak açın.</td></tr>
+<tr><td><code>ID_VALUE</code><small>GOOD_IDENTIFICATION</small></td><td><code>barcode</code><small>product_product</small></td><td>Tür EAN veya UPCA olanlar.</td></tr>
+<tr><td><code>PRICE</code><small>PRODUCT_PRICE</small></td><td><code>list_price</code><small>product_template</small></td><td>PRODUCT_PRICE_TYPE_ID = DEFAULT_PRICE ve bugün geçerli olan satır.</td></tr>
+</tbody></table>
+<h2 id="tesis-ve-stok-acilisi">Tesis ve stok açılışı</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/tablo/FACILITY.html"><code>FACILITY</code></a>, <a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/tablo/INVENTORY_ITEM.html"><code>INVENTORY_ITEM</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/tablo/stock_warehouse.html"><code>stock_warehouse</code></a>, <a href="https://denizcankelle.github.io/odoo.tablo.rehberi/tablo/stock_quant.html"><code>stock_quant</code></a></span></p>
+<table><thead><tr><th scope="col">Apache OFBiz</th><th scope="col">Odoo</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>FACILITY_NAME</code><small>FACILITY</small></td><td><code>name</code><small>stock_warehouse</small></td><td></td></tr>
+<tr><td><code>FACILITY_ID</code><small>FACILITY</small></td><td><code>code</code><small>stock_warehouse</small></td><td>En çok 5 harf.</td></tr>
+<tr><td><code>PRODUCT_ID</code><small>INVENTORY_ITEM</small></td><td><code>product_id</code><small>stock_quant</small></td><td></td></tr>
+<tr><td><code>FACILITY_ID</code><small>INVENTORY_ITEM</small></td><td><code>location_id</code><small>stock_quant</small></td><td></td></tr>
+<tr><td><code>LOT_ID</code>, <code>SERIAL_NUMBER</code><small>INVENTORY_ITEM</small></td><td><code>lot_id</code><small>stock_quant</small></td><td></td></tr>
+<tr><td><code>QUANTITY_ON_HAND_TOTAL</code><small>INVENTORY_ITEM</small></td><td><code>inventory_quantity</code><small>stock_quant</small></td><td>Ürün ve tesis bazında toplayın.</td></tr>
+<tr><td><code>UNIT_COST</code><small>INVENTORY_ITEM</small></td><td><code>standard_price</code><small>product_product</small></td><td></td></tr>
+</tbody></table>
+<h2 id="acik-satis-siparisi">Açık satış siparişi</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/tablo/ORDER_HEADER.html"><code>ORDER_HEADER</code></a>, <a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/tablo/ORDER_ROLE.html"><code>ORDER_ROLE</code></a>, <a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/tablo/ORDER_ITEM.html"><code>ORDER_ITEM</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/tablo/sale_order.html"><code>sale_order</code></a>, <a href="https://denizcankelle.github.io/odoo.tablo.rehberi/tablo/sale_order_line.html"><code>sale_order_line</code></a></span></p>
+<p>ORDER_TYPE_ID = SALES_ORDER ve durumu ORDER_APPROVED olanları alın.</p>
+<table><thead><tr><th scope="col">Apache OFBiz</th><th scope="col">Odoo</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>ORDER_ID</code><small>ORDER_HEADER</small></td><td><code>name</code><small>sale_order</small></td><td></td></tr>
+<tr><td><code>ORDER_DATE</code><small>ORDER_HEADER</small></td><td><code>date_order</code><small>sale_order</small></td><td></td></tr>
+<tr><td><code>PARTY_ID</code><small>ORDER_ROLE</small></td><td><code>partner_id</code><small>sale_order</small></td><td>Rolü BILL_TO_CUSTOMER olan satır.</td></tr>
+<tr><td><code>PRODUCT_ID</code><small>ORDER_ITEM</small></td><td><code>product_id</code><small>sale_order_line</small></td><td></td></tr>
+<tr><td><code>ITEM_DESCRIPTION</code><small>ORDER_ITEM</small></td><td><code>name</code><small>sale_order_line</small></td><td></td></tr>
+<tr><td><code>QUANTITY</code>, <code>CANCEL_QUANTITY</code><small>ORDER_ITEM</small></td><td><code>product_uom_qty</code><small>sale_order_line</small></td><td>İptal edilen ve sevk edilen miktarı düşün.</td></tr>
+<tr><td><code>UNIT_PRICE</code><small>ORDER_ITEM</small></td><td><code>price_unit</code><small>sale_order_line</small></td><td></td></tr>
+<tr><td><code>ESTIMATED_DELIVERY_DATE</code><small>ORDER_ITEM</small></td><td><code>commitment_date</code><small>sale_order</small></td><td></td></tr>
+</tbody></table>
+<h2 id="hesap-plani-ve-acilis">Hesap planı ve açılış</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/tablo/GL_ACCOUNT.html"><code>GL_ACCOUNT</code></a>, <a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/tablo/ACCTG_TRANS_ENTRY.html"><code>ACCTG_TRANS_ENTRY</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/tablo/account_account.html"><code>account_account</code></a>, <a href="https://denizcankelle.github.io/odoo.tablo.rehberi/tablo/account_move_line.html"><code>account_move_line</code></a></span></p>
+<table><thead><tr><th scope="col">Apache OFBiz</th><th scope="col">Odoo</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>ACCOUNT_CODE</code><small>GL_ACCOUNT</small></td><td><code>code_store</code><small>account_account</small></td><td></td></tr>
+<tr><td><code>ACCOUNT_NAME</code><small>GL_ACCOUNT</small></td><td><code>name</code><small>account_account</small></td><td></td></tr>
+<tr><td><code>GL_ACCOUNT_CLASS_ID</code><small>GL_ACCOUNT</small></td><td><code>account_type</code><small>account_account</small></td><td></td></tr>
+<tr><td><code>GL_ACCOUNT_ID</code><small>ACCTG_TRANS_ENTRY</small></td><td><code>account_id</code><small>account_move_line</small></td><td></td></tr>
+<tr><td><code>DEBIT_CREDIT_FLAG</code>, <code>AMOUNT</code><small>ACCTG_TRANS_ENTRY</small></td><td><code>debit</code>, <code>credit</code><small>account_move_line</small></td><td>D borç, C alacak.</td></tr>
+</tbody></table>
+<footer>
+<p><a href="../en/gecis/ofbiz-odoo.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Alanlar rehberlerdeki adlarla denetlenmiştir; aktarımdan önce kendi kurulumunuzda deneyin. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Yanlış veya eksik eşleşme bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+</body>
+</html>

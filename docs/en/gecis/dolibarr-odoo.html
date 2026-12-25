@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dolibarr to Odoo migration: field mapping</title>
+<meta name="description" content="Which table and field goes where when you move Dolibarr data to Odoo? 67 field mappings, code conversions and the loading order.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/gecis/dolibarr-odoo.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/gecis/dolibarr-odoo.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/gecis/dolibarr-odoo.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;--b:#5b3a9c}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#7a4b12;--b:#714067}@media(prefers-color-scheme:dark){:root{--a:#e0b36a;--b:#d9a5cf}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0;text-wrap:balance}
+h2{font-size:1.2rem;margin:36px 0 4px;scroll-margin-top:12px}
+p{margin:.4rem 0;color:var(--mut);max-width:75ch}
+p.u{color:var(--fg);border:1px solid var(--line);background:var(--card);border-radius:6px;padding:10px 12px;margin:14px 0}
+p b{color:var(--fg)}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul{padding-left:1.2em;margin:.6rem 0}li{margin:6px 0}
+nav ul{columns:2;list-style:none;padding:0}nav li{break-inside:avoid;margin:0}nav a{display:block;padding:7px 0}
+table{width:100%;border-collapse:collapse;margin:10px 0;table-layout:fixed}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:nth-child(1){width:29%}th:nth-child(2){width:31%}
+th,td{border-top:1px solid var(--line);padding:8px 12px 8px 0;vertical-align:top}
+td:nth-child(1) code{color:var(--a)}td:nth-child(2) code{color:var(--b)}
+td small{display:block;color:var(--mut);font-size:.82rem;line-height:1.35}td:nth-child(3){font-size:.92rem}
+.t a:first-child{font-weight:600}.a{color:var(--a);font-weight:600}.b{color:var(--b);font-weight:600}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem}
+@media(max-width:640px){nav ul{columns:1}thead{position:absolute;clip-path:inset(50%)}tr{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;border-top:1px solid var(--line);padding:9px 0}td{border:0;padding:0}td:nth-child(3){grid-column:1/-1;margin-top:4px}td:empty{display:none}}
+</style>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Table Guide</a>, <a href="./">Migration pages</a></p>
+<h1>Dolibarr to Odoo migration: field mapping</h1>
+<p>Where the master data and open items of Dolibarr go in Odoo. The table prefix is assumed to be llx_.</p>
+<p class="u">Do not write to the Odoo tables directly; computed fields and links break. Use the CSV/Excel import screen or the API. The table names show what goes where.</p>
+<p><b>Loading order:</b> Chart of accounts; warehouses; partners and addresses; product categories, products and prices; opening stock; open orders; opening balances of partners and ledger.</p>
+<p><b>Check after loading:</b> Partner balances, stock by warehouse, the trial balance and open order quantities must match in both programs.</p>
+<nav aria-label="Sections"><ul><li><a href="#customers-and-vendors">Customers and vendors</a></li><li><a href="#contacts">Contacts</a></li><li><a href="#bank-accounts">Bank accounts</a></li><li><a href="#products">Products</a></li><li><a href="#warehouses-and-opening-stock">Warehouses and opening stock</a></li><li><a href="#open-orders">Open orders</a></li><li><a href="#chart-of-accounts-and-opening-entry">Chart of accounts and opening entry</a></li><li><a href="#open-invoices">Open invoices</a></li></ul></nav>
+<h2 id="customers-and-vendors">Customers and vendors</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_societe.html"><code>llx_societe</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/res_partner.html"><code>res_partner</code></a></span></p>
+<p>Use the Dolibarr rowid as the External ID when importing; later files find the record by it.</p>
+<table><thead><tr><th scope="col">Dolibarr</th><th scope="col">Odoo</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>code_client</code>, <code>code_fournisseur</code></td><td><code>ref</code></td><td>If the partner is both customer and vendor, choose one code.</td></tr>
+<tr><td><code>nom</code></td><td><code>name</code></td><td>Set is_company for companies.</td></tr>
+<tr><td><code>address</code></td><td><code>street</code>, <code>street2</code></td><td></td></tr>
+<tr><td><code>zip</code></td><td><code>zip</code></td><td></td></tr>
+<tr><td><code>town</code></td><td><code>city</code></td><td></td></tr>
+<tr><td><code>fk_pays</code></td><td><code>country_id</code></td><td>Match by country name or code.</td></tr>
+<tr><td><code>fk_departement</code></td><td><code>state_id</code></td><td></td></tr>
+<tr><td><code>phone</code></td><td><code>phone</code></td><td></td></tr>
+<tr><td><code>email</code></td><td><code>email</code></td><td></td></tr>
+<tr><td><code>url</code></td><td><code>website</code></td><td></td></tr>
+<tr><td><code>tva_intra</code></td><td><code>vat</code></td><td>Odoo checks the format; add the country prefix.</td></tr>
+<tr><td><code>client</code>, <code>fournisseur</code></td><td><code>customer_rank</code>, <code>supplier_rank</code></td><td>In Dolibarr client 1 or 3 is a customer, 2 is only a prospect.</td></tr>
+<tr><td><code>cond_reglement</code></td><td><code>property_payment_term_id</code></td><td></td></tr>
+<tr><td><code>code_compta</code></td><td><code>property_account_receivable_id</code></td><td></td></tr>
+<tr><td><code>code_compta_fournisseur</code></td><td><code>property_account_payable_id</code></td><td></td></tr>
+<tr><td><code>outstanding_limit</code></td><td><code>credit_limit</code></td><td></td></tr>
+<tr><td><code>note_private</code></td><td><code>comment</code></td><td></td></tr>
+<tr><td><code>status</code></td><td>no counterpart</td><td>Archive closed partners (0) after the import.</td></tr>
+</tbody></table>
+<h2 id="contacts">Contacts</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_socpeople.html"><code>llx_socpeople</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/res_partner.html"><code>res_partner</code></a></span></p>
+<p>In Odoo a contact is a separate partner under the company.</p>
+<table><thead><tr><th scope="col">Dolibarr</th><th scope="col">Odoo</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>firstname</code>, <code>lastname</code></td><td><code>name</code></td><td></td></tr>
+<tr><td><code>fk_soc</code></td><td><code>parent_id</code></td><td></td></tr>
+<tr><td><code>poste</code></td><td><code>function</code></td><td></td></tr>
+<tr><td><code>email</code></td><td><code>email</code></td><td></td></tr>
+<tr><td><code>phone_mobile</code>, <code>phone</code></td><td><code>phone</code></td><td></td></tr>
+</tbody></table>
+<h2 id="bank-accounts">Bank accounts</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_societe_rib.html"><code>llx_societe_rib</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/res_partner_bank.html"><code>res_partner_bank</code></a></span></p>
+<table><thead><tr><th scope="col">Dolibarr</th><th scope="col">Odoo</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>fk_soc</code></td><td><code>partner_id</code></td><td></td></tr>
+<tr><td><code>iban_prefix</code></td><td><code>account_number</code></td><td>The IBAN is in this field; number is only the local account number.</td></tr>
+<tr><td><code>bank</code></td><td><code>bank_name</code></td><td></td></tr>
+<tr><td><code>bic</code></td><td><code>bank_bic</code></td><td></td></tr>
+<tr><td><code>proprio</code></td><td><code>holder_name</code></td><td></td></tr>
+</tbody></table>
+<h2 id="products">Products</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_product.html"><code>llx_product</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/product_template.html"><code>product_template</code></a>, <a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/product_product.html"><code>product_product</code></a></span></p>
+<table><thead><tr><th scope="col">Dolibarr</th><th scope="col">Odoo</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>ref</code></td><td><code>default_code</code><small>product_template</small></td><td></td></tr>
+<tr><td><code>label</code></td><td><code>name</code><small>product_template</small></td><td></td></tr>
+<tr><td><code>description</code></td><td><code>description_sale</code><small>product_template</small></td><td></td></tr>
+<tr><td><code>note</code></td><td><code>description</code><small>product_template</small></td><td></td></tr>
+<tr><td><code>fk_product_type</code></td><td><code>type</code><small>product_template</small></td><td>0 product: type = consu with is_storable; 1 service: type = service.</td></tr>
+<tr><td><code>barcode</code></td><td><code>barcode</code><small>product_product</small></td><td></td></tr>
+<tr><td><code>price</code></td><td><code>list_price</code><small>product_template</small></td><td>Price without VAT.</td></tr>
+<tr><td><code>cost_price</code>, <code>pmp</code></td><td><code>standard_price</code><small>product_product</small></td><td>The average cost is in pmp.</td></tr>
+<tr><td><code>weight</code></td><td><code>weight</code><small>product_template</small></td><td>The unit is in weight_units; convert to kilograms.</td></tr>
+<tr><td><code>volume</code></td><td><code>volume</code><small>product_template</small></td><td></td></tr>
+<tr><td><code>tosell</code>, <code>tobuy</code></td><td><code>sale_ok</code>, <code>purchase_ok</code><small>product_template</small></td><td></td></tr>
+<tr><td><code>tobatch</code></td><td><code>tracking</code><small>product_template</small></td><td>0 none, 1 lot, 2 serial number.</td></tr>
+<tr><td><code>fk_unit</code></td><td><code>uom_id</code><small>product_template</small></td><td></td></tr>
+<tr><td><code>tva_tx</code></td><td>no counterpart</td><td>Map the rate to a sales tax in Odoo.</td></tr>
+</tbody></table>
+<h2 id="warehouses-and-opening-stock">Warehouses and opening stock</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_entrepot.html"><code>llx_entrepot</code></a>, <a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_product_stock.html"><code>llx_product_stock</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/stock_warehouse.html"><code>stock_warehouse</code></a>, <a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/stock_quant.html"><code>stock_quant</code></a></span></p>
+<p>Import stock through the inventory count screen; Odoo writes the opening move itself.</p>
+<table><thead><tr><th scope="col">Dolibarr</th><th scope="col">Odoo</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>ref</code><small>llx_entrepot</small></td><td><code>name</code><small>stock_warehouse</small></td><td>Choose a short code of up to 5 letters.</td></tr>
+<tr><td><code>fk_product</code><small>llx_product_stock</small></td><td><code>product_id</code><small>stock_quant</small></td><td></td></tr>
+<tr><td><code>fk_entrepot</code><small>llx_product_stock</small></td><td><code>location_id</code><small>stock_quant</small></td><td>Choose the stock location of the warehouse.</td></tr>
+<tr><td><code>reel</code><small>llx_product_stock</small></td><td><code>inventory_quantity</code><small>stock_quant</small></td><td></td></tr>
+</tbody></table>
+<h2 id="open-orders">Open orders</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_commande.html"><code>llx_commande</code></a>, <a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_commandedet.html"><code>llx_commandedet</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/sale_order.html"><code>sale_order</code></a>, <a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/sale_order_line.html"><code>sale_order_line</code></a></span></p>
+<p>Move validated, open orders (fk_statut 1 and 2) with the quantity not shipped yet.</p>
+<table><thead><tr><th scope="col">Dolibarr</th><th scope="col">Odoo</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>ref</code><small>llx_commande</small></td><td><code>name</code><small>sale_order</small></td><td></td></tr>
+<tr><td><code>ref_client</code><small>llx_commande</small></td><td><code>client_order_ref</code><small>sale_order</small></td><td></td></tr>
+<tr><td><code>fk_soc</code><small>llx_commande</small></td><td><code>partner_id</code><small>sale_order</small></td><td></td></tr>
+<tr><td><code>date_commande</code><small>llx_commande</small></td><td><code>date_order</code><small>sale_order</small></td><td></td></tr>
+<tr><td><code>date_livraison</code><small>llx_commande</small></td><td><code>commitment_date</code><small>sale_order</small></td><td></td></tr>
+<tr><td><code>fk_product</code><small>llx_commandedet</small></td><td><code>product_id</code><small>sale_order_line</small></td><td></td></tr>
+<tr><td><code>description</code><small>llx_commandedet</small></td><td><code>name</code><small>sale_order_line</small></td><td></td></tr>
+<tr><td><code>qty</code><small>llx_commandedet</small></td><td><code>product_uom_qty</code><small>sale_order_line</small></td><td></td></tr>
+<tr><td><code>subprice</code><small>llx_commandedet</small></td><td><code>price_unit</code><small>sale_order_line</small></td><td></td></tr>
+<tr><td><code>remise_percent</code><small>llx_commandedet</small></td><td><code>discount</code><small>sale_order_line</small></td><td></td></tr>
+</tbody></table>
+<h2 id="chart-of-accounts-and-opening-entry">Chart of accounts and opening entry</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_accounting_account.html"><code>llx_accounting_account</code></a>, <a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_accounting_bookkeeping.html"><code>llx_accounting_bookkeeping</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/account_account.html"><code>account_account</code></a>, <a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/account_move_line.html"><code>account_move_line</code></a></span></p>
+<table><thead><tr><th scope="col">Dolibarr</th><th scope="col">Odoo</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>account_number</code><small>llx_accounting_account</small></td><td><code>code_store</code><small>account_account</small></td><td></td></tr>
+<tr><td><code>label</code><small>llx_accounting_account</small></td><td><code>name</code><small>account_account</small></td><td></td></tr>
+<tr><td><code>pcg_type</code><small>llx_accounting_account</small></td><td><code>account_type</code><small>account_account</small></td><td>Odoo has a fixed list of types (such as asset_receivable, income).</td></tr>
+<tr><td><code>numero_compte</code><small>llx_accounting_bookkeeping</small></td><td><code>account_id</code><small>account_move_line</small></td><td>Enter the balance by account in one opening entry.</td></tr>
+<tr><td><code>debit</code><small>llx_accounting_bookkeeping</small></td><td><code>debit</code><small>account_move_line</small></td><td></td></tr>
+<tr><td><code>credit</code><small>llx_accounting_bookkeeping</small></td><td><code>credit</code><small>account_move_line</small></td><td></td></tr>
+</tbody></table>
+<h2 id="open-invoices">Open invoices</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_facture.html"><code>llx_facture</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/account_move.html"><code>account_move</code></a></span></p>
+<p>Move unpaid invoices with the remaining amount so that ageing works.</p>
+<table><thead><tr><th scope="col">Dolibarr</th><th scope="col">Odoo</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>ref</code></td><td><code>ref</code></td><td></td></tr>
+<tr><td><code>fk_soc</code></td><td><code>partner_id</code></td><td></td></tr>
+<tr><td><code>datef</code></td><td><code>invoice_date</code></td><td></td></tr>
+<tr><td><code>date_lim_reglement</code></td><td><code>invoice_date_due</code></td><td></td></tr>
+<tr><td><code>type</code></td><td><code>move_type</code></td><td>0 out_invoice, 2 out_refund.</td></tr>
+</tbody></table>
+<footer>
+<p><a href="../../gecis/dolibarr-odoo.html" hreflang="tr" lang="tr">Türkçe</a></p>
+<p>This is not official vendor documentation. Field names are checked against the guides; try the load on your own system first. Product names belong to their owners.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=fix-match.yml">Report a wrong or missing mapping</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+</body>
+</html>

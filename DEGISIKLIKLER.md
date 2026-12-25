@@ -1,5 +1,12 @@
 # Değişiklikler
 
+## 1.12.0 (2026-12-25)
+
+- 4 yeni geçiş sayfası: Dolibarr → Odoo, Dolibarr → ERPNext, iDempiere → Odoo, OFBiz → Odoo; toplam 16
+- 36 yeni soru: Dolibarr, iDempiere ve OFBiz için 24, Logo Tiger ve Netsis için 12 (mizan, banka bakiyesi, asgari stok, faturalanmamış irsaliyeler gibi); toplam 121
+- Tiger rehberi 675, Netsis rehberi 918 tabloya çıktı; arama, sorgu oluşturucu ve MCP sunucusu yeni alanları kullanıyor
+- Arama sonuçlarında görünen açıklamalar kısaltıldı
+
 ## 1.11.0 (2026-12-25)
 
 - 4 yeni geçiş sayfası: Akınsoft Wolvox → Logo Tiger, ETA → Logo Tiger, Akınsoft Wolvox → Mikro, ETA → Logo Netsis; toplam 12

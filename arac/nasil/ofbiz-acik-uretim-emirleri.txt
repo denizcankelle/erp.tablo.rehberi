@@ -1,0 +1,19 @@
+@program ofbiz
+@kars Üretim emri
+@soru Apache OFBiz açık üretim emirleri SQL sorgusu | Apache OFBiz: open production runs SQL query
+@cevap Üretim emirleri ayrı bir tabloda değil, `WORK_EFFORT` tablosunda `PROD_ORDER_HEADER` türündedir. Üretilecek ürün `WORK_EFFORT_GOOD_STANDARD` tablosundan gelir. | Production runs have no table of their own; they are of type `PROD_ORDER_HEADER` in `WORK_EFFORT`. The product comes from `WORK_EFFORT_GOOD_STANDARD`.
+@alan WORK_EFFORT: WORK_EFFORT_ID, WORK_EFFORT_NAME, CURRENT_STATUS_ID, QUANTITY_TO_PRODUCE, QUANTITY_PRODUCED, ESTIMATED_START_DATE, WORK_EFFORT_TYPE_ID
+@alan WORK_EFFORT_GOOD_STANDARD: PRODUCT_ID, WORK_EFFORT_ID, WORK_EFFORT_GOOD_STD_TYPE_ID
+@alan PRODUCT: INTERNAL_NAME, PRODUCT_ID
+@not `Company` yerine kendi şirketinizin `PARTY_ID` değerini yazın. | Replace `Company` with the `PARTY_ID` of your own company.
+@not Sorgu PostgreSQL yazımıyladır; MySQL'de tarih işlemlerini uyarlayın. | The query is in PostgreSQL syntax; adapt the date arithmetic for MySQL.
+@sql
+-- {{Tamamlanmamış üretim emirleri. Üretim emri WORK_EFFORT tablosunda PROD_ORDER_HEADER türündedir|Unfinished production runs. A production run is a WORK_EFFORT of type PROD_ORDER_HEADER}}
+SELECT we.WORK_EFFORT_ID, we.WORK_EFFORT_NAME, we.CURRENT_STATUS_ID, g.PRODUCT_ID, p.INTERNAL_NAME,
+       we.QUANTITY_TO_PRODUCE, COALESCE(we.QUANTITY_PRODUCED, 0) AS {{uretilen|produced}}, CAST(we.ESTIMATED_START_DATE AS DATE) AS {{planlanan_baslangic|planned_start}}
+FROM WORK_EFFORT we
+JOIN WORK_EFFORT_GOOD_STANDARD g ON g.WORK_EFFORT_ID = we.WORK_EFFORT_ID AND g.WORK_EFFORT_GOOD_STD_TYPE_ID = 'PRUN_PROD_DELIV'
+JOIN PRODUCT p ON p.PRODUCT_ID = g.PRODUCT_ID
+WHERE we.WORK_EFFORT_TYPE_ID = 'PROD_ORDER_HEADER'
+  AND we.CURRENT_STATUS_ID IN ('PRUN_CREATED', 'PRUN_SCHEDULED', 'PRUN_DOC_PRINTED', 'PRUN_RUNNING')
+ORDER BY 8, 1;

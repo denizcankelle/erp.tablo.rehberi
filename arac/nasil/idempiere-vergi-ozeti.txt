@@ -1,0 +1,23 @@
+@program idempiere
+@kars Fatura satırı
+@soru iDempiere vergi özeti SQL sorgusu | iDempiere: tax summary SQL query
+@cevap Vergi tutarları `C_InvoiceTax` tablosunda oran bazında hazır durur; satır satır hesaplamaya gerek yoktur. | Tax amounts are ready by rate in `C_InvoiceTax`; there is no need to work them out line by line.
+@alan C_InvoiceTax: C_Invoice_ID, C_Tax_ID, TaxBaseAmt, TaxAmt
+@alan C_Invoice: IsSOTrx, C_Invoice_ID, C_DocType_ID, DateInvoiced, DocStatus
+@alan C_DocType: C_DocType_ID, DocBaseType
+@alan C_Tax: Rate, Name, C_Tax_ID
+@not `AD_Client_ID = 1000000` yerine kendi şirket numaranızı yazın. | Replace `AD_Client_ID = 1000000` with your own client number.
+@not Tablolar bulunamazsa önce `SET search_path TO adempiere, public;` çalıştırın. | If the tables are not found, first run `SET search_path TO adempiere, public;`.
+@sql
+-- {{Vergi oranına göre matrah ve vergi. IsSOTrx Y satış, N alıştır; iadeler düşülür|Tax base and tax by rate. IsSOTrx Y is sales, N purchases; credit memos are deducted}}
+SELECT i.IsSOTrx, t.Name AS {{vergi|tax}}, t.Rate,
+       SUM(it.TaxBaseAmt * CASE WHEN dt.DocBaseType IN ('ARC', 'APC') THEN -1 ELSE 1 END) AS {{matrah|tax_base}},
+       SUM(it.TaxAmt * CASE WHEN dt.DocBaseType IN ('ARC', 'APC') THEN -1 ELSE 1 END) AS {{vergi_tutari|tax_amount}}
+FROM C_InvoiceTax it
+JOIN C_Invoice i ON i.C_Invoice_ID = it.C_Invoice_ID
+JOIN C_DocType dt ON dt.C_DocType_ID = i.C_DocType_ID
+JOIN C_Tax t ON t.C_Tax_ID = it.C_Tax_ID
+WHERE i.AD_Client_ID = 1000000 AND i.DocStatus IN ('CO', 'CL')
+  AND i.DateInvoiced >= DATE '2026-01-01' AND i.DateInvoiced < DATE '2027-01-01'
+GROUP BY i.IsSOTrx, t.Name, t.Rate
+ORDER BY 1, 3;
