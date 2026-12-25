@@ -1,0 +1,121 @@
+@kaynak wolvox
+@hedef tiger
+@giris Akınsoft Wolvox'taki kart ve açık kayıtların Logo Tiger'da hangi alana yazılacağı. Tiger tarafında LG_XXX_ içindeki XXX firma, ikinci XX dönem numarasıdır. | Where the master data and open items of Akınsoft Wolvox go in Logo Tiger. In LG_XXX_ names, XXX is the company number and the second XX the period number.
+@uyari Tiger tablolarını elle doldurmak referans ve toplam tablolarını bozar. Aktarımı Logo Objects veya programın veri aktarım (XML) araçlarıyla yapın. Wolvox tablo yapısı açık belgelenmemiştir; kod değerlerini önce kendi verinizde denetleyin. | Filling Tiger tables by hand breaks references and totals. Use Logo Objects or the built-in data import (XML). The Wolvox tables are not publicly documented; check the code values in your own data first.
+@sira Hesap planı; ambar ve birim seti; cari kart ve adresler; stok, barkod ve fiyat; açık sipariş; stok, cari, çek ve senet açılış fişleri | Chart of accounts; warehouses and unit sets; customers, vendors and addresses; items, barcodes and prices; open orders; opening slips for stock, partners, checks and notes
+@kontrol Cari bakiyeleri, depo bazında stok miktarı, çek ve senet portföyü ve açık sipariş kalanı iki programda aynı olmalı. | Partner balances, stock by warehouse, the check portfolio and open order quantities must match in both programs.
+
+# Cari kart | Customer and vendor master
+CARI => LG_XXX_CLCARD
+> Silinen kayıtları (SILINDI = 1) aktarmayın. | Leave out deleted records (SILINDI = 1).
+CARIKODU => CODE
+TICARI_UNVANI, ADI, SOYADI => DEFINITION_ :: Ticari unvan boşsa ad ve soyadı birleştirin. | If the trade name is empty, join the first and last name.
+VERGI_DAIRESI => TAXOFFICE
+VERGI_NO, TC_KIMLIK_NO => TAXNR, TCKNO :: Vergi numarası TAXNR alanına, T.C. kimlik numarası TCKNO alanına yazılır; şahıslarda ISPERSCOMP = 1 yapılır. | The tax number goes to TAXNR and the national ID to TCKNO; set ISPERSCOMP = 1 for individuals.
+ADRESI_FATURA => ADDR1, ADDR2 :: Uzun adresi iki alana bölün. Fatura adresi boşsa ADRESI_1 alanını kullanın. | Split long addresses into two fields. Use ADRESI_1 if the billing address is empty.
+ILCESI_FATURA, ILI_FATURA => TOWN, CITY
+ULKESI_FATURA => COUNTRY
+POSTA_KODU_FATURA => POSTCODE
+TEL1 => TELNRS1
+CEP_TEL => CELLPHONE
+FAKS => FAXNR
+E_MAIL => EMAILADDR
+WEB => WEBADDR
+GRUBU, ARA_GRUBU, OZEL_KODU1, OZEL_KODU2, OZEL_KODU3 => SPECODE, SPECODE2, SPECODE3, SPECODE4, SPECODE5 :: Hangisinin nereye gittiğini yazılı tutun. | Write down which goes where.
+DOVIZ_BIRIMI => CCURRENCY :: Wolvox birimin kısaltmasını, Tiger numarasını tutar. | Wolvox stores the currency code, Tiger a number.
+ISKONTO_ORAN => DISCRATE
+VADE_GUN => PAYMENTREF :: Gün sayısı için bir ödeme planı açın, kartta o plana bağlayın. | Create a payment plan for the number of days and link the card to it.
+EFATURA_KULLAN => ACCEPTEINV
+MUHKODU_ALIS, MUHKODU_SATIS => LG_XXX_CRDACREF.ACCOUNTREF :: Tiger'da muhasebe hesabı kartta değil, bağlantı tablosundadır. | In Tiger the ledger account is in a link table, not on the card.
+AKTIF => ACTIVE :: Değerler terstir: Wolvox'ta 1 aktif, Tiger'da 0 kullanımda. | The values are reversed: 1 is active in Wolvox, 0 is in use in Tiger.
+
+# Sevkiyat adresleri | Shipping addresses
+CARI_ADRES => LG_XXX_SHIPINFO
+BLMASKODU => CLIENTREF :: CARI.BLKODU değeridir; cari koduna çevirip eşleyin. | This is CARI.BLKODU; match through the account code.
+TANIMI => CODE
+
+# Stok kartı | Item master
+STOK => LG_XXX_ITEMS
+STOKKODU => CODE
+STOK_ADI => NAME :: Alan boyu Tiger'da daha kısaysa kalanını NAME2 alanına yazın. | If the Tiger field is shorter, put the rest in NAME2.
+STOK_ADI_YD => NAME2 :: NAME2 uzun ad için kullanılmıyorsa. | If NAME2 is not used for long names.
+GRUBU => STGRPCODE
+ARA_GRUBU, ALT_GRUBU, MARKASI, MODELI, OZEL_KODU1 => SPECODE, SPECODE2, SPECODE3, SPECODE4, SPECODE5 :: Marka için MARKREF de kullanılabilir. | MARKREF can also hold the brand.
+KDV_ORANI => SELLPRVAT, SELLVAT :: Toptan oranı ayrıysa SELLVAT için KDV_ORANI_SATIS_TPT alanını kullanın. | If the wholesale rate differs, use KDV_ORANI_SATIS_TPT for SELLVAT.
+KDV_ORANI_ALIS => VAT
+SERINO_KULLAN => TRACKTYPE :: Seri takibi varsa 2 (seri), yoksa 0. | 2 (serial) if serial numbers are tracked, otherwise 0.
+GTIP_NO => GTIPCODE
+MIKTAR_MINIMUM, MIKTAR_MAXIMUM => LG_XXX_INVDEF.MINLEVEL, LG_XXX_INVDEF.MAXLEVEL :: Tiger'da seviyeler ambar bazındadır. | In Tiger levels are kept per warehouse.
+MUH_ALIS, MUH_SATIS_YI, MUH_IADE_YI => LG_XXX_CRDACREF.ACCOUNTREF :: Alış, satış ve iade hesapları karta ayrı ayrı bağlanır. | The purchase, sales and return accounts are linked to the card one by one.
+AKTIF => ACTIVE :: Değerler terstir: Wolvox'ta 1 aktif, Tiger'da 0 kullanımda. | The values are reversed: 1 is active in Wolvox, 0 is in use in Tiger.
+
+# Birim ve barkod | Units and barcodes
+STOK, STOK_BARKOD => LG_XXX_UNITSETF, LG_XXX_UNITSETL, LG_XXX_UNITBARCODE
+> Tiger'da birimler ortak bir birim setindedir. Aynı birimleri kullanan stoklar için tek set açın. | Tiger uses shared unit sets. Create one set for all items with the same units.
+STOK.BIRIMI => LG_XXX_UNITSETL.CODE :: MAINUNIT = 1. | MAINUNIT = 1.
+STOK.BIRIMI_2 => LG_XXX_UNITSETL.CODE :: Çevrim katsayısını bir stokta deneyip kesinleştirin. | Confirm the conversion factor on one item.
+STOK.BARKODU => LG_XXX_UNITBARCODE.BARCODE
+STOK_BARKOD.BARKODU => LG_XXX_UNITBARCODE.BARCODE :: Karttaki barkodla aynı olanları bir kez yazın. | Write those that are also on the card only once.
+STOK_BARKOD.BLSTKODU => LG_XXX_UNITBARCODE.ITEMREF
+
+# Fiyat | Prices
+STOK_FIYAT => LG_XXX_PRCLIST
+BLSTKODU => CARDREF
+ALIS_SATIS => PTYPE :: Kodlar aynıdır: 1 alış, 2 satış. | The codes are the same: 1 purchase, 2 sales.
+FIYATI => PRICE :: Wolvox fiyatı KDV hariç tutar; INCVAT = 0 yapın. | Wolvox stores prices without VAT; set INCVAT = 0.
+FIYAT_NO => GRPCODE :: Fiyat numarası grup koduna yazılırsa eski fiyat listeleri ayrı kalır. | Writing the price number to the group code keeps the old lists apart.
+KPB_MI => CURRENCY :: 1 yerel para. 2 ise stok kartındaki DOVIZ_BIRIMI kullanılır. | 1 is local currency. For 2 use DOVIZ_BIRIMI on the item.
+
+# Depo | Warehouse
+DEPO => L_CAPIWHOUSE
+> Wolvox hareketleri depoya adıyla bağlar. Her depo adı için bir Tiger ambar numarası belirleyin. | Wolvox links movements to a warehouse by name. Choose a Tiger warehouse number for each name.
+DEPO_ADI => NAME, NR
+SUBE_KODU => DIVISNR
+
+# Açık sipariş | Open orders
+SIPARIS, SIPARISHR => LG_XXX_XX_ORFICHE, LG_XXX_XX_ORFLINE
+> Silinenleri (SIPARIS.SILINDI = 1) ve kalan miktarı sıfır olan satırları aktarmayın. | Leave out deleted orders (SIPARIS.SILINDI = 1) and lines with nothing remaining.
+SIPARIS.SIPARIS_TURU => LG_XXX_XX_ORFICHE.TRCODE :: Kodlar aynıdır: 1 alınan sipariş (satış), 2 verilen sipariş (alış). | The codes are the same: 1 sales order, 2 purchase order.
+SIPARIS.SIPARIS_NO => LG_XXX_XX_ORFICHE.FICHENO
+SIPARIS.TARIHI => LG_XXX_XX_ORFICHE.DATE_
+SIPARIS.BLCRKODU => LG_XXX_XX_ORFICHE.CLIENTREF
+SIPARISHR.BLMASKODU => LG_XXX_XX_ORFLINE.ORDFICHEREF
+SIPARISHR.BLSTKODU => LG_XXX_XX_ORFLINE.STOCKREF
+SIPARISHR.MIKTARI_KALAN => LG_XXX_XX_ORFLINE.AMOUNT
+SIPARISHR.KPB_KDV_HARICFY => LG_XXX_XX_ORFLINE.PRICE
+SIPARISHR.ISK_ORAN_1, SIPARISHR.ISK_ORAN_2, SIPARISHR.ISK_ORAN_3 => LG_XXX_XX_ORFLINE.LINETYPE :: Tiger'da indirim ayrı satırdır (LINETYPE = 2). | In Tiger a discount is a separate row (LINETYPE = 2).
+SIPARISHR.KDV_ORANI => LG_XXX_XX_ORFLINE.VAT
+SIPARISHR.DEPO_ADI => LG_XXX_XX_ORFLINE.SOURCEINDEX
+SIPARIS.TESLIM_TARIHI => LG_XXX_XX_ORFLINE.DUEDATE
+
+# Stok açılışı | Opening stock
+STOKHR => LG_XXX_XX_STLINE
+> Wolvox'ta bakiye hareketlerden toplanır; silinenleri (SILINDI = 1) almayın. Tiger'da devir fişi (TRCODE = 14) olarak girilir. | In Wolvox the balance is summed from the movements; leave out deleted rows (SILINDI = 1). In Tiger it is entered as an opening slip (TRCODE = 14).
+BLSTKODU => STOCKREF
+DEPO_ADI => SOURCEINDEX
+KPB_GMIK, KPB_CMIK => AMOUNT :: Giriş eksi çıkış. | Receipts minus issues.
+KPB_FIYATI => PRICE :: Birim maliyeti kendi maliyet raporunuzdan alın. | Take the unit cost from your own costing report.
+
+# Cari açılışı | Partner opening balances
+CARIHR => LG_XXX_XX_CLFLINE
+> Açılış fişi (TRCODE = 14) olarak girilir. Yaşlandırma ilk günden çalışsın diye tek bakiye yerine açık belgeleri vadeleriyle aktarın. | Entered as an opening slip (TRCODE = 14). Move open documents with their due dates instead of one balance, so that aging works from the first day.
+BLCRKODU => CLIENTREF
+TARIHI => DATE_
+KPB_BTUT, KPB_ATUT => SIGN, AMOUNT :: Borç SIGN = 0, alacak SIGN = 1; tutar her zaman artıdır. | A debit is SIGN = 0, a credit SIGN = 1; the amount is always positive.
+VADESI => LG_XXX_XX_PAYTRANS.DATE_
+EVRAK_NO => DOCODE
+ACIKLAMA => LINEEXP
+DOVIZ_BIRIMI => TRCURR
+DVZ_BTUT, DVZ_ATUT => TRNET
+
+# Çek ve senet | Checks and notes
+CEK_SENET => LG_XXX_XX_CSCARD
+> Yalnızca sonuçlanmamış ve silinmemiş kayıtları aktarın; devir bordrosu olarak girin. | Move only open records that are not deleted; enter them as an opening batch.
+EVRAK_TURU => DOC :: Kodlar aynıdır: 1 müşteri çeki, 2 müşteri senedi, 3 kendi çekimiz, 4 kendi senedimiz. | The codes are the same: 1 customer check, 2 customer note, 3 own check, 4 own note.
+EVRAK_NO => SERINO
+VADESI => DUEDATE
+KPB_TUTARI, ODENEN_TUTAR => AMOUNT :: Kısmi tahsilat varsa kalan tutar. | The remaining amount if partly paid.
+ASIL_BORCLU => OWING
+BANKA_HESAPNO => BNACCOUNTNO
+DOVIZ_BIRIMI => TRCURR
+EVRAK_DURUMU, BANKA_DURUMU => CURRSTAT :: Tiger'da 1 portföyde, 2 ciro edildi, 3 teminatta, 4 tahsilde. Wolvox'ta iki alanı birlikte okuyup kendi verinizde eşleyin. | In Tiger 1 is in hand, 2 endorsed, 3 pledged, 4 at the bank. In Wolvox read both fields together and map them on your own data.

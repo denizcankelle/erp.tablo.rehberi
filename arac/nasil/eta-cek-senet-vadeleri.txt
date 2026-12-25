@@ -1,0 +1,16 @@
+@program eta
+@kars Çek ve senet
+@soru ETA çek ve senet vadeleri SQL sorgusu | ETA: check and note due dates SQL query
+@cevap Çek ve senetler `CSNKART` tablosundadır; vade `CSKVADETAR`, tutar `CSKTUTAR` alanındadır. Son pozisyon kodunun anlamı `CSNPOZTIP` tablosunda yazar. | Checks and notes are in `CSNKART`; the due date is in `CSKVADETAR` and the amount in `CSKTUTAR`. The meaning of the last position code is in `CSNPOZTIP`.
+@alan CSNKART: CSKVADETAR, CSKCSTIP, CSKPORTFOYNO, CSKTUTAR, CSKDOVKOD, CSKASILBORCLU, CSKSONHARPOZKOD
+@alan CSNPOZTIP: CSNPOZACIKLAMA, CSNPOZKOD
+@not ETA her şirket ve yıl için ayrı veritabanı kullanabilir. Doğru veritabanını seçtiğinizden emin olun. | ETA may use a separate database for each company and year. Make sure you have chosen the right one.
+@not ETA tablo yapısı açık belgelenmemiştir. Sonucu programın raporuyla karşılaştırın. | The ETA tables are not publicly documented. Compare the result with the report of the program.
+@sql
+-- {{Vadesi gelecek çek ve senetler; son pozisyonun anlamı CSNPOZTIP tablosundadır|Upcoming cheques and notes; the meaning of the last position is in CSNPOZTIP}}
+SELECT c.CSKVADETAR, c.CSKCSTIP, c.CSKPORTFOYNO, c.CSKTUTAR, c.CSKDOVKOD, c.CSKASILBORCLU,
+       c.CSKSONHARPOZKOD, p.CSNPOZACIKLAMA
+FROM CSNKART c
+LEFT JOIN CSNPOZTIP p ON p.CSNPOZKOD = c.CSKSONHARPOZKOD
+WHERE c.CSKVADETAR >= '2026-01-01'
+ORDER BY c.CSKVADETAR, c.CSKPORTFOYNO;

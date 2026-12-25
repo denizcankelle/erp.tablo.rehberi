@@ -1,0 +1,22 @@
+@program eta
+@kars Vade ve borç kapama
+@soru ETA cari yaşlandırma SQL sorgusu | ETA: account ageing SQL query
+@cevap Yaşlandırma `CARHAR` tablosundaki `CARHARVADETAR` alanına göre yapılır; boşsa `CARHARTAR` kullanılır. Bu sorgu tahsilatları faturalarla eşleştirmez, hareketleri vade aralıklarına dağıtır. | Ageing uses `CARHARVADETAR` in `CARHAR`, or `CARHARTAR` when it is empty. This query does not match collections to invoices; it spreads the movements over due date ranges.
+@alan CARHAR: CARHARCARKOD, CARHARTUTAR, CARHARGCFLAG, CARHARVADETAR, CARHARTAR
+@alan CARKART: CARKOD, CARUNVAN
+@not ETA her şirket ve yıl için ayrı veritabanı kullanabilir. Doğru veritabanını seçtiğinizden emin olun. | ETA may use a separate database for each company and year. Make sure you have chosen the right one.
+@not ETA tablo yapısı açık belgelenmemiştir. Sonucu programın raporuyla karşılaştırın. | The ETA tables are not publicly documented. Compare the result with the report of the program.
+@sql
+-- {{Cari hareketlerin vadeye göre dağılımı. CARHARGCFLAG: 1 borç, 2 alacak|Account movements by due date. CARHARGCFLAG: 1 debit, 2 credit}}
+-- {{Hareketler eşleştirilmez: tahsilat kendi vadesinin aralığında eksi görünür.|Movements are not matched: a collection appears as a minus in the range of its own date.}}
+SELECT k.CARKOD, k.CARUNVAN,
+       SUM(CASE WHEN h.CARHARGCFLAG = 1 THEN h.CARHARTUTAR ELSE -h.CARHARTUTAR END) AS {{BAKIYE|BALANCE}},
+       SUM(CASE WHEN DATEDIFF(DAY, COALESCE(h.CARHARVADETAR, h.CARHARTAR), CAST('2026-12-31' AS DATE)) <= 0 THEN CASE WHEN h.CARHARGCFLAG = 1 THEN h.CARHARTUTAR ELSE -h.CARHARTUTAR END ELSE 0 END) AS {{VADESI_GELMEYEN|NOT_DUE}},
+       SUM(CASE WHEN DATEDIFF(DAY, COALESCE(h.CARHARVADETAR, h.CARHARTAR), CAST('2026-12-31' AS DATE)) BETWEEN 1 AND 30 THEN CASE WHEN h.CARHARGCFLAG = 1 THEN h.CARHARTUTAR ELSE -h.CARHARTUTAR END ELSE 0 END) AS {{GUN_1_30|DAYS_1_30}},
+       SUM(CASE WHEN DATEDIFF(DAY, COALESCE(h.CARHARVADETAR, h.CARHARTAR), CAST('2026-12-31' AS DATE)) BETWEEN 31 AND 90 THEN CASE WHEN h.CARHARGCFLAG = 1 THEN h.CARHARTUTAR ELSE -h.CARHARTUTAR END ELSE 0 END) AS {{GUN_31_90|DAYS_31_90}},
+       SUM(CASE WHEN DATEDIFF(DAY, COALESCE(h.CARHARVADETAR, h.CARHARTAR), CAST('2026-12-31' AS DATE)) > 90 THEN CASE WHEN h.CARHARGCFLAG = 1 THEN h.CARHARTUTAR ELSE -h.CARHARTUTAR END ELSE 0 END) AS {{GUN_90_USTU|OVER_90_DAYS}}
+FROM CARHAR h
+JOIN CARKART k ON k.CARKOD = h.CARHARCARKOD
+GROUP BY k.CARKOD, k.CARUNVAN
+HAVING SUM(CASE WHEN h.CARHARGCFLAG = 1 THEN h.CARHARTUTAR ELSE -h.CARHARTUTAR END) > 0
+ORDER BY 3 DESC, 1;

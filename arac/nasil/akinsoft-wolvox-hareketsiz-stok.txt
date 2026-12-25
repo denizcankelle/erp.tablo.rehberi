@@ -1,0 +1,21 @@
+@program wolvox
+@kars Stok hareketi
+@soru Akınsoft Wolvox hareketsiz stok SQL sorgusu | Akınsoft Wolvox: slow-moving stock SQL query
+@cevap Hareketsiz stok, elde miktarı olup uzun süredir çıkışı olmayan üründür. Son çıkış tarihi `STOKHR` tablosundaki çıkış hareketlerinden bulunur. | Slow-moving stock is an item with quantity on hand and no issue for a long time. The last issue date comes from the outgoing rows in `STOKHR`.
+@alan STOK: STOKKODU, STOK_ADI, BLKODU, AKTIF
+@alan STOKHR: BLSTKODU, KPB_GMIK, KPB_CMIK, TARIHI, SILINDI
+@not Sorgu Firebird ve SQL Server kurulumlarında aynı yazımla çalışacak biçimde yazıldı. | The query is written so that the same text works on Firebird and SQL Server.
+@not Wolvox tablo yapısı açık belgelenmemiştir. Kod değerlerinin kendi verinizdeki dağılımına bakıp sonucu programın raporuyla karşılaştırın. | The Wolvox tables are not publicly documented. Check the code values in your own data and compare the result with the report of the program.
+@sql
+-- {{180 gündür çıkışı olmayan stoklar|Items with no issues for 180 days}}
+SELECT s.STOKKODU, s.STOK_ADI,
+       SUM(COALESCE(h.KPB_GMIK, 0) - COALESCE(h.KPB_CMIK, 0)) AS {{KALAN|ON_HAND}},
+       MAX(CASE WHEN h.KPB_CMIK > 0 THEN h.TARIHI END) AS {{SON_CIKIS|LAST_ISSUE}}
+FROM STOK s
+JOIN STOKHR h ON h.BLSTKODU = s.BLKODU
+WHERE COALESCE(h.SILINDI, 0) = 0 AND s.AKTIF = 1
+GROUP BY s.STOKKODU, s.STOK_ADI
+HAVING SUM(COALESCE(h.KPB_GMIK, 0) - COALESCE(h.KPB_CMIK, 0)) > 0
+   AND (MAX(CASE WHEN h.KPB_CMIK > 0 THEN h.TARIHI END) IS NULL
+        OR DATEDIFF(DAY, MAX(CASE WHEN h.KPB_CMIK > 0 THEN h.TARIHI END), CAST('2026-12-31' AS DATE)) > 180)
+ORDER BY 3 DESC, 1;

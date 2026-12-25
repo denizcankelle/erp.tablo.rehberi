@@ -1,5 +1,11 @@
 # Değişiklikler
 
+## 1.11.0 (2026-12-25)
+
+- 4 yeni geçiş sayfası: Akınsoft Wolvox → Logo Tiger, ETA → Logo Tiger, Akınsoft Wolvox → Mikro, ETA → Logo Netsis; toplam 12
+- Akınsoft Wolvox ve ETA için 10 yeni soru: cari yaşlandırma, çek ve senet vadeleri, KDV özeti, hareketsiz stok, en çok satan ürünler; toplam 85
+- ETA rehberine üretim, bordro ve diğer konulardan 21 tablonun adı eklendi
+
 ## 1.10.0 (2026-12-25)
 
 - Beş yeni program: Akınsoft Wolvox (374 tablo), ETA (119), Dolibarr (314), iDempiere (504) ve Apache OFBiz (832). Arama, karşılaştırma, sorgu oluşturucu, kod arama, veri sözlüğü ve MCP sunucusu bunları da kapsıyor; toplam 18 program

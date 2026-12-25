@@ -1,0 +1,126 @@
+@kaynak eta
+@hedef tiger
+@giris ETA'daki kart ve açık kayıtların Logo Tiger'da hangi alana yazılacağı. Tiger tarafında LG_XXX_ içindeki XXX firma, ikinci XX dönem numarasıdır. | Where the master data and open items of ETA go in Logo Tiger. In LG_XXX_ names, XXX is the company number and the second XX the period number.
+@uyari Tiger tablolarını elle doldurmak referans ve toplam tablolarını bozar. Aktarımı Logo Objects veya programın veri aktarım (XML) araçlarıyla yapın. ETA tablo yapısı açık belgelenmemiştir; kod değerlerini önce kendi verinizde denetleyin. | Filling Tiger tables by hand breaks references and totals. Use Logo Objects or the built-in data import (XML). The ETA tables are not publicly documented; check the code values in your own data first.
+@sira Hesap planı; ambar ve birim seti; cari kart ve adresler; stok, barkod ve fiyat; açık sipariş; stok, cari, çek, senet ve muhasebe açılış fişleri | Chart of accounts; warehouses and unit sets; customers, vendors and addresses; items, barcodes and prices; open orders; opening slips for stock, partners, checks, notes and the ledger
+@kontrol Cari bakiyeleri, depo bazında stok miktarı, mizan, çek ve senet portföyü ve açık sipariş kalanı iki programda aynı olmalı. | Partner balances, stock by warehouse, the trial balance, the check portfolio and open order quantities must match in both programs.
+
+# Cari kart | Customer and vendor master
+CARKART => LG_XXX_CLCARD
+CARKOD => CODE
+CARUNVAN, CARUNVAN2 => DEFINITION_ :: İki satırı birleştirin. | Join the two lines.
+CARYETKILI => INCHARGE
+CARVERDAIRE => TAXOFFICE
+CARVERHESNO => TAXNR, TCKNO :: 10 hane TAXNR, 11 hane TCKNO alanına yazılır ve ISPERSCOMP = 1 yapılır. | Ten digits go to TAXNR; eleven digits go to TCKNO with ISPERSCOMP = 1.
+CAROZKOD1, CAROZKOD2, CAROZKOD3, CAROZKOD4, CAROZKOD5 => SPECODE, SPECODE2, SPECODE3, SPECODE4, SPECODE5
+CARDOVKOD1 => CCURRENCY :: Döviz kodları iki programda aynı olmayabilir; tek tek eşleyin. | Currency codes may differ between the programs; match them one by one.
+CARISKYUZ => DISCRATE
+CARVADENO => PAYMENTREF :: Vade tanımını Tiger'da ödeme planı olarak açın. | Create the payment term as a payment plan in Tiger.
+CAREFATFLAG => ACCEPTEINV
+CARMUHKODU => LG_XXX_CRDACREF.ACCOUNTREF :: Tiger'da muhasebe hesabı kartta değil, bağlantı tablosundadır. | In Tiger the ledger account is in a link table, not on the card.
+
+# Adresler | Addresses
+ADRESLER => LG_XXX_CLCARD, LG_XXX_SHIPINFO
+> ADRESLER tablosu başka kartların adreslerini de tutar. Cari adreslerini ADRMODUL ile ayırın; cari kodu ADRKOD1 alanındadır. İlk adres karta, diğerleri SHIPINFO tablosuna gider. | ADRESLER also holds addresses of other cards. Use ADRMODUL to pick the customer addresses; the account code is in ADRKOD1. The first address goes to the card and the others to SHIPINFO.
+ADRKOD1 => LG_XXX_SHIPINFO.CLIENTREF
+ADRITEMNO => LG_XXX_SHIPINFO.CODE
+ADRADRES1, ADRADRES2, ADRADRES3 => LG_XXX_CLCARD.ADDR1, LG_XXX_CLCARD.ADDR2
+ADRILCE, ADRIL => LG_XXX_CLCARD.TOWN, LG_XXX_CLCARD.CITY
+ADRPOSTAKOD => LG_XXX_CLCARD.POSTCODE
+ADRULKE => LG_XXX_CLCARD.COUNTRY
+ADRTEL1 => LG_XXX_CLCARD.TELNRS1
+ADRFAX1 => LG_XXX_CLCARD.FAXNR
+ADREMAIL1 => LG_XXX_CLCARD.EMAILADDR
+ADRURL1 => LG_XXX_CLCARD.WEBADDR
+
+# Stok kartı | Item master
+STKKART => LG_XXX_ITEMS
+STKKOD => CODE
+STKCINSI, STKCINSI2 => NAME, NAME2
+STKOZKOD1, STKOZKOD2, STKOZKOD3, STKOZKOD4, STKOZKOD5 => SPECODE, SPECODE2, SPECODE3, SPECODE4, SPECODE5
+STKGRUPKOD => STGRPCODE
+STKURETKOD => PRODUCERCODE
+STKTEDARIKKOD => LG_XXX_SUPPASGN.CLIENTREF
+STKKRITIKSEVIYE, STKOPTIMALSEVIYE => LG_XXX_INVDEF.SAFELEVEL, LG_XXX_INVDEF.MAXLEVEL :: Tiger'da seviyeler ambar bazındadır. | In Tiger levels are kept per warehouse.
+
+# Birim ve barkod | Units and barcodes
+STKKART, STKBARKOD => LG_XXX_UNITSETF, LG_XXX_UNITSETL, LG_XXX_UNITBARCODE
+> ETA'da birimler stok kartının içindedir, Tiger'da ortak bir birim setidir. Aynı birim ve katsayıları kullanan stoklar için tek set açın. | In ETA units are on the item; Tiger uses shared unit sets. Create one set for all items with the same units and factors.
+STKKART.STKBIRIM => LG_XXX_UNITSETL.CODE :: MAINUNIT = 1. | MAINUNIT = 1.
+STKKART.STKBIRIM2 => LG_XXX_UNITSETL.CODE
+STKKART.STKBRM2CAR, STKKART.STKBRM2BOL => LG_XXX_UNITSETL.CONVFACT1, LG_XXX_UNITSETL.CONVFACT2 :: Çarpan ve bölenin yönünü bir stokta (1 koli = 12 adet gibi) deneyip kesinleştirin. | Confirm the direction of the multiplier and divisor on one item (such as 1 box = 12 pieces).
+STKBARKOD.STKBARKOD => LG_XXX_UNITBARCODE.BARCODE
+STKBARKOD.STKBARSTKKOD => LG_XXX_UNITBARCODE.ITEMREF
+
+# Fiyat | Prices
+STKFIYAT, STKFIYTIP => LG_XXX_PRCLIST
+STKFIYAT.STKFIYSTKKOD => CARDREF
+STKFIYAT.STKFIYNO => PTYPE, GRPCODE :: Alış veya satış olduğu STKFIYTIP tablosundaki fiyat tanımından anlaşılır: alış 1, satış 2. Numarayı grup koduna yazarsanız eski listeler ayrı kalır. | STKFIYTIP shows whether a price is for purchase or sales: 1 purchase, 2 sales. Writing the number to the group code keeps the old lists apart.
+STKFIYAT.STKFIYTUTAR => PRICE
+STKFIYAT.STKFIYDOVKOD => CURRENCY
+STKFIYAT.STKFIYBASTAR, STKFIYAT.STKFIYBITTAR => BEGDATE, ENDDATE
+
+# Depo | Warehouse
+DEPO => L_CAPIWHOUSE
+DEPKOD => NR :: Tiger ambarı numarayla tutar; her ETA depo kodu için bir numara belirleyin. | Tiger uses numbers; choose one for each ETA warehouse code.
+DEPADI => NAME
+
+# Açık sipariş | Open orders
+SIPFIS, SIPHAR => LG_XXX_XX_ORFICHE, LG_XXX_XX_ORFLINE
+> Kapalı siparişleri ve kalan miktarı sıfır olan satırları aktarmayın. | Leave out closed orders and lines with nothing remaining.
+SIPFIS.SIPFISGCFLAG => LG_XXX_XX_ORFICHE.TRCODE :: 2 (çıkış, satış) → 1 (alınan sipariş), 1 (giriş, alış) → 2 (verilen sipariş). | 2 (out, sales) → 1 (sales order), 1 (in, purchase) → 2 (purchase order).
+SIPFIS.SIPFISEVRAKNO1 => LG_XXX_XX_ORFICHE.FICHENO
+SIPFIS.SIPFISTAR => LG_XXX_XX_ORFICHE.DATE_
+SIPFIS.SIPFISCARKOD => LG_XXX_XX_ORFICHE.CLIENTREF
+SIPFIS.SIPFISSATKOD => LG_XXX_XX_ORFICHE.SALESMANREF
+SIPFIS.SIPFISODEMEKOD => LG_XXX_XX_ORFICHE.PAYDEFREF
+SIPHAR.SIPHARREFNO => LG_XXX_XX_ORFLINE.ORDFICHEREF
+SIPHAR.SIPHARSTKKOD => LG_XXX_XX_ORFLINE.STOCKREF
+SIPHAR.SIPHARKALMIKTAR => LG_XXX_XX_ORFLINE.AMOUNT
+SIPHAR.SIPHARFIYAT => LG_XXX_XX_ORFLINE.PRICE
+SIPHAR.SIPHARISKYUZ1, SIPHAR.SIPHARISKYUZ2 => LG_XXX_XX_ORFLINE.LINETYPE :: Tiger'da indirim ayrı satırdır (LINETYPE = 2). | In Tiger a discount is a separate row (LINETYPE = 2).
+SIPHAR.SIPHARKDVYUZ => LG_XXX_XX_ORFLINE.VAT
+SIPHAR.SIPHARDEPOKOD => LG_XXX_XX_ORFLINE.SOURCEINDEX
+SIPHAR.SIPHARTERMINTAR => LG_XXX_XX_ORFLINE.DUEDATE
+
+# Stok açılışı | Opening stock
+DEPSTKKART => LG_XXX_XX_STLINE
+> Tiger'da devir fişi (TRCODE = 14) olarak girilir. | In Tiger it is entered as an opening slip (TRCODE = 14).
+DEPSTKSTKKOD => STOCKREF
+DEPSTKDEPOKOD => SOURCEINDEX
+DEPSTKBAKIYE => AMOUNT :: STKHAR hareketlerinin toplamıyla karşılaştırın. | Compare it with the sum of the STKHAR movements.
+DEPSTKYAOFIYAT => PRICE :: Birim maliyeti kendi maliyet raporunuzla karşılaştırın. | Compare the unit cost with your own costing report.
+
+# Cari açılışı | Partner opening balances
+CARHAR => LG_XXX_XX_CLFLINE
+> Açılış fişi (TRCODE = 14) olarak girilir. Yaşlandırma ilk günden çalışsın diye tek bakiye yerine açık belgeleri vadeleriyle aktarın. | Entered as an opening slip (TRCODE = 14). Move open documents with their due dates instead of one balance, so that aging works from the first day.
+CARHARCARKOD => CLIENTREF
+CARHARTAR => DATE_
+CARHARGCFLAG => SIGN :: 1 (borç) → 0, 2 (alacak) → 1. | 1 (debit) → 0, 2 (credit) → 1.
+CARHARTUTAR, CARHARKALAN => AMOUNT :: Eşleştirme kullanıyorsanız kalan tutarı alın. | Take the remaining amount if you use matching.
+CARHARVADETAR => LG_XXX_XX_PAYTRANS.DATE_
+CARHAREVRAKNO => DOCODE
+CARHARACIKLAMA => LINEEXP
+CARHARDOVKOD, CARHARDOVTUTAR => TRCURR, TRNET
+
+# Çek ve senet | Checks and notes
+CSNKART => LG_XXX_XX_CSCARD
+> Yalnızca sonuçlanmamış çek ve senetleri aktarın; devir bordrosu olarak girin. | Move only open checks and notes; enter them as an opening batch.
+CSKCSTIP, CSKKENDI => DOC :: Tiger'da 1 müşteri çeki, 2 müşteri senedi, 3 kendi çekimiz, 4 kendi senedimiz. ETA'da tür ile sahiplik ayrı alanlardadır. | In Tiger 1 is a customer check, 2 a customer note, 3 an own check and 4 an own note. In ETA the type and the ownership are in separate fields.
+CSKPORTFOYNO => PORTFOYNO
+CSKBANCEKNO => SERINO
+CSKVADETAR => DUEDATE
+CSKTUTAR => AMOUNT
+CSKASILBORCLU => OWING
+CSKBANCEKHESNO => BNACCOUNTNO
+CSKDOVKOD => TRCURR
+CSKSONHARPOZKOD => CURRSTAT :: Tiger'da 1 portföyde, 2 ciro edildi, 3 teminatta, 4 tahsilde. ETA'daki pozisyon kodlarının anlamı CSNPOZTIP tablosundadır. | In Tiger 1 is in hand, 2 endorsed, 3 pledged, 4 at the bank. The meaning of the ETA position codes is in CSNPOZTIP.
+
+# Hesap planı ve muhasebe açılışı | Chart of accounts and ledger opening
+MUHHESAP, MUHHAR => LG_XXX_EMUHACC, LG_XXX_XX_EMFLINE
+MUHHESAP.MUHKOD => LG_XXX_EMUHACC.CODE
+MUHHESAP.MUHADI1 => LG_XXX_EMUHACC.DEFINITION_
+MUHHAR.MUHHARMUHKOD => LG_XXX_XX_EMFLINE.ACCOUNTCODE
+MUHHAR.MUHHARBATIPI, MUHHAR.MUHHARTUTAR => LG_XXX_XX_EMFLINE.DEBIT, LG_XXX_XX_EMFLINE.CREDIT :: 1 borç, 2 alacak. | 1 is a debit, 2 a credit.
+MUHHAR.MUHHARMASMER => LG_XXX_XX_EMFLINE.CENTERREF
+MUHHAR.MUHHARACIKLAMA => LG_XXX_XX_EMFLINE.LINEEXP

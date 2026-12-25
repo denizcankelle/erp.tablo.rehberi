@@ -1,0 +1,113 @@
+@kaynak eta
+@hedef netsis
+@giris ETA'daki kart ve açık kayıtların Logo Netsis'te hangi alana yazılacağı. | Where the master data and open items of ETA go in Logo Netsis.
+@uyari Netsis tablolarını elle doldurmak bakiye ve toplam tablolarını bozar. Aktarımı NetOpenX veya programın kendi aktarım araçlarıyla yapın, bu sayfayı eşleştirme ve kontrol için kullanın. ETA tablo yapısı açık belgelenmemiştir; kod değerlerini önce kendi verinizde denetleyin. | Filling Netsis tables by hand breaks balances and totals. Use NetOpenX or the program's own import tools, and this page for mapping and checking. The ETA tables are not publicly documented; check the code values in your own data first.
+@sira Hesap planı; depo; cari kart; stok, barkod ve fiyat; açık sipariş; stok, cari, çek, senet ve muhasebe açılışı | Chart of accounts; warehouses; customers and vendors; items, barcodes and prices; open orders; opening balances for stock, partners, checks, notes and the ledger
+@kontrol Cari bakiyeleri, depo bazında stok miktarı, mizan, çek ve senet portföyü ve açık sipariş kalanı iki programda aynı olmalı. | Partner balances, stock by warehouse, the trial balance, the check portfolio and open order quantities must match in both programs.
+
+# Cari kart | Customer and vendor master
+CARKART, ADRESLER => TBLCASABIT
+> ADRESLER tablosu başka kartların adreslerini de tutar. Cari adreslerini ADRMODUL ile ayırın; cari kodu ADRKOD1 alanındadır. | ADRESLER also holds addresses of other cards. Use ADRMODUL to pick the customer addresses; the account code is in ADRKOD1.
+CARKART.CARKOD => CARI_KOD
+CARKART.CARUNVAN, CARKART.CARUNVAN2 => CARI_ISIM :: İki satırı birleştirin. | Join the two lines.
+CARKART.CARVERDAIRE => VERGI_DAIRESI
+CARKART.CARVERHESNO => VERGI_NUMARASI
+CARKART.CARGRUPKODU => GRUP_KODU
+CARKART.CAROZKOD1, CARKART.CAROZKOD2, CARKART.CAROZKOD3, CARKART.CAROZKOD4 => RAPOR_KODU1, RAPOR_KODU2, RAPOR_KODU3, RAPOR_KODU4
+CARKART.CARDOVKOD1 => DOVIZ_TIPI :: Döviz kodları iki programda aynı olmayabilir; tek tek eşleyin. | Currency codes may differ between the programs; match them one by one.
+CARKART.CARISKYUZ => ISKONTO_ORANI
+CARKART.CARVADENO => VADE_GUNU :: Vade tanımındaki gün sayısını yazın. | Write the number of days of the payment term.
+CARKART.CARMUHKODU => M_KOD
+ADRESLER.ADRADRES1, ADRESLER.ADRADRES2, ADRESLER.ADRADRES3 => CARI_ADRES :: Satırları birleştirin. | Join the lines.
+ADRESLER.ADRILCE, ADRESLER.ADRIL => CARI_ILCE, CARI_IL
+ADRESLER.ADRPOSTAKOD => POSTAKODU
+ADRESLER.ADRULKE => ULKE_KODU
+ADRESLER.ADRTEL1 => CARI_TEL
+ADRESLER.ADRFAX1 => FAX
+ADRESLER.ADREMAIL1 => EMAIL
+ADRESLER.ADRURL1 => WEB
+
+# Stok kartı | Item master
+STKKART => TBLSTSABIT
+STKKOD => STOK_KODU
+STKCINSI => STOK_ADI
+STKGRUPKOD => GRUP_KODU
+STKOZKOD1, STKOZKOD2, STKOZKOD3, STKOZKOD4, STKOZKOD5 => KOD_1, KOD_2, KOD_3, KOD_4, KOD_5
+STKURETKOD => URETICI_KODU
+STKTEDARIKKOD => SATICI_KODU
+STKBIRIM, STKBIRIM2 => OLCU_BR1, OLCU_BR2
+STKBRM2CAR, STKBRM2BOL => PAY_1, PAYDA_1 :: Çarpan ve bölenin yönünü bir stokta (1 koli = 12 adet gibi) deneyip kesinleştirin. | Confirm the direction of the multiplier and divisor on one item (such as 1 box = 12 pieces).
+STKKRITIKSEVIYE, STKOPTIMALSEVIYE => ASGARI_STOK, AZAMI_STOK
+
+# Barkod | Barcodes
+STKBARKOD => TBLSTOKBAR
+STKBARKOD => BARKOD
+STKBARSTKKOD => STOK_KODU
+
+# Fiyat | Prices
+STKFIYAT, STKFIYTIP => TBLSTOKFIAT
+STKFIYAT.STKFIYSTKKOD => STOKKODU
+STKFIYAT.STKFIYNO => A_S :: Alış veya satış olduğu STKFIYTIP tablosundaki fiyat tanımından anlaşılır: alış A, satış S. | STKFIYTIP shows whether a price is for purchase or sales: A purchase, S sales.
+STKFIYAT.STKFIYTUTAR => FIYAT1 :: Netsis bir satırda dört fiyat tutar (FIYAT1, FIYAT2, FIYAT3, FIYAT4); ETA'daki her fiyat numarasını birine yerleştirin. | Netsis keeps four prices on a row (FIYAT1 to FIYAT4); place each ETA price number in one of them.
+STKFIYAT.STKFIYDOVKOD => FIYATDOVIZTIPI
+STKFIYAT.STKFIYBASTAR, STKFIYAT.STKFIYBITTAR => BASTAR, BITTAR
+
+# Depo | Warehouse
+DEPO => TBLSTOKDP
+DEPKOD => DEPO_KODU :: Netsis depo kodu sayıdır; harfli kodlara numara verin. | A Netsis warehouse code is a number; assign numbers to codes with letters.
+DEPADI => DEPO_ISMI
+
+# Açık sipariş | Open orders
+SIPFIS, SIPHAR => TBLSIPAMAS, TBLSIPATRA
+> Kapalı siparişleri ve kalan miktarı sıfır olan satırları aktarmayın. | Leave out closed orders and lines with nothing remaining.
+SIPFIS.SIPFISGCFLAG => TBLSIPAMAS.FTIRSIP :: 2 (çıkış, satış) → 6 (müşteri siparişi), 1 (giriş, alış) → 7 (satıcı siparişi). | 2 (out, sales) → 6 (customer order), 1 (in, purchase) → 7 (vendor order).
+SIPFIS.SIPFISEVRAKNO1 => TBLSIPAMAS.FATIRS_NO
+SIPFIS.SIPFISTAR => TBLSIPAMAS.TARIH
+SIPFIS.SIPFISCARKOD => TBLSIPAMAS.CARI_KODU
+SIPFIS.SIPFISSATKOD => TBLSIPAMAS.PLA_KODU
+SIPFIS.SIPFISODEMEKOD => TBLSIPAMAS.ODEKOD
+SIPHAR.SIPHARSTKKOD => TBLSIPATRA.STOK_KODU
+SIPHAR.SIPHARKALMIKTAR => TBLSIPATRA.STHAR_GCMIK
+SIPHAR.SIPHARFIYAT => TBLSIPATRA.STHAR_BF
+SIPHAR.SIPHARKDVYUZ => TBLSIPATRA.STHAR_KDV
+SIPHAR.SIPHARDEPOKOD => TBLSIPATRA.DEPO_KODU
+SIPHAR.SIPHARTERMINTAR => TBLSIPATRA.STHAR_TESTAR
+
+# Stok açılışı | Opening stock
+DEPSTKKART => TBLSTOKPH
+> TBLSTOKPH bir toplam tablosudur; programa açılış fişi girildiğinde dolar. Aktarımdan sonra bu tabloyla karşılaştırın. | TBLSTOKPH is a totals table and is filled when opening slips are entered. Compare with it after loading.
+DEPSTKSTKKOD => STOK_KODU
+DEPSTKDEPOKOD => DEPO_KODU
+DEPSTKBAKIYE => TOP_GIRIS_MIK, TOP_CIKIS_MIK :: Giriş eksi çıkış, ETA bakiyesine eşit olmalı. | Receipts minus issues must equal the ETA balance.
+
+# Cari açılışı | Partner opening balances
+CARHAR => TBLCAHAR
+> Yaşlandırma ilk günden çalışsın diye tek bakiye yerine açık belgeleri vadeleriyle aktarın. | Move open documents with their due dates instead of one balance, so that aging works from the first day.
+CARHARCARKOD => CARI_KOD
+CARHARTAR => TARIH
+CARHARVADETAR => VADE_TARIHI
+CARHARGCFLAG, CARHARTUTAR => BORC, ALACAK :: 1 ise BORC, 2 ise ALACAK alanına yazılır. | 1 goes to BORC and 2 to ALACAK.
+CARHAREVRAKNO => BELGE_NO
+CARHARACIKLAMA => ACIKLAMA
+CARHARDOVKOD, CARHARDOVTUTAR => DOVIZ_TURU, DOVIZ_TUTAR
+
+# Müşteri çekleri | Customer checks
+CSNKART => TBLMCEK
+> Yalnızca sonuçlanmamış müşteri çeklerini aktarın. Müşteri senetleri TBLMSEN tablosundadır, alanları aynıdır. | Move only open customer checks. Customer notes are in TBLMSEN with the same fields.
+CSKPORTFOYNO => SC_NO
+CSKBANCEKNO => CEKSERI :: Çekin üzerindeki numaranın hangi alanda durduğunu bir çekte denetleyin. | Verify on one check where the printed number is kept.
+CSKVADETAR => VADETRH
+CSKTUTAR => TUTAR
+CSKASILBORCLU => SC_ABORCLU
+CSKBANCEKHESNO => C_NUMARA
+CSKDOVKOD => DOVTIP
+CSKSONHARPOZKOD => SC_SONDUR, SC_YERI :: ETA'daki pozisyon kodlarının anlamı CSNPOZTIP tablosundadır. | The meaning of the ETA position codes is in CSNPOZTIP.
+
+# Hesap planı ve muhasebe açılışı | Chart of accounts and ledger opening
+MUHHESAP, MUHHAR => TBLMUPLAN, TBLMUHFIS
+MUHHESAP.MUHKOD => TBLMUPLAN.HESAP_KODU
+MUHHESAP.MUHADI1 => TBLMUPLAN.HS_ADI
+MUHHAR.MUHHARMUHKOD => TBLMUHFIS.HES_KOD
+MUHHAR.MUHHARBATIPI => TBLMUHFIS.BA :: Kodlar aynıdır: 1 borç, 2 alacak. | The codes are the same: 1 debit, 2 credit.
+MUHHAR.MUHHARTUTAR => TBLMUHFIS.TUTAR
+MUHHAR.MUHHARACIKLAMA => TBLMUHFIS.ACIKLAMA

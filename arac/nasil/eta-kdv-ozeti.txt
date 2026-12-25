@@ -1,0 +1,18 @@
+@program eta
+@kars Fatura satırı
+@soru ETA KDV özeti SQL sorgusu | ETA: VAT summary SQL query
+@cevap KDV matrahı ve tutarı, fatura satırlarının KDV yüzdesine göre toplanmasıyla bulunur. İptal edilen faturaları dışarıda bırakın. | The VAT base and amount are found by adding up the invoice lines by VAT rate. Leave out cancelled invoices.
+@alan FATHAR: FATHARKDVYUZ, FATHARKDVMATRAH, FATHARKDVTUTAR, FATHARREFNO
+@alan FATFIS: FATFISREFNO, FATFISTAR, FATFISIPTALFLAG, FATFISGCFLAG, FATFISIADEFLAG
+@not ETA her şirket ve yıl için ayrı veritabanı kullanabilir. Doğru veritabanını seçtiğinizden emin olun. | ETA may use a separate database for each company and year. Make sure you have chosen the right one.
+@not ETA tablo yapısı açık belgelenmemiştir. Sonucu programın raporuyla karşılaştırın. | The ETA tables are not publicly documented. Compare the result with the report of the program.
+@sql
+-- {{Satış faturalarında KDV oranına göre matrah ve KDV|Tax base and VAT by rate on sales invoices}}
+SELECT h.FATHARKDVYUZ AS {{KDV_ORANI|VAT_RATE}},
+       SUM(h.FATHARKDVMATRAH) AS {{MATRAH|TAX_BASE}}, SUM(h.FATHARKDVTUTAR) AS {{KDV|VAT}}
+FROM FATHAR h
+JOIN FATFIS f ON f.FATFISREFNO = h.FATHARREFNO
+WHERE f.FATFISGCFLAG = 2 AND f.FATFISIADEFLAG = 0 AND f.FATFISIPTALFLAG = 0
+  AND f.FATFISTAR >= '2026-01-01' AND f.FATFISTAR < '2027-01-01'
+GROUP BY h.FATHARKDVYUZ
+ORDER BY 1;
