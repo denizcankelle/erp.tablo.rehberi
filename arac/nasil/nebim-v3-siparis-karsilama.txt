@@ -1,0 +1,37 @@
+@program nebim
+@kars Sipariş satırı
+@soru Nebim V3 sipariş karşılama oranı sorgusu | Nebim V3: order fulfillment rate query
+@cevap Sipariş miktarı `trOrderLine`, sevk miktarı `trShipmentLine` tablosundadır; ikisi `OrderLineID` ile bağlanır. Oran, sevk edilen miktarın iptaller düşülmüş siparişe bölümüdür. | The ordered quantity is in `trOrderLine` and the shipped quantity in `trShipmentLine`, linked by `OrderLineID`. The rate is the shipped quantity divided by the order after cancellations.
+@alan trOrderHeader: ProcessCode, OrderHeaderID, OrderDate
+@alan trOrderLine: Qty1, CancelQty1, OrderHeaderID, OrderLineID
+@alan trShipmentLine: OrderLineID, Qty1, ShipmentHeaderID
+@alan trShipmentHeader: ShipmentHeaderID, IsReturn
+@not İrsaliyesiz, doğrudan faturalanan siparişler sevk edilmemiş görünür. | Orders invoiced directly without a delivery note look unshipped.
+@sql
+-- {{Sipariş karşılama oranı (ay bazında)|Order fulfillment rate (by month)}}
+-- {{Kaynak: trOrderHeader, trOrderLine, trShipmentLine. Siparişin ne kadarı irsaliyeyle sevk edildi, ne kadarı iptal oldu?|Source: trOrderHeader, trOrderLine, trShipmentLine. How much of the orders was shipped with a delivery note, and how much was cancelled?}}
+-- {{İrsaliyesiz, doğrudan faturalanan siparişler sevk edilmemiş görünür; perakende (R) için bu yüzden uygun değildir.|Orders invoiced directly without a delivery note look unshipped, so this is not suitable for retail (R).}}
+WITH P AS (
+    SELECT 'WS' AS {{SUREC|PROCESS}}, CAST('2026-01-01' AS date) AS {{BASLANGIC|START_DATE}}, CAST('2026-12-31' AS date) AS {{BITIS|END_DATE}}
+), {{SEVK|SHIPPED}} AS (
+    SELECT i.OrderLineID, SUM(i.Qty1) AS {{MIKTAR|QTY}}
+    FROM dbo.trShipmentLine i
+    JOIN dbo.trShipmentHeader b ON b.ShipmentHeaderID = i.ShipmentHeaderID AND b.IsReturn = 0
+    WHERE i.OrderLineID IS NOT NULL
+    GROUP BY i.OrderLineID
+)
+SELECT YEAR(h.OrderDate) AS {{YIL|SALES_YEAR}},
+       MONTH(h.OrderDate) AS {{AY|SALES_MONTH}},
+       COUNT(DISTINCT h.OrderHeaderID) AS {{SIPARIS_SAYISI|ORDER_COUNT}},
+       SUM(l.Qty1) AS {{SIPARIS_MIKTARI|ORDERED_QTY}},
+       SUM(l.CancelQty1) AS {{IPTAL_MIKTARI|CANCELLED_QTY}},
+       SUM(COALESCE(s.{{MIKTAR|QTY}}, 0)) AS {{SEVK_MIKTARI|SHIPPED_QTY}},
+       ROUND(100.0 * SUM(COALESCE(s.{{MIKTAR|QTY}}, 0)) / NULLIF(SUM(l.Qty1 - l.CancelQty1), 0), 1) AS {{KARSILAMA_YUZDESI|FULFILLMENT_PCT}}
+FROM dbo.trOrderHeader h
+JOIN P ON P.{{SUREC|PROCESS}} = h.ProcessCode
+JOIN dbo.trOrderLine l ON l.OrderHeaderID = h.OrderHeaderID
+LEFT JOIN {{SEVK|SHIPPED}} s ON s.OrderLineID = l.OrderLineID
+WHERE h.OrderDate >= P.{{BASLANGIC|START_DATE}}
+  AND h.OrderDate < DATEADD(day, 1, P.{{BITIS|END_DATE}})
+GROUP BY YEAR(h.OrderDate), MONTH(h.OrderDate)
+ORDER BY {{YIL|SALES_YEAR}}, {{AY|SALES_MONTH}};

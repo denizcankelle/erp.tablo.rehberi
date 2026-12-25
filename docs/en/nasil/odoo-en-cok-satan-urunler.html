@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Odoo: best-selling products SQL query</title>
+<meta name="description" content="Invoiced products are the lines of account_move_line with display_type = &#x27;product&#x27;.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/odoo-en-cok-satan-urunler.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/odoo-en-cok-satan-urunler.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/odoo-en-cok-satan-urunler.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#714067}@media(prefers-color-scheme:dark){:root{--a:#d9a5cf}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Odoo: best-selling products SQL query", "description": "Invoiced products are the lines of account_move_line with display_type = 'product'. The quantity is converted to the main unit with the factor in uom_uom, and returns are deducted.", "inLanguage": "en", "about": "Odoo", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/odoo-en-cok-satan-urunler.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Table Guide</a>, <a href="./">How to</a></p>
+<h1>Odoo: best-selling products SQL query</h1>
+<p class="c">Invoiced products are the lines of <code>account_move_line</code> with <code>display_type = &#x27;product&#x27;</code>. The quantity is converted to the main unit with the factor in <code>uom_uom</code>, and returns are deducted.</p>
+<h2>Ready query</h2>
+<div class="s"><button type="button">Copy the query</button><pre tabindex="0"><code>-- Best-selling products: quantity and amount after credit notes
+-- The quantity is converted from the invoice line&#x27;s unit to the product&#x27;s base unit. The conversion is for 19.0 and later;
+-- in 18.0 uom_uom.factor has the inverse meaning, so write l.quantity * b.factor / a.factor there.
+WITH p AS (
+    SELECT 1 AS company, DATE &#x27;2026-01-01&#x27; AS first_day, DATE &#x27;2026-12-31&#x27; AS last_day
+)
+SELECT u.default_code AS product_code, COALESCE(t.name -&gt;&gt; &#x27;tr_TR&#x27;, t.name -&gt;&gt; &#x27;en_US&#x27;) AS product,
+       ROUND(SUM(CASE WHEN m.move_type = &#x27;out_refund&#x27; THEN -1 ELSE 1 END
+                 * l.quantity * COALESCE(a.factor / b.factor, 1)), 3) AS net_qty,
+       COALESCE(b.name -&gt;&gt; &#x27;tr_TR&#x27;, b.name -&gt;&gt; &#x27;en_US&#x27;) AS unit,
+       SUM(-l.balance) AS net_amount
+FROM p
+JOIN account_move m ON m.company_id = p.company AND m.invoice_date BETWEEN p.first_day AND p.last_day
+JOIN account_move_line l ON l.move_id = m.id AND l.display_type = &#x27;product&#x27;
+JOIN product_product u ON u.id = l.product_id
+JOIN product_template t ON t.id = u.product_tmpl_id
+JOIN uom_uom b ON b.id = t.uom_id
+LEFT JOIN uom_uom a ON a.id = l.product_uom_id
+WHERE m.state = &#x27;posted&#x27;
+  AND m.move_type IN (&#x27;out_invoice&#x27;, &#x27;out_receipt&#x27;, &#x27;out_refund&#x27;)
+GROUP BY u.id, u.default_code, t.name, b.name
+ORDER BY net_amount DESC, product_code
+LIMIT 50;
+</code></pre></div>
+<h2>Things to watch</h2><ul><li>The unit factor follows version 19.0; for 18.0 use the form given in the comment.</li><li>Replace <code>1</code> with your own company number.</li></ul>
+<h2>Tables and fields used</h2>
+<h3><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/account_move.html"><code>account_move</code></a> <span>Accounting documents: journal entries, invoices, credit notes, receipts</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>company_id</code></td><td>Company</td></tr><tr><td><code>invoice_date</code></td><td>Invoice date</td></tr><tr><td><code>state</code></td><td>Status (draft: Draft, posted: Posted, cancel: Cancelled)</td></tr><tr><td><code>move_type</code></td><td>Document type (entry: Journal entry, out_invoice: Customer invoice, out_refund: Customer credit note, in_invoice: Vendor bill, in_refund: Vendor credit note, out_receipt: Sales receipt, in_receipt: Purchase receipt)</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/account_move_line.html"><code>account_move_line</code></a> <span>Journal items (lines of entries and invoices)</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>product_id</code></td><td>Product variant</td></tr><tr><td><code>product_uom_id</code></td><td>Unit of measure of the line</td></tr><tr><td><code>balance</code></td><td>Debit minus credit (company currency)</td></tr><tr><td><code>move_id</code></td><td>Document it belongs to</td></tr><tr><td><code>display_type</code></td><td>Line type (product: Product, tax: Tax, payment_term: Receivable/payable (due date) line, cogs: Cost of goods sold, discount: Discount, rounding: Rounding, epd: Early payment discount, line_section: Section, line_subsection: Subsection, line_note: Note, non_deductible_product: Non-deductible expense, non_deductible_product_total: Non-deductible expense total, non_deductible_tax: Non-deductible tax)</td></tr><tr><td><code>quantity</code></td><td>Quantity; in the line&#x27;s unit and unsigned</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/product_product.html"><code>product_product</code></a> <span>Product variants (the item that is actually moved)</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>default_code</code></td><td>Internal reference (item code)</td></tr><tr><td><code>product_tmpl_id</code></td><td>Product template</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/product_template.html"><code>product_template</code></a> <span>Product templates (product records)</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>name</code></td><td>Product name [translatable]</td></tr><tr><td><code>uom_id</code></td><td>Base unit of measure of the product; stock is kept in this unit</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/uom_uom.html"><code>uom_uom</code></a> <span>Units of measure</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>name</code></td><td>Name [translatable]</td></tr><tr><td><code>factor</code></td><td>Equivalent in the root unit</td></tr></tbody></table>
+<h2>Related pages</h2><ul><li><a href="odoo-acik-satinalma-siparisleri.html">Odoo: open purchase orders SQL query</a></li><li><a href="odoo-acik-satis-siparisleri.html">Odoo: undelivered sales orders SQL query</a></li><li><a href="odoo-acik-uretim-emirleri.html">Odoo: open manufacturing orders SQL query</a></li><li><a href="odoo-aylik-satis.html">Odoo: monthly sales SQL query</a></li><li><a href="odoo-cari-bakiye.html">Odoo: partner balance SQL query</a></li><li><a href="odoo-hareketsiz-stok.html">Odoo: slow-moving stock SQL query</a></li><li><a href="odoo-mizan.html">Odoo: trial balance SQL query</a></li><li><a href="odoo-stok-miktari.html">Odoo: which table holds the stock quantity?</a></li><li><a href="odoo-vadesi-gecen-alacaklar.html">Odoo: overdue receivables SQL query</a></li><li><a href="../sorgu.html?p=odoo&amp;t=account_move%3Baccount_move_line%3Bproduct_product%3Bproduct_template%3Buom_uom">Build a new query with these tables</a></li><li><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/?g=sorgular">Other ready queries for Odoo</a></li><li><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/">Search Odoo tables</a></li><li><a href="../karsilastirma.html#invoice-line">Where is this in other programs?</a></li></ul>
+<footer>
+<p><a href="../../nasil/odoo-en-cok-satan-urunler.html" hreflang="tr" lang="tr">Türkçe</a></p>
+<p>This is not official vendor documentation. The queries were tested with made-up data; compare the result with the program's own report on your database. Product names belong to their owners.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=fix-match.yml">Report an error</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Copied";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

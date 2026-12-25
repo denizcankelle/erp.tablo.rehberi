@@ -1,0 +1,21 @@
+@program fo
+@kars Üretim emri
+@soru Dynamics 365 F&O açık üretim emirleri SQL sorgusu | Dynamics 365 F&O: open production orders SQL query
+@cevap Üretim emirleri `ProdTable` tablosundadır. `ProdStatus` 7 sona ermiş emirdir; 7'den küçük olanlar açıktır. | Production orders are in `ProdTable`. `ProdStatus` 7 is an ended order; lower values are still open.
+@alan ProdTable: ProdId, ItemId, Name, QtySched, QtyStUp, RemainInventPhysical, DlvDate, ProdStatus, DataAreaId
+@not `usmf` yerine kendi şirket kodunuzu yazın. | Replace `usmf` with your own company code.
+@sql
+-- {{Sona ermemiş üretim emirleri|Production orders not yet ended}}
+WITH p AS (
+    SELECT 'usmf' AS {{sirket|company}}, CAST(GETDATE() AS date) AS {{tarih|as_of}}
+)
+SELECT u.ProdId AS {{uretim_emri|production_order}}, u.ItemId AS {{stok_kodu|item}}, u.Name AS {{ad|name}},
+       CASE u.ProdStatus WHEN 0 THEN {{'Oluşturuldu'|'Created'}} WHEN 1 THEN {{'Tahmin edildi'|'Estimated'}} WHEN 2 THEN {{'Planlandı'|'Scheduled'}}
+            WHEN 3 THEN {{'Serbest'|'Released'}} WHEN 4 THEN {{'Başladı'|'Started'}} WHEN 5 THEN {{'Bitti olarak bildirildi'|'Reported as finished'}} END AS {{durum|status}},
+       u.QtySched AS {{planlanan|scheduled}}, u.QtyStUp AS {{baslatilan|started}}, u.RemainInventPhysical AS {{kalan|remaining}},
+       u.DlvDate AS {{teslim_tarihi|delivery_date}},
+       CASE WHEN DATEDIFF(day, u.DlvDate, p.{{tarih|as_of}}) > 0 THEN DATEDIFF(day, u.DlvDate, p.{{tarih|as_of}}) ELSE 0 END AS {{geciken_gun|days_late}}
+FROM p
+JOIN ProdTable u ON u.DataAreaId = p.{{sirket|company}}
+WHERE u.ProdStatus < 7
+ORDER BY u.DlvDate, u.ProdId;

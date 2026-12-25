@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dolibarr table relationship diagram</title>
+<meta name="description" content="Which fields link the Dolibarr tables? 30 tables and 27 links on one page. Topics: Sales; Purchasing; Stock and manufacturing; Bank and accounting.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/sema/dolibarr.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/sema/dolibarr.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/sema/dolibarr.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#7a4b12}@media(prefers-color-scheme:dark){:root{--a:#e0b36a}}
+.k{list-style:none;padding:0;margin:10px 0}.k .k{margin:0 0 0 14px;border-left:2px solid var(--line)}
+.k li{margin:0;padding:5px 0;max-width:none;position:relative}.k .k>li{padding-left:18px}
+.k .k>li:before{content:"";position:absolute;left:0;top:25px;width:14px;border-top:2px solid var(--line)}
+.k .k>li:last-child:after{content:"";position:absolute;left:-2px;top:27px;bottom:0;border-left:2px solid var(--bg)}
+.n{display:inline-block;max-width:100%;border:1px solid var(--line);border-radius:6px;background:var(--card);padding:6px 10px}
+.k>li>.n{border-left:3px solid var(--a)}.k .k>li>.n{border-left:1px solid var(--line)}
+.n a{font-weight:600;color:var(--a)}.n span,.n small{display:block;color:var(--mut);font-size:.88rem;line-height:1.4}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dolibarr table relationship diagram", "description": "Which fields link the Dolibarr tables? 30 tables and 27 links on one page. Topics: Sales; Purchasing; Stock and manufacturing; Bank and accounting.", "inLanguage": "en", "about": "Dolibarr", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/en/sema/dolibarr.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Table Guide</a>, <a href="./">Table relationship diagrams</a></p>
+<h1>Dolibarr table relationship diagram</h1>
+<p class="c">A table links to the one above it through the field written in its box. Tap a table name to see all its fields.</p>
+<p>Some links are defined as foreign keys in the database, the rest were worked out from field names.</p>
+<h2 id="b1">Sales</h2>
+<ul class="k"><li><div class="n"><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_societe.html"><code>llx_societe</code></a><span>Third parties (customers, vendors, prospects)</span></div><ul class="k"><li><div class="n"><small><code>fk_soc</code></small><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_propal.html"><code>llx_propal</code></a><span>Customer quotations</span></div><ul class="k"><li><div class="n"><small><code>fk_propal</code></small><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_propaldet.html"><code>llx_propaldet</code></a><span>Quotation lines</span></div></li></ul></li><li><div class="n"><small><code>fk_soc</code></small><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_commande.html"><code>llx_commande</code></a><span>Sales orders</span></div><ul class="k"><li><div class="n"><small><code>fk_commande</code></small><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_commandedet.html"><code>llx_commandedet</code></a><span>Sales order lines</span></div><ul class="k"><li><div class="n"><small><code>fk_elementdet</code></small><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_expeditiondet.html"><code>llx_expeditiondet</code></a><span>Shipment lines</span></div></li></ul></li></ul></li><li><div class="n"><small><code>fk_soc</code></small><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_facture.html"><code>llx_facture</code></a><span>Customer invoices</span></div><ul class="k"><li><div class="n"><small><code>fk_facture</code></small><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_facturedet.html"><code>llx_facturedet</code></a><span>Customer invoice lines</span></div></li><li><div class="n"><small><code>fk_facture</code></small><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_paiement_facture.html"><code>llx_paiement_facture</code></a><span>Allocation of a payment to invoices</span></div></li></ul></li></ul></li><li><div class="n"><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_expedition.html"><code>llx_expedition</code></a><span>Shipments</span></div><ul class="k"><li><div class="n"><small><code>fk_expedition</code></small><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_expeditiondet.html"><code>llx_expeditiondet</code></a><span>Shipment lines</span></div></li></ul></li><li><div class="n"><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_paiement.html"><code>llx_paiement</code></a><span>Customer payments</span></div><ul class="k"><li><div class="n"><small><code>fk_paiement</code></small><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_paiement_facture.html"><code>llx_paiement_facture</code></a><span>Allocation of a payment to invoices</span></div></li></ul></li></ul>
+<h2 id="b2">Purchasing</h2>
+<ul class="k"><li><div class="n"><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_societe.html"><code>llx_societe</code></a><span>Third parties (customers, vendors, prospects)</span></div><ul class="k"><li><div class="n"><small><code>fk_soc</code></small><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_commande_fournisseur.html"><code>llx_commande_fournisseur</code></a><span>Purchase orders</span></div><ul class="k"><li><div class="n"><small><code>fk_commande</code></small><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_commande_fournisseurdet.html"><code>llx_commande_fournisseurdet</code></a><span>Purchase order lines</span></div></li></ul></li><li><div class="n"><small><code>fk_soc</code></small><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_facture_fourn.html"><code>llx_facture_fourn</code></a><span>Vendor invoices</span></div><ul class="k"><li><div class="n"><small><code>fk_facture_fourn</code></small><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_facture_fourn_det.html"><code>llx_facture_fourn_det</code></a><span>Vendor invoice lines</span></div></li><li><div class="n"><small><code>fk_facturefourn</code></small><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_paiementfourn_facturefourn.html"><code>llx_paiementfourn_facturefourn</code></a><span>Allocation of a payment to vendor invoices</span></div></li></ul></li></ul></li><li><div class="n"><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_paiementfourn.html"><code>llx_paiementfourn</code></a><span>Vendor payments</span></div><ul class="k"><li><div class="n"><small><code>fk_paiementfourn</code></small><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_paiementfourn_facturefourn.html"><code>llx_paiementfourn_facturefourn</code></a><span>Allocation of a payment to vendor invoices</span></div></li></ul></li></ul>
+<h2 id="b3">Stock and manufacturing</h2>
+<ul class="k"><li><div class="n"><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_product.html"><code>llx_product</code></a><span>Product and service cards</span></div><ul class="k"><li><div class="n"><small><code>fk_product</code></small><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_product_stock.html"><code>llx_product_stock</code></a><span>Quantity of a product in a warehouse</span></div><ul class="k"><li><div class="n"><small><code>fk_product_stock</code></small><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_product_batch.html"><code>llx_product_batch</code></a><span>Stock quantity by lot or serial number</span></div></li></ul></li><li><div class="n"><small><code>fk_product</code></small><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_stock_mouvement.html"><code>llx_stock_mouvement</code></a><span>Stock movements</span></div></li></ul></li><li><div class="n"><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_entrepot.html"><code>llx_entrepot</code></a><span>Warehouses</span></div><ul class="k"><li><div class="n"><small><code>fk_entrepot</code></small><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_product_stock.html"><code>llx_product_stock</code></a><span>Quantity of a product in a warehouse</span><small>The tables that link to it are shown above</small></div></li></ul></li><li><div class="n"><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_bom_bom.html"><code>llx_bom_bom</code></a><span>Bills of materials</span></div><ul class="k"><li><div class="n"><small><code>fk_bom</code></small><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_bom_bomline.html"><code>llx_bom_bomline</code></a><span>Bill of materials lines</span></div></li><li><div class="n"><small><code>fk_bom</code></small><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_mrp_mo.html"><code>llx_mrp_mo</code></a><span>Manufacturing orders</span></div><ul class="k"><li><div class="n"><small><code>fk_mo</code></small><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_mrp_production.html"><code>llx_mrp_production</code></a><span>Material and output lines of a manufacturing order</span></div></li></ul></li></ul></li></ul>
+<h2 id="b4">Bank and accounting</h2>
+<ul class="k"><li><div class="n"><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_bank_account.html"><code>llx_bank_account</code></a><span>Bank and cash accounts</span></div><ul class="k"><li><div class="n"><small><code>fk_account</code></small><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_bank.html"><code>llx_bank</code></a><span>Bank and cash movements</span></div><ul class="k"><li><div class="n"><small><code>fk_bank</code></small><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_bank_url.html"><code>llx_bank_url</code></a><span>Records linked to a bank movement</span></div></li><li><div class="n"><small><code>fk_bank</code></small><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_paiement.html"><code>llx_paiement</code></a><span>Customer payments</span></div></li></ul></li></ul></li><li><div class="n"><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_accounting_account.html"><code>llx_accounting_account</code></a><span>Chart of accounts</span></div><ul class="k"><li><div class="n"><small><code>fk_code_ventilation</code></small><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/tablo/llx_facturedet.html"><code>llx_facturedet</code></a><span>Customer invoice lines</span></div></li></ul></li></ul>
+<h2>Related pages</h2><ul><li><a href="../nasil/">See the How to questions</a></li><li><a href="../sorgu.html?p=dolibarr">Build a query for this program</a></li><li><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/en/">Search Dolibarr tables</a></li><li><a href="https://github.com/denizcankelle/dolibarr.tablo.rehberi/blob/main/en/guide/relations.md">The same diagrams as drawings on GitHub</a></li></ul>
+<footer>
+<p><a href="../../sema/dolibarr.html" hreflang="tr" lang="tr">Türkçe</a></p>
+<p>This is not official vendor documentation; check the links on your own database. Product names belong to their owners.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=fix-match.yml">Report an error</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

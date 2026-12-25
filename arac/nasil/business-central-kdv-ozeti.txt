@@ -1,0 +1,23 @@
+@program bc
+@kars Fatura başlığı
+@soru Business Central KDV özeti SQL sorgusu | Business Central: VAT summary SQL query
+@cevap Matrah ve KDV `VAT Entry` tablosundadır. `Type` 1 alış, 2 satıştır; satış tutarları eksi durduğu için işaret çevrilir. | The base and the VAT are in `VAT Entry`. `Type` is 1 for purchases and 2 for sales; sales are stored as negative, so the sign is reversed.
+@alan VAT Entry: VAT Prod. Posting Group, Type, Posting Date, Base, Amount
+@not `CRONUS` yerine şirket adınızı yazın. Bulut sürümünde veritabanına doğrudan SQL ile bağlanılamaz; sorgu şirket içi kurulum veya aktarılmış kopya içindir. | Replace `CRONUS` with your company name. The cloud version gives no direct SQL access; the query is for on-premises installations or an exported copy.
+@sql
+-- {{KDV özeti: ay, tür ve KDV ürün grubu bazında matrah ve KDV|VAT summary: base and VAT by month, type and VAT product posting group}}
+-- {{Type: 1 alış, 2 satış. Satışta tutarlar eksi durur; burada artıya çevrildi.|Type: 1 purchase, 2 sale. Sales amounts are stored as negative; here they are shown as positive.}}
+WITH P AS (
+    SELECT CAST('2026-01-01' AS date) AS {{BASLANGIC|START_DATE}}, CAST('2026-12-31' AS date) AS {{BITIS|END_DATE}}
+)
+SELECT YEAR(v.[Posting Date]) AS {{YIL|YEAR_NO}}, MONTH(v.[Posting Date]) AS {{AY|MONTH_NO}},
+       CASE v.[Type] WHEN 1 THEN {{'Alış'|'Purchase'}} ELSE {{'Satış'|'Sale'}} END AS {{TUR|ENTRY_TYPE}},
+       v.[VAT Prod_ Posting Group] AS {{KDV_GRUBU|VAT_GROUP}},
+       SUM(CASE v.[Type] WHEN 1 THEN v.[Base] ELSE -v.[Base] END) AS {{MATRAH|BASE_AMOUNT}},
+       SUM(CASE v.[Type] WHEN 1 THEN v.[Amount] ELSE -v.[Amount] END) AS {{KDV|VAT_AMOUNT}}
+FROM dbo.[CRONUS$VAT Entry$437dbf0e-84ff-417a-965d-ed2bb9650972] v
+CROSS JOIN P
+WHERE v.[Type] IN (1, 2)
+  AND v.[Posting Date] >= P.{{BASLANGIC|START_DATE}} AND v.[Posting Date] < DATEADD(day, 1, P.{{BITIS|END_DATE}})
+GROUP BY YEAR(v.[Posting Date]), MONTH(v.[Posting Date]), v.[Type], v.[VAT Prod_ Posting Group]
+ORDER BY {{YIL|YEAR_NO}}, {{AY|MONTH_NO}}, {{TUR|ENTRY_TYPE}}, {{KDV_GRUBU|VAT_GROUP}};

@@ -1,0 +1,38 @@
+@program odoo
+@kars Sipariş satırı
+@soru Odoo teslim edilmemiş siparişler SQL sorgusu | Odoo: undelivered sales orders SQL query
+@cevap Sipariş miktarı `sale_order_line` tablosunda `product_uom_qty`, teslim edilen `qty_delivered` alanındadır. Onaylı siparişler `sale_order` tablosunda `state = 'sale'` olanlardır. | In `sale_order_line` the ordered quantity is `product_uom_qty` and the delivered one `qty_delivered`. Confirmed orders have `state = 'sale'` in `sale_order`.
+@alan sale_order: name, partner_id, currency_id, commitment_date, company_id, state, date_order
+@alan sale_order_line: product_uom_qty, qty_delivered, product_id, sequence, price_reduce_taxexcl, order_id, display_type
+@alan product_product: default_code, product_tmpl_id
+@alan product_template: name, type
+@alan res_partner: name
+@alan res_currency: name
+@not Tarihler UTC saklanır; sorgu İstanbul saatine çevirir. | Dates are stored in UTC; the query converts them to Istanbul time.
+@not `1` yerine kendi şirket numaranızı yazın. | Replace `1` with your own company number.
+@sql
+-- {{Teslim edilmemiş satış siparişi satırları|Undelivered sales order lines}}
+-- {{Hizmetler, bölüm ve not satırları alınmaz. Miktarlar satırın kendi ölçü birimindedir.|Services, section lines and note lines are excluded. Quantities are in the line's own unit of measure.}}
+-- {{Kalan tutar vergi hariç ve siparişin para birimindedir. Tarihler UTC saklanır, İstanbul saatine çevrilir.|The remaining amount excludes tax and is in the order currency. Dates are stored in UTC and converted to Istanbul time.}}
+WITH p AS (
+    SELECT 1 AS {{sirket|company}}, CURRENT_DATE AS {{tarih|as_of}}
+)
+SELECT s.name AS {{siparis_no|order_no}},
+       CAST(s.date_order AT TIME ZONE 'UTC' AT TIME ZONE 'Europe/Istanbul' AS date) AS {{siparis_tarihi|order_date}},
+       CAST(s.commitment_date AT TIME ZONE 'UTC' AT TIME ZONE 'Europe/Istanbul' AS date) AS {{soz_verilen_tarih|promised_date}},
+       r.name AS {{musteri|customer}}, u.default_code AS {{stok_kodu|product_code}},
+       COALESCE(t.name ->> 'tr_TR', t.name ->> 'en_US') AS {{urun|product}},
+       l.product_uom_qty AS {{siparis_miktari|ordered_qty}}, l.qty_delivered AS {{teslim_edilen|delivered_qty}},
+       l.product_uom_qty - l.qty_delivered AS {{kalan_miktar|remaining_qty}},
+       ROUND((l.product_uom_qty - l.qty_delivered) * l.price_reduce_taxexcl, 2) AS {{kalan_tutar|remaining_amount}},
+       c.name AS {{para_birimi|currency}},
+       CASE WHEN s.commitment_date < p.{{tarih|as_of}} THEN {{'Gecikti'|'Overdue'}} ELSE '' END AS {{durum|status}}
+FROM p
+JOIN sale_order s ON s.company_id = p.{{sirket|company}} AND s.state = 'sale'
+JOIN sale_order_line l ON l.order_id = s.id AND l.display_type IS NULL
+JOIN product_product u ON u.id = l.product_id
+JOIN product_template t ON t.id = u.product_tmpl_id AND t.type <> 'service'
+JOIN res_partner r ON r.id = s.partner_id
+JOIN res_currency c ON c.id = s.currency_id
+WHERE l.product_uom_qty > l.qty_delivered
+ORDER BY s.commitment_date NULLS LAST, s.name, l.sequence, l.id;

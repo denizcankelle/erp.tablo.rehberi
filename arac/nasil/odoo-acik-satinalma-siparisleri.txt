@@ -1,0 +1,35 @@
+@program odoo
+@kars Sipariş satırı
+@soru Odoo açık satınalma siparişleri SQL sorgusu | Odoo: open purchase orders SQL query
+@cevap `purchase_order_line` tablosunda `product_qty` sipariş edilen, `qty_received` gelen miktardır. Beklenen tarih aynı satırdaki `date_planned` alanındadır. | In `purchase_order_line` `product_qty` is the ordered quantity and `qty_received` the received one. The expected date is `date_planned` on the same line.
+@alan purchase_order: name, partner_id, currency_id, company_id, state
+@alan purchase_order_line: product_qty, qty_received, product_id, order_id, display_type, date_planned, price_subtotal
+@alan product_product: default_code, product_tmpl_id
+@alan product_template: name, type
+@alan res_partner: name
+@alan res_currency: name
+@not Hizmet türündeki ürünler listeye alınmaz. | Service products are left out.
+@not `1` yerine kendi şirket numaranızı yazın. | Replace `1` with your own company number.
+@sql
+-- {{Gelmemiş satınalma siparişi satırları ve gecikme|Purchase order lines not yet received, and delays}}
+-- {{Miktarlar satırın kendi ölçü birimindedir. Kalan tutar vergi hariç ve siparişin para birimindedir.|Quantities are in the line's own unit of measure. The remaining amount excludes tax and is in the order currency.}}
+WITH p AS (
+    SELECT 1 AS {{sirket|company}}, CURRENT_DATE AS {{tarih|as_of}}
+)
+SELECT s.name AS {{siparis_no|order_no}}, r.name AS {{tedarikci|vendor}}, u.default_code AS {{stok_kodu|product_code}},
+       COALESCE(t.name ->> 'tr_TR', t.name ->> 'en_US') AS {{urun|product}},
+       CAST(l.date_planned AT TIME ZONE 'UTC' AT TIME ZONE 'Europe/Istanbul' AS date) AS {{beklenen_tarih|expected_date}},
+       GREATEST(p.{{tarih|as_of}} - CAST(l.date_planned AT TIME ZONE 'UTC' AT TIME ZONE 'Europe/Istanbul' AS date), 0) AS {{gecikme_gun|days_overdue}},
+       l.product_qty AS {{siparis_miktari|ordered_qty}}, l.qty_received AS {{gelen_miktar|received_qty}},
+       l.product_qty - l.qty_received AS {{kalan_miktar|remaining_qty}},
+       ROUND(CAST(l.price_subtotal * (l.product_qty - l.qty_received) / l.product_qty AS numeric), 2) AS {{kalan_tutar|remaining_amount}},
+       c.name AS {{para_birimi|currency}}
+FROM p
+JOIN purchase_order s ON s.company_id = p.{{sirket|company}} AND s.state = 'purchase'
+JOIN purchase_order_line l ON l.order_id = s.id AND l.display_type IS NULL
+JOIN product_product u ON u.id = l.product_id
+JOIN product_template t ON t.id = u.product_tmpl_id AND t.type <> 'service'
+JOIN res_partner r ON r.id = s.partner_id
+JOIN res_currency c ON c.id = s.currency_id
+WHERE l.product_qty > l.qty_received
+ORDER BY {{beklenen_tarih|expected_date}}, {{siparis_no|order_no}}, l.id;

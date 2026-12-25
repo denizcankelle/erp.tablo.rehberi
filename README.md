@@ -7,7 +7,8 @@ On sekiz ERP programının veritabanı tablolarını tek yerden arama ve karşı
 - **[On sekiz programda birden ara](https://denizcankelle.github.io/erp.tablo.rehberi/)**: tablo, alan veya kavram yazın
 - **[Tablo karşılıkları](https://denizcankelle.github.io/erp.tablo.rehberi/karsilastirma.html)**: cari kart Tiger'da `CLCARD`, Netsis'te `TBLCASABIT`, SAP'de `KNA1`
 - **[Geçiş sayfaları](https://denizcankelle.github.io/erp.tablo.rehberi/gecis/)**: ERP değiştirirken hangi alan nereye yazılır? Logo Tiger → SAP Business One, Logo Netsis → Business Central, Mikro → Logo Tiger, SAP ECC → S/4HANA, Logo Netsis → Logo Tiger, Logo GO → Logo Tiger, Logo Tiger → S/4HANA, Mikro → Business Central, Akınsoft Wolvox → Logo Tiger, ETA → Logo Tiger, Akınsoft Wolvox → Mikro, ETA → Logo Netsis, Dolibarr → Odoo, Dolibarr → ERPNext, iDempiere → Odoo, OFBiz → Odoo
-- **[Nasıl yapılır?](https://denizcankelle.github.io/erp.tablo.rehberi/nasil/)**: sık sorulan 121 soru; cari bakiye, stok miktarı, ekstre, fatura satırları ve belge kodları için kısa cevap ve hazır SQL
+- **[Nasıl yapılır?](https://denizcankelle.github.io/erp.tablo.rehberi/nasil/)**: sık sorulan 173 soru; cari bakiye, stok miktarı, ekstre, fatura satırları ve belge kodları için kısa cevap ve hazır SQL
+- **[İlişki şemaları](https://denizcankelle.github.io/erp.tablo.rehberi/sema/)**: 18 programda tablolar birbirine hangi alanla bağlanıyor? Telefonda da okunur
 - **[SQL hata mesajları](https://denizcankelle.github.io/erp.tablo.rehberi/hata/)**: "Invalid object name", "Login failed" gibi 21 hatanın nedeni ve çözümü
 - **[Sorgu oluşturucu](https://denizcankelle.github.io/erp.tablo.rehberi/sorgu.html)**: tabloları seçin, JOIN'leri ve alanlarıyla hazır SQL çıksın
 - **[Kod arama](https://denizcankelle.github.io/erp.tablo.rehberi/kodlar.html)**: `TRCODE 8` veya `STHAR_HTUR L` ne demek?
@@ -41,7 +42,7 @@ On sekiz ERP programının veritabanı tablolarını tek yerden arama ve karşı
 
 ## Nasıl çalışır?
 
-Arama sayfası verisini rehberlerin kendisinden okur; rehber güncellenince arama da güncellenir. Karşılıklar [`arac/karsilastirma.py`](arac/karsilastirma.py) dosyasında ve [`arac/karsilik`](arac/karsilik) klasöründedir; geçiş sayfalarının metni [`arac/gecis`](arac/gecis), soruların metni [`arac/nasil`](arac/nasil) klasöründedir. Değiştirdikten sonra `python arac/uret.py` komutunu çalıştırın: adları rehberlerle karşılaştırır, yanlış ad varsa durur, yoksa sayfayı üretir. Aynı denetim GitHub'da her değişiklikte ve haftada bir kendiliğinden yapılır.
+Arama sayfası verisini rehberlerin kendisinden okur; rehber güncellenince arama da güncellenir. Karşılıklar [`arac/karsilastirma.py`](arac/karsilastirma.py) dosyasında ve [`arac/karsilik`](arac/karsilik) klasöründedir; ilişki şemaları rehberlerin `iliski-semasi.md` dosyalarından gelir; geçiş sayfalarının metni [`arac/gecis`](arac/gecis), soruların metni [`arac/nasil`](arac/nasil) klasöründedir. Değiştirdikten sonra `python arac/uret.py` komutunu çalıştırın: adları rehberlerle karşılaştırır, yanlış ad varsa durur, yoksa sayfayı üretir. Aynı denetim GitHub'da her değişiklikte ve haftada bir kendiliğinden yapılır.
 
 Sürümler: [DEGISIKLIKLER.md](DEGISIKLIKLER.md)
 

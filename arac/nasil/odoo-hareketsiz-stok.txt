@@ -1,0 +1,45 @@
+@program odoo
+@kars Stok hareketi
+@soru Odoo hareketsiz stok SQL sorgusu | Odoo: slow-moving stock SQL query
+@cevap Eldeki miktar `stock_quant`, son çıkış tarihi `stock_move` tablosundan bulunur. Depodan müşteriye, üretime veya tedarikçiye giden hareketler çıkış sayılır. | The quantity on hand comes from `stock_quant` and the last issue from `stock_move`. Moves from a warehouse to a customer, production or a vendor count as issues.
+@alan product_product: default_code, product_tmpl_id
+@alan product_template: name
+@alan stock_quant: product_id, quantity, company_id, location_id
+@alan stock_location: usage
+@alan stock_move: product_id, location_id, location_dest_id, company_id, state, date
+@not Gün sayısını sorgunun başındaki `p` bölümünden değiştirin. | Change the number of days in the `p` section at the top of the query.
+@not `1` yerine kendi şirket numaranızı yazın. | Replace `1` with your own company number.
+@sql
+-- {{Hareketsiz stok: elde olup seçilen gün sayısından uzun süredir çıkışı olmayan ürünler|Idle stock: products on hand with no outgoing move for longer than the selected number of days}}
+-- {{Çıkış: depo içinden müşteriye, üretime veya tedarikçiye giden, gerçekleşmiş hareket. Transferler ve sayım farkları çıkış sayılmaz.|Outgoing: a completed move from an internal location to a customer, production or vendor. Transfers and count differences do not count.}}
+-- {{Son girişi de bu süreden yeni olan ürünler listelenmez.|Products whose last incoming move is also more recent than this period are not listed.}}
+WITH p AS (
+    SELECT 1 AS {{sirket|company}}, 180 AS {{gun|days}}, CURRENT_DATE AS {{tarih|as_of}}
+), {{stok|stock}} AS (
+    SELECT q.product_id, SUM(q.quantity) AS {{eldeki|on_hand}}
+    FROM p
+    JOIN stock_quant q ON q.company_id = p.{{sirket|company}}
+    JOIN stock_location k ON k.id = q.location_id AND k.usage = 'internal'
+    GROUP BY q.product_id
+    HAVING SUM(q.quantity) > 0
+), {{hareket|movement}} AS (
+    SELECT m.product_id,
+           MAX(CASE WHEN c.usage = 'internal' AND g.usage IN ('customer', 'production', 'supplier') THEN m.date END) AS {{son_cikis|last_out}},
+           MAX(CASE WHEN g.usage = 'internal' AND c.usage NOT IN ('internal', 'transit') THEN m.date END) AS {{son_giris|last_in}}
+    FROM p
+    JOIN stock_move m ON m.company_id = p.{{sirket|company}} AND m.state = 'done'
+    JOIN stock_location c ON c.id = m.location_id
+    JOIN stock_location g ON g.id = m.location_dest_id
+    GROUP BY m.product_id
+)
+SELECT u.default_code AS {{stok_kodu|product_code}}, COALESCE(t.name ->> 'tr_TR', t.name ->> 'en_US') AS {{urun|product}},
+       s.{{eldeki|on_hand}}, CAST(h.{{son_giris|last_in}} AS date) AS {{son_giris|last_in}}, CAST(h.{{son_cikis|last_out}} AS date) AS {{son_cikis|last_out}},
+       p.{{tarih|as_of}} - CAST(COALESCE(h.{{son_cikis|last_out}}, h.{{son_giris|last_in}}) AS date) AS {{hareketsiz_gun|idle_days}}
+FROM {{stok|stock}} s
+CROSS JOIN p
+JOIN product_product u ON u.id = s.product_id
+JOIN product_template t ON t.id = u.product_tmpl_id
+LEFT JOIN {{hareket|movement}} h ON h.product_id = s.product_id
+WHERE COALESCE(CAST(h.{{son_cikis|last_out}} AS date), DATE '1900-01-01') < p.{{tarih|as_of}} - p.{{gun|days}}
+  AND COALESCE(CAST(h.{{son_giris|last_in}} AS date), DATE '1900-01-01') < p.{{tarih|as_of}} - p.{{gun|days}}
+ORDER BY {{hareketsiz_gun|idle_days}} DESC NULLS FIRST, {{stok_kodu|product_code}};

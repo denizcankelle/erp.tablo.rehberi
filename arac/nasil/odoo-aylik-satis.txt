@@ -1,0 +1,28 @@
+@program odoo
+@kars Fatura başlığı
+@soru Odoo aylık satış SQL sorgusu | Odoo: monthly sales SQL query
+@cevap Satış faturaları `account_move` tablosunda `move_type` değeri `out_invoice`, iadeler `out_refund` olan belgelerdir. Vergi hariç tutar ürün satırlarındaki `balance` toplamının ters işaretlisidir. | Sales invoices are documents in `account_move` with `move_type` `out_invoice` and returns have `out_refund`. The amount excluding tax is the sum of `balance` on product lines with the sign reversed.
+@alan account_move: invoice_date, company_id, state, move_type
+@alan account_move_line: balance, move_id, display_type
+@not Tutarlar şirket para birimindedir. | Amounts are in the company currency.
+@not `1` yerine kendi şirket numaranızı yazın. | Replace `1` with your own company number.
+@sql
+-- {{Aylık net satış: faturalar eksi iadeler (vergi hariç, şirket para birimi)|Monthly net sales: invoices minus credit notes (excluding tax, company currency)}}
+-- {{balance alanı satışta eksidir (gelir hesabı alacak çalışır), bu yüzden işareti çevrilir.|The balance field is negative for sales (income accounts carry credit balances), so its sign is reversed.}}
+-- {{20.0'da kasa (POS) oturumlarının kapanış belgeleri de satış faturası türündedir, burada yer alır.|In 20.0 the closing documents of POS sessions are also customer invoices and are included here.}}
+-- {{19.0 ve öncesinde onlar 'entry' türündedir ve bu rapora girmez.|In 19.0 and earlier they are of type 'entry' and are not included in this report.}}
+WITH p AS (
+    SELECT 1 AS {{sirket|company}}, DATE '2026-01-01' AS {{ilk_gun|first_day}}, DATE '2026-12-31' AS {{son_gun|last_day}}
+)
+SELECT to_char(m.invoice_date, 'YYYY-MM') AS {{ay|month}},
+       COUNT(DISTINCT CASE WHEN m.move_type <> 'out_refund' THEN m.id END) AS {{fatura_sayisi|invoice_count}},
+       SUM(CASE WHEN m.move_type <> 'out_refund' THEN -l.balance ELSE 0 END) AS {{satis|sales}},
+       SUM(CASE WHEN m.move_type = 'out_refund' THEN l.balance ELSE 0 END) AS {{iade|credit_notes}},
+       SUM(-l.balance) AS {{net_satis|net_sales}}
+FROM p
+JOIN account_move m ON m.company_id = p.{{sirket|company}} AND m.invoice_date BETWEEN p.{{ilk_gun|first_day}} AND p.{{son_gun|last_day}}
+JOIN account_move_line l ON l.move_id = m.id AND l.display_type = 'product'
+WHERE m.state = 'posted'
+  AND m.move_type IN ('out_invoice', 'out_receipt', 'out_refund')
+GROUP BY to_char(m.invoice_date, 'YYYY-MM')
+ORDER BY {{ay|month}};

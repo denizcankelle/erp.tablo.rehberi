@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ERPNext: cash and bank balance SQL query</title>
+<meta name="description" content="The balance is debit minus credit in tabGL Entry for accounts whose account_type is Bank or Cash.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/erpnext-kasa-banka-bakiyesi.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/erpnext-kasa-banka-bakiyesi.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/erpnext-kasa-banka-bakiyesi.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#1f5fa8}@media(prefers-color-scheme:dark){:root{--a:#8cbcf2}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ERPNext: cash and bank balance SQL query", "description": "The balance is debit minus credit in tabGL Entry for accounts whose account_type is Bank or Cash.", "inLanguage": "en", "about": "ERPNext", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/erpnext-kasa-banka-bakiyesi.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Table Guide</a>, <a href="./">How to</a></p>
+<h1>ERPNext: cash and bank balance SQL query</h1>
+<p class="c">The balance is debit minus credit in <code>tabGL Entry</code> for accounts whose <code>account_type</code> is <code>Bank</code> or <code>Cash</code>.</p>
+<h2>Ready query</h2>
+<div class="s"><button type="button">Copy the query</button><pre tabindex="0"><code>-- Balances of cash and bank accounts
+WITH p AS (
+    SELECT &#x27;Company Name&#x27; AS company, CURDATE() AS as_of
+)
+SELECT a.account_number AS account_no, a.account_name AS account_name, a.account_type AS account_type, a.account_currency AS currency,
+       SUM(g.debit_in_account_currency - g.credit_in_account_currency) AS account_balance,
+       SUM(g.debit - g.credit) AS company_balance,
+       MAX(g.posting_date) AS last_movement
+FROM p
+JOIN `tabGL Entry` g ON g.company = p.company AND g.posting_date &lt;= p.as_of
+JOIN `tabAccount` a ON a.name = g.account AND a.account_type IN (&#x27;Bank&#x27;, &#x27;Cash&#x27;)
+WHERE g.is_cancelled = 0
+GROUP BY a.name, a.account_number, a.account_name, a.account_type, a.account_currency
+ORDER BY account_type, account_no, account_name;
+</code></pre></div>
+<h2>Things to watch</h2><ul><li>Replace <code>Company Name</code> with the name of your own company.</li></ul>
+<h2>Tables and fields used</h2>
+<h3><a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/en/tablo/tabGL_Entry.html"><code>tabGL Entry</code></a> <span>General ledger entries (debit and credit movements)</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>posting_date</code></td><td>Posting Date</td></tr><tr><td><code>is_cancelled</code></td><td>Is cancelled? Filter with <code>is_cancelled = 0</code> in reports</td></tr><tr><td><code>debit_in_account_currency</code></td><td>Debit Amount in Account Currency</td></tr><tr><td><code>credit_in_account_currency</code></td><td>Credit Amount in Account Currency</td></tr><tr><td><code>debit</code></td><td>Debit Amount</td></tr><tr><td><code>credit</code></td><td>Credit Amount</td></tr><tr><td><code>company</code></td><td>Company</td></tr><tr><td><code>account</code></td><td>Account</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/en/tablo/tabAccount.html"><code>tabAccount</code></a> <span>Chart of accounts</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>account_number</code></td><td>Account Number</td></tr><tr><td><code>account_name</code></td><td>Account Name</td></tr><tr><td><code>account_type</code></td><td>Account Type (<code>Accumulated Depreciation</code>, <code>Asset Received But Not Billed</code>, <code>Bank</code>, <code>Cash</code>, <code>Chargeable</code>, <code>Capital Work in Progress</code>, <code>Cost of Goods Sold</code>, <code>Current Asset</code>, <code>Current Liability</code>, <code>Depreciation</code>, <code>Direct Expense</code>, <code>Direct Income</code> and 19 more)</td></tr><tr><td><code>account_currency</code></td><td>Currency</td></tr><tr><td><code>name</code></td><td>Record name (primary key)</td></tr></tbody></table>
+<h2>Related pages</h2><ul><li><a href="erpnext-acik-satinalma-siparisleri.html">ERPNext: open purchase orders SQL query</a></li><li><a href="erpnext-acik-satis-siparisleri.html">ERPNext: undelivered sales orders SQL query</a></li><li><a href="erpnext-aylik-satis.html">ERPNext: monthly sales SQL query</a></li><li><a href="erpnext-cari-bakiye.html">ERPNext: customer and supplier balance query</a></li><li><a href="erpnext-en-cok-satan-urunler.html">ERPNext: best-selling items SQL query</a></li><li><a href="erpnext-hareketsiz-stok.html">ERPNext: slow-moving stock SQL query</a></li><li><a href="erpnext-kritik-stok.html">ERPNext: reorder level SQL query</a></li><li><a href="erpnext-mizan.html">ERPNext: trial balance SQL query</a></li><li><a href="erpnext-satis-faturalari.html">ERPNext: sales invoice and items query</a></li><li><a href="erpnext-stok-miktari.html">ERPNext: which table holds the stock quantity?</a></li><li><a href="erpnext-vadesi-gecen-alacaklar.html">ERPNext: overdue receivables SQL query</a></li><li><a href="../sorgu.html?p=erpnext&amp;t=tabGL%20Entry%3BtabAccount">Build a new query with these tables</a></li><li><a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/en/?g=sorgular">Other ready queries for ERPNext</a></li><li><a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/en/">Search ERPNext tables</a></li><li><a href="../karsilastirma.html#bank-transactions">Where is this in other programs?</a></li></ul>
+<footer>
+<p><a href="../../nasil/erpnext-kasa-banka-bakiyesi.html" hreflang="tr" lang="tr">Türkçe</a></p>
+<p>This is not official vendor documentation. The queries were tested with made-up data; compare the result with the program's own report on your database. Product names belong to their owners.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=fix-match.yml">Report an error</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Copied";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

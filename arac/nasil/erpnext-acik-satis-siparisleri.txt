@@ -1,0 +1,26 @@
+@program erpnext
+@kars Sipariş satırı
+@soru ERPNext teslim edilmemiş siparişler SQL sorgusu | ERPNext: undelivered sales orders SQL query
+@cevap `tabSales Order Item` tablosunda `qty` sipariş, `delivered_qty` teslim edilen miktardır. Kaydedilmiş siparişlerde `docstatus` 1 olur. | In `tabSales Order Item` `qty` is the ordered and `delivered_qty` the delivered quantity. Submitted orders have `docstatus` 1.
+@alan tabSales Order: name, transaction_date, customer_name, delivery_date, company, docstatus, status
+@alan tabSales Order Item: item_code, item_name, uom, qty, delivered_qty, delivery_date, idx, base_net_rate, parent
+@not `Şirket Adı` yerine kendi şirketinizin adını yazın. | Replace `Company Name` with the name of your own company.
+@sql
+-- {{Teslim edilmemiş satış siparişi satırları|Sales order lines not yet delivered}}
+-- {{Tutar iskonto sonrası, vergi hariç ve şirket para birimindedir.|The amount is after discount, before tax, in the company currency.}}
+WITH p AS (
+    SELECT {{'Şirket Adı'|'Company Name'}} AS {{sirket|company}}, CURDATE() AS {{tarih|as_of}}
+)
+SELECT s.name AS {{siparis|order_no}}, s.transaction_date AS {{siparis_tarihi|order_date}}, s.customer_name AS {{musteri|customer}},
+       k.item_code AS {{stok_kodu|item_code}}, k.item_name AS {{stok_adi|item_name}}, k.uom AS {{birim|unit}},
+       k.qty AS {{siparis_miktari|ordered}}, k.delivered_qty AS {{teslim_edilen|delivered}}, k.qty - k.delivered_qty AS {{kalan|remaining}},
+       ROUND((k.qty - k.delivered_qty) * k.base_net_rate, 2) AS {{kalan_tutar|remaining_amount}},
+       COALESCE(k.delivery_date, s.delivery_date) AS {{teslim_tarihi|delivery_date}},
+       GREATEST(DATEDIFF(p.{{tarih|as_of}}, COALESCE(k.delivery_date, s.delivery_date)), 0) AS {{geciken_gun|days_late}}
+FROM p
+JOIN `tabSales Order` s ON s.company = p.{{sirket|company}}
+JOIN `tabSales Order Item` k ON k.parent = s.name AND k.parenttype = 'Sales Order'
+WHERE s.docstatus = 1
+  AND s.status NOT IN ('Closed', 'Completed', 'Cancelled')
+  AND k.qty > k.delivered_qty
+ORDER BY {{teslim_tarihi|delivery_date}}, {{siparis|order_no}}, k.idx;

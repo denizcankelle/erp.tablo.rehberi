@@ -1,5 +1,12 @@
 # Değişiklikler
 
+## 1.13.0 (2026-12-25)
+
+- 18 programın tablo ilişki şemaları siteye geldi: hangi tablo hangisine hangi alanla bağlanıyor, Türkçe ve İngilizce
+- 52 yeni soru: Nebim V3, Odoo, Business Central, Dynamics 365 F&O, ERPNext ve Oracle EBS için mizan, vadesi geçen alacaklar, açık siparişler, aylık satış, hareketsiz stok gibi; toplam 173
+- Wolvox, ETA, Dolibarr, iDempiere ve OFBiz rehberlerine 9'ar yeni hazır rapor eklendi
+- Rehberlerde düzeltilen alan tipleri arama, sorgu oluşturucu ve MCP sunucusuna yansıdı
+
 ## 1.12.0 (2026-12-25)
 
 - 4 yeni geçiş sayfası: Dolibarr → Odoo, Dolibarr → ERPNext, iDempiere → Odoo, OFBiz → Odoo; toplam 16

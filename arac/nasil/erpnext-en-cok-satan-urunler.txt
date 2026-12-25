@@ -1,0 +1,23 @@
+@program erpnext
+@kars Fatura satırı
+@soru ERPNext en çok satan ürünler SQL sorgusu | ERPNext: best-selling items SQL query
+@cevap Fatura satırları `tabSales Invoice Item` tablosundadır; miktar stok biriminde `stock_qty` alanından toplanır. Faturaya `parent` alanıyla bağlanır. | Invoice lines are in `tabSales Invoice Item`; the quantity in the stock unit is `stock_qty`. They link to the invoice through `parent`.
+@alan tabSales Invoice: company, posting_date, name, docstatus, is_opening
+@alan tabSales Invoice Item: item_code, item_name, item_group, stock_qty, stock_uom, base_net_amount, parent, parenttype
+@not `Şirket Adı` yerine kendi şirketinizin adını yazın. | Replace `Company Name` with the name of your own company.
+@sql
+-- {{En çok satan ürünler (iadeler düşülmüş)|Best-selling items (net of returns)}}
+-- {{Miktar stok birimindedir, tutar vergi hariç şirket para birimindedir.|Quantity is in the stock unit; the amount is before tax in the company currency.}}
+WITH p AS (
+    SELECT {{'Şirket Adı'|'Company Name'}} AS {{sirket|company}}, '2026-01-01' AS {{ilk|date_from}}, '2026-12-31' AS {{son|date_to}}
+)
+SELECT k.item_code AS {{stok_kodu|item_code}}, MAX(k.item_name) AS {{stok_adi|item_name}}, MAX(k.item_group) AS {{stok_grubu|item_group}},
+       SUM(k.stock_qty) AS {{miktar|quantity}}, MAX(k.stock_uom) AS {{birim|unit}},
+       SUM(k.base_net_amount) AS {{tutar|amount}}
+FROM p
+JOIN `tabSales Invoice` f ON f.company = p.{{sirket|company}} AND f.posting_date BETWEEN p.{{ilk|date_from}} AND p.{{son|date_to}}
+JOIN `tabSales Invoice Item` k ON k.parent = f.name AND k.parenttype = 'Sales Invoice'
+WHERE f.docstatus = 1 AND f.is_opening <> 'Yes' AND k.item_code IS NOT NULL
+GROUP BY k.item_code
+ORDER BY {{tutar|amount}} DESC, {{stok_kodu|item_code}}
+LIMIT 50;

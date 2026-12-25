@@ -1,0 +1,25 @@
+@program bc
+@kars Stok hareketi
+@soru Business Central en çok satan ürünler ve kâr sorgusu | Business Central: best-selling items and profit query
+@cevap Satış tutarı ve maliyet `Value Entry` tablosunda birlikte durur; satış için `Item Ledger Entry Type` 1 olmalıdır. İadeler ters işaretli olduğu için kendiliğinden düşer. | The sales amount and cost are both in `Value Entry`; `Item Ledger Entry Type` must be 1 for sales. Returns have the opposite sign and are deducted by themselves.
+@alan Value Entry: Item No., Sales Amount (Actual), Invoiced Quantity, Cost Amount (Actual), Posting Date, Item Ledger Entry Type
+@alan Item: Description, No.
+@not `CRONUS` yerine şirket adınızı yazın. Bulut sürümünde veritabanına doğrudan SQL ile bağlanılamaz; sorgu şirket içi kurulum veya aktarılmış kopya içindir. | Replace `CRONUS` with your company name. The cloud version gives no direct SQL access; the query is for on-premises installations or an exported copy.
+@sql
+-- {{En çok satan ürünler: net miktar, satış tutarı, maliyet ve kâr|Best-selling items: net quantity, sales amount, cost and profit}}
+-- {{Kaynak: Value Entry, Item Ledger Entry Type 1 (satış). İadeler ters işaretle geldiği için kendiliğinden düşer.|Source: Value Entry, Item Ledger Entry Type 1 (sale). Returns have the opposite sign, so they are deducted automatically.}}
+WITH P AS (
+    SELECT CAST('2026-01-01' AS date) AS {{BASLANGIC|START_DATE}}, CAST('2026-12-31' AS date) AS {{BITIS|END_DATE}}
+)
+SELECT TOP 50 v.[Item No_] AS {{STOK|ITEM_NO}}, i.[Description] AS {{ACIKLAMA|DESCRIPTION}},
+       -SUM(v.[Invoiced Quantity]) AS {{NET_MIKTAR|NET_QUANTITY}},
+       SUM(v.[Sales Amount (Actual)]) AS {{NET_SATIS|NET_SALES}},
+       -SUM(v.[Cost Amount (Actual)]) AS {{MALIYET|COST}},
+       SUM(v.[Sales Amount (Actual)] + v.[Cost Amount (Actual)]) AS {{KAR|PROFIT}}
+FROM dbo.[CRONUS$Value Entry$437dbf0e-84ff-417a-965d-ed2bb9650972] v
+LEFT JOIN dbo.[CRONUS$Item$437dbf0e-84ff-417a-965d-ed2bb9650972] i ON i.[No_] = v.[Item No_]
+CROSS JOIN P
+WHERE v.[Item Ledger Entry Type] = 1
+  AND v.[Posting Date] >= P.{{BASLANGIC|START_DATE}} AND v.[Posting Date] < DATEADD(day, 1, P.{{BITIS|END_DATE}})
+GROUP BY v.[Item No_], i.[Description]
+ORDER BY {{NET_SATIS|NET_SALES}} DESC, {{STOK|ITEM_NO}};

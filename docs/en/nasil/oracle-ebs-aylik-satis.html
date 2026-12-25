@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oracle EBS: monthly sales SQL query</title>
+<meta name="description" content="Customer invoices are in RA_CUSTOMER_TRX_ALL and their lines in RA_CUSTOMER_TRX_LINES_ALL. Use LINE_TYPE = &#x27;LINE&#x27; to leave out tax and freight.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/oracle-ebs-aylik-satis.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/oracle-ebs-aylik-satis.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/oracle-ebs-aylik-satis.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#a8371f}@media(prefers-color-scheme:dark){:root{--a:#f0a08c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Oracle EBS: monthly sales SQL query", "description": "Customer invoices are in RA_CUSTOMER_TRX_ALL and their lines in RA_CUSTOMER_TRX_LINES_ALL. Use LINE_TYPE = 'LINE' to leave out tax and freight.", "inLanguage": "en", "about": "Oracle EBS", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/oracle-ebs-aylik-satis.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Table Guide</a>, <a href="./">How to</a></p>
+<h1>Oracle EBS: monthly sales SQL query</h1>
+<p class="c">Customer invoices are in <code>RA_CUSTOMER_TRX_ALL</code> and their lines in <code>RA_CUSTOMER_TRX_LINES_ALL</code>. Use <code>LINE_TYPE = &#x27;LINE&#x27;</code> to leave out tax and freight.</p>
+<h2>Ready query</h2>
+<div class="s"><button type="button">Copy the query</button><pre tabindex="0"><code>-- Monthly sales: lines of completed invoices and memos, without tax and freight
+-- Amounts are converted to the ledger currency at the document rate. Credit memos are negative.
+WITH p AS (
+    SELECT 204 AS org_id, DATE &#x27;2026-01-01&#x27; AS date_from, DATE &#x27;2026-12-31&#x27; AS date_to FROM dual
+)
+SELECT TO_CHAR(t.trx_date, &#x27;YYYY-MM&#x27;) AS month, hp.party_name AS customer,
+       COUNT(DISTINCT t.customer_trx_id) AS documents,
+       SUM(l.extended_amount * NVL(t.exchange_rate, 1)) AS net_amount
+FROM p
+JOIN ra_customer_trx_all t ON t.org_id = p.org_id AND t.trx_date &gt;= p.date_from AND t.trx_date &lt; p.date_to + 1
+JOIN ra_customer_trx_lines_all l ON l.customer_trx_id = t.customer_trx_id
+LEFT JOIN hz_cust_accounts ca ON ca.cust_account_id = t.bill_to_customer_id
+LEFT JOIN hz_parties hp ON hp.party_id = ca.party_id
+WHERE t.complete_flag = &#x27;Y&#x27;
+  AND l.line_type = &#x27;LINE&#x27;
+GROUP BY TO_CHAR(t.trx_date, &#x27;YYYY-MM&#x27;), hp.party_name
+ORDER BY month, net_amount DESC;
+</code></pre></div>
+<h2>Things to watch</h2><ul><li>Replace <code>204</code> with your own <code>ORG_ID</code>.</li></ul>
+<h2>Tables and fields used</h2>
+<h3><a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/tablo/RA_CUSTOMER_TRX_ALL.html"><code>RA_CUSTOMER_TRX_ALL</code></a> <span>Customer invoice and memo headers</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>TRX_DATE</code></td><td>Transaction date</td></tr><tr><td><code>CUSTOMER_TRX_ID</code></td><td>Invoice (transaction) ID</td></tr><tr><td><code>BILL_TO_CUSTOMER_ID</code></td><td>Bill-to customer</td></tr><tr><td><code>COMPLETE_FLAG</code></td><td>Complete flag</td></tr><tr><td><code>EXCHANGE_RATE</code></td><td>Exchange rate</td></tr><tr><td><code>ORG_ID</code></td><td>Operating unit (org_id)</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/tablo/RA_CUSTOMER_TRX_LINES_ALL.html"><code>RA_CUSTOMER_TRX_LINES_ALL</code></a> <span>Customer invoice lines</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>CUSTOMER_TRX_ID</code></td><td>Invoice (transaction) ID</td></tr><tr><td><code>EXTENDED_AMOUNT</code></td><td>Extended amount</td></tr><tr><td><code>LINE_TYPE</code></td><td>Line type (LINE, TAX, FREIGHT, CB)</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/tablo/HZ_CUST_ACCOUNTS.html"><code>HZ_CUST_ACCOUNTS</code></a> <span>Customer accounts</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>CUST_ACCOUNT_ID</code></td><td>Customer account</td></tr><tr><td><code>PARTY_ID</code></td><td>Party</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/tablo/HZ_PARTIES.html"><code>HZ_PARTIES</code></a> <span>Parties: organizations and people</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>PARTY_NAME</code></td><td>Party name</td></tr><tr><td><code>PARTY_ID</code></td><td>Party</td></tr></tbody></table>
+<h2>Related pages</h2><ul><li><a href="oracle-ebs-acik-is-emirleri.html">Oracle EBS: open work orders SQL query</a></li><li><a href="oracle-ebs-acik-satinalma-siparisleri.html">Oracle EBS: open purchase orders query</a></li><li><a href="oracle-ebs-acik-satis-siparisleri.html">Oracle EBS: open sales orders SQL query</a></li><li><a href="oracle-ebs-duran-varlik-degeri.html">Oracle EBS: fixed asset value SQL query</a></li><li><a href="oracle-ebs-hareketsiz-stok.html">Oracle EBS: slow-moving stock SQL query</a></li><li><a href="oracle-ebs-kdv-ozeti.html">Oracle EBS: tax summary SQL query</a></li><li><a href="oracle-ebs-mizan.html">Oracle EBS: trial balance SQL query</a></li><li><a href="oracle-ebs-musteri-acik-faturalari.html">Oracle EBS: open customer invoices query</a></li><li><a href="oracle-ebs-stok-miktari.html">Oracle EBS: which table holds on-hand quantity?</a></li><li><a href="oracle-ebs-tedarikci-odemeleri.html">Oracle EBS: supplier payments SQL query</a></li><li><a href="../sorgu.html?p=ebs&amp;t=RA_CUSTOMER_TRX_ALL%3BRA_CUSTOMER_TRX_LINES_ALL%3BHZ_CUST_ACCOUNTS%3BHZ_PARTIES">Build a new query with these tables</a></li><li><a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/?g=sorgular">Other ready queries for Oracle EBS</a></li><li><a href="https://denizcankelle.github.io/oracle.ebs.tablo.rehberi/en/">Search Oracle EBS tables</a></li><li><a href="../karsilastirma.html#invoice-line">Where is this in other programs?</a></li></ul>
+<footer>
+<p><a href="../../nasil/oracle-ebs-aylik-satis.html" hreflang="tr" lang="tr">Türkçe</a></p>
+<p>This is not official vendor documentation. The queries were tested with made-up data; compare the result with the program's own report on your database. Product names belong to their owners.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=fix-match.yml">Report an error</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Copied";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

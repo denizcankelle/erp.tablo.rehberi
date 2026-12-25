@@ -1,0 +1,29 @@
+@program odoo
+@kars Cari hareket
+@soru Odoo cari bakiye SQL sorgusu | Odoo: partner balance SQL query
+@cevap Bakiye, `account_move_line` tablosunda alacak ve borç hesaplarındaki `balance` toplamıdır. Yalnızca `parent_state` değeri `posted` olan satırları alın. | The balance is the sum of `balance` in `account_move_line` on receivable and payable accounts. Take only lines with `parent_state` = `posted`.
+@alan account_move_line: debit, credit, balance, account_id, partner_id, company_id, date, parent_state
+@alan account_account: account_type
+@alan res_partner: ref, name
+@not Artı bakiye carinin size borcu, eksi bakiye sizin borcunuzdur. | A positive balance is what the partner owes you, a negative one what you owe.
+@not `1` yerine kendi şirket numaranızı yazın. | Replace `1` with your own company number.
+@sql
+-- {{Cari bakiyeleri (seçilen tarihe kadar)|Customer and vendor balances (up to the selected date)}}
+-- {{Müşteri ve tedarikçi hesapları birlikte: bakiye artıysa cari size borçludur, eksiyse siz borçlusunuz.|Receivable and payable accounts together: if the balance is positive the partner owes you, if negative you owe them.}}
+-- {{Kapatma durumuna bakmaz, bütün kaydedilmiş kalemleri toplar; geçmiş tarih için de doğrudur.|Ignores the reconciliation status and adds up all posted items; also correct for past dates.}}
+WITH p AS (
+    SELECT 1 AS {{sirket|company}}, CURRENT_DATE AS {{tarih|as_of}}
+)
+SELECT r.id AS {{cari_no|partner_no}}, r.ref AS {{cari_kod|partner_code}}, r.name AS {{cari|partner}},
+       SUM(l.debit) AS {{borc|debit}}, SUM(l.credit) AS {{alacak|credit}}, SUM(l.balance) AS {{bakiye|balance}},
+       SUM(CASE WHEN a.account_type = 'asset_receivable' THEN l.balance ELSE 0 END) AS {{musteri_bakiyesi|customer_balance}},
+       SUM(CASE WHEN a.account_type = 'liability_payable' THEN l.balance ELSE 0 END) AS {{tedarikci_bakiyesi|vendor_balance}}
+FROM p
+JOIN account_move_line l ON l.company_id = p.{{sirket|company}} AND l.date <= p.{{tarih|as_of}}
+JOIN account_account a ON a.id = l.account_id
+JOIN res_partner r ON r.id = l.partner_id
+WHERE l.parent_state = 'posted'
+  AND a.account_type IN ('asset_receivable', 'liability_payable')
+GROUP BY r.id, r.ref, r.name
+HAVING SUM(l.balance) <> 0
+ORDER BY {{bakiye|balance}} DESC, {{cari|partner}};

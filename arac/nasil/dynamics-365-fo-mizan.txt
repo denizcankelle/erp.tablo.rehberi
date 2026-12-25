@@ -1,0 +1,29 @@
+@program fo
+@kars Mizan
+@soru Dynamics 365 F&O mizan SQL sorgusu | Dynamics 365 F&O: trial balance SQL query
+@cevap Muhasebe fişi `GeneralJournalEntry`, satırları `GeneralJournalAccountEntry` tablosundadır. Bu tablolarda `DataAreaId` yoktur; şirket `Ledger` tablosu üzerinden seçilir. | Vouchers are in `GeneralJournalEntry` and their lines in `GeneralJournalAccountEntry`. These tables have no `DataAreaId`; the company is chosen through `Ledger`.
+@alan Ledger: Name, RecId
+@alan GeneralJournalEntry: RecId, PostingLayer, Ledger, AccountingDate
+@alan GeneralJournalAccountEntry: AccountingCurrencyAmount, GeneralJournalEntry, MainAccount, IsCredit
+@alan MainAccount: MainAccountId, Name, RecId
+@not `usmf` yerine kendi şirket kodunuzu yazın. | Replace `usmf` with your own company code.
+@sql
+-- {{Mizan (ana hesap bazında, şirket para birimi)|Trial balance (by main account, company currency)}}
+-- {{Muhasebe fişlerinde DataAreaId yoktur; şirket Ledger tablosundan bulunur. PostingLayer 0 güncel katmandır.|Ledger entries have no DataAreaId; the company is found through the Ledger table. PostingLayer 0 is the current layer.}}
+-- {{Yıl sonu kapanış fişi yapıldıysa kapanış ve açılış kayıtları da toplama girer.|If a year-end close was run, its closing and opening entries are included.}}
+WITH p AS (
+    SELECT 'usmf' AS {{sirket|company}}, CAST('2026-01-01' AS date) AS {{ilk|date_from}}, CAST('2026-12-31' AS date) AS {{son|date_to}}
+)
+SELECT a.MainAccountId AS {{hesap_no|account_no}}, a.Name AS {{hesap_adi|account_name}},
+       SUM(CASE WHEN f.AccountingDate < p.{{ilk|date_from}} THEN s.AccountingCurrencyAmount ELSE 0 END) AS {{devir|opening}},
+       SUM(CASE WHEN f.AccountingDate >= p.{{ilk|date_from}} AND s.IsCredit = 0 THEN s.AccountingCurrencyAmount ELSE 0 END) AS {{borc|debit}},
+       SUM(CASE WHEN f.AccountingDate >= p.{{ilk|date_from}} AND s.IsCredit = 1 THEN -s.AccountingCurrencyAmount ELSE 0 END) AS {{alacak|credit}},
+       SUM(s.AccountingCurrencyAmount) AS {{bakiye|balance}}
+FROM p
+JOIN Ledger d ON d.Name = p.{{sirket|company}}
+JOIN GeneralJournalEntry f ON f.Ledger = d.RecId AND f.AccountingDate <= p.{{son|date_to}}
+JOIN GeneralJournalAccountEntry s ON s.GeneralJournalEntry = f.RecId
+JOIN MainAccount a ON a.RecId = s.MainAccount
+WHERE f.PostingLayer = 0
+GROUP BY a.MainAccountId, a.Name
+ORDER BY a.MainAccountId;

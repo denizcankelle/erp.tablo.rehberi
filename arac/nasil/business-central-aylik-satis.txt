@@ -1,0 +1,22 @@
+@program bc
+@kars Fatura başlığı
+@soru Business Central aylık satış SQL sorgusu | Business Central: monthly sales SQL query
+@cevap KDV hariç satış `Cust. Ledger Entry` tablosundaki `Sales (LCY)` alanındadır. `Document Type` 2 fatura, 3 alacak dekontudur; dekontlar eksi durur. | Sales excluding VAT are in `Sales (LCY)` of `Cust. Ledger Entry`. `Document Type` 2 is an invoice and 3 a credit memo; credit memos are negative.
+@alan Cust. Ledger Entry: Sales (LCY), Posting Date, Document Type
+@not `CRONUS` yerine şirket adınızı yazın. Bulut sürümünde veritabanına doğrudan SQL ile bağlanılamaz; sorgu şirket içi kurulum veya aktarılmış kopya içindir. | Replace `CRONUS` with your company name. The cloud version gives no direct SQL access; the query is for on-premises installations or an exported copy.
+@sql
+-- {{Aylık satış: fatura, iade (alacak dekontu) ve net satış|Monthly sales: invoices, returns (credit memos) and net sales}}
+-- {{Kaynak: Cust. Ledger Entry, Sales (LCY). KDV hariç, yerel para birimidir; alacak dekontunda eksi durur.|Source: Cust. Ledger Entry, Sales (LCY). Local currency, without VAT; credit memos are stored as negative.}}
+WITH P AS (
+    SELECT CAST('2026-01-01' AS date) AS {{BASLANGIC|START_DATE}}, CAST('2026-12-31' AS date) AS {{BITIS|END_DATE}}
+)
+SELECT YEAR(e.[Posting Date]) AS {{YIL|YEAR_NO}}, MONTH(e.[Posting Date]) AS {{AY|MONTH_NO}},
+       SUM(CASE WHEN e.[Document Type] = 2 THEN e.[Sales (LCY)] ELSE 0 END) AS {{SATIS|SALES}},
+       SUM(CASE WHEN e.[Document Type] = 3 THEN -e.[Sales (LCY)] ELSE 0 END) AS {{IADE|RETURNS}},
+       SUM(e.[Sales (LCY)]) AS {{NET_SATIS|NET_SALES}}
+FROM dbo.[CRONUS$Cust_ Ledger Entry$437dbf0e-84ff-417a-965d-ed2bb9650972] e
+CROSS JOIN P
+WHERE e.[Posting Date] >= P.{{BASLANGIC|START_DATE}} AND e.[Posting Date] < DATEADD(day, 1, P.{{BITIS|END_DATE}})
+  AND e.[Document Type] IN (2, 3)
+GROUP BY YEAR(e.[Posting Date]), MONTH(e.[Posting Date])
+ORDER BY {{YIL|YEAR_NO}}, {{AY|MONTH_NO}};

@@ -1,0 +1,33 @@
+@program odoo
+@kars Üretim emri
+@soru Odoo açık üretim emirleri SQL sorgusu | Odoo: open manufacturing orders SQL query
+@cevap Üretim emirleri `mrp_production` tablosundadır; açık olanların `state` değeri `confirmed`, `progress` veya `to_close` olur. Tamamlanan miktar `stock_move` tablosundan toplanır. | Manufacturing orders are in `mrp_production`; open ones have `state` `confirmed`, `progress` or `to_close`. The finished quantity is added up from `stock_move`.
+@alan mrp_production: name, state, product_uom_qty, product_id, date_deadline, company_id, date_start
+@alan product_product: default_code, product_tmpl_id
+@alan product_template: name
+@alan stock_move: quantity_product_uom, state, production_id, product_id
+@not Yan ürünler tamamlanan miktara girmez. | By-products are not counted in the finished quantity.
+@not `1` yerine kendi şirket numaranızı yazın. | Replace `1` with your own company number.
+@sql
+-- {{Açık üretim emirleri, tamamlanan miktar ve gecikme|Open manufacturing orders, completed quantity and delays}}
+-- {{Tamamlanan miktar, üretim emrinin ürününü giren gerçekleşmiş stok hareketlerinden toplanır (yan ürünler hariç).|The completed quantity is the total of the completed stock moves that brought in the order's product (excluding by-products).}}
+WITH p AS (
+    SELECT 1 AS {{sirket|company}}, CURRENT_DATE AS {{tarih|as_of}}
+), {{giren|received}} AS (
+    SELECT o.id, SUM(m.quantity_product_uom) AS {{miktar|quantity}}
+    FROM mrp_production o
+    JOIN stock_move m ON m.production_id = o.id AND m.product_id = o.product_id AND m.state = 'done'
+    GROUP BY o.id
+)
+SELECT o.name AS {{emir_no|order_no}}, u.default_code AS {{stok_kodu|product_code}},
+       COALESCE(t.name ->> 'tr_TR', t.name ->> 'en_US') AS {{urun|product}},
+       o.state AS {{durum|status}}, o.product_uom_qty AS {{planlanan|planned}}, COALESCE(g.{{miktar|quantity}}, 0) AS {{tamamlanan|completed}},
+       CAST(o.date_start AT TIME ZONE 'UTC' AT TIME ZONE 'Europe/Istanbul' AS date) AS {{baslangic|start_date}},
+       CAST(o.date_deadline AT TIME ZONE 'UTC' AT TIME ZONE 'Europe/Istanbul' AS date) AS {{son_tarih|deadline}},
+       CASE WHEN CAST(o.date_deadline AS date) < p.{{tarih|as_of}} THEN {{'Gecikti'|'Overdue'}} ELSE '' END AS {{gecikme|delay}}
+FROM p
+JOIN mrp_production o ON o.company_id = p.{{sirket|company}} AND o.state IN ('confirmed', 'progress', 'to_close')
+JOIN product_product u ON u.id = o.product_id
+JOIN product_template t ON t.id = u.product_tmpl_id
+LEFT JOIN {{giren|received}} g ON g.id = o.id
+ORDER BY o.date_deadline NULLS LAST, o.name;

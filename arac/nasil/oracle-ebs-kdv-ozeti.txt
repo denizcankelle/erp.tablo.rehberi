@@ -1,0 +1,20 @@
+@program ebs
+@kars Fatura başlığı
+@soru Oracle EBS vergi özeti SQL sorgusu | Oracle EBS: tax summary SQL query
+@cevap 12 sürümünden beri vergi satırları `ZX_LINES` tablosundadır. `APPLICATION_ID` 200 alış, 222 satış belgelerini gösterir. | Since release 12 tax lines are in `ZX_LINES`. `APPLICATION_ID` is 200 for purchase and 222 for sales documents.
+@alan ZX_LINES: TAX, TAX_RATE_CODE, TAX_RATE, APPLICATION_ID, TAXABLE_AMT_FUNCL_CURR, TAXABLE_AMT, TAX_AMT_FUNCL_CURR, TAX_AMT, TRX_DATE
+@not `204` yerine kendi `ORG_ID` değerinizi yazın. | Replace `204` with your own `ORG_ID`.
+@sql
+-- {{Vergi özeti: E-Business Tax satırlarından (12 ve sonrası)|Tax summary from E-Business Tax lines (release 12 and later)}}
+-- {{Uygulama: 200 borçlar (alış), 222 alacaklar (satış). Tarih belge tarihidir.|Application: 200 payables (purchases), 222 receivables (sales). The date is the document date.}}
+WITH p AS (
+    SELECT 204 AS org_id, DATE '2026-01-01' AS {{baslangic|date_from}}, DATE '2026-12-31' AS {{bitis|date_to}} FROM dual
+)
+SELECT CASE z.application_id WHEN 200 THEN {{'alış'|'purchases'}} ELSE {{'satış'|'sales'}} END AS {{tur|kind}}, z.tax AS {{vergi|tax_name}}, z.tax_rate_code AS {{oran_kodu|rate_code}}, z.tax_rate AS {{oran|rate}},
+       SUM(NVL(z.taxable_amt_funcl_curr, z.taxable_amt)) AS {{matrah|taxable}}, SUM(NVL(z.tax_amt_funcl_curr, z.tax_amt)) AS {{vergi_tutari|tax_amount}}
+FROM p
+JOIN zx_lines z ON z.internal_organization_id = p.org_id AND z.trx_date >= p.{{baslangic|date_from}} AND z.trx_date < p.{{bitis|date_to}} + 1
+WHERE z.application_id IN (200, 222)
+  AND NVL(z.cancel_flag, 'N') = 'N'
+GROUP BY z.application_id, z.tax, z.tax_rate_code, z.tax_rate
+ORDER BY z.application_id, {{vergi|tax_name}}, {{oran|rate}};

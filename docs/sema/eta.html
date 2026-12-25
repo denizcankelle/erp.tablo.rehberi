@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ETA tablo ilişki şeması</title>
+<meta name="description" content="ETA tabloları birbirine hangi alanla bağlanır? 23 tablo ve 16 bağlantı tek sayfada. Konular: Fatura, irsaliye, sipariş; Cari ve stok; Muhasebe ve finans.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/sema/eta.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/sema/eta.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/sema/eta.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#1a6b8f}@media(prefers-color-scheme:dark){:root{--a:#86cbe8}}
+.k{list-style:none;padding:0;margin:10px 0}.k .k{margin:0 0 0 14px;border-left:2px solid var(--line)}
+.k li{margin:0;padding:5px 0;max-width:none;position:relative}.k .k>li{padding-left:18px}
+.k .k>li:before{content:"";position:absolute;left:0;top:25px;width:14px;border-top:2px solid var(--line)}
+.k .k>li:last-child:after{content:"";position:absolute;left:-2px;top:27px;bottom:0;border-left:2px solid var(--bg)}
+.n{display:inline-block;max-width:100%;border:1px solid var(--line);border-radius:6px;background:var(--card);padding:6px 10px}
+.k>li>.n{border-left:3px solid var(--a)}.k .k>li>.n{border-left:1px solid var(--line)}
+.n a{font-weight:600;color:var(--a)}.n span,.n small{display:block;color:var(--mut);font-size:.88rem;line-height:1.4}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ETA tablo ilişki şeması", "description": "ETA tabloları birbirine hangi alanla bağlanır? 23 tablo ve 16 bağlantı tek sayfada. Konular: Fatura, irsaliye, sipariş; Cari ve stok; Muhasebe ve finans.", "inLanguage": "tr", "about": "ETA", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/sema/eta.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">Tablo ilişki şemaları</a></p>
+<h1>ETA tablo ilişki şeması</h1>
+<p class="c">Alttaki tablo, üstündeki tabloya kutusunda yazan alanla bağlanır. Tablo adına dokununca bütün alanları açılır.</p>
+<p>Bağlantılar alan adlarından ve üreticinin yayımladığı örnek sorgulardan çıkarıldı.</p>
+<h2 id="b1">Fatura, irsaliye, sipariş</h2>
+<ul class="k"><li><div class="n"><a href="https://denizcankelle.github.io/eta.tablo.rehberi/tablo/IRSFIS.html"><code>IRSFIS</code></a><span>İrsaliye başlıkları</span></div><ul class="k"><li><div class="n"><small><code>IRSHARREFNO</code></small><a href="https://denizcankelle.github.io/eta.tablo.rehberi/tablo/IRSHAR.html"><code>IRSHAR</code></a><span>İrsaliye satırları</span></div></li></ul></li><li><div class="n"><a href="https://denizcankelle.github.io/eta.tablo.rehberi/tablo/SIPFIS.html"><code>SIPFIS</code></a><span>Sipariş başlıkları</span></div><ul class="k"><li><div class="n"><small><code>SIPHARREFNO</code></small><a href="https://denizcankelle.github.io/eta.tablo.rehberi/tablo/SIPHAR.html"><code>SIPHAR</code></a><span>Sipariş satırları</span></div></li></ul></li><li><div class="n"><a href="https://denizcankelle.github.io/eta.tablo.rehberi/tablo/CARKART.html"><code>CARKART</code></a><span>Cari kartlar (müşteri ve tedarikçi)</span></div><ul class="k"><li><div class="n"><small><code>FATFISCARKOD</code></small><a href="https://denizcankelle.github.io/eta.tablo.rehberi/tablo/FATFIS.html"><code>FATFIS</code></a><span>Fatura başlıkları</span></div><ul class="k"><li><div class="n"><small><code>FATHARREFNO</code></small><a href="https://denizcankelle.github.io/eta.tablo.rehberi/tablo/FATHAR.html"><code>FATHAR</code></a><span>Fatura satırları</span></div></li></ul></li></ul></li><li><div class="n"><a href="https://denizcankelle.github.io/eta.tablo.rehberi/tablo/STKKART.html"><code>STKKART</code></a><span>Stok kartları</span></div><ul class="k"><li><div class="n"><small><code>FATHARSTKKOD</code></small><a href="https://denizcankelle.github.io/eta.tablo.rehberi/tablo/FATHAR.html"><code>FATHAR</code></a><span>Fatura satırları</span></div></li></ul></li></ul>
+<h2 id="b2">Cari ve stok</h2>
+<ul class="k"><li><div class="n"><a href="https://denizcankelle.github.io/eta.tablo.rehberi/tablo/CARKART.html"><code>CARKART</code></a><span>Cari kartlar (müşteri ve tedarikçi)</span></div><ul class="k"><li><div class="n"><small><code>CARHARCARKOD</code></small><a href="https://denizcankelle.github.io/eta.tablo.rehberi/tablo/CARHAR.html"><code>CARHAR</code></a><span>Cari hareketler (borç ve alacak)</span></div></li></ul></li><li><div class="n"><a href="https://denizcankelle.github.io/eta.tablo.rehberi/tablo/CARFIS.html"><code>CARFIS</code></a><span>Cari fiş başlıkları</span></div><ul class="k"><li><div class="n"><small><code>CARHARREFNO</code></small><a href="https://denizcankelle.github.io/eta.tablo.rehberi/tablo/CARHAR.html"><code>CARHAR</code></a><span>Cari hareketler (borç ve alacak)</span></div></li></ul></li><li><div class="n"><a href="https://denizcankelle.github.io/eta.tablo.rehberi/tablo/STKKART.html"><code>STKKART</code></a><span>Stok kartları</span></div><ul class="k"><li><div class="n"><small><code>STKHARSTKKOD</code></small><a href="https://denizcankelle.github.io/eta.tablo.rehberi/tablo/STKHAR.html"><code>STKHAR</code></a><span>Stok hareketleri (giriş ve çıkış)</span></div></li><li><div class="n"><small><code>DEPSTKSTKKOD</code></small><a href="https://denizcankelle.github.io/eta.tablo.rehberi/tablo/DEPSTKKART.html"><code>DEPSTKKART</code></a><span>Stokun depo bazındaki bilgileri ve bakiyesi</span></div></li><li><div class="n"><small><code>STKBARSTKKOD</code></small><a href="https://denizcankelle.github.io/eta.tablo.rehberi/tablo/STKBARKOD.html"><code>STKBARKOD</code></a><span>Stok barkodları</span></div></li></ul></li><li><div class="n"><a href="https://denizcankelle.github.io/eta.tablo.rehberi/tablo/STKFIS.html"><code>STKFIS</code></a><span>Stok fişi başlıkları</span></div><ul class="k"><li><div class="n"><small><code>STKHARREFNO</code></small><a href="https://denizcankelle.github.io/eta.tablo.rehberi/tablo/STKHAR.html"><code>STKHAR</code></a><span>Stok hareketleri (giriş ve çıkış)</span></div></li></ul></li></ul>
+<h2 id="b3">Muhasebe ve finans</h2>
+<ul class="k"><li><div class="n"><a href="https://denizcankelle.github.io/eta.tablo.rehberi/tablo/MUHFIS.html"><code>MUHFIS</code></a><span>Muhasebe fişi başlıkları</span></div><ul class="k"><li><div class="n"><small><code>MUHHARREFNO</code></small><a href="https://denizcankelle.github.io/eta.tablo.rehberi/tablo/MUHHAR.html"><code>MUHHAR</code></a><span>Muhasebe fişi satırları</span></div></li></ul></li><li><div class="n"><a href="https://denizcankelle.github.io/eta.tablo.rehberi/tablo/MUHHESAP.html"><code>MUHHESAP</code></a><span>Hesap planı</span></div><ul class="k"><li><div class="n"><small><code>MUHHARMUHKOD</code></small><a href="https://denizcankelle.github.io/eta.tablo.rehberi/tablo/MUHHAR.html"><code>MUHHAR</code></a><span>Muhasebe fişi satırları</span></div></li></ul></li><li><div class="n"><a href="https://denizcankelle.github.io/eta.tablo.rehberi/tablo/CSNFIS.html"><code>CSNFIS</code></a><span>Çek ve senet bordro başlıkları *</span></div><ul class="k"><li><div class="n"><small><code>CSNHARREFNO</code></small><a href="https://denizcankelle.github.io/eta.tablo.rehberi/tablo/CSNHAR.html"><code>CSNHAR</code></a><span>Çek ve senet hareketleri</span></div></li></ul></li><li><div class="n"><a href="https://denizcankelle.github.io/eta.tablo.rehberi/tablo/KASAFIS.html"><code>KASAFIS</code></a><span>Kasa fişi başlıkları *</span></div><ul class="k"><li><div class="n"><small><code>KASHARREFNO</code></small><a href="https://denizcankelle.github.io/eta.tablo.rehberi/tablo/KASAHAR.html"><code>KASAHAR</code></a><span>Kasa hareketleri *</span></div></li></ul></li><li><div class="n"><a href="https://denizcankelle.github.io/eta.tablo.rehberi/tablo/BANKAFIS.html"><code>BANKAFIS</code></a><span>Banka fişi başlıkları</span></div><ul class="k"><li><div class="n"><small><code>BANHARREFNO</code></small><a href="https://denizcankelle.github.io/eta.tablo.rehberi/tablo/BANKAHAR.html"><code>BANKAHAR</code></a><span>Banka hareketleri</span></div></li></ul></li></ul>
+<h2>İlgili sayfalar</h2><ul><li><a href="../nasil/">Nasıl yapılır? sorularına bak</a></li><li><a href="../sorgu.html?p=eta">Bu programda sorgu oluştur</a></li><li><a href="https://denizcankelle.github.io/eta.tablo.rehberi/">ETA tablolarında ara</a></li><li><a href="https://github.com/denizcankelle/eta.tablo.rehberi/blob/main/eta/iliski-semasi.md">Aynı şemalar GitHub'da çizim olarak</a></li></ul>
+<footer>
+<p><a href="../en/sema/eta.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir; bağlantıları kendi veritabanınızda doğrulayın. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Hata bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ERPNext: undelivered sales orders SQL query</title>
+<meta name="description" content="In tabSales Order Item qty is the ordered and delivered_qty the delivered quantity. Submitted orders have docstatus 1.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/erpnext-acik-satis-siparisleri.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/erpnext-acik-satis-siparisleri.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/erpnext-acik-satis-siparisleri.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#1f5fa8}@media(prefers-color-scheme:dark){:root{--a:#8cbcf2}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ERPNext: undelivered sales orders SQL query", "description": "In tabSales Order Item qty is the ordered and delivered_qty the delivered quantity. Submitted orders have docstatus 1.", "inLanguage": "en", "about": "ERPNext", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/erpnext-acik-satis-siparisleri.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Table Guide</a>, <a href="./">How to</a></p>
+<h1>ERPNext: undelivered sales orders SQL query</h1>
+<p class="c">In <code>tabSales Order Item</code> <code>qty</code> is the ordered and <code>delivered_qty</code> the delivered quantity. Submitted orders have <code>docstatus</code> 1.</p>
+<h2>Ready query</h2>
+<div class="s"><button type="button">Copy the query</button><pre tabindex="0"><code>-- Sales order lines not yet delivered
+-- The amount is after discount, before tax, in the company currency.
+WITH p AS (
+    SELECT &#x27;Company Name&#x27; AS company, CURDATE() AS as_of
+)
+SELECT s.name AS order_no, s.transaction_date AS order_date, s.customer_name AS customer,
+       k.item_code AS item_code, k.item_name AS item_name, k.uom AS unit,
+       k.qty AS ordered, k.delivered_qty AS delivered, k.qty - k.delivered_qty AS remaining,
+       ROUND((k.qty - k.delivered_qty) * k.base_net_rate, 2) AS remaining_amount,
+       COALESCE(k.delivery_date, s.delivery_date) AS delivery_date,
+       GREATEST(DATEDIFF(p.as_of, COALESCE(k.delivery_date, s.delivery_date)), 0) AS days_late
+FROM p
+JOIN `tabSales Order` s ON s.company = p.company
+JOIN `tabSales Order Item` k ON k.parent = s.name AND k.parenttype = &#x27;Sales Order&#x27;
+WHERE s.docstatus = 1
+  AND s.status NOT IN (&#x27;Closed&#x27;, &#x27;Completed&#x27;, &#x27;Cancelled&#x27;)
+  AND k.qty &gt; k.delivered_qty
+ORDER BY delivery_date, order_no, k.idx;
+</code></pre></div>
+<h2>Things to watch</h2><ul><li>Replace <code>Company Name</code> with the name of your own company.</li></ul>
+<h2>Tables and fields used</h2>
+<h3><a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/en/tablo/tabSales_Order.html"><code>tabSales Order</code></a> <span>Sales Order</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>name</code></td><td>Record name (primary key)</td></tr><tr><td><code>transaction_date</code></td><td>Date</td></tr><tr><td><code>customer_name</code></td><td>Customer Name</td></tr><tr><td><code>delivery_date</code></td><td>Delivery Date</td></tr><tr><td><code>company</code></td><td>Company</td></tr><tr><td><code>docstatus</code></td><td>Approval status (0 draft, 1 submitted, 2 cancelled)</td></tr><tr><td><code>status</code></td><td>Status (<code>Draft</code>, <code>On Hold</code>, <code>To Pay</code>, <code>To Deliver and Bill</code>, <code>To Bill</code>, <code>To Deliver</code>, <code>Completed</code>, <code>Cancelled</code>, <code>Closed</code>)</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/en/tablo/tabSales_Order_Item.html"><code>tabSales Order Item</code></a> <span>Item lines of a sales order</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>item_code</code></td><td>Item Code</td></tr><tr><td><code>item_name</code></td><td>Item Name</td></tr><tr><td><code>uom</code></td><td>UOM</td></tr><tr><td><code>qty</code></td><td>Quantity</td></tr><tr><td><code>delivered_qty</code></td><td>Delivered Qty</td></tr><tr><td><code>delivery_date</code></td><td>Delivery Date</td></tr><tr><td><code>idx</code></td><td>Line number</td></tr><tr><td><code>base_net_rate</code></td><td>Net Rate (Company Currency)</td></tr><tr><td><code>parent</code></td><td>Name of the parent record</td></tr></tbody></table>
+<h2>Related pages</h2><ul><li><a href="erpnext-acik-satinalma-siparisleri.html">ERPNext: open purchase orders SQL query</a></li><li><a href="erpnext-aylik-satis.html">ERPNext: monthly sales SQL query</a></li><li><a href="erpnext-cari-bakiye.html">ERPNext: customer and supplier balance query</a></li><li><a href="erpnext-en-cok-satan-urunler.html">ERPNext: best-selling items SQL query</a></li><li><a href="erpnext-hareketsiz-stok.html">ERPNext: slow-moving stock SQL query</a></li><li><a href="erpnext-kasa-banka-bakiyesi.html">ERPNext: cash and bank balance SQL query</a></li><li><a href="erpnext-kritik-stok.html">ERPNext: reorder level SQL query</a></li><li><a href="erpnext-mizan.html">ERPNext: trial balance SQL query</a></li><li><a href="erpnext-satis-faturalari.html">ERPNext: sales invoice and items query</a></li><li><a href="erpnext-stok-miktari.html">ERPNext: which table holds the stock quantity?</a></li><li><a href="erpnext-vadesi-gecen-alacaklar.html">ERPNext: overdue receivables SQL query</a></li><li><a href="../sorgu.html?p=erpnext&amp;t=tabSales%20Order%3BtabSales%20Order%20Item">Build a new query with these tables</a></li><li><a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/en/?g=sorgular">Other ready queries for ERPNext</a></li><li><a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/en/">Search ERPNext tables</a></li><li><a href="../karsilastirma.html#order-line">Where is this in other programs?</a></li></ul>
+<footer>
+<p><a href="../../nasil/erpnext-acik-satis-siparisleri.html" hreflang="tr" lang="tr">Türkçe</a></p>
+<p>This is not official vendor documentation. The queries were tested with made-up data; compare the result with the program's own report on your database. Product names belong to their owners.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=fix-match.yml">Report an error</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Copied";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

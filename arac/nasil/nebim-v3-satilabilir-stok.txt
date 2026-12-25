@@ -1,0 +1,37 @@
+@program nebim
+@kars Depo bakiyesi
+@soru Nebim V3 satılabilir stok ve barkod sorgusu | Nebim V3: available stock with barcodes
+@cevap Eldeki miktar `ItemInventory` görünümünde `InventoryQty1`, rezerveler düşülmüş miktar `AvailableInventoryQty1` alanındadır. Barkod `prItemBarcode` tablosundan renk ve bedenle eşleşir. | In the `ItemInventory` view `InventoryQty1` is the quantity on hand and `AvailableInventoryQty1` the quantity after reservations. The barcode comes from `prItemBarcode`, matched by color and size.
+@alan ItemInventory: WarehouseCode, ItemCode, ColorCode, ItemDim1Code, InventoryQty1, AvailableInventoryQty1, ItemTypeCode, ItemDim3Code, ItemDim2Code
+@alan cdItemDesc: ItemDescription, LangCode, ItemTypeCode, ItemCode
+@alan prItemBarcode: ItemTypeCode, ItemCode, ColorCode, ItemDim1Code, ItemDim2Code, ItemDim3Code, Barcode
+@not Depo kodunu mutlaka yazın; süzgeçsiz sorgu bütün depoları hesaplatır ve yavaşlar. | Always give a warehouse code; without the filter the query calculates every warehouse and gets slow.
+@sql
+-- {{Eldeki ve kullanılabilir stok, barkoduyla|On-hand and available stock, with barcode}}
+-- {{Kaynak: ItemInventory görünümü. Yalnızca bugünkü durumu verir.|Source: the ItemInventory view. It only shows the current status.}}
+-- {{DEPO mutlaka yazılmalıdır; süzgeçsiz çalıştırmak bütün depoları hesaplatır ve sistemi yavaşlatır.|WAREHOUSE is required; running without a filter calculates all warehouses and slows the system down.}}
+WITH P AS (
+    SELECT 'D01' AS {{DEPO|WAREHOUSE}}
+), {{BARKOD|BARCODE_NO}} AS (
+    SELECT ItemTypeCode, ItemCode, ColorCode, ItemDim1Code, ItemDim2Code, ItemDim3Code,
+           MIN(Barcode) AS {{BARKOD|BARCODE_NO}}, COUNT(*) AS {{BARKOD_SAYISI|BARCODE_COUNT}}
+    FROM dbo.prItemBarcode
+    GROUP BY ItemTypeCode, ItemCode, ColorCode, ItemDim1Code, ItemDim2Code, ItemDim3Code
+)
+SELECT i.WarehouseCode AS {{DEPO_KODU|WAREHOUSE_CODE}},
+       i.ItemCode AS {{URUN_KODU|PRODUCT_CODE}},
+       u.ItemDescription AS {{URUN_ADI|PRODUCT_NAME}},
+       i.ColorCode AS {{RENK_KODU|COLOR_CODE}},
+       i.ItemDim1Code AS {{BEDEN|SIZE}},
+       b.{{BARKOD|BARCODE_NO}},
+       b.{{BARKOD_SAYISI|BARCODE_COUNT}},
+       i.InventoryQty1 AS {{ELDEKI|ON_HAND}},
+       i.AvailableInventoryQty1 AS {{KULLANILABILIR|AVAILABLE}},
+       i.InventoryQty1 - i.AvailableInventoryQty1 AS {{AYRILMIS|ALLOCATED}}
+FROM dbo.ItemInventory i
+JOIN P ON P.{{DEPO|WAREHOUSE}} = i.WarehouseCode
+LEFT JOIN {{BARKOD|BARCODE_NO}} b ON b.ItemTypeCode = i.ItemTypeCode AND b.ItemCode = i.ItemCode AND b.ColorCode = i.ColorCode
+                  AND b.ItemDim1Code = i.ItemDim1Code AND b.ItemDim2Code = i.ItemDim2Code AND b.ItemDim3Code = i.ItemDim3Code
+LEFT JOIN dbo.cdItemDesc u ON u.ItemTypeCode = i.ItemTypeCode AND u.ItemCode = i.ItemCode AND u.LangCode = 'TR'
+WHERE i.ItemTypeCode = 1
+ORDER BY {{URUN_KODU|PRODUCT_CODE}}, {{RENK_KODU|COLOR_CODE}}, {{BEDEN|SIZE}};

@@ -1,0 +1,48 @@
+@program odoo
+@kars Mizan
+@soru Odoo mizan SQL sorgusu | Odoo: trial balance SQL query
+@cevap Mizan, `account_move_line` satırlarının `account_account` bazında toplamıdır. Hesap kodu 18.0 sürümünden beri `code_store` alanında şirkete göre JSON olarak durur. | The trial balance is the total of `account_move_line` by `account_account`. Since version 18.0 the account code is kept as JSON by company in `code_store`.
+@alan account_account: code_store, name, account_type
+@alan res_company: parent_path
+@alan account_move_line: account_id, date, debit, credit, balance, parent_state, company_id
+@not 17.0 ve öncesinde hesap kodu düz metindir; `a.code` yazın. | In 17.0 and earlier the account code is plain text; use `a.code`.
+@not `1` yerine kendi şirket numaranızı yazın. | Replace `1` with your own company number.
+@sql
+-- {{Mizan: hesap bazında devir, dönem borç ve alacak, bakiye|Trial balance: opening balance, period debit and credit, balance by account}}
+-- {{yil_basi, raporun ilk gününün bulunduğu mali yılın ilk günüdür.|year_start is the first day of the fiscal year that contains the first day of the report.}}
+-- {{Gelir ve gider hesapları her yıl sıfırdan başlar. Önceki yılların kapatılmamış sonucu son satırda gösterilir, böylece bakiyeler toplamı sıfır olur.|Income and expense accounts start from zero every year. The unclosed result of previous years is shown in the last row, so the balances add up to zero.}}
+-- {{Hesap kodu code_store içinde kök şirketin numarasıyla durur (18.0 ve sonrası).|The account code is stored in code_store under the root company's number (18.0 and later).}}
+WITH p AS (
+    SELECT 1 AS {{sirket|company}}, DATE '2026-01-01' AS {{yil_basi|year_start}}, DATE '2026-01-01' AS {{ilk_gun|first_day}}, DATE '2026-12-31' AS {{son_gun|last_day}}
+), {{hareket|movement}} AS (
+    SELECT l.account_id, l.date, l.debit, l.credit, l.balance,
+           a.account_type LIKE 'income%' OR a.account_type LIKE 'expense%' AS {{sonuc_hesabi|is_income_statement}}
+    FROM p
+    JOIN account_move_line l ON l.company_id = p.{{sirket|company}} AND l.date <= p.{{son_gun|last_day}}
+    JOIN account_account a ON a.id = l.account_id
+    WHERE l.parent_state = 'posted'
+), {{toplam|totals}} AS (
+    SELECT h.account_id,
+           SUM(CASE WHEN h.date < p.{{ilk_gun|first_day}} THEN h.balance ELSE 0 END) AS {{devir|opening}},
+           SUM(CASE WHEN h.date >= p.{{ilk_gun|first_day}} THEN h.debit ELSE 0 END) AS {{borc|debit}},
+           SUM(CASE WHEN h.date >= p.{{ilk_gun|first_day}} THEN h.credit ELSE 0 END) AS {{alacak|credit}},
+           SUM(h.balance) AS {{bakiye|balance}}
+    FROM {{hareket|movement}} h
+    CROSS JOIN p
+    WHERE NOT h.{{sonuc_hesabi|is_income_statement}} OR h.date >= p.{{yil_basi|year_start}}
+    GROUP BY h.account_id
+)
+SELECT a.code_store ->> split_part(s.parent_path, '/', 1) AS {{hesap_kodu|account_code}},
+       COALESCE(a.name ->> 'tr_TR', a.name ->> 'en_US') AS {{hesap_adi|account_name}},
+       t.{{devir|opening}}, t.{{borc|debit}}, t.{{alacak|credit}}, t.{{bakiye|balance}}
+FROM {{toplam|totals}} t
+JOIN account_account a ON a.id = t.account_id
+CROSS JOIN p
+JOIN res_company s ON s.id = p.{{sirket|company}}
+UNION ALL
+SELECT NULL, {{'Önceki yılların kapatılmamış sonucu'|'Unclosed result of previous years'}}, SUM(h.balance), 0, 0, SUM(h.balance)
+FROM {{hareket|movement}} h
+CROSS JOIN p
+WHERE h.{{sonuc_hesabi|is_income_statement}} AND h.date < p.{{yil_basi|year_start}}
+HAVING SUM(h.balance) <> 0
+ORDER BY {{hesap_kodu|account_code}} NULLS LAST;

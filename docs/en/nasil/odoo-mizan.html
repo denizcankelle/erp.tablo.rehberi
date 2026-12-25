@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Odoo: trial balance SQL query</title>
+<meta name="description" content="The trial balance is the total of account_move_line by account_account. Since version 18.0 the account code is kept as JSON by company in code_store.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/odoo-mizan.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/odoo-mizan.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/odoo-mizan.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#714067}@media(prefers-color-scheme:dark){:root{--a:#d9a5cf}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Odoo: trial balance SQL query", "description": "The trial balance is the total of account_move_line by account_account. Since version 18.0 the account code is kept as JSON by company in code_store.", "inLanguage": "en", "about": "Odoo", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/odoo-mizan.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Table Guide</a>, <a href="./">How to</a></p>
+<h1>Odoo: trial balance SQL query</h1>
+<p class="c">The trial balance is the total of <code>account_move_line</code> by <code>account_account</code>. Since version 18.0 the account code is kept as JSON by company in <code>code_store</code>.</p>
+<h2>Ready query</h2>
+<div class="s"><button type="button">Copy the query</button><pre tabindex="0"><code>-- Trial balance: opening balance, period debit and credit, balance by account
+-- year_start is the first day of the fiscal year that contains the first day of the report.
+-- Income and expense accounts start from zero every year. The unclosed result of previous years is shown in the last row, so the balances add up to zero.
+-- The account code is stored in code_store under the root company&#x27;s number (18.0 and later).
+WITH p AS (
+    SELECT 1 AS company, DATE &#x27;2026-01-01&#x27; AS year_start, DATE &#x27;2026-01-01&#x27; AS first_day, DATE &#x27;2026-12-31&#x27; AS last_day
+), movement AS (
+    SELECT l.account_id, l.date, l.debit, l.credit, l.balance,
+           a.account_type LIKE &#x27;income%&#x27; OR a.account_type LIKE &#x27;expense%&#x27; AS is_income_statement
+    FROM p
+    JOIN account_move_line l ON l.company_id = p.company AND l.date &lt;= p.last_day
+    JOIN account_account a ON a.id = l.account_id
+    WHERE l.parent_state = &#x27;posted&#x27;
+), totals AS (
+    SELECT h.account_id,
+           SUM(CASE WHEN h.date &lt; p.first_day THEN h.balance ELSE 0 END) AS opening,
+           SUM(CASE WHEN h.date &gt;= p.first_day THEN h.debit ELSE 0 END) AS debit,
+           SUM(CASE WHEN h.date &gt;= p.first_day THEN h.credit ELSE 0 END) AS credit,
+           SUM(h.balance) AS balance
+    FROM movement h
+    CROSS JOIN p
+    WHERE NOT h.is_income_statement OR h.date &gt;= p.year_start
+    GROUP BY h.account_id
+)
+SELECT a.code_store -&gt;&gt; split_part(s.parent_path, &#x27;/&#x27;, 1) AS account_code,
+       COALESCE(a.name -&gt;&gt; &#x27;tr_TR&#x27;, a.name -&gt;&gt; &#x27;en_US&#x27;) AS account_name,
+       t.opening, t.debit, t.credit, t.balance
+FROM totals t
+JOIN account_account a ON a.id = t.account_id
+CROSS JOIN p
+JOIN res_company s ON s.id = p.company
+UNION ALL
+SELECT NULL, &#x27;Unclosed result of previous years&#x27;, SUM(h.balance), 0, 0, SUM(h.balance)
+FROM movement h
+CROSS JOIN p
+WHERE h.is_income_statement AND h.date &lt; p.year_start
+HAVING SUM(h.balance) &lt;&gt; 0
+ORDER BY account_code NULLS LAST;
+</code></pre></div>
+<h2>Things to watch</h2><ul><li>In 17.0 and earlier the account code is plain text; use <code>a.code</code>.</li><li>Replace <code>1</code> with your own company number.</li></ul>
+<h2>Tables and fields used</h2>
+<h3><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/account_account.html"><code>account_account</code></a> <span>Chart of accounts</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>code_store</code></td><td>Account code; the key is the root company&#x27;s number, the value is the code [per company]</td></tr><tr><td><code>name</code></td><td>Account name [translatable]</td></tr><tr><td><code>account_type</code></td><td>Account type (asset_receivable: Receivable, asset_cash: Bank and cash, asset_current: Current assets, asset_non_current: Non-current assets, asset_prepayments: Prepayments, asset_fixed: Fixed assets, liability_payable: Payable, liability_credit_card: Credit card, liability_current: Current liabilities, liability_non_current: Non-current liabilities, equity: Equity, equity_unaffected: Current year earnings, equity_retained: Retained earnings, income: Income, income_other: Other income, expense: Expenses, expense_other: Other expenses, expense_depreciation: Depreciation, expense_direct_cost: Cost of revenue, off_balance: Off-balance sheet)</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/res_company.html"><code>res_company</code></a> <span>Companies and company settings</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>parent_path</code></td><td>Numbers of the parent records separated by slashes (e.g. 1/5/12/)</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/tablo/account_move_line.html"><code>account_move_line</code></a> <span>Journal items (lines of entries and invoices)</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>account_id</code></td><td>Account</td></tr><tr><td><code>date</code></td><td>Accounting date</td></tr><tr><td><code>debit</code></td><td>Debit (company currency)</td></tr><tr><td><code>credit</code></td><td>Credit (company currency)</td></tr><tr><td><code>balance</code></td><td>Debit minus credit (company currency)</td></tr><tr><td><code>parent_state</code></td><td>Document status (draft: Draft, posted: Posted, cancel: Cancelled)</td></tr><tr><td><code>company_id</code></td><td>Company</td></tr></tbody></table>
+<h2>Related pages</h2><ul><li><a href="odoo-acik-satinalma-siparisleri.html">Odoo: open purchase orders SQL query</a></li><li><a href="odoo-acik-satis-siparisleri.html">Odoo: undelivered sales orders SQL query</a></li><li><a href="odoo-acik-uretim-emirleri.html">Odoo: open manufacturing orders SQL query</a></li><li><a href="odoo-aylik-satis.html">Odoo: monthly sales SQL query</a></li><li><a href="odoo-cari-bakiye.html">Odoo: partner balance SQL query</a></li><li><a href="odoo-en-cok-satan-urunler.html">Odoo: best-selling products SQL query</a></li><li><a href="odoo-hareketsiz-stok.html">Odoo: slow-moving stock SQL query</a></li><li><a href="odoo-stok-miktari.html">Odoo: which table holds the stock quantity?</a></li><li><a href="odoo-vadesi-gecen-alacaklar.html">Odoo: overdue receivables SQL query</a></li><li><a href="../sorgu.html?p=odoo&amp;t=account_account%3Bres_company%3Baccount_move_line">Build a new query with these tables</a></li><li><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/?g=sorgular">Other ready queries for Odoo</a></li><li><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/en/">Search Odoo tables</a></li><li><a href="../karsilastirma.html#trial-balance">Where is this in other programs?</a></li></ul>
+<footer>
+<p><a href="../../nasil/odoo-mizan.html" hreflang="tr" lang="tr">Türkçe</a></p>
+<p>This is not official vendor documentation. The queries were tested with made-up data; compare the result with the program's own report on your database. Product names belong to their owners.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=fix-match.yml">Report an error</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Copied";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

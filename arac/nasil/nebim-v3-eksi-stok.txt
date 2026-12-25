@@ -1,0 +1,27 @@
+@program nebim
+@kars Depo bakiyesi
+@soru Nebim V3 eksi stok sorgusu | Nebim V3: negative stock query
+@cevap `trStock` tablosunda depo, ürün, renk ve beden bazında `In_Qty1` eksi `Out_Qty1` toplamı sıfırın altındaysa stok eksiye düşmüştür. Son hareket tarihi sorunun ne kadar eski olduğunu gösterir. | Stock is negative when the sum of `In_Qty1` minus `Out_Qty1` in `trStock` is below zero for a warehouse, product, color and size. The last movement date shows how old the problem is.
+@alan trStock: WarehouseCode, ItemCode, ColorCode, ItemDim1Code, ItemDim2Code, ItemDim3Code, OperationDate, ItemTypeCode, In_Qty1
+@alan cdWarehouseDesc: WarehouseDescription, WarehouseCode, LangCode
+@alan cdItemDesc: ItemDescription, LangCode, ItemTypeCode, ItemCode
+@not En sık nedenler girişi yapılmamış mal, yanlış barkod ve onaylanmamış transferdir. | The usual causes are goods received but not entered, a wrong barcode or an unapproved transfer.
+@sql
+-- {{Eksiye düşen stoklar|Negative stock}}
+-- {{Kaynak: trStock. Eksi stok çoğunlukla girişi yapılmamış mal, yanlış barkod ya da onaylanmamış transferden doğar.|Source: trStock. Negative stock usually comes from goods not received in the system, a wrong barcode or an unapproved transfer.}}
+-- {{SON_HAREKET sorunun ne kadar eski olduğunu gösterir.|LAST_MOVEMENT shows how old the problem is.}}
+SELECT s.WarehouseCode AS {{DEPO_KODU|WAREHOUSE_CODE}},
+       MAX(w.WarehouseDescription) AS {{DEPO_ADI|WAREHOUSE_NAME}},
+       s.ItemCode AS {{URUN_KODU|PRODUCT_CODE}},
+       MAX(u.ItemDescription) AS {{URUN_ADI|PRODUCT_NAME}},
+       s.ColorCode AS {{RENK_KODU|COLOR_CODE}},
+       s.ItemDim1Code AS {{BEDEN|SIZE}},
+       SUM(s.In_Qty1 - s.Out_Qty1) AS {{STOK|STOCK}},
+       MAX(s.OperationDate) AS {{SON_HAREKET|LAST_MOVEMENT}}
+FROM dbo.trStock s
+LEFT JOIN dbo.cdWarehouseDesc w ON w.WarehouseCode = s.WarehouseCode AND w.LangCode = 'TR'
+LEFT JOIN dbo.cdItemDesc u ON u.ItemTypeCode = s.ItemTypeCode AND u.ItemCode = s.ItemCode AND u.LangCode = 'TR'
+WHERE s.ItemTypeCode = 1
+GROUP BY s.WarehouseCode, s.ItemCode, s.ColorCode, s.ItemDim1Code, s.ItemDim2Code, s.ItemDim3Code
+HAVING SUM(s.In_Qty1 - s.Out_Qty1) < 0
+ORDER BY {{STOK|STOCK}}, {{DEPO_KODU|WAREHOUSE_CODE}}, {{URUN_KODU|PRODUCT_CODE}}, {{RENK_KODU|COLOR_CODE}}, {{BEDEN|SIZE}};

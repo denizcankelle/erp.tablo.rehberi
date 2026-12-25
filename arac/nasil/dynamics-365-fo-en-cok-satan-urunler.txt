@@ -1,0 +1,18 @@
+@program fo
+@kars Fatura satırı
+@soru Dynamics 365 F&O en çok satan ürünler SQL sorgusu | Dynamics 365 F&O: best-selling items SQL query
+@cevap `CustInvoiceTrans` tablosunda satırlar `ItemId` bazında toplanır. Serbest metin faturalarında stok kodu boş olduğu için bu satırlar alınmaz. | Add up the lines of `CustInvoiceTrans` by `ItemId`. Free text invoices have an empty item code, so those lines are left out.
+@alan CustInvoiceTrans: ItemId, Name, InventQty, LineAmountMST, DataAreaId, InvoiceDate
+@not `usmf` yerine kendi şirket kodunuzu yazın. | Replace `usmf` with your own company code.
+@sql
+-- {{En çok satan ürünler (iadeler düşülmüş)|Best-selling items (net of returns)}}
+WITH p AS (
+    SELECT 'usmf' AS {{sirket|company}}, CAST('2026-01-01' AS date) AS {{ilk|date_from}}, CAST('2026-12-31' AS date) AS {{son|date_to}}
+)
+SELECT TOP 50 l.ItemId AS {{stok_kodu|item}}, MAX(l.Name) AS {{stok_adi|item_name}},
+       SUM(l.InventQty) AS {{miktar|quantity}}, SUM(l.LineAmountMST) AS {{tutar|amount}}
+FROM p
+JOIN CustInvoiceTrans l ON l.DataAreaId = p.{{sirket|company}} AND l.InvoiceDate BETWEEN p.{{ilk|date_from}} AND p.{{son|date_to}}
+WHERE l.ItemId <> ''
+GROUP BY l.ItemId
+ORDER BY {{tutar|amount}} DESC, {{stok_kodu|item}};

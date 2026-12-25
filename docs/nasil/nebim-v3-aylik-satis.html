@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nebim V3 aylık satış SQL sorgusu</title>
+<meta name="description" content="Satışlar trInvoiceHeader ve trInvoiceLine tablolarındadır. Satış mı iade mi olduğunu IsReturn alanı, perakende veya toptan olduğunu ProcessCode alanı...">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/nebim-v3-aylik-satis.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/nebim-v3-aylik-satis.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/nebim-v3-aylik-satis.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#a01f5c}@media(prefers-color-scheme:dark){:root{--a:#f291bd}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Nebim V3 aylık satış SQL sorgusu", "description": "Satışlar trInvoiceHeader ve trInvoiceLine tablolarındadır. Satış mı iade mi olduğunu IsReturn alanı, perakende veya toptan olduğunu ProcessCode alanı belirler.", "inLanguage": "tr", "about": "Nebim V3", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/nasil/nebim-v3-aylik-satis.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">Nasıl yapılır?</a></p>
+<h1>Nebim V3 aylık satış SQL sorgusu</h1>
+<p class="c">Satışlar <code>trInvoiceHeader</code> ve <code>trInvoiceLine</code> tablolarındadır. Satış mı iade mi olduğunu <code>IsReturn</code> alanı, perakende veya toptan olduğunu <code>ProcessCode</code> alanı belirler.</p>
+<h2>Hazır sorgu</h2>
+<div class="s"><button type="button">Sorguyu kopyala</button><pre tabindex="0"><code>-- Aylık satış, iade ve net satış
+-- Kaynak: trInvoiceHeader, trInvoiceLine. Masraf ve hizmet satırları da dahildir.
+-- Tutar = miktar x birim fiyat. İskonto düşülmez, döviz çevrilmez; muhasebe cirosu değildir.
+-- İade miktarı veritabanında artı ya da eksi yazılmış olabilir. ABS işareti atar, yönü IsReturn belirler.
+WITH P AS (
+    SELECT CAST(&#x27;2026-01-01&#x27; AS date) AS BASLANGIC, CAST(&#x27;2026-12-31&#x27; AS date) AS BITIS
+), SATIR AS (
+    SELECT YEAR(h.InvoiceDate) AS YIL, MONTH(h.InvoiceDate) AS AY, h.IsReturn,
+           ABS(l.Qty1) AS MIKTAR, ABS(l.Qty1 * l.Price) AS TUTAR
+    FROM dbo.trInvoiceHeader h
+    JOIN dbo.trInvoiceLine l ON l.InvoiceHeaderID = h.InvoiceHeaderID
+    CROSS JOIN P
+    WHERE h.ProcessCode IN (&#x27;R&#x27;, &#x27;WS&#x27;)
+      AND h.InvoiceDate &gt;= P.BASLANGIC
+      AND h.InvoiceDate &lt; DATEADD(day, 1, P.BITIS)
+)
+SELECT YIL, AY,
+       SUM(CASE WHEN IsReturn = 0 THEN MIKTAR ELSE 0 END) AS SATIS_MIKTARI,
+       SUM(CASE WHEN IsReturn = 1 THEN MIKTAR ELSE 0 END) AS IADE_MIKTARI,
+       SUM(CASE WHEN IsReturn = 1 THEN -MIKTAR ELSE MIKTAR END) AS NET_MIKTAR,
+       SUM(CASE WHEN IsReturn = 0 THEN TUTAR ELSE 0 END) AS SATIS_TUTARI,
+       SUM(CASE WHEN IsReturn = 1 THEN TUTAR ELSE 0 END) AS IADE_TUTARI,
+       SUM(CASE WHEN IsReturn = 1 THEN -TUTAR ELSE TUTAR END) AS NET_TUTAR
+FROM SATIR
+GROUP BY YIL, AY
+ORDER BY YIL, AY;
+</code></pre></div>
+<h2>Dikkat edilecekler</h2><ul><li>Tutar, miktar ile birim fiyatın çarpımıdır; iskonto düşülmez ve döviz çevrilmez.</li></ul>
+<h2>Kullanılan tablo ve alanlar</h2>
+<h3><a href="https://denizcankelle.github.io/nebim.tablo.rehberi/tablo/trInvoiceHeader.html"><code>trInvoiceHeader</code></a> <span>Fatura başlıkları; satış, alış ve masraf faturaları aynı tablodadır</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>IsReturn</code></td><td>İade mi? (0 hayır, 1 evet)</td></tr><tr><td><code>InvoiceHeaderID</code></td><td>Fatura başlığının kimliği</td></tr><tr><td><code>InvoiceDate</code></td><td>Fatura tarihi</td></tr><tr><td><code>ProcessCode</code></td><td>Süreç kodu (R perakende satış, WS toptan satış, BP toptan alış, S mağazaya transfer gibi)</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/nebim.tablo.rehberi/tablo/trInvoiceLine.html"><code>trInvoiceLine</code></a> <span>Fatura satırları</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>Qty1</code></td><td>Miktar (birinci birim)</td></tr><tr><td><code>InvoiceHeaderID</code></td><td>Fatura başlığının kimliği</td></tr><tr><td><code>Price</code></td><td>Birim fiyat</td></tr></tbody></table>
+<h2>İlgili sayfalar</h2><ul><li><a href="nebim-v3-acik-siparisler.html">Nebim V3 açık siparişler SQL sorgusu</a></li><li><a href="nebim-v3-barkodsuz-urunler.html">Nebim V3 barkodu olmayan ürünleri bulma</a></li><li><a href="nebim-v3-eksi-stok.html">Nebim V3 eksi stok sorgusu</a></li><li><a href="nebim-v3-en-cok-satan-urunler.html">Nebim V3 en çok satan ürünler SQL sorgusu</a></li><li><a href="nebim-v3-hareketsiz-stok.html">Nebim V3 hareketsiz stok SQL sorgusu</a></li><li><a href="nebim-v3-satilabilir-stok.html">Nebim V3 satılabilir stok ve barkod sorgusu</a></li><li><a href="nebim-v3-siparis-karsilama.html">Nebim V3 sipariş karşılama oranı sorgusu</a></li><li><a href="nebim-v3-stok-renk-beden.html">Nebim V3 renk ve beden bazında stok sorgusu</a></li><li><a href="../sorgu.html?p=nebim&amp;t=trInvoiceHeader%3BtrInvoiceLine">Bu tablolarla yeni sorgu oluştur</a></li><li><a href="https://denizcankelle.github.io/nebim.tablo.rehberi/?g=sorgular">Nebim V3 için diğer hazır sorgular</a></li><li><a href="https://denizcankelle.github.io/nebim.tablo.rehberi/">Nebim V3 tablolarında ara</a></li><li><a href="../karsilastirma.html#fatura-satiri">Aynı bilgi diğer programlarda nerede?</a></li></ul>
+<footer>
+<p><a href="../en/nasil/nebim-v3-aylik-satis.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Sorgular uydurma veriyle denendi; kendi veritabanınızda sonucu programın raporuyla karşılaştırın. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Hata bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Kopyalandı";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

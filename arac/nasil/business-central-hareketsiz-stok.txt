@@ -1,0 +1,27 @@
+@program bc
+@kars Stok hareketi
+@soru Business Central hareketsiz stok SQL sorgusu | Business Central: slow-moving stock SQL query
+@cevap Son satış veya sarf tarihi `Item Ledger Entry` tablosundan bulunur. `Entry Type` 1 satış, 5 üretim sarfı, 8 montaj sarfıdır. | The last sale or consumption date comes from `Item Ledger Entry`. `Entry Type` is 1 for sales, 5 for production consumption and 8 for assembly consumption.
+@alan Item: Description, Unit Cost, No.
+@alan Item Ledger Entry: Item No., Quantity, Posting Date, Entry Type
+@not `CRONUS` yerine şirket adınızı yazın. Bulut sürümünde veritabanına doğrudan SQL ile bağlanılamaz; sorgu şirket içi kurulum veya aktarılmış kopya içindir. | Replace `CRONUS` with your company name. The cloud version gives no direct SQL access; the query is for on-premises installations or an exported copy.
+@sql
+-- {{Hareketsiz stok: elde miktarı olup GUN gündür satışı veya sarfı olmayanlar|Slow-moving stock: items on hand with no sale or consumption for DAYS days}}
+-- {{Entry Type: 1 satış, 5 üretim sarfı, 8 montaj sarfı. Hiç çıkışı olmayanlarda ilk giriş tarihine bakılır.|Entry Type: 1 sale, 5 consumption, 8 assembly consumption. If an item was never issued, the date of its first entry is used.}}
+WITH P AS (
+    SELECT CAST('2026-12-31' AS date) AS {{TARIH|AS_OF}}, 180 AS {{GUN|DAYS}}
+), {{STOK|ITEM_NO}} AS (
+    SELECT [Item No_] AS {{STOK|ITEM_NO}}, SUM([Quantity]) AS {{ELDEKI|ON_HAND}}, MIN([Posting Date]) AS {{ILK_HAREKET|FIRST_ENTRY}},
+           MAX(CASE WHEN [Entry Type] IN (1, 5, 8) AND [Quantity] < 0 THEN [Posting Date] END) AS {{SON_CIKIS|LAST_ISSUE}}
+    FROM dbo.[CRONUS$Item Ledger Entry$437dbf0e-84ff-417a-965d-ed2bb9650972]
+    GROUP BY [Item No_]
+    HAVING SUM([Quantity]) > 0
+)
+SELECT s.{{STOK|ITEM_NO}}, i.[Description] AS {{ACIKLAMA|DESCRIPTION}}, s.{{ELDEKI|ON_HAND}}, s.{{SON_CIKIS|LAST_ISSUE}},
+       DATEDIFF(day, COALESCE(s.{{SON_CIKIS|LAST_ISSUE}}, s.{{ILK_HAREKET|FIRST_ENTRY}}), P.{{TARIH|AS_OF}}) AS {{HAREKETSIZ_GUN|IDLE_DAYS}},
+       s.{{ELDEKI|ON_HAND}} * i.[Unit Cost] AS {{YAKLASIK_DEGER|APPROX_VALUE}}
+FROM {{STOK|ITEM_NO}} s
+JOIN dbo.[CRONUS$Item$437dbf0e-84ff-417a-965d-ed2bb9650972] i ON i.[No_] = s.{{STOK|ITEM_NO}}
+CROSS JOIN P
+WHERE DATEDIFF(day, COALESCE(s.{{SON_CIKIS|LAST_ISSUE}}, s.{{ILK_HAREKET|FIRST_ENTRY}}), P.{{TARIH|AS_OF}}) >= P.{{GUN|DAYS}}
+ORDER BY {{HAREKETSIZ_GUN|IDLE_DAYS}} DESC, s.{{STOK|ITEM_NO}};

@@ -1,0 +1,40 @@
+@program bc
+@kars Vade ve borç kapama
+@soru Business Central vadesi geçen alacaklar SQL sorgusu | Business Central: overdue receivables SQL query
+@cevap Vade tarihi `Cust. Ledger Entry` tablosundadır ama kalan tutar orada durmaz. Kalan, `Detailed Cust. Ledg. Entry` satırlarındaki `Amount (LCY)` toplamıdır. | The due date is in `Cust. Ledger Entry`, but the remaining amount is not stored there. It is the sum of `Amount (LCY)` in `Detailed Cust. Ledg. Entry`.
+@alan Customer: Name, No.
+@alan Detailed Cust. Ledg. Entry: Cust. Ledger Entry No., Amount (LCY), Posting Date
+@alan Cust. Ledger Entry: Customer No., Entry No., Posting Date, Due Date
+@not `CRONUS` yerine şirket adınızı yazın. Bulut sürümünde veritabanına doğrudan SQL ile bağlanılamaz; sorgu şirket içi kurulum veya aktarılmış kopya içindir. | Replace `CRONUS` with your company name. The cloud version gives no direct SQL access; the query is for on-premises installations or an exported copy.
+@sql
+-- {{Müşteri açık kalemleri ve yaşlandırma (vadeye göre)|Customer open entries and aging (by due date)}}
+-- {{Kaynak: Cust. Ledger Entry ve Detailed Cust. Ledg. Entry. Tutarlar yerel para birimindedir.|Source: Cust. Ledger Entry and Detailed Cust. Ledg. Entry. Amounts are in local currency.}}
+-- {{Kalan tutar, TARIH gününe kadar kaydedilen ayrıntı satırlarının toplamıdır; geçmiş bir tarih de verilebilir.|The remaining amount is the total of the detail lines posted up to AS_OF; a past date also works.}}
+-- {{Vadesi boş olan kayıtta kayıt tarihi kullanılır. Eksi tutarlar (avans, alacak dekontu) kendi vadesine göre dağılır.|If the due date is blank, the posting date is used. Negative amounts (prepayments, credit memos) are aged by their own due date.}}
+WITH P AS (
+    SELECT CAST('2026-12-31' AS date) AS {{TARIH|AS_OF}}
+), {{KALAN|REMAINING}} AS (
+    SELECT d.[Cust_ Ledger Entry No_] AS {{HAREKET|ENTRY_NO}}, SUM(d.[Amount (LCY)]) AS {{TUTAR|AMOUNT}}
+    FROM dbo.[CRONUS$Detailed Cust_ Ledg_ Entry$437dbf0e-84ff-417a-965d-ed2bb9650972] d
+    CROSS JOIN P
+    WHERE d.[Posting Date] < DATEADD(day, 1, P.{{TARIH|AS_OF}})
+    GROUP BY d.[Cust_ Ledger Entry No_]
+    HAVING SUM(d.[Amount (LCY)]) <> 0
+), {{ACIK|OPEN_ENTRIES}} AS (
+    SELECT e.[Customer No_] AS {{MUSTERI|CUSTOMER_NO}}, k.{{TUTAR|AMOUNT}},
+           DATEDIFF(day, CASE WHEN e.[Due Date] > '1753-01-01' THEN e.[Due Date] ELSE e.[Posting Date] END, P.{{TARIH|AS_OF}}) AS {{GECIKME|DAYS_LATE}}
+    FROM {{KALAN|REMAINING}} k
+    JOIN dbo.[CRONUS$Cust_ Ledger Entry$437dbf0e-84ff-417a-965d-ed2bb9650972] e ON e.[Entry No_] = k.{{HAREKET|ENTRY_NO}}
+    CROSS JOIN P
+)
+SELECT a.{{MUSTERI|CUSTOMER_NO}}, c.[Name] AS {{UNVAN|NAME}},
+       SUM(a.{{TUTAR|AMOUNT}}) AS {{ACIK_TOPLAM|TOTAL_OPEN}},
+       SUM(CASE WHEN a.{{GECIKME|DAYS_LATE}} <= 0 THEN a.{{TUTAR|AMOUNT}} ELSE 0 END) AS {{VADESI_GELMEYEN|NOT_DUE}},
+       SUM(CASE WHEN a.{{GECIKME|DAYS_LATE}} BETWEEN 1 AND 30 THEN a.{{TUTAR|AMOUNT}} ELSE 0 END) AS {{GUN_1_30|DAYS_1_30}},
+       SUM(CASE WHEN a.{{GECIKME|DAYS_LATE}} BETWEEN 31 AND 60 THEN a.{{TUTAR|AMOUNT}} ELSE 0 END) AS {{GUN_31_60|DAYS_31_60}},
+       SUM(CASE WHEN a.{{GECIKME|DAYS_LATE}} BETWEEN 61 AND 90 THEN a.{{TUTAR|AMOUNT}} ELSE 0 END) AS {{GUN_61_90|DAYS_61_90}},
+       SUM(CASE WHEN a.{{GECIKME|DAYS_LATE}} > 90 THEN a.{{TUTAR|AMOUNT}} ELSE 0 END) AS {{GUN_90_USTU|DAYS_OVER_90}}
+FROM {{ACIK|OPEN_ENTRIES}} a
+LEFT JOIN dbo.[CRONUS$Customer$437dbf0e-84ff-417a-965d-ed2bb9650972] c ON c.[No_] = a.{{MUSTERI|CUSTOMER_NO}}
+GROUP BY a.{{MUSTERI|CUSTOMER_NO}}, c.[Name]
+ORDER BY {{ACIK_TOPLAM|TOTAL_OPEN}} DESC, a.{{MUSTERI|CUSTOMER_NO}};

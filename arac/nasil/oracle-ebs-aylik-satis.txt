@@ -1,0 +1,27 @@
+@program ebs
+@kars Fatura satırı
+@soru Oracle EBS aylık satış SQL sorgusu | Oracle EBS: monthly sales SQL query
+@cevap Müşteri faturaları `RA_CUSTOMER_TRX_ALL`, satırları `RA_CUSTOMER_TRX_LINES_ALL` tablosundadır. Vergi ve navlunu dışarıda bırakmak için `LINE_TYPE = 'LINE'` yazın. | Customer invoices are in `RA_CUSTOMER_TRX_ALL` and their lines in `RA_CUSTOMER_TRX_LINES_ALL`. Use `LINE_TYPE = 'LINE'` to leave out tax and freight.
+@alan RA_CUSTOMER_TRX_ALL: TRX_DATE, CUSTOMER_TRX_ID, BILL_TO_CUSTOMER_ID, COMPLETE_FLAG, EXCHANGE_RATE, ORG_ID
+@alan RA_CUSTOMER_TRX_LINES_ALL: CUSTOMER_TRX_ID, EXTENDED_AMOUNT, LINE_TYPE
+@alan HZ_CUST_ACCOUNTS: CUST_ACCOUNT_ID, PARTY_ID
+@alan HZ_PARTIES: PARTY_NAME, PARTY_ID
+@not `204` yerine kendi `ORG_ID` değerinizi yazın. | Replace `204` with your own `ORG_ID`.
+@sql
+-- {{Aylık satış: tamamlanmış fatura ve dekont satırları, vergi ve navlun hariç|Monthly sales: lines of completed invoices and memos, without tax and freight}}
+-- {{Tutarlar defter para birimine belge kuruyla çevrilir. Alacak dekontları eksidir.|Amounts are converted to the ledger currency at the document rate. Credit memos are negative.}}
+WITH p AS (
+    SELECT 204 AS org_id, DATE '2026-01-01' AS {{baslangic|date_from}}, DATE '2026-12-31' AS {{bitis|date_to}} FROM dual
+)
+SELECT TO_CHAR(t.trx_date, 'YYYY-MM') AS {{ay|month}}, hp.party_name AS {{musteri|customer}},
+       COUNT(DISTINCT t.customer_trx_id) AS {{belge_sayisi|documents}},
+       SUM(l.extended_amount * NVL(t.exchange_rate, 1)) AS {{net_tutar|net_amount}}
+FROM p
+JOIN ra_customer_trx_all t ON t.org_id = p.org_id AND t.trx_date >= p.{{baslangic|date_from}} AND t.trx_date < p.{{bitis|date_to}} + 1
+JOIN ra_customer_trx_lines_all l ON l.customer_trx_id = t.customer_trx_id
+LEFT JOIN hz_cust_accounts ca ON ca.cust_account_id = t.bill_to_customer_id
+LEFT JOIN hz_parties hp ON hp.party_id = ca.party_id
+WHERE t.complete_flag = 'Y'
+  AND l.line_type = 'LINE'
+GROUP BY TO_CHAR(t.trx_date, 'YYYY-MM'), hp.party_name
+ORDER BY {{ay|month}}, {{net_tutar|net_amount}} DESC;

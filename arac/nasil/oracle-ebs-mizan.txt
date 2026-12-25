@@ -1,0 +1,27 @@
+@program ebs
+@kars Mizan
+@soru Oracle EBS mizan SQL sorgusu | Oracle EBS: trial balance SQL query
+@cevap Hesap bakiyeleri dönem bazında `GL_BALANCES` tablosunda hazır durur. Gerçekleşen tutarlar için `ACTUAL_FLAG = 'A'` yazın, özet hesapları `TEMPLATE_ID` boş koşuluyla dışarıda bırakın. | Account balances are ready by period in `GL_BALANCES`. Use `ACTUAL_FLAG = 'A'` for actual amounts and leave out summary accounts by requiring an empty `TEMPLATE_ID`.
+@alan GL_LEDGERS: LEDGER_ID, CURRENCY_CODE
+@alan GL_BALANCES: PERIOD_NET_DR, PERIOD_NET_CR, BEGIN_BALANCE_DR, BEGIN_BALANCE_CR, CODE_COMBINATION_ID, CURRENCY_CODE, LEDGER_ID, PERIOD_NAME, TRANSLATED_FLAG
+@alan GL_CODE_COMBINATIONS_KFV: CONCATENATED_SEGMENTS, CODE_COMBINATION_ID
+@not `LEDGER_ID` ve dönem adını kendinize göre değiştirin. | Change `LEDGER_ID` and the period name to your own.
+@sql
+-- {{Hesap mizanı (gerçekleşen, defter para birimi)|Trial balance (actual, ledger currency)}}
+-- {{Özet hesaplar alınmaz; alınırsa tutarlar iki kez toplanır.|Summary accounts are left out; including them would count amounts twice.}}
+WITH p AS (
+    SELECT 1 AS ledger_id, 'DEC-26' AS {{donem|period}} FROM dual
+)
+SELECT gcc.concatenated_segments AS {{hesap|account}},
+       b.begin_balance_dr - b.begin_balance_cr AS {{acilis|opening}},
+       b.period_net_dr AS {{borc|debit}}, b.period_net_cr AS {{alacak|credit}},
+       b.begin_balance_dr - b.begin_balance_cr + b.period_net_dr - b.period_net_cr AS {{kapanis|closing}}
+FROM p
+JOIN gl_ledgers l ON l.ledger_id = p.ledger_id
+JOIN gl_balances b ON b.ledger_id = l.ledger_id AND b.period_name = p.{{donem|period}} AND b.currency_code = l.currency_code
+JOIN gl_code_combinations_kfv gcc ON gcc.code_combination_id = b.code_combination_id
+WHERE b.actual_flag = 'A'
+  AND b.template_id IS NULL
+  AND b.translated_flag IS NULL
+  AND (b.begin_balance_dr <> 0 OR b.begin_balance_cr <> 0 OR b.period_net_dr <> 0 OR b.period_net_cr <> 0)
+ORDER BY {{hesap|account}};

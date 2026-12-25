@@ -1,0 +1,20 @@
+@program fo
+@kars Fatura başlığı
+@soru Dynamics 365 F&O KDV özeti SQL sorgusu | Dynamics 365 F&O: sales tax summary SQL query
+@cevap Vergi hareketleri `TaxTrans`, vergi kodlarının adı `TaxTable` tablosundadır. Satış vergisi eksi, alış vergisi artı durur. | Tax transactions are in `TaxTrans` and the names of tax codes in `TaxTable`. Sales tax is negative and purchase tax positive.
+@alan TaxTrans: TaxCode, TaxBaseAmount, TaxAmount, TransDate, DataAreaId
+@alan TaxTable: TaxName, TaxCode, DataAreaId
+@not `usmf` yerine kendi şirket kodunuzu yazın. | Replace `usmf` with your own company code.
+@sql
+-- {{Ay ve vergi kodu bazında vergi|Tax by month and tax code}}
+-- {{Satış vergisi eksi, alış vergisi artı tutulur. Beyanname yerine geçmez.|Tax on sales is stored as negative, tax on purchases as positive. It does not replace a tax return.}}
+WITH p AS (
+    SELECT 'usmf' AS {{sirket|company}}, CAST('2026-01-01' AS date) AS {{ilk|date_from}}, CAST('2026-12-31' AS date) AS {{son|date_to}}
+)
+SELECT YEAR(v.TransDate) AS {{yil|year}}, MONTH(v.TransDate) AS {{ay|month}}, v.TaxCode AS {{vergi_kodu|tax_code}}, k.TaxName AS {{vergi_adi|tax_name}},
+       SUM(v.TaxBaseAmount) AS {{matrah|tax_base}}, SUM(v.TaxAmount) AS {{vergi|tax}}
+FROM p
+JOIN TaxTrans v ON v.DataAreaId = p.{{sirket|company}} AND v.TransDate BETWEEN p.{{ilk|date_from}} AND p.{{son|date_to}}
+LEFT JOIN TaxTable k ON k.TaxCode = v.TaxCode AND k.DataAreaId = v.DataAreaId
+GROUP BY YEAR(v.TransDate), MONTH(v.TransDate), v.TaxCode, k.TaxName
+ORDER BY {{yil|year}}, {{ay|month}}, {{vergi_kodu|tax_code}};

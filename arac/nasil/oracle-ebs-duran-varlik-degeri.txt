@@ -1,0 +1,28 @@
+@program ebs
+@kars Sabit kıymet
+@soru Oracle EBS duran varlık değeri SQL sorgusu | Oracle EBS: fixed asset value SQL query
+@cevap Varlık kartı `FA_ADDITIONS_B`, maliyeti `FA_BOOKS`, amortismanı `FA_DEPRN_SUMMARY` tablosundadır. Güncel maliyet satırında `DATE_INEFFECTIVE` boştur. | The asset card is in `FA_ADDITIONS_B`, its cost in `FA_BOOKS` and depreciation in `FA_DEPRN_SUMMARY`. The current cost row has an empty `DATE_INEFFECTIVE`.
+@alan FA_BOOKS: DATE_PLACED_IN_SERVICE, DEPRN_METHOD_CODE, LIFE_IN_MONTHS, COST, ASSET_ID, PERIOD_COUNTER_FULLY_RETIRED, BOOK_TYPE_CODE, DATE_INEFFECTIVE
+@alan FA_ADDITIONS_B: ASSET_NUMBER, ASSET_ID
+@alan FA_ADDITIONS_TL: DESCRIPTION, ASSET_ID, LANGUAGE
+@alan FA_DEPRN_SUMMARY: ASSET_ID, BOOK_TYPE_CODE, DEPRN_RESERVE, YTD_DEPRN, PERIOD_COUNTER
+@not `CORP` yerine kendi varlık defterinizin adını yazın. | Replace `CORP` with the name of your own asset book.
+@sql
+-- {{Varlıkların güncel maliyeti ve son amortisman bilgisi|Current cost and latest depreciation of assets}}
+WITH p AS (
+    SELECT 'CORP' AS {{defter|book}} FROM dual
+), d AS (
+    SELECT s.asset_id, s.book_type_code, s.deprn_reserve, s.ytd_deprn,
+           ROW_NUMBER() OVER (PARTITION BY s.asset_id, s.book_type_code ORDER BY s.period_counter DESC) AS {{sira|rn}}
+    FROM fa_deprn_summary s
+)
+SELECT a.asset_number AS {{varlik_no|asset_no}}, t.description AS {{varlik|asset}}, b.date_placed_in_service AS {{hizmete_alma|in_service}}, b.deprn_method_code AS {{yontem|method}},
+       b.life_in_months AS {{omur_ay|life_months}}, b.cost AS {{maliyet|asset_cost}}, NVL(d.deprn_reserve, 0) AS {{birikmis_amortisman|accumulated_depreciation}},
+       b.cost - NVL(d.deprn_reserve, 0) AS {{net_deger|net_book_value}}, NVL(d.ytd_deprn, 0) AS {{yil_amortismani|ytd_depreciation}}
+FROM p
+JOIN fa_books b ON b.book_type_code = p.{{defter|book}} AND b.date_ineffective IS NULL
+JOIN fa_additions_b a ON a.asset_id = b.asset_id
+LEFT JOIN fa_additions_tl t ON t.asset_id = a.asset_id AND t.language = USERENV('LANG')
+LEFT JOIN d ON d.asset_id = b.asset_id AND d.book_type_code = b.book_type_code AND d.{{sira|rn}} = 1
+WHERE b.period_counter_fully_retired IS NULL
+ORDER BY {{varlik_no|asset_no}};
