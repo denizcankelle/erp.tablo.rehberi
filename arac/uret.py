@@ -10,6 +10,8 @@ import html
 import json
 import re
 import sys
+import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -31,6 +33,20 @@ SITE = KOKEN + "erp.tablo.rehberi/"
 e = html.escape
 
 
+def indir(url, timeout=60):
+    """GitHub ara sıra 503 veriyor; birkaç kez yeniden dener."""
+    for bekle in (3, 10, 30, 0):
+        try:
+            return urllib.request.urlopen(url, timeout=timeout)
+        except urllib.error.HTTPError as h:
+            if h.code < 500 and h.code != 429 or not bekle:
+                raise
+        except urllib.error.URLError:
+            if not bekle:
+                raise
+        time.sleep(bekle)
+
+
 def veri_oku(p, yerel, ek=""):
     if yerel:
         for ad in (p["depo"], p["depo"].replace(".", "-")):
@@ -38,7 +54,7 @@ def veri_oku(p, yerel, ek=""):
             if yol.exists():
                 return json.loads(yol.read_text(encoding="utf-8"))
         sys.exit(f"{p['depo']} bulunamadı")
-    with urllib.request.urlopen(f"{KOKEN}{p['depo']}/{ek}veri.json", timeout=60) as y:
+    with indir(f"{KOKEN}{p['depo']}/{ek}veri.json", timeout=60) as y:
         return json.load(y)
 
 
@@ -137,7 +153,7 @@ def sayfa_metni(p, yol, yerel):
         for ad in (p["depo"], p["depo"].replace(".", "-")):
             if (Path(yerel) / ad / yol).exists():
                 return (Path(yerel) / ad / yol).read_text(encoding="utf-8")
-    with urllib.request.urlopen(f"https://raw.githubusercontent.com/denizcankelle/{p['depo']}/main/{yol}", timeout=60) as y:
+    with indir(f"https://raw.githubusercontent.com/denizcankelle/{p['depo']}/main/{yol}", timeout=60) as y:
         return y.read().decode("utf-8")
 
 
