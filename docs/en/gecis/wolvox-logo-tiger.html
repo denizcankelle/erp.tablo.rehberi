@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Akınsoft Wolvox to Logo Tiger migration: field mapping</title>
+<meta name="description" content="Which table and field goes where when you move Akınsoft Wolvox data to Logo Tiger? 78 field mappings, code conversions and the loading order.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/gecis/wolvox-logo-tiger.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/gecis/wolvox-logo-tiger.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/gecis/wolvox-logo-tiger.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;--b:#5b3a9c}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#4d6b12;--b:#1f4fa3}@media(prefers-color-scheme:dark){:root{--a:#b9d46a;--b:#8db4f5}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0;text-wrap:balance}
+h2{font-size:1.2rem;margin:36px 0 4px;scroll-margin-top:12px}
+p{margin:.4rem 0;color:var(--mut);max-width:75ch}
+p.u{color:var(--fg);border:1px solid var(--line);background:var(--card);border-radius:6px;padding:10px 12px;margin:14px 0}
+p b{color:var(--fg)}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul{padding-left:1.2em;margin:.6rem 0}li{margin:6px 0}
+nav ul{columns:2;list-style:none;padding:0}nav li{break-inside:avoid;margin:0}nav a{display:block;padding:7px 0}
+table{width:100%;border-collapse:collapse;margin:10px 0;table-layout:fixed}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:nth-child(1){width:29%}th:nth-child(2){width:31%}
+th,td{border-top:1px solid var(--line);padding:8px 12px 8px 0;vertical-align:top}
+td:nth-child(1) code{color:var(--a)}td:nth-child(2) code{color:var(--b)}
+td small{display:block;color:var(--mut);font-size:.82rem;line-height:1.35}td:nth-child(3){font-size:.92rem}
+.t a:first-child{font-weight:600}.a{color:var(--a);font-weight:600}.b{color:var(--b);font-weight:600}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem}
+@media(max-width:640px){nav ul{columns:1}thead{position:absolute;clip-path:inset(50%)}tr{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;border-top:1px solid var(--line);padding:9px 0}td{border:0;padding:0}td:nth-child(3){grid-column:1/-1;margin-top:4px}td:empty{display:none}}
+</style>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Table Guide</a>, <a href="./">Migration pages</a></p>
+<h1>Akınsoft Wolvox to Logo Tiger migration: field mapping</h1>
+<p>Where the master data and open items of Akınsoft Wolvox go in Logo Tiger. In LG_XXX_ names, XXX is the company number and the second XX the period number.</p>
+<p class="u">Filling Tiger tables by hand breaks references and totals. Use Logo Objects or the built-in data import (XML). The Wolvox tables are not publicly documented; check the code values in your own data first.</p>
+<p><b>Loading order:</b> Chart of accounts; warehouses and unit sets; customers, vendors and addresses; items, barcodes and prices; open orders; opening slips for stock, partners, checks and notes.</p>
+<p><b>Check after loading:</b> Partner balances, stock by warehouse, the check portfolio and open order quantities must match in both programs.</p>
+<nav aria-label="Sections"><ul><li><a href="#customer-and-vendor-master">Customer and vendor master</a></li><li><a href="#shipping-addresses">Shipping addresses</a></li><li><a href="#item-master">Item master</a></li><li><a href="#units-and-barcodes">Units and barcodes</a></li><li><a href="#prices">Prices</a></li><li><a href="#warehouse">Warehouse</a></li><li><a href="#open-orders">Open orders</a></li><li><a href="#opening-stock">Opening stock</a></li><li><a href="#partner-opening-balances">Partner opening balances</a></li><li><a href="#checks-and-notes">Checks and notes</a></li></ul></nav>
+<h2 id="customer-and-vendor-master">Customer and vendor master</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/wolvox.tablo.rehberi/en/tablo/CARI.html"><code>CARI</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_CLCARD.html"><code>LG_XXX_CLCARD</code></a></span></p>
+<p>Leave out deleted records (SILINDI = 1).</p>
+<table><thead><tr><th scope="col">Akınsoft Wolvox</th><th scope="col">Logo Tiger</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>CARIKODU</code></td><td><code>CODE</code></td><td></td></tr>
+<tr><td><code>TICARI_UNVANI</code>, <code>ADI</code>, <code>SOYADI</code></td><td><code>DEFINITION_</code></td><td>If the trade name is empty, join the first and last name.</td></tr>
+<tr><td><code>VERGI_DAIRESI</code></td><td><code>TAXOFFICE</code></td><td></td></tr>
+<tr><td><code>VERGI_NO</code>, <code>TC_KIMLIK_NO</code></td><td><code>TAXNR</code>, <code>TCKNO</code></td><td>The tax number goes to TAXNR and the national ID to TCKNO; set ISPERSCOMP = 1 for individuals.</td></tr>
+<tr><td><code>ADRESI_FATURA</code></td><td><code>ADDR1</code>, <code>ADDR2</code></td><td>Split long addresses into two fields. Use ADRESI_1 if the billing address is empty.</td></tr>
+<tr><td><code>ILCESI_FATURA</code>, <code>ILI_FATURA</code></td><td><code>TOWN</code>, <code>CITY</code></td><td></td></tr>
+<tr><td><code>ULKESI_FATURA</code></td><td><code>COUNTRY</code></td><td></td></tr>
+<tr><td><code>POSTA_KODU_FATURA</code></td><td><code>POSTCODE</code></td><td></td></tr>
+<tr><td><code>TEL1</code></td><td><code>TELNRS1</code></td><td></td></tr>
+<tr><td><code>CEP_TEL</code></td><td><code>CELLPHONE</code></td><td></td></tr>
+<tr><td><code>FAKS</code></td><td><code>FAXNR</code></td><td></td></tr>
+<tr><td><code>E_MAIL</code></td><td><code>EMAILADDR</code></td><td></td></tr>
+<tr><td><code>WEB</code></td><td><code>WEBADDR</code></td><td></td></tr>
+<tr><td><code>GRUBU</code>, <code>ARA_GRUBU</code>, <code>OZEL_KODU1</code>, <code>OZEL_KODU2</code>, <code>OZEL_KODU3</code></td><td><code>SPECODE</code>, <code>SPECODE2</code>, <code>SPECODE3</code>, <code>SPECODE4</code>, <code>SPECODE5</code></td><td>Write down which goes where.</td></tr>
+<tr><td><code>DOVIZ_BIRIMI</code></td><td><code>CCURRENCY</code></td><td>Wolvox stores the currency code, Tiger a number.</td></tr>
+<tr><td><code>ISKONTO_ORAN</code></td><td><code>DISCRATE</code></td><td></td></tr>
+<tr><td><code>VADE_GUN</code></td><td><code>PAYMENTREF</code></td><td>Create a payment plan for the number of days and link the card to it.</td></tr>
+<tr><td><code>EFATURA_KULLAN</code></td><td><code>ACCEPTEINV</code></td><td></td></tr>
+<tr><td><code>MUHKODU_ALIS</code>, <code>MUHKODU_SATIS</code></td><td><code>ACCOUNTREF</code><small>LG_XXX_CRDACREF</small></td><td>In Tiger the ledger account is in a link table, not on the card.</td></tr>
+<tr><td><code>AKTIF</code></td><td><code>ACTIVE</code></td><td>The values are reversed: 1 is active in Wolvox, 0 is in use in Tiger.</td></tr>
+</tbody></table>
+<h2 id="shipping-addresses">Shipping addresses</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/wolvox.tablo.rehberi/en/tablo/CARI_ADRES.html"><code>CARI_ADRES</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_SHIPINFO.html"><code>LG_XXX_SHIPINFO</code></a></span></p>
+<table><thead><tr><th scope="col">Akınsoft Wolvox</th><th scope="col">Logo Tiger</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>BLMASKODU</code></td><td><code>CLIENTREF</code></td><td>This is CARI.BLKODU; match through the account code.</td></tr>
+<tr><td><code>TANIMI</code></td><td><code>CODE</code></td><td></td></tr>
+</tbody></table>
+<h2 id="item-master">Item master</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/wolvox.tablo.rehberi/en/tablo/STOK.html"><code>STOK</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_ITEMS.html"><code>LG_XXX_ITEMS</code></a></span></p>
+<table><thead><tr><th scope="col">Akınsoft Wolvox</th><th scope="col">Logo Tiger</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>STOKKODU</code></td><td><code>CODE</code></td><td></td></tr>
+<tr><td><code>STOK_ADI</code></td><td><code>NAME</code></td><td>If the Tiger field is shorter, put the rest in NAME2.</td></tr>
+<tr><td><code>STOK_ADI_YD</code></td><td><code>NAME2</code></td><td>If NAME2 is not used for long names.</td></tr>
+<tr><td><code>GRUBU</code></td><td><code>STGRPCODE</code></td><td></td></tr>
+<tr><td><code>ARA_GRUBU</code>, <code>ALT_GRUBU</code>, <code>MARKASI</code>, <code>MODELI</code>, <code>OZEL_KODU1</code></td><td><code>SPECODE</code>, <code>SPECODE2</code>, <code>SPECODE3</code>, <code>SPECODE4</code>, <code>SPECODE5</code></td><td>MARKREF can also hold the brand.</td></tr>
+<tr><td><code>KDV_ORANI</code></td><td><code>SELLPRVAT</code>, <code>SELLVAT</code></td><td>If the wholesale rate differs, use KDV_ORANI_SATIS_TPT for SELLVAT.</td></tr>
+<tr><td><code>KDV_ORANI_ALIS</code></td><td><code>VAT</code></td><td></td></tr>
+<tr><td><code>SERINO_KULLAN</code></td><td><code>TRACKTYPE</code></td><td>2 (serial) if serial numbers are tracked, otherwise 0.</td></tr>
+<tr><td><code>GTIP_NO</code></td><td><code>GTIPCODE</code></td><td></td></tr>
+<tr><td><code>MIKTAR_MINIMUM</code>, <code>MIKTAR_MAXIMUM</code></td><td><code>MINLEVEL</code>, <code>MAXLEVEL</code><small>LG_XXX_INVDEF</small></td><td>In Tiger levels are kept per warehouse.</td></tr>
+<tr><td><code>MUH_ALIS</code>, <code>MUH_SATIS_YI</code>, <code>MUH_IADE_YI</code></td><td><code>ACCOUNTREF</code><small>LG_XXX_CRDACREF</small></td><td>The purchase, sales and return accounts are linked to the card one by one.</td></tr>
+<tr><td><code>AKTIF</code></td><td><code>ACTIVE</code></td><td>The values are reversed: 1 is active in Wolvox, 0 is in use in Tiger.</td></tr>
+</tbody></table>
+<h2 id="units-and-barcodes">Units and barcodes</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/wolvox.tablo.rehberi/en/tablo/STOK.html"><code>STOK</code></a>, <a href="https://denizcankelle.github.io/wolvox.tablo.rehberi/en/tablo/STOK_BARKOD.html"><code>STOK_BARKOD</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_UNITSETF.html"><code>LG_XXX_UNITSETF</code></a>, <a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_UNITSETL.html"><code>LG_XXX_UNITSETL</code></a>, <a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_UNITBARCODE.html"><code>LG_XXX_UNITBARCODE</code></a></span></p>
+<p>Tiger uses shared unit sets. Create one set for all items with the same units.</p>
+<table><thead><tr><th scope="col">Akınsoft Wolvox</th><th scope="col">Logo Tiger</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>BIRIMI</code><small>STOK</small></td><td><code>CODE</code><small>LG_XXX_UNITSETL</small></td><td>MAINUNIT = 1.</td></tr>
+<tr><td><code>BIRIMI_2</code><small>STOK</small></td><td><code>CODE</code><small>LG_XXX_UNITSETL</small></td><td>Confirm the conversion factor on one item.</td></tr>
+<tr><td><code>BARKODU</code><small>STOK</small></td><td><code>BARCODE</code><small>LG_XXX_UNITBARCODE</small></td><td></td></tr>
+<tr><td><code>BARKODU</code><small>STOK_BARKOD</small></td><td><code>BARCODE</code><small>LG_XXX_UNITBARCODE</small></td><td>Write those that are also on the card only once.</td></tr>
+<tr><td><code>BLSTKODU</code><small>STOK_BARKOD</small></td><td><code>ITEMREF</code><small>LG_XXX_UNITBARCODE</small></td><td></td></tr>
+</tbody></table>
+<h2 id="prices">Prices</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/wolvox.tablo.rehberi/en/tablo/STOK_FIYAT.html"><code>STOK_FIYAT</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_PRCLIST.html"><code>LG_XXX_PRCLIST</code></a></span></p>
+<table><thead><tr><th scope="col">Akınsoft Wolvox</th><th scope="col">Logo Tiger</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>BLSTKODU</code></td><td><code>CARDREF</code></td><td></td></tr>
+<tr><td><code>ALIS_SATIS</code></td><td><code>PTYPE</code></td><td>The codes are the same: 1 purchase, 2 sales.</td></tr>
+<tr><td><code>FIYATI</code></td><td><code>PRICE</code></td><td>Wolvox stores prices without VAT; set INCVAT = 0.</td></tr>
+<tr><td><code>FIYAT_NO</code></td><td><code>GRPCODE</code></td><td>Writing the price number to the group code keeps the old lists apart.</td></tr>
+<tr><td><code>KPB_MI</code></td><td><code>CURRENCY</code></td><td>1 is local currency. For 2 use DOVIZ_BIRIMI on the item.</td></tr>
+</tbody></table>
+<h2 id="warehouse">Warehouse</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/wolvox.tablo.rehberi/en/tablo/DEPO.html"><code>DEPO</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/L_CAPIWHOUSE.html"><code>L_CAPIWHOUSE</code></a></span></p>
+<p>Wolvox links movements to a warehouse by name. Choose a Tiger warehouse number for each name.</p>
+<table><thead><tr><th scope="col">Akınsoft Wolvox</th><th scope="col">Logo Tiger</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>DEPO_ADI</code></td><td><code>NAME</code>, <code>NR</code></td><td></td></tr>
+<tr><td><code>SUBE_KODU</code></td><td><code>DIVISNR</code></td><td></td></tr>
+</tbody></table>
+<h2 id="open-orders">Open orders</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/wolvox.tablo.rehberi/en/tablo/SIPARIS.html"><code>SIPARIS</code></a>, <a href="https://denizcankelle.github.io/wolvox.tablo.rehberi/en/tablo/SIPARISHR.html"><code>SIPARISHR</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_XX_ORFICHE.html"><code>LG_XXX_XX_ORFICHE</code></a>, <a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_XX_ORFLINE.html"><code>LG_XXX_XX_ORFLINE</code></a></span></p>
+<p>Leave out deleted orders (SIPARIS.SILINDI = 1) and lines with nothing remaining.</p>
+<table><thead><tr><th scope="col">Akınsoft Wolvox</th><th scope="col">Logo Tiger</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>SIPARIS_TURU</code><small>SIPARIS</small></td><td><code>TRCODE</code><small>LG_XXX_XX_ORFICHE</small></td><td>The codes are the same: 1 sales order, 2 purchase order.</td></tr>
+<tr><td><code>SIPARIS_NO</code><small>SIPARIS</small></td><td><code>FICHENO</code><small>LG_XXX_XX_ORFICHE</small></td><td></td></tr>
+<tr><td><code>TARIHI</code><small>SIPARIS</small></td><td><code>DATE_</code><small>LG_XXX_XX_ORFICHE</small></td><td></td></tr>
+<tr><td><code>BLCRKODU</code><small>SIPARIS</small></td><td><code>CLIENTREF</code><small>LG_XXX_XX_ORFICHE</small></td><td></td></tr>
+<tr><td><code>BLMASKODU</code><small>SIPARISHR</small></td><td><code>ORDFICHEREF</code><small>LG_XXX_XX_ORFLINE</small></td><td></td></tr>
+<tr><td><code>BLSTKODU</code><small>SIPARISHR</small></td><td><code>STOCKREF</code><small>LG_XXX_XX_ORFLINE</small></td><td></td></tr>
+<tr><td><code>MIKTARI_KALAN</code><small>SIPARISHR</small></td><td><code>AMOUNT</code><small>LG_XXX_XX_ORFLINE</small></td><td></td></tr>
+<tr><td><code>KPB_KDV_HARICFY</code><small>SIPARISHR</small></td><td><code>PRICE</code><small>LG_XXX_XX_ORFLINE</small></td><td></td></tr>
+<tr><td><code>ISK_ORAN_1</code>, <code>ISK_ORAN_2</code>, <code>ISK_ORAN_3</code><small>SIPARISHR</small></td><td><code>LINETYPE</code><small>LG_XXX_XX_ORFLINE</small></td><td>In Tiger a discount is a separate row (LINETYPE = 2).</td></tr>
+<tr><td><code>KDV_ORANI</code><small>SIPARISHR</small></td><td><code>VAT</code><small>LG_XXX_XX_ORFLINE</small></td><td></td></tr>
+<tr><td><code>DEPO_ADI</code><small>SIPARISHR</small></td><td><code>SOURCEINDEX</code><small>LG_XXX_XX_ORFLINE</small></td><td></td></tr>
+<tr><td><code>TESLIM_TARIHI</code><small>SIPARIS</small></td><td><code>DUEDATE</code><small>LG_XXX_XX_ORFLINE</small></td><td></td></tr>
+</tbody></table>
+<h2 id="opening-stock">Opening stock</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/wolvox.tablo.rehberi/en/tablo/STOKHR.html"><code>STOKHR</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_XX_STLINE.html"><code>LG_XXX_XX_STLINE</code></a></span></p>
+<p>In Wolvox the balance is summed from the movements; leave out deleted rows (SILINDI = 1). In Tiger it is entered as an opening slip (TRCODE = 14).</p>
+<table><thead><tr><th scope="col">Akınsoft Wolvox</th><th scope="col">Logo Tiger</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>BLSTKODU</code></td><td><code>STOCKREF</code></td><td></td></tr>
+<tr><td><code>DEPO_ADI</code></td><td><code>SOURCEINDEX</code></td><td></td></tr>
+<tr><td><code>KPB_GMIK</code>, <code>KPB_CMIK</code></td><td><code>AMOUNT</code></td><td>Receipts minus issues.</td></tr>
+<tr><td><code>KPB_FIYATI</code></td><td><code>PRICE</code></td><td>Take the unit cost from your own costing report.</td></tr>
+</tbody></table>
+<h2 id="partner-opening-balances">Partner opening balances</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/wolvox.tablo.rehberi/en/tablo/CARIHR.html"><code>CARIHR</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_XX_CLFLINE.html"><code>LG_XXX_XX_CLFLINE</code></a></span></p>
+<p>Entered as an opening slip (TRCODE = 14). Move open documents with their due dates instead of one balance, so that aging works from the first day.</p>
+<table><thead><tr><th scope="col">Akınsoft Wolvox</th><th scope="col">Logo Tiger</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>BLCRKODU</code></td><td><code>CLIENTREF</code></td><td></td></tr>
+<tr><td><code>TARIHI</code></td><td><code>DATE_</code></td><td></td></tr>
+<tr><td><code>KPB_BTUT</code>, <code>KPB_ATUT</code></td><td><code>SIGN</code>, <code>AMOUNT</code></td><td>A debit is SIGN = 0, a credit SIGN = 1; the amount is always positive.</td></tr>
+<tr><td><code>VADESI</code></td><td><code>DATE_</code><small>LG_XXX_XX_PAYTRANS</small></td><td></td></tr>
+<tr><td><code>EVRAK_NO</code></td><td><code>DOCODE</code></td><td></td></tr>
+<tr><td><code>ACIKLAMA</code></td><td><code>LINEEXP</code></td><td></td></tr>
+<tr><td><code>DOVIZ_BIRIMI</code></td><td><code>TRCURR</code></td><td></td></tr>
+<tr><td><code>DVZ_BTUT</code>, <code>DVZ_ATUT</code></td><td><code>TRNET</code></td><td></td></tr>
+</tbody></table>
+<h2 id="checks-and-notes">Checks and notes</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/wolvox.tablo.rehberi/en/tablo/CEK_SENET.html"><code>CEK_SENET</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_XX_CSCARD.html"><code>LG_XXX_XX_CSCARD</code></a></span></p>
+<p>Move only open records that are not deleted; enter them as an opening batch.</p>
+<table><thead><tr><th scope="col">Akınsoft Wolvox</th><th scope="col">Logo Tiger</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>EVRAK_TURU</code></td><td><code>DOC</code></td><td>The codes are the same: 1 customer check, 2 customer note, 3 own check, 4 own note.</td></tr>
+<tr><td><code>EVRAK_NO</code></td><td><code>SERINO</code></td><td></td></tr>
+<tr><td><code>VADESI</code></td><td><code>DUEDATE</code></td><td></td></tr>
+<tr><td><code>KPB_TUTARI</code>, <code>ODENEN_TUTAR</code></td><td><code>AMOUNT</code></td><td>The remaining amount if partly paid.</td></tr>
+<tr><td><code>ASIL_BORCLU</code></td><td><code>OWING</code></td><td></td></tr>
+<tr><td><code>BANKA_HESAPNO</code></td><td><code>BNACCOUNTNO</code></td><td></td></tr>
+<tr><td><code>DOVIZ_BIRIMI</code></td><td><code>TRCURR</code></td><td></td></tr>
+<tr><td><code>EVRAK_DURUMU</code>, <code>BANKA_DURUMU</code></td><td><code>CURRSTAT</code></td><td>In Tiger 1 is in hand, 2 endorsed, 3 pledged, 4 at the bank. In Wolvox read both fields together and map them on your own data.</td></tr>
+</tbody></table>
+<footer>
+<p><a href="../../gecis/wolvox-logo-tiger.html" hreflang="tr" lang="tr">Türkçe</a></p>
+<p>This is not official vendor documentation. Field names are checked against the guides; try the load on your own system first. Product names belong to their owners.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=fix-match.yml">Report a wrong or missing mapping</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+</body>
+</html>

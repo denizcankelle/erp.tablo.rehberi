@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Akınsoft Wolvox → Logo Tiger geçişi: alan eşleştirme</title>
+<meta name="description" content="Akınsoft Wolvox verisini Logo Tiger programına aktarırken hangi tablo ve alan nereye yazılır? 78 alan eşleşmesi, kod dönüşümleri ve aktarım sırası.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/gecis/wolvox-logo-tiger.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/gecis/wolvox-logo-tiger.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/gecis/wolvox-logo-tiger.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;--b:#5b3a9c}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#4d6b12;--b:#1f4fa3}@media(prefers-color-scheme:dark){:root{--a:#b9d46a;--b:#8db4f5}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0;text-wrap:balance}
+h2{font-size:1.2rem;margin:36px 0 4px;scroll-margin-top:12px}
+p{margin:.4rem 0;color:var(--mut);max-width:75ch}
+p.u{color:var(--fg);border:1px solid var(--line);background:var(--card);border-radius:6px;padding:10px 12px;margin:14px 0}
+p b{color:var(--fg)}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul{padding-left:1.2em;margin:.6rem 0}li{margin:6px 0}
+nav ul{columns:2;list-style:none;padding:0}nav li{break-inside:avoid;margin:0}nav a{display:block;padding:7px 0}
+table{width:100%;border-collapse:collapse;margin:10px 0;table-layout:fixed}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:nth-child(1){width:29%}th:nth-child(2){width:31%}
+th,td{border-top:1px solid var(--line);padding:8px 12px 8px 0;vertical-align:top}
+td:nth-child(1) code{color:var(--a)}td:nth-child(2) code{color:var(--b)}
+td small{display:block;color:var(--mut);font-size:.82rem;line-height:1.35}td:nth-child(3){font-size:.92rem}
+.t a:first-child{font-weight:600}.a{color:var(--a);font-weight:600}.b{color:var(--b);font-weight:600}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem}
+@media(max-width:640px){nav ul{columns:1}thead{position:absolute;clip-path:inset(50%)}tr{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;border-top:1px solid var(--line);padding:9px 0}td{border:0;padding:0}td:nth-child(3){grid-column:1/-1;margin-top:4px}td:empty{display:none}}
+</style>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">Geçiş sayfaları</a></p>
+<h1>Akınsoft Wolvox → Logo Tiger geçişi: alan eşleştirme</h1>
+<p>Akınsoft Wolvox&#x27;taki kart ve açık kayıtların Logo Tiger&#x27;da hangi alana yazılacağı. Tiger tarafında LG_XXX_ içindeki XXX firma, ikinci XX dönem numarasıdır.</p>
+<p class="u">Tiger tablolarını elle doldurmak referans ve toplam tablolarını bozar. Aktarımı Logo Objects veya programın veri aktarım (XML) araçlarıyla yapın. Wolvox tablo yapısı açık belgelenmemiştir; kod değerlerini önce kendi verinizde denetleyin.</p>
+<p><b>Aktarım sırası:</b> Hesap planı; ambar ve birim seti; cari kart ve adresler; stok, barkod ve fiyat; açık sipariş; stok, cari, çek ve senet açılış fişleri.</p>
+<p><b>Aktarımdan sonra kontrol:</b> Cari bakiyeleri, depo bazında stok miktarı, çek ve senet portföyü ve açık sipariş kalanı iki programda aynı olmalı.</p>
+<nav aria-label="Bölümler"><ul><li><a href="#cari-kart">Cari kart</a></li><li><a href="#sevkiyat-adresleri">Sevkiyat adresleri</a></li><li><a href="#stok-karti">Stok kartı</a></li><li><a href="#birim-ve-barkod">Birim ve barkod</a></li><li><a href="#fiyat">Fiyat</a></li><li><a href="#depo">Depo</a></li><li><a href="#acik-siparis">Açık sipariş</a></li><li><a href="#stok-acilisi">Stok açılışı</a></li><li><a href="#cari-acilisi">Cari açılışı</a></li><li><a href="#cek-ve-senet">Çek ve senet</a></li></ul></nav>
+<h2 id="cari-kart">Cari kart</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/wolvox.tablo.rehberi/tablo/CARI.html"><code>CARI</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_CLCARD.html"><code>LG_XXX_CLCARD</code></a></span></p>
+<p>Silinen kayıtları (SILINDI = 1) aktarmayın.</p>
+<table><thead><tr><th scope="col">Akınsoft Wolvox</th><th scope="col">Logo Tiger</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>CARIKODU</code></td><td><code>CODE</code></td><td></td></tr>
+<tr><td><code>TICARI_UNVANI</code>, <code>ADI</code>, <code>SOYADI</code></td><td><code>DEFINITION_</code></td><td>Ticari unvan boşsa ad ve soyadı birleştirin.</td></tr>
+<tr><td><code>VERGI_DAIRESI</code></td><td><code>TAXOFFICE</code></td><td></td></tr>
+<tr><td><code>VERGI_NO</code>, <code>TC_KIMLIK_NO</code></td><td><code>TAXNR</code>, <code>TCKNO</code></td><td>Vergi numarası TAXNR alanına, T.C. kimlik numarası TCKNO alanına yazılır; şahıslarda ISPERSCOMP = 1 yapılır.</td></tr>
+<tr><td><code>ADRESI_FATURA</code></td><td><code>ADDR1</code>, <code>ADDR2</code></td><td>Uzun adresi iki alana bölün. Fatura adresi boşsa ADRESI_1 alanını kullanın.</td></tr>
+<tr><td><code>ILCESI_FATURA</code>, <code>ILI_FATURA</code></td><td><code>TOWN</code>, <code>CITY</code></td><td></td></tr>
+<tr><td><code>ULKESI_FATURA</code></td><td><code>COUNTRY</code></td><td></td></tr>
+<tr><td><code>POSTA_KODU_FATURA</code></td><td><code>POSTCODE</code></td><td></td></tr>
+<tr><td><code>TEL1</code></td><td><code>TELNRS1</code></td><td></td></tr>
+<tr><td><code>CEP_TEL</code></td><td><code>CELLPHONE</code></td><td></td></tr>
+<tr><td><code>FAKS</code></td><td><code>FAXNR</code></td><td></td></tr>
+<tr><td><code>E_MAIL</code></td><td><code>EMAILADDR</code></td><td></td></tr>
+<tr><td><code>WEB</code></td><td><code>WEBADDR</code></td><td></td></tr>
+<tr><td><code>GRUBU</code>, <code>ARA_GRUBU</code>, <code>OZEL_KODU1</code>, <code>OZEL_KODU2</code>, <code>OZEL_KODU3</code></td><td><code>SPECODE</code>, <code>SPECODE2</code>, <code>SPECODE3</code>, <code>SPECODE4</code>, <code>SPECODE5</code></td><td>Hangisinin nereye gittiğini yazılı tutun.</td></tr>
+<tr><td><code>DOVIZ_BIRIMI</code></td><td><code>CCURRENCY</code></td><td>Wolvox birimin kısaltmasını, Tiger numarasını tutar.</td></tr>
+<tr><td><code>ISKONTO_ORAN</code></td><td><code>DISCRATE</code></td><td></td></tr>
+<tr><td><code>VADE_GUN</code></td><td><code>PAYMENTREF</code></td><td>Gün sayısı için bir ödeme planı açın, kartta o plana bağlayın.</td></tr>
+<tr><td><code>EFATURA_KULLAN</code></td><td><code>ACCEPTEINV</code></td><td></td></tr>
+<tr><td><code>MUHKODU_ALIS</code>, <code>MUHKODU_SATIS</code></td><td><code>ACCOUNTREF</code><small>LG_XXX_CRDACREF</small></td><td>Tiger&#x27;da muhasebe hesabı kartta değil, bağlantı tablosundadır.</td></tr>
+<tr><td><code>AKTIF</code></td><td><code>ACTIVE</code></td><td>Değerler terstir: Wolvox&#x27;ta 1 aktif, Tiger&#x27;da 0 kullanımda.</td></tr>
+</tbody></table>
+<h2 id="sevkiyat-adresleri">Sevkiyat adresleri</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/wolvox.tablo.rehberi/tablo/CARI_ADRES.html"><code>CARI_ADRES</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_SHIPINFO.html"><code>LG_XXX_SHIPINFO</code></a></span></p>
+<table><thead><tr><th scope="col">Akınsoft Wolvox</th><th scope="col">Logo Tiger</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>BLMASKODU</code></td><td><code>CLIENTREF</code></td><td>CARI.BLKODU değeridir; cari koduna çevirip eşleyin.</td></tr>
+<tr><td><code>TANIMI</code></td><td><code>CODE</code></td><td></td></tr>
+</tbody></table>
+<h2 id="stok-karti">Stok kartı</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/wolvox.tablo.rehberi/tablo/STOK.html"><code>STOK</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_ITEMS.html"><code>LG_XXX_ITEMS</code></a></span></p>
+<table><thead><tr><th scope="col">Akınsoft Wolvox</th><th scope="col">Logo Tiger</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>STOKKODU</code></td><td><code>CODE</code></td><td></td></tr>
+<tr><td><code>STOK_ADI</code></td><td><code>NAME</code></td><td>Alan boyu Tiger&#x27;da daha kısaysa kalanını NAME2 alanına yazın.</td></tr>
+<tr><td><code>STOK_ADI_YD</code></td><td><code>NAME2</code></td><td>NAME2 uzun ad için kullanılmıyorsa.</td></tr>
+<tr><td><code>GRUBU</code></td><td><code>STGRPCODE</code></td><td></td></tr>
+<tr><td><code>ARA_GRUBU</code>, <code>ALT_GRUBU</code>, <code>MARKASI</code>, <code>MODELI</code>, <code>OZEL_KODU1</code></td><td><code>SPECODE</code>, <code>SPECODE2</code>, <code>SPECODE3</code>, <code>SPECODE4</code>, <code>SPECODE5</code></td><td>Marka için MARKREF de kullanılabilir.</td></tr>
+<tr><td><code>KDV_ORANI</code></td><td><code>SELLPRVAT</code>, <code>SELLVAT</code></td><td>Toptan oranı ayrıysa SELLVAT için KDV_ORANI_SATIS_TPT alanını kullanın.</td></tr>
+<tr><td><code>KDV_ORANI_ALIS</code></td><td><code>VAT</code></td><td></td></tr>
+<tr><td><code>SERINO_KULLAN</code></td><td><code>TRACKTYPE</code></td><td>Seri takibi varsa 2 (seri), yoksa 0.</td></tr>
+<tr><td><code>GTIP_NO</code></td><td><code>GTIPCODE</code></td><td></td></tr>
+<tr><td><code>MIKTAR_MINIMUM</code>, <code>MIKTAR_MAXIMUM</code></td><td><code>MINLEVEL</code>, <code>MAXLEVEL</code><small>LG_XXX_INVDEF</small></td><td>Tiger&#x27;da seviyeler ambar bazındadır.</td></tr>
+<tr><td><code>MUH_ALIS</code>, <code>MUH_SATIS_YI</code>, <code>MUH_IADE_YI</code></td><td><code>ACCOUNTREF</code><small>LG_XXX_CRDACREF</small></td><td>Alış, satış ve iade hesapları karta ayrı ayrı bağlanır.</td></tr>
+<tr><td><code>AKTIF</code></td><td><code>ACTIVE</code></td><td>Değerler terstir: Wolvox&#x27;ta 1 aktif, Tiger&#x27;da 0 kullanımda.</td></tr>
+</tbody></table>
+<h2 id="birim-ve-barkod">Birim ve barkod</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/wolvox.tablo.rehberi/tablo/STOK.html"><code>STOK</code></a>, <a href="https://denizcankelle.github.io/wolvox.tablo.rehberi/tablo/STOK_BARKOD.html"><code>STOK_BARKOD</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_UNITSETF.html"><code>LG_XXX_UNITSETF</code></a>, <a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_UNITSETL.html"><code>LG_XXX_UNITSETL</code></a>, <a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_UNITBARCODE.html"><code>LG_XXX_UNITBARCODE</code></a></span></p>
+<p>Tiger&#x27;da birimler ortak bir birim setindedir. Aynı birimleri kullanan stoklar için tek set açın.</p>
+<table><thead><tr><th scope="col">Akınsoft Wolvox</th><th scope="col">Logo Tiger</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>BIRIMI</code><small>STOK</small></td><td><code>CODE</code><small>LG_XXX_UNITSETL</small></td><td>MAINUNIT = 1.</td></tr>
+<tr><td><code>BIRIMI_2</code><small>STOK</small></td><td><code>CODE</code><small>LG_XXX_UNITSETL</small></td><td>Çevrim katsayısını bir stokta deneyip kesinleştirin.</td></tr>
+<tr><td><code>BARKODU</code><small>STOK</small></td><td><code>BARCODE</code><small>LG_XXX_UNITBARCODE</small></td><td></td></tr>
+<tr><td><code>BARKODU</code><small>STOK_BARKOD</small></td><td><code>BARCODE</code><small>LG_XXX_UNITBARCODE</small></td><td>Karttaki barkodla aynı olanları bir kez yazın.</td></tr>
+<tr><td><code>BLSTKODU</code><small>STOK_BARKOD</small></td><td><code>ITEMREF</code><small>LG_XXX_UNITBARCODE</small></td><td></td></tr>
+</tbody></table>
+<h2 id="fiyat">Fiyat</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/wolvox.tablo.rehberi/tablo/STOK_FIYAT.html"><code>STOK_FIYAT</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_PRCLIST.html"><code>LG_XXX_PRCLIST</code></a></span></p>
+<table><thead><tr><th scope="col">Akınsoft Wolvox</th><th scope="col">Logo Tiger</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>BLSTKODU</code></td><td><code>CARDREF</code></td><td></td></tr>
+<tr><td><code>ALIS_SATIS</code></td><td><code>PTYPE</code></td><td>Kodlar aynıdır: 1 alış, 2 satış.</td></tr>
+<tr><td><code>FIYATI</code></td><td><code>PRICE</code></td><td>Wolvox fiyatı KDV hariç tutar; INCVAT = 0 yapın.</td></tr>
+<tr><td><code>FIYAT_NO</code></td><td><code>GRPCODE</code></td><td>Fiyat numarası grup koduna yazılırsa eski fiyat listeleri ayrı kalır.</td></tr>
+<tr><td><code>KPB_MI</code></td><td><code>CURRENCY</code></td><td>1 yerel para. 2 ise stok kartındaki DOVIZ_BIRIMI kullanılır.</td></tr>
+</tbody></table>
+<h2 id="depo">Depo</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/wolvox.tablo.rehberi/tablo/DEPO.html"><code>DEPO</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/L_CAPIWHOUSE.html"><code>L_CAPIWHOUSE</code></a></span></p>
+<p>Wolvox hareketleri depoya adıyla bağlar. Her depo adı için bir Tiger ambar numarası belirleyin.</p>
+<table><thead><tr><th scope="col">Akınsoft Wolvox</th><th scope="col">Logo Tiger</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>DEPO_ADI</code></td><td><code>NAME</code>, <code>NR</code></td><td></td></tr>
+<tr><td><code>SUBE_KODU</code></td><td><code>DIVISNR</code></td><td></td></tr>
+</tbody></table>
+<h2 id="acik-siparis">Açık sipariş</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/wolvox.tablo.rehberi/tablo/SIPARIS.html"><code>SIPARIS</code></a>, <a href="https://denizcankelle.github.io/wolvox.tablo.rehberi/tablo/SIPARISHR.html"><code>SIPARISHR</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_ORFICHE.html"><code>LG_XXX_XX_ORFICHE</code></a>, <a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_ORFLINE.html"><code>LG_XXX_XX_ORFLINE</code></a></span></p>
+<p>Silinenleri (SIPARIS.SILINDI = 1) ve kalan miktarı sıfır olan satırları aktarmayın.</p>
+<table><thead><tr><th scope="col">Akınsoft Wolvox</th><th scope="col">Logo Tiger</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>SIPARIS_TURU</code><small>SIPARIS</small></td><td><code>TRCODE</code><small>LG_XXX_XX_ORFICHE</small></td><td>Kodlar aynıdır: 1 alınan sipariş (satış), 2 verilen sipariş (alış).</td></tr>
+<tr><td><code>SIPARIS_NO</code><small>SIPARIS</small></td><td><code>FICHENO</code><small>LG_XXX_XX_ORFICHE</small></td><td></td></tr>
+<tr><td><code>TARIHI</code><small>SIPARIS</small></td><td><code>DATE_</code><small>LG_XXX_XX_ORFICHE</small></td><td></td></tr>
+<tr><td><code>BLCRKODU</code><small>SIPARIS</small></td><td><code>CLIENTREF</code><small>LG_XXX_XX_ORFICHE</small></td><td></td></tr>
+<tr><td><code>BLMASKODU</code><small>SIPARISHR</small></td><td><code>ORDFICHEREF</code><small>LG_XXX_XX_ORFLINE</small></td><td></td></tr>
+<tr><td><code>BLSTKODU</code><small>SIPARISHR</small></td><td><code>STOCKREF</code><small>LG_XXX_XX_ORFLINE</small></td><td></td></tr>
+<tr><td><code>MIKTARI_KALAN</code><small>SIPARISHR</small></td><td><code>AMOUNT</code><small>LG_XXX_XX_ORFLINE</small></td><td></td></tr>
+<tr><td><code>KPB_KDV_HARICFY</code><small>SIPARISHR</small></td><td><code>PRICE</code><small>LG_XXX_XX_ORFLINE</small></td><td></td></tr>
+<tr><td><code>ISK_ORAN_1</code>, <code>ISK_ORAN_2</code>, <code>ISK_ORAN_3</code><small>SIPARISHR</small></td><td><code>LINETYPE</code><small>LG_XXX_XX_ORFLINE</small></td><td>Tiger&#x27;da indirim ayrı satırdır (LINETYPE = 2).</td></tr>
+<tr><td><code>KDV_ORANI</code><small>SIPARISHR</small></td><td><code>VAT</code><small>LG_XXX_XX_ORFLINE</small></td><td></td></tr>
+<tr><td><code>DEPO_ADI</code><small>SIPARISHR</small></td><td><code>SOURCEINDEX</code><small>LG_XXX_XX_ORFLINE</small></td><td></td></tr>
+<tr><td><code>TESLIM_TARIHI</code><small>SIPARIS</small></td><td><code>DUEDATE</code><small>LG_XXX_XX_ORFLINE</small></td><td></td></tr>
+</tbody></table>
+<h2 id="stok-acilisi">Stok açılışı</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/wolvox.tablo.rehberi/tablo/STOKHR.html"><code>STOKHR</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_STLINE.html"><code>LG_XXX_XX_STLINE</code></a></span></p>
+<p>Wolvox&#x27;ta bakiye hareketlerden toplanır; silinenleri (SILINDI = 1) almayın. Tiger&#x27;da devir fişi (TRCODE = 14) olarak girilir.</p>
+<table><thead><tr><th scope="col">Akınsoft Wolvox</th><th scope="col">Logo Tiger</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>BLSTKODU</code></td><td><code>STOCKREF</code></td><td></td></tr>
+<tr><td><code>DEPO_ADI</code></td><td><code>SOURCEINDEX</code></td><td></td></tr>
+<tr><td><code>KPB_GMIK</code>, <code>KPB_CMIK</code></td><td><code>AMOUNT</code></td><td>Giriş eksi çıkış.</td></tr>
+<tr><td><code>KPB_FIYATI</code></td><td><code>PRICE</code></td><td>Birim maliyeti kendi maliyet raporunuzdan alın.</td></tr>
+</tbody></table>
+<h2 id="cari-acilisi">Cari açılışı</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/wolvox.tablo.rehberi/tablo/CARIHR.html"><code>CARIHR</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_CLFLINE.html"><code>LG_XXX_XX_CLFLINE</code></a></span></p>
+<p>Açılış fişi (TRCODE = 14) olarak girilir. Yaşlandırma ilk günden çalışsın diye tek bakiye yerine açık belgeleri vadeleriyle aktarın.</p>
+<table><thead><tr><th scope="col">Akınsoft Wolvox</th><th scope="col">Logo Tiger</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>BLCRKODU</code></td><td><code>CLIENTREF</code></td><td></td></tr>
+<tr><td><code>TARIHI</code></td><td><code>DATE_</code></td><td></td></tr>
+<tr><td><code>KPB_BTUT</code>, <code>KPB_ATUT</code></td><td><code>SIGN</code>, <code>AMOUNT</code></td><td>Borç SIGN = 0, alacak SIGN = 1; tutar her zaman artıdır.</td></tr>
+<tr><td><code>VADESI</code></td><td><code>DATE_</code><small>LG_XXX_XX_PAYTRANS</small></td><td></td></tr>
+<tr><td><code>EVRAK_NO</code></td><td><code>DOCODE</code></td><td></td></tr>
+<tr><td><code>ACIKLAMA</code></td><td><code>LINEEXP</code></td><td></td></tr>
+<tr><td><code>DOVIZ_BIRIMI</code></td><td><code>TRCURR</code></td><td></td></tr>
+<tr><td><code>DVZ_BTUT</code>, <code>DVZ_ATUT</code></td><td><code>TRNET</code></td><td></td></tr>
+</tbody></table>
+<h2 id="cek-ve-senet">Çek ve senet</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/wolvox.tablo.rehberi/tablo/CEK_SENET.html"><code>CEK_SENET</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/tablo/LG_XXX_XX_CSCARD.html"><code>LG_XXX_XX_CSCARD</code></a></span></p>
+<p>Yalnızca sonuçlanmamış ve silinmemiş kayıtları aktarın; devir bordrosu olarak girin.</p>
+<table><thead><tr><th scope="col">Akınsoft Wolvox</th><th scope="col">Logo Tiger</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>EVRAK_TURU</code></td><td><code>DOC</code></td><td>Kodlar aynıdır: 1 müşteri çeki, 2 müşteri senedi, 3 kendi çekimiz, 4 kendi senedimiz.</td></tr>
+<tr><td><code>EVRAK_NO</code></td><td><code>SERINO</code></td><td></td></tr>
+<tr><td><code>VADESI</code></td><td><code>DUEDATE</code></td><td></td></tr>
+<tr><td><code>KPB_TUTARI</code>, <code>ODENEN_TUTAR</code></td><td><code>AMOUNT</code></td><td>Kısmi tahsilat varsa kalan tutar.</td></tr>
+<tr><td><code>ASIL_BORCLU</code></td><td><code>OWING</code></td><td></td></tr>
+<tr><td><code>BANKA_HESAPNO</code></td><td><code>BNACCOUNTNO</code></td><td></td></tr>
+<tr><td><code>DOVIZ_BIRIMI</code></td><td><code>TRCURR</code></td><td></td></tr>
+<tr><td><code>EVRAK_DURUMU</code>, <code>BANKA_DURUMU</code></td><td><code>CURRSTAT</code></td><td>Tiger&#x27;da 1 portföyde, 2 ciro edildi, 3 teminatta, 4 tahsilde. Wolvox&#x27;ta iki alanı birlikte okuyup kendi verinizde eşleyin.</td></tr>
+</tbody></table>
+<footer>
+<p><a href="../en/gecis/wolvox-logo-tiger.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Alanlar rehberlerdeki adlarla denetlenmiştir; aktarımdan önce kendi kurulumunuzda deneyin. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Yanlış veya eksik eşleşme bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+</body>
+</html>

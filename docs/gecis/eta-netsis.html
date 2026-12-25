@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ETA → Logo Netsis geçişi: alan eşleştirme</title>
+<meta name="description" content="ETA verisini Logo Netsis programına aktarırken hangi tablo ve alan nereye yazılır? 72 alan eşleşmesi, kod dönüşümleri ve aktarım sırası.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/gecis/eta-netsis.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/gecis/eta-netsis.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/gecis/eta-netsis.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;--b:#5b3a9c}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#1a6b8f;--b:#0b6b4f}@media(prefers-color-scheme:dark){:root{--a:#86cbe8;--b:#5cc9a1}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0;text-wrap:balance}
+h2{font-size:1.2rem;margin:36px 0 4px;scroll-margin-top:12px}
+p{margin:.4rem 0;color:var(--mut);max-width:75ch}
+p.u{color:var(--fg);border:1px solid var(--line);background:var(--card);border-radius:6px;padding:10px 12px;margin:14px 0}
+p b{color:var(--fg)}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul{padding-left:1.2em;margin:.6rem 0}li{margin:6px 0}
+nav ul{columns:2;list-style:none;padding:0}nav li{break-inside:avoid;margin:0}nav a{display:block;padding:7px 0}
+table{width:100%;border-collapse:collapse;margin:10px 0;table-layout:fixed}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:nth-child(1){width:29%}th:nth-child(2){width:31%}
+th,td{border-top:1px solid var(--line);padding:8px 12px 8px 0;vertical-align:top}
+td:nth-child(1) code{color:var(--a)}td:nth-child(2) code{color:var(--b)}
+td small{display:block;color:var(--mut);font-size:.82rem;line-height:1.35}td:nth-child(3){font-size:.92rem}
+.t a:first-child{font-weight:600}.a{color:var(--a);font-weight:600}.b{color:var(--b);font-weight:600}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem}
+@media(max-width:640px){nav ul{columns:1}thead{position:absolute;clip-path:inset(50%)}tr{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;border-top:1px solid var(--line);padding:9px 0}td{border:0;padding:0}td:nth-child(3){grid-column:1/-1;margin-top:4px}td:empty{display:none}}
+</style>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">Geçiş sayfaları</a></p>
+<h1>ETA → Logo Netsis geçişi: alan eşleştirme</h1>
+<p>ETA&#x27;daki kart ve açık kayıtların Logo Netsis&#x27;te hangi alana yazılacağı.</p>
+<p class="u">Netsis tablolarını elle doldurmak bakiye ve toplam tablolarını bozar. Aktarımı NetOpenX veya programın kendi aktarım araçlarıyla yapın, bu sayfayı eşleştirme ve kontrol için kullanın. ETA tablo yapısı açık belgelenmemiştir; kod değerlerini önce kendi verinizde denetleyin.</p>
+<p><b>Aktarım sırası:</b> Hesap planı; depo; cari kart; stok, barkod ve fiyat; açık sipariş; stok, cari, çek, senet ve muhasebe açılışı.</p>
+<p><b>Aktarımdan sonra kontrol:</b> Cari bakiyeleri, depo bazında stok miktarı, mizan, çek ve senet portföyü ve açık sipariş kalanı iki programda aynı olmalı.</p>
+<nav aria-label="Bölümler"><ul><li><a href="#cari-kart">Cari kart</a></li><li><a href="#stok-karti">Stok kartı</a></li><li><a href="#barkod">Barkod</a></li><li><a href="#fiyat">Fiyat</a></li><li><a href="#depo">Depo</a></li><li><a href="#acik-siparis">Açık sipariş</a></li><li><a href="#stok-acilisi">Stok açılışı</a></li><li><a href="#cari-acilisi">Cari açılışı</a></li><li><a href="#musteri-cekleri">Müşteri çekleri</a></li><li><a href="#hesap-plani-ve-muhasebe-acilisi">Hesap planı ve muhasebe açılışı</a></li></ul></nav>
+<h2 id="cari-kart">Cari kart</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/eta.tablo.rehberi/tablo/CARKART.html"><code>CARKART</code></a>, <a href="https://denizcankelle.github.io/eta.tablo.rehberi/tablo/ADRESLER.html"><code>ADRESLER</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLCASABIT.html"><code>TBLCASABIT</code></a></span></p>
+<p>ADRESLER tablosu başka kartların adreslerini de tutar. Cari adreslerini ADRMODUL ile ayırın; cari kodu ADRKOD1 alanındadır.</p>
+<table><thead><tr><th scope="col">ETA</th><th scope="col">Logo Netsis</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>CARKOD</code><small>CARKART</small></td><td><code>CARI_KOD</code></td><td></td></tr>
+<tr><td><code>CARUNVAN</code>, <code>CARUNVAN2</code><small>CARKART</small></td><td><code>CARI_ISIM</code></td><td>İki satırı birleştirin.</td></tr>
+<tr><td><code>CARVERDAIRE</code><small>CARKART</small></td><td><code>VERGI_DAIRESI</code></td><td></td></tr>
+<tr><td><code>CARVERHESNO</code><small>CARKART</small></td><td><code>VERGI_NUMARASI</code></td><td></td></tr>
+<tr><td><code>CARGRUPKODU</code><small>CARKART</small></td><td><code>GRUP_KODU</code></td><td></td></tr>
+<tr><td><code>CAROZKOD1</code>, <code>CAROZKOD2</code>, <code>CAROZKOD3</code>, <code>CAROZKOD4</code><small>CARKART</small></td><td><code>RAPOR_KODU1</code>, <code>RAPOR_KODU2</code>, <code>RAPOR_KODU3</code>, <code>RAPOR_KODU4</code></td><td></td></tr>
+<tr><td><code>CARDOVKOD1</code><small>CARKART</small></td><td><code>DOVIZ_TIPI</code></td><td>Döviz kodları iki programda aynı olmayabilir; tek tek eşleyin.</td></tr>
+<tr><td><code>CARISKYUZ</code><small>CARKART</small></td><td><code>ISKONTO_ORANI</code></td><td></td></tr>
+<tr><td><code>CARVADENO</code><small>CARKART</small></td><td><code>VADE_GUNU</code></td><td>Vade tanımındaki gün sayısını yazın.</td></tr>
+<tr><td><code>CARMUHKODU</code><small>CARKART</small></td><td><code>M_KOD</code></td><td></td></tr>
+<tr><td><code>ADRADRES1</code>, <code>ADRADRES2</code>, <code>ADRADRES3</code><small>ADRESLER</small></td><td><code>CARI_ADRES</code></td><td>Satırları birleştirin.</td></tr>
+<tr><td><code>ADRILCE</code>, <code>ADRIL</code><small>ADRESLER</small></td><td><code>CARI_ILCE</code>, <code>CARI_IL</code></td><td></td></tr>
+<tr><td><code>ADRPOSTAKOD</code><small>ADRESLER</small></td><td><code>POSTAKODU</code></td><td></td></tr>
+<tr><td><code>ADRULKE</code><small>ADRESLER</small></td><td><code>ULKE_KODU</code></td><td></td></tr>
+<tr><td><code>ADRTEL1</code><small>ADRESLER</small></td><td><code>CARI_TEL</code></td><td></td></tr>
+<tr><td><code>ADRFAX1</code><small>ADRESLER</small></td><td><code>FAX</code></td><td></td></tr>
+<tr><td><code>ADREMAIL1</code><small>ADRESLER</small></td><td><code>EMAIL</code></td><td></td></tr>
+<tr><td><code>ADRURL1</code><small>ADRESLER</small></td><td><code>WEB</code></td><td></td></tr>
+</tbody></table>
+<h2 id="stok-karti">Stok kartı</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/eta.tablo.rehberi/tablo/STKKART.html"><code>STKKART</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLSTSABIT.html"><code>TBLSTSABIT</code></a></span></p>
+<table><thead><tr><th scope="col">ETA</th><th scope="col">Logo Netsis</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>STKKOD</code></td><td><code>STOK_KODU</code></td><td></td></tr>
+<tr><td><code>STKCINSI</code></td><td><code>STOK_ADI</code></td><td></td></tr>
+<tr><td><code>STKGRUPKOD</code></td><td><code>GRUP_KODU</code></td><td></td></tr>
+<tr><td><code>STKOZKOD1</code>, <code>STKOZKOD2</code>, <code>STKOZKOD3</code>, <code>STKOZKOD4</code>, <code>STKOZKOD5</code></td><td><code>KOD_1</code>, <code>KOD_2</code>, <code>KOD_3</code>, <code>KOD_4</code>, <code>KOD_5</code></td><td></td></tr>
+<tr><td><code>STKURETKOD</code></td><td><code>URETICI_KODU</code></td><td></td></tr>
+<tr><td><code>STKTEDARIKKOD</code></td><td><code>SATICI_KODU</code></td><td></td></tr>
+<tr><td><code>STKBIRIM</code>, <code>STKBIRIM2</code></td><td><code>OLCU_BR1</code>, <code>OLCU_BR2</code></td><td></td></tr>
+<tr><td><code>STKBRM2CAR</code>, <code>STKBRM2BOL</code></td><td><code>PAY_1</code>, <code>PAYDA_1</code></td><td>Çarpan ve bölenin yönünü bir stokta (1 koli = 12 adet gibi) deneyip kesinleştirin.</td></tr>
+<tr><td><code>STKKRITIKSEVIYE</code>, <code>STKOPTIMALSEVIYE</code></td><td><code>ASGARI_STOK</code>, <code>AZAMI_STOK</code></td><td></td></tr>
+</tbody></table>
+<h2 id="barkod">Barkod</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/eta.tablo.rehberi/tablo/STKBARKOD.html"><code>STKBARKOD</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLSTOKBAR.html"><code>TBLSTOKBAR</code></a></span></p>
+<table><thead><tr><th scope="col">ETA</th><th scope="col">Logo Netsis</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>STKBARKOD</code></td><td><code>BARKOD</code></td><td></td></tr>
+<tr><td><code>STKBARSTKKOD</code></td><td><code>STOK_KODU</code></td><td></td></tr>
+</tbody></table>
+<h2 id="fiyat">Fiyat</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/eta.tablo.rehberi/tablo/STKFIYAT.html"><code>STKFIYAT</code></a>, <a href="https://denizcankelle.github.io/eta.tablo.rehberi/tablo/STKFIYTIP.html"><code>STKFIYTIP</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLSTOKFIAT.html"><code>TBLSTOKFIAT</code></a></span></p>
+<table><thead><tr><th scope="col">ETA</th><th scope="col">Logo Netsis</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>STKFIYSTKKOD</code><small>STKFIYAT</small></td><td><code>STOKKODU</code></td><td></td></tr>
+<tr><td><code>STKFIYNO</code><small>STKFIYAT</small></td><td><code>A_S</code></td><td>Alış veya satış olduğu STKFIYTIP tablosundaki fiyat tanımından anlaşılır: alış A, satış S.</td></tr>
+<tr><td><code>STKFIYTUTAR</code><small>STKFIYAT</small></td><td><code>FIYAT1</code></td><td>Netsis bir satırda dört fiyat tutar (FIYAT1, FIYAT2, FIYAT3, FIYAT4); ETA&#x27;daki her fiyat numarasını birine yerleştirin.</td></tr>
+<tr><td><code>STKFIYDOVKOD</code><small>STKFIYAT</small></td><td><code>FIYATDOVIZTIPI</code></td><td></td></tr>
+<tr><td><code>STKFIYBASTAR</code>, <code>STKFIYBITTAR</code><small>STKFIYAT</small></td><td><code>BASTAR</code>, <code>BITTAR</code></td><td></td></tr>
+</tbody></table>
+<h2 id="depo">Depo</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/eta.tablo.rehberi/tablo/DEPO.html"><code>DEPO</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLSTOKDP.html"><code>TBLSTOKDP</code></a></span></p>
+<table><thead><tr><th scope="col">ETA</th><th scope="col">Logo Netsis</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>DEPKOD</code></td><td><code>DEPO_KODU</code></td><td>Netsis depo kodu sayıdır; harfli kodlara numara verin.</td></tr>
+<tr><td><code>DEPADI</code></td><td><code>DEPO_ISMI</code></td><td></td></tr>
+</tbody></table>
+<h2 id="acik-siparis">Açık sipariş</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/eta.tablo.rehberi/tablo/SIPFIS.html"><code>SIPFIS</code></a>, <a href="https://denizcankelle.github.io/eta.tablo.rehberi/tablo/SIPHAR.html"><code>SIPHAR</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLSIPAMAS.html"><code>TBLSIPAMAS</code></a>, <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLSIPATRA.html"><code>TBLSIPATRA</code></a></span></p>
+<p>Kapalı siparişleri ve kalan miktarı sıfır olan satırları aktarmayın.</p>
+<table><thead><tr><th scope="col">ETA</th><th scope="col">Logo Netsis</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>SIPFISGCFLAG</code><small>SIPFIS</small></td><td><code>FTIRSIP</code><small>TBLSIPAMAS</small></td><td>2 (çıkış, satış) → 6 (müşteri siparişi), 1 (giriş, alış) → 7 (satıcı siparişi).</td></tr>
+<tr><td><code>SIPFISEVRAKNO1</code><small>SIPFIS</small></td><td><code>FATIRS_NO</code><small>TBLSIPAMAS</small></td><td></td></tr>
+<tr><td><code>SIPFISTAR</code><small>SIPFIS</small></td><td><code>TARIH</code><small>TBLSIPAMAS</small></td><td></td></tr>
+<tr><td><code>SIPFISCARKOD</code><small>SIPFIS</small></td><td><code>CARI_KODU</code><small>TBLSIPAMAS</small></td><td></td></tr>
+<tr><td><code>SIPFISSATKOD</code><small>SIPFIS</small></td><td><code>PLA_KODU</code><small>TBLSIPAMAS</small></td><td></td></tr>
+<tr><td><code>SIPFISODEMEKOD</code><small>SIPFIS</small></td><td><code>ODEKOD</code><small>TBLSIPAMAS</small></td><td></td></tr>
+<tr><td><code>SIPHARSTKKOD</code><small>SIPHAR</small></td><td><code>STOK_KODU</code><small>TBLSIPATRA</small></td><td></td></tr>
+<tr><td><code>SIPHARKALMIKTAR</code><small>SIPHAR</small></td><td><code>STHAR_GCMIK</code><small>TBLSIPATRA</small></td><td></td></tr>
+<tr><td><code>SIPHARFIYAT</code><small>SIPHAR</small></td><td><code>STHAR_BF</code><small>TBLSIPATRA</small></td><td></td></tr>
+<tr><td><code>SIPHARKDVYUZ</code><small>SIPHAR</small></td><td><code>STHAR_KDV</code><small>TBLSIPATRA</small></td><td></td></tr>
+<tr><td><code>SIPHARDEPOKOD</code><small>SIPHAR</small></td><td><code>DEPO_KODU</code><small>TBLSIPATRA</small></td><td></td></tr>
+<tr><td><code>SIPHARTERMINTAR</code><small>SIPHAR</small></td><td><code>STHAR_TESTAR</code><small>TBLSIPATRA</small></td><td></td></tr>
+</tbody></table>
+<h2 id="stok-acilisi">Stok açılışı</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/eta.tablo.rehberi/tablo/DEPSTKKART.html"><code>DEPSTKKART</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLSTOKPH.html"><code>TBLSTOKPH</code></a></span></p>
+<p>TBLSTOKPH bir toplam tablosudur; programa açılış fişi girildiğinde dolar. Aktarımdan sonra bu tabloyla karşılaştırın.</p>
+<table><thead><tr><th scope="col">ETA</th><th scope="col">Logo Netsis</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>DEPSTKSTKKOD</code></td><td><code>STOK_KODU</code></td><td></td></tr>
+<tr><td><code>DEPSTKDEPOKOD</code></td><td><code>DEPO_KODU</code></td><td></td></tr>
+<tr><td><code>DEPSTKBAKIYE</code></td><td><code>TOP_GIRIS_MIK</code>, <code>TOP_CIKIS_MIK</code></td><td>Giriş eksi çıkış, ETA bakiyesine eşit olmalı.</td></tr>
+</tbody></table>
+<h2 id="cari-acilisi">Cari açılışı</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/eta.tablo.rehberi/tablo/CARHAR.html"><code>CARHAR</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLCAHAR.html"><code>TBLCAHAR</code></a></span></p>
+<p>Yaşlandırma ilk günden çalışsın diye tek bakiye yerine açık belgeleri vadeleriyle aktarın.</p>
+<table><thead><tr><th scope="col">ETA</th><th scope="col">Logo Netsis</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>CARHARCARKOD</code></td><td><code>CARI_KOD</code></td><td></td></tr>
+<tr><td><code>CARHARTAR</code></td><td><code>TARIH</code></td><td></td></tr>
+<tr><td><code>CARHARVADETAR</code></td><td><code>VADE_TARIHI</code></td><td></td></tr>
+<tr><td><code>CARHARGCFLAG</code>, <code>CARHARTUTAR</code></td><td><code>BORC</code>, <code>ALACAK</code></td><td>1 ise BORC, 2 ise ALACAK alanına yazılır.</td></tr>
+<tr><td><code>CARHAREVRAKNO</code></td><td><code>BELGE_NO</code></td><td></td></tr>
+<tr><td><code>CARHARACIKLAMA</code></td><td><code>ACIKLAMA</code></td><td></td></tr>
+<tr><td><code>CARHARDOVKOD</code>, <code>CARHARDOVTUTAR</code></td><td><code>DOVIZ_TURU</code>, <code>DOVIZ_TUTAR</code></td><td></td></tr>
+</tbody></table>
+<h2 id="musteri-cekleri">Müşteri çekleri</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/eta.tablo.rehberi/tablo/CSNKART.html"><code>CSNKART</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLMCEK.html"><code>TBLMCEK</code></a></span></p>
+<p>Yalnızca sonuçlanmamış müşteri çeklerini aktarın. Müşteri senetleri TBLMSEN tablosundadır, alanları aynıdır.</p>
+<table><thead><tr><th scope="col">ETA</th><th scope="col">Logo Netsis</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>CSKPORTFOYNO</code></td><td><code>SC_NO</code></td><td></td></tr>
+<tr><td><code>CSKBANCEKNO</code></td><td><code>CEKSERI</code></td><td>Çekin üzerindeki numaranın hangi alanda durduğunu bir çekte denetleyin.</td></tr>
+<tr><td><code>CSKVADETAR</code></td><td><code>VADETRH</code></td><td></td></tr>
+<tr><td><code>CSKTUTAR</code></td><td><code>TUTAR</code></td><td></td></tr>
+<tr><td><code>CSKASILBORCLU</code></td><td><code>SC_ABORCLU</code></td><td></td></tr>
+<tr><td><code>CSKBANCEKHESNO</code></td><td><code>C_NUMARA</code></td><td></td></tr>
+<tr><td><code>CSKDOVKOD</code></td><td><code>DOVTIP</code></td><td></td></tr>
+<tr><td><code>CSKSONHARPOZKOD</code></td><td><code>SC_SONDUR</code>, <code>SC_YERI</code></td><td>ETA&#x27;daki pozisyon kodlarının anlamı CSNPOZTIP tablosundadır.</td></tr>
+</tbody></table>
+<h2 id="hesap-plani-ve-muhasebe-acilisi">Hesap planı ve muhasebe açılışı</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/eta.tablo.rehberi/tablo/MUHHESAP.html"><code>MUHHESAP</code></a>, <a href="https://denizcankelle.github.io/eta.tablo.rehberi/tablo/MUHHAR.html"><code>MUHHAR</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLMUPLAN.html"><code>TBLMUPLAN</code></a>, <a href="https://denizcankelle.github.io/netsis.tablo.rehberi/tablo/TBLMUHFIS.html"><code>TBLMUHFIS</code></a></span></p>
+<table><thead><tr><th scope="col">ETA</th><th scope="col">Logo Netsis</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>MUHKOD</code><small>MUHHESAP</small></td><td><code>HESAP_KODU</code><small>TBLMUPLAN</small></td><td></td></tr>
+<tr><td><code>MUHADI1</code><small>MUHHESAP</small></td><td><code>HS_ADI</code><small>TBLMUPLAN</small></td><td></td></tr>
+<tr><td><code>MUHHARMUHKOD</code><small>MUHHAR</small></td><td><code>HES_KOD</code><small>TBLMUHFIS</small></td><td></td></tr>
+<tr><td><code>MUHHARBATIPI</code><small>MUHHAR</small></td><td><code>BA</code><small>TBLMUHFIS</small></td><td>Kodlar aynıdır: 1 borç, 2 alacak.</td></tr>
+<tr><td><code>MUHHARTUTAR</code><small>MUHHAR</small></td><td><code>TUTAR</code><small>TBLMUHFIS</small></td><td></td></tr>
+<tr><td><code>MUHHARACIKLAMA</code><small>MUHHAR</small></td><td><code>ACIKLAMA</code><small>TBLMUHFIS</small></td><td></td></tr>
+</tbody></table>
+<footer>
+<p><a href="../en/gecis/eta-netsis.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Alanlar rehberlerdeki adlarla denetlenmiştir; aktarımdan önce kendi kurulumunuzda deneyin. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Yanlış veya eksik eşleşme bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+</body>
+</html>

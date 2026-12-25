@@ -1,0 +1,114 @@
+@kaynak wolvox
+@hedef mikro
+@giris Akınsoft Wolvox'taki kart ve açık kayıtların Mikro'da hangi alana yazılacağı. | Where the master data and open items of Akınsoft Wolvox go in Mikro.
+@uyari Mikro tablolarına doğrudan yazmak kayıt anahtarlarını ve programın denetimlerini atlar. Aktarımı programın kendi veri aktarım araçlarıyla yapın, bu sayfayı eşleştirme ve kontrol için kullanın. Wolvox tablo yapısı açık belgelenmemiştir; kod değerlerini önce kendi verinizde denetleyin. | Writing to Mikro tables directly skips record keys and the checks of the program. Use its own import tools and this page for mapping and checking. The Wolvox tables are not publicly documented; check the code values in your own data first.
+@sira Hesap planı; depo; cari kart ve adresler; stok, barkod ve fiyat; açık sipariş; stok, cari, çek ve senet açılışı | Chart of accounts; warehouses; customers, vendors and addresses; items, barcodes and prices; open orders; opening balances for stock, partners, checks and notes
+@kontrol Cari bakiyeleri, depo bazında stok miktarı, çek ve senet portföyü ve açık sipariş kalanı iki programda aynı olmalı. | Partner balances, stock by warehouse, the check portfolio and open order quantities must match in both programs.
+
+# Cari kart | Customer and vendor master
+CARI => CARI_HESAPLAR
+> Silinen kayıtları (SILINDI = 1) aktarmayın. | Leave out deleted records (SILINDI = 1).
+CARIKODU => cari_kod
+TICARI_UNVANI, ADI, SOYADI => cari_unvan1, cari_unvan2 :: Ticari unvan boşsa ad ve soyadı birleştirin. | If the trade name is empty, join the first and last name.
+VERGI_DAIRESI => cari_vdaire_adi
+VERGI_NO, TC_KIMLIK_NO => cari_vdaire_no :: Şahıslarda T.C. kimlik numarası yazılır. | Use the national ID for individuals.
+DOVIZ_BIRIMI => cari_doviz_cinsi :: Wolvox birimin kısaltmasını, Mikro numarasını tutar. | Wolvox stores the currency code, Mikro a number.
+GRUBU => cari_grup_kodu
+OZEL_KODU1, SEKTOR => cari_bolge_kodu, cari_sektor_kodu :: Hangi kodun nereye gideceğini siz belirleyin. | Decide which code goes where.
+E_MAIL => cari_EMail
+CEP_TEL => cari_CepTel
+WEB => cari_wwwadresi
+EFATURA_KULLAN => cari_efatura_fl
+MUHKODU_ALIS, MUHKODU_SATIS => cari_muh_kod :: Mikro'da cari için tek ana hesap vardır. | Mikro has one main account per partner.
+AKTIF => cari_cari_kilitli_flg :: Pasif cari (0) Mikro'da kilitli (1) yapılır. | An inactive account (0) becomes locked (1) in Mikro.
+
+# Adresler | Addresses
+CARI, CARI_ADRES => CARI_HESAP_ADRESLERI
+> Fatura adresi 1 numaralı adres olarak, CARI_ADRES satırları sonraki numaralarla girilir. | The billing address becomes address 1; the CARI_ADRES rows get the next numbers.
+CARI.CARIKODU => adr_cari_kod
+CARI.ADRESI_FATURA => adr_cadde, adr_sokak
+CARI.ILCESI_FATURA, CARI.ILI_FATURA => adr_ilce, adr_il
+CARI.ULKESI_FATURA => adr_ulke
+CARI.POSTA_KODU_FATURA => adr_posta_kodu
+CARI.TEL1 => adr_tel_bolge_kodu, adr_tel_no1 :: Alan kodunu ayırın. | Split off the area code.
+CARI.EFATURA_POSTA_KUTUSU => adr_efatura_alias
+CARI_ADRES.ADRESI => adr_cadde, adr_sokak
+CARI_ADRES.ILCESI, CARI_ADRES.ILI => adr_ilce, adr_il
+
+# Stok kartı | Item master
+STOK => STOKLAR
+STOKKODU => sto_kod
+STOK_ADI => sto_isim
+STOK_ADI_YD => sto_yabanci_isim
+BIRIMI => sto_birim1_ad
+BIRIMI_2 => sto_birim2_ad :: Çevrim katsayısını sto_birim2_katsayi alanına yazın; işareti çevrimin yönünü verir. | Write the conversion factor to sto_birim2_katsayi; its sign gives the direction.
+KDV_ORANI => sto_perakende_vergi, sto_toptan_vergi :: Mikro oranı değil sıra numarasını tutar; oranı numaraya çevirin. | Mikro stores a sequence number, not the rate; convert the rate to it.
+GRUBU, ALT_GRUBU => sto_anagrup_kod, sto_altgrup_kod
+MARKASI => sto_marka_kodu
+SERINO_KULLAN => sto_detay_takip :: Seri takibi varsa 3, yoksa 0. | 3 if serial numbers are tracked, otherwise 0.
+GTIP_NO => sto_GtipNo
+MIKTAR_MINIMUM, MIKTAR_MAXIMUM => sto_min_stok, sto_max_stok
+AKTIF => sto_pasif_fl :: Değerler terstir: Wolvox'ta 1 aktif, Mikro'da 1 pasif. | The values are reversed: 1 is active in Wolvox and inactive in Mikro.
+
+# Barkod | Barcodes
+STOK_BARKOD => BARKOD_TANIMLARI
+> STOK.BARKODU alanındaki barkodu da ekleyin; aynı olanları bir kez yazın. | Add the barcode in STOK.BARKODU too; write duplicates only once.
+BARKODU => bar_kodu
+BLSTKODU => bar_stokkodu :: STOK.BLKODU değeridir; stok koduna çevirin. | This is STOK.BLKODU; convert it to the item code.
+BIRIMI => bar_birimpntr :: Birimin stok kartındaki sırası (1, 2). | The position of the unit on the item (1, 2).
+
+# Fiyat | Prices
+STOK_FIYAT => STOK_SATIS_FIYAT_LISTELERI, STOK_SATIS_FIYAT_LISTE_TANIMLARI
+> Yalnızca satış fiyatlarını (ALIS_SATIS = 2) aktarın. | Move only the sales prices (ALIS_SATIS = 2).
+BLSTKODU => STOK_SATIS_FIYAT_LISTELERI.sfiyat_stokkod
+FIYAT_NO => STOK_SATIS_FIYAT_LISTELERI.sfiyat_listesirano
+FIYATI => STOK_SATIS_FIYAT_LISTELERI.sfiyat_fiyati
+KPB_MI => STOK_SATIS_FIYAT_LISTELERI.sfiyat_doviz :: 1 yerel para (0). 2 ise stok kartındaki DOVIZ_BIRIMI kullanılır. | 1 is local currency (0). For 2 use DOVIZ_BIRIMI on the item.
+TANIMI => STOK_SATIS_FIYAT_LISTE_TANIMLARI.sfl_kdvdahil :: Wolvox fiyatı KDV hariç tutar; liste tanımında KDV hariç seçin. | Wolvox stores prices without VAT; define the list as without VAT.
+
+# Depo | Warehouse
+DEPO => DEPOLAR
+> Wolvox hareketleri depoya adıyla bağlar. Her depo adı için bir Mikro depo numarası belirleyin. | Wolvox links movements to a warehouse by name. Choose a Mikro warehouse number for each name.
+DEPO_ADI => dep_adi, dep_no
+SUBE_KODU => dep_subeno
+
+# Açık sipariş | Open orders
+SIPARIS, SIPARISHR => SIPARISLER
+> Mikro'da ayrı başlık tablosu yoktur; başlık bilgisi her satırda yinelenir. Silinenleri ve kalan miktarı sıfır olan satırları aktarmayın. | Mikro has no header table; the header is repeated on every row. Leave out deleted orders and lines with nothing remaining.
+SIPARIS.SIPARIS_TURU => sip_tip :: 1 (satış) → 0, 2 (alış) → 1. | 1 (sales) → 0, 2 (purchase) → 1.
+SIPARIS.SIPARIS_NO => sip_evrakno_seri, sip_evrakno_sira :: Harf ve rakam kısmını ayırın. | Split the letters and the digits.
+SIPARIS.TARIHI => sip_tarih
+SIPARIS.CARIKODU => sip_musteri_kod
+SIPARIS.TESLIM_TARIHI => sip_teslim_tarih
+SIPARISHR.STOKKODU => sip_stok_kod
+SIPARISHR.MIKTARI_KALAN => sip_miktar :: Kalan miktarı yeni sipariş miktarı olarak yazın; sip_teslim_miktar sıfır kalır. | Write the remaining quantity as the new ordered quantity; sip_teslim_miktar stays zero.
+SIPARISHR.KPB_KDV_HARICFY => sip_b_fiyat
+SIPARISHR.DEPO_ADI => sip_depono
+
+# Stok açılışı | Opening stock
+STOKHR => STOK_HAREKETLERI
+> Wolvox'ta bakiye hareketlerden toplanır; silinenleri (SILINDI = 1) almayın. Mikro'da stok ve depo bazında açılış fişi olarak girin. | In Wolvox the balance is summed from the movements; leave out deleted rows (SILINDI = 1). In Mikro enter an opening slip per item and warehouse.
+BLSTKODU => sth_stok_kod
+DEPO_ADI => sth_giris_depo_no
+KPB_GMIK, KPB_CMIK => sth_miktar :: Giriş eksi çıkış. | Receipts minus issues.
+KPB_FIYATI => sth_maliyet_ana :: Birim maliyeti kendi raporunuzdan alıp miktarla çarpın. | Take the unit cost from your own report and multiply it by the quantity.
+
+# Cari açılışı | Partner opening balances
+CARIHR => CARI_HESAP_HAREKETLERI
+> Yaşlandırma ilk günden çalışsın diye tek bakiye yerine açık belgeleri vadeleriyle aktarın. | Move open documents with their due dates instead of one balance, so that aging works from the first day.
+BLCRKODU => cha_kod :: CARI.BLKODU değeridir; cari koduna çevirin. | This is CARI.BLKODU; convert it to the account code.
+TARIHI => cha_tarihi
+VADESI => cha_vade :: Tarih YYYYAAGG biçiminde sayı olarak yazılır. | The date is written as a number in the form YYYYMMDD.
+KPB_BTUT, KPB_ATUT => cha_tip, cha_meblag :: Borç 0, alacak 1; tutar her zaman artıdır. | A debit is 0, a credit 1; the amount is always positive.
+DOVIZ_BIRIMI => cha_d_cins
+
+# Çek ve senet | Checks and notes
+CEK_SENET => ODEME_EMIRLERI
+> Yalnızca sonuçlanmamış ve silinmemiş kayıtları aktarın. | Move only open records that are not deleted.
+EVRAK_TURU => sck_tip :: 1 → 0 (müşteri çeki), 2 → 1 (müşteri senedi), 3 → 2 (kendi çekimiz), 4 → 3 (kendi senedimiz). | 1 → 0 (customer check), 2 → 1 (customer note), 3 → 2 (own check), 4 → 3 (own note).
+EVRAK_NO => sck_no
+VADESI => sck_vade
+KPB_TUTARI, ODENEN_TUTAR => sck_tutar, sck_odenen
+ASIL_BORCLU => sck_borclu
+DOVIZ_BIRIMI => sck_doviz
+EVRAK_DURUMU, BANKA_DURUMU => sck_sonpoz :: Mikro'da 0 portföyde, 1 ciro edildi, 2 tahsilde, 3 teminatta. Wolvox'ta iki alanı birlikte okuyup kendi verinizde eşleyin. | In Mikro 0 is in hand, 1 endorsed, 2 at the bank, 3 pledged. In Wolvox read both fields together and map them on your own data.

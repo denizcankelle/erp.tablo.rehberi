@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ETA to Logo Tiger migration: field mapping</title>
+<meta name="description" content="Which table and field goes where when you move ETA data to Logo Tiger? 81 field mappings, code conversions and the loading order.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/gecis/eta-logo-tiger.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/gecis/eta-logo-tiger.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/gecis/eta-logo-tiger.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;--b:#5b3a9c}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#1a6b8f;--b:#1f4fa3}@media(prefers-color-scheme:dark){:root{--a:#86cbe8;--b:#8db4f5}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0;text-wrap:balance}
+h2{font-size:1.2rem;margin:36px 0 4px;scroll-margin-top:12px}
+p{margin:.4rem 0;color:var(--mut);max-width:75ch}
+p.u{color:var(--fg);border:1px solid var(--line);background:var(--card);border-radius:6px;padding:10px 12px;margin:14px 0}
+p b{color:var(--fg)}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul{padding-left:1.2em;margin:.6rem 0}li{margin:6px 0}
+nav ul{columns:2;list-style:none;padding:0}nav li{break-inside:avoid;margin:0}nav a{display:block;padding:7px 0}
+table{width:100%;border-collapse:collapse;margin:10px 0;table-layout:fixed}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:nth-child(1){width:29%}th:nth-child(2){width:31%}
+th,td{border-top:1px solid var(--line);padding:8px 12px 8px 0;vertical-align:top}
+td:nth-child(1) code{color:var(--a)}td:nth-child(2) code{color:var(--b)}
+td small{display:block;color:var(--mut);font-size:.82rem;line-height:1.35}td:nth-child(3){font-size:.92rem}
+.t a:first-child{font-weight:600}.a{color:var(--a);font-weight:600}.b{color:var(--b);font-weight:600}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem}
+@media(max-width:640px){nav ul{columns:1}thead{position:absolute;clip-path:inset(50%)}tr{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;border-top:1px solid var(--line);padding:9px 0}td{border:0;padding:0}td:nth-child(3){grid-column:1/-1;margin-top:4px}td:empty{display:none}}
+</style>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Table Guide</a>, <a href="./">Migration pages</a></p>
+<h1>ETA to Logo Tiger migration: field mapping</h1>
+<p>Where the master data and open items of ETA go in Logo Tiger. In LG_XXX_ names, XXX is the company number and the second XX the period number.</p>
+<p class="u">Filling Tiger tables by hand breaks references and totals. Use Logo Objects or the built-in data import (XML). The ETA tables are not publicly documented; check the code values in your own data first.</p>
+<p><b>Loading order:</b> Chart of accounts; warehouses and unit sets; customers, vendors and addresses; items, barcodes and prices; open orders; opening slips for stock, partners, checks, notes and the ledger.</p>
+<p><b>Check after loading:</b> Partner balances, stock by warehouse, the trial balance, the check portfolio and open order quantities must match in both programs.</p>
+<nav aria-label="Sections"><ul><li><a href="#customer-and-vendor-master">Customer and vendor master</a></li><li><a href="#addresses">Addresses</a></li><li><a href="#item-master">Item master</a></li><li><a href="#units-and-barcodes">Units and barcodes</a></li><li><a href="#prices">Prices</a></li><li><a href="#warehouse">Warehouse</a></li><li><a href="#open-orders">Open orders</a></li><li><a href="#opening-stock">Opening stock</a></li><li><a href="#partner-opening-balances">Partner opening balances</a></li><li><a href="#checks-and-notes">Checks and notes</a></li><li><a href="#chart-of-accounts-and-ledger-opening">Chart of accounts and ledger opening</a></li></ul></nav>
+<h2 id="customer-and-vendor-master">Customer and vendor master</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/eta.tablo.rehberi/en/tablo/CARKART.html"><code>CARKART</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_CLCARD.html"><code>LG_XXX_CLCARD</code></a></span></p>
+<table><thead><tr><th scope="col">ETA</th><th scope="col">Logo Tiger</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>CARKOD</code></td><td><code>CODE</code></td><td></td></tr>
+<tr><td><code>CARUNVAN</code>, <code>CARUNVAN2</code></td><td><code>DEFINITION_</code></td><td>Join the two lines.</td></tr>
+<tr><td><code>CARYETKILI</code></td><td><code>INCHARGE</code></td><td></td></tr>
+<tr><td><code>CARVERDAIRE</code></td><td><code>TAXOFFICE</code></td><td></td></tr>
+<tr><td><code>CARVERHESNO</code></td><td><code>TAXNR</code>, <code>TCKNO</code></td><td>Ten digits go to TAXNR; eleven digits go to TCKNO with ISPERSCOMP = 1.</td></tr>
+<tr><td><code>CAROZKOD1</code>, <code>CAROZKOD2</code>, <code>CAROZKOD3</code>, <code>CAROZKOD4</code>, <code>CAROZKOD5</code></td><td><code>SPECODE</code>, <code>SPECODE2</code>, <code>SPECODE3</code>, <code>SPECODE4</code>, <code>SPECODE5</code></td><td></td></tr>
+<tr><td><code>CARDOVKOD1</code></td><td><code>CCURRENCY</code></td><td>Currency codes may differ between the programs; match them one by one.</td></tr>
+<tr><td><code>CARISKYUZ</code></td><td><code>DISCRATE</code></td><td></td></tr>
+<tr><td><code>CARVADENO</code></td><td><code>PAYMENTREF</code></td><td>Create the payment term as a payment plan in Tiger.</td></tr>
+<tr><td><code>CAREFATFLAG</code></td><td><code>ACCEPTEINV</code></td><td></td></tr>
+<tr><td><code>CARMUHKODU</code></td><td><code>ACCOUNTREF</code><small>LG_XXX_CRDACREF</small></td><td>In Tiger the ledger account is in a link table, not on the card.</td></tr>
+</tbody></table>
+<h2 id="addresses">Addresses</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/eta.tablo.rehberi/en/tablo/ADRESLER.html"><code>ADRESLER</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_CLCARD.html"><code>LG_XXX_CLCARD</code></a>, <a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_SHIPINFO.html"><code>LG_XXX_SHIPINFO</code></a></span></p>
+<p>ADRESLER also holds addresses of other cards. Use ADRMODUL to pick the customer addresses; the account code is in ADRKOD1. The first address goes to the card and the others to SHIPINFO.</p>
+<table><thead><tr><th scope="col">ETA</th><th scope="col">Logo Tiger</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>ADRKOD1</code></td><td><code>CLIENTREF</code><small>LG_XXX_SHIPINFO</small></td><td></td></tr>
+<tr><td><code>ADRITEMNO</code></td><td><code>CODE</code><small>LG_XXX_SHIPINFO</small></td><td></td></tr>
+<tr><td><code>ADRADRES1</code>, <code>ADRADRES2</code>, <code>ADRADRES3</code></td><td><code>ADDR1</code>, <code>ADDR2</code><small>LG_XXX_CLCARD</small></td><td></td></tr>
+<tr><td><code>ADRILCE</code>, <code>ADRIL</code></td><td><code>TOWN</code>, <code>CITY</code><small>LG_XXX_CLCARD</small></td><td></td></tr>
+<tr><td><code>ADRPOSTAKOD</code></td><td><code>POSTCODE</code><small>LG_XXX_CLCARD</small></td><td></td></tr>
+<tr><td><code>ADRULKE</code></td><td><code>COUNTRY</code><small>LG_XXX_CLCARD</small></td><td></td></tr>
+<tr><td><code>ADRTEL1</code></td><td><code>TELNRS1</code><small>LG_XXX_CLCARD</small></td><td></td></tr>
+<tr><td><code>ADRFAX1</code></td><td><code>FAXNR</code><small>LG_XXX_CLCARD</small></td><td></td></tr>
+<tr><td><code>ADREMAIL1</code></td><td><code>EMAILADDR</code><small>LG_XXX_CLCARD</small></td><td></td></tr>
+<tr><td><code>ADRURL1</code></td><td><code>WEBADDR</code><small>LG_XXX_CLCARD</small></td><td></td></tr>
+</tbody></table>
+<h2 id="item-master">Item master</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/eta.tablo.rehberi/en/tablo/STKKART.html"><code>STKKART</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_ITEMS.html"><code>LG_XXX_ITEMS</code></a></span></p>
+<table><thead><tr><th scope="col">ETA</th><th scope="col">Logo Tiger</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>STKKOD</code></td><td><code>CODE</code></td><td></td></tr>
+<tr><td><code>STKCINSI</code>, <code>STKCINSI2</code></td><td><code>NAME</code>, <code>NAME2</code></td><td></td></tr>
+<tr><td><code>STKOZKOD1</code>, <code>STKOZKOD2</code>, <code>STKOZKOD3</code>, <code>STKOZKOD4</code>, <code>STKOZKOD5</code></td><td><code>SPECODE</code>, <code>SPECODE2</code>, <code>SPECODE3</code>, <code>SPECODE4</code>, <code>SPECODE5</code></td><td></td></tr>
+<tr><td><code>STKGRUPKOD</code></td><td><code>STGRPCODE</code></td><td></td></tr>
+<tr><td><code>STKURETKOD</code></td><td><code>PRODUCERCODE</code></td><td></td></tr>
+<tr><td><code>STKTEDARIKKOD</code></td><td><code>CLIENTREF</code><small>LG_XXX_SUPPASGN</small></td><td></td></tr>
+<tr><td><code>STKKRITIKSEVIYE</code>, <code>STKOPTIMALSEVIYE</code></td><td><code>SAFELEVEL</code>, <code>MAXLEVEL</code><small>LG_XXX_INVDEF</small></td><td>In Tiger levels are kept per warehouse.</td></tr>
+</tbody></table>
+<h2 id="units-and-barcodes">Units and barcodes</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/eta.tablo.rehberi/en/tablo/STKKART.html"><code>STKKART</code></a>, <a href="https://denizcankelle.github.io/eta.tablo.rehberi/en/tablo/STKBARKOD.html"><code>STKBARKOD</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_UNITSETF.html"><code>LG_XXX_UNITSETF</code></a>, <a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_UNITSETL.html"><code>LG_XXX_UNITSETL</code></a>, <a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_UNITBARCODE.html"><code>LG_XXX_UNITBARCODE</code></a></span></p>
+<p>In ETA units are on the item; Tiger uses shared unit sets. Create one set for all items with the same units and factors.</p>
+<table><thead><tr><th scope="col">ETA</th><th scope="col">Logo Tiger</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>STKBIRIM</code><small>STKKART</small></td><td><code>CODE</code><small>LG_XXX_UNITSETL</small></td><td>MAINUNIT = 1.</td></tr>
+<tr><td><code>STKBIRIM2</code><small>STKKART</small></td><td><code>CODE</code><small>LG_XXX_UNITSETL</small></td><td></td></tr>
+<tr><td><code>STKBRM2CAR</code>, <code>STKBRM2BOL</code><small>STKKART</small></td><td><code>CONVFACT1</code>, <code>CONVFACT2</code><small>LG_XXX_UNITSETL</small></td><td>Confirm the direction of the multiplier and divisor on one item (such as 1 box = 12 pieces).</td></tr>
+<tr><td><code>STKBARKOD</code><small>STKBARKOD</small></td><td><code>BARCODE</code><small>LG_XXX_UNITBARCODE</small></td><td></td></tr>
+<tr><td><code>STKBARSTKKOD</code><small>STKBARKOD</small></td><td><code>ITEMREF</code><small>LG_XXX_UNITBARCODE</small></td><td></td></tr>
+</tbody></table>
+<h2 id="prices">Prices</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/eta.tablo.rehberi/en/tablo/STKFIYAT.html"><code>STKFIYAT</code></a>, <a href="https://denizcankelle.github.io/eta.tablo.rehberi/en/tablo/STKFIYTIP.html"><code>STKFIYTIP</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_PRCLIST.html"><code>LG_XXX_PRCLIST</code></a></span></p>
+<table><thead><tr><th scope="col">ETA</th><th scope="col">Logo Tiger</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>STKFIYSTKKOD</code><small>STKFIYAT</small></td><td><code>CARDREF</code></td><td></td></tr>
+<tr><td><code>STKFIYNO</code><small>STKFIYAT</small></td><td><code>PTYPE</code>, <code>GRPCODE</code></td><td>STKFIYTIP shows whether a price is for purchase or sales: 1 purchase, 2 sales. Writing the number to the group code keeps the old lists apart.</td></tr>
+<tr><td><code>STKFIYTUTAR</code><small>STKFIYAT</small></td><td><code>PRICE</code></td><td></td></tr>
+<tr><td><code>STKFIYDOVKOD</code><small>STKFIYAT</small></td><td><code>CURRENCY</code></td><td></td></tr>
+<tr><td><code>STKFIYBASTAR</code>, <code>STKFIYBITTAR</code><small>STKFIYAT</small></td><td><code>BEGDATE</code>, <code>ENDDATE</code></td><td></td></tr>
+</tbody></table>
+<h2 id="warehouse">Warehouse</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/eta.tablo.rehberi/en/tablo/DEPO.html"><code>DEPO</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/L_CAPIWHOUSE.html"><code>L_CAPIWHOUSE</code></a></span></p>
+<table><thead><tr><th scope="col">ETA</th><th scope="col">Logo Tiger</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>DEPKOD</code></td><td><code>NR</code></td><td>Tiger uses numbers; choose one for each ETA warehouse code.</td></tr>
+<tr><td><code>DEPADI</code></td><td><code>NAME</code></td><td></td></tr>
+</tbody></table>
+<h2 id="open-orders">Open orders</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/eta.tablo.rehberi/en/tablo/SIPFIS.html"><code>SIPFIS</code></a>, <a href="https://denizcankelle.github.io/eta.tablo.rehberi/en/tablo/SIPHAR.html"><code>SIPHAR</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_XX_ORFICHE.html"><code>LG_XXX_XX_ORFICHE</code></a>, <a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_XX_ORFLINE.html"><code>LG_XXX_XX_ORFLINE</code></a></span></p>
+<p>Leave out closed orders and lines with nothing remaining.</p>
+<table><thead><tr><th scope="col">ETA</th><th scope="col">Logo Tiger</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>SIPFISGCFLAG</code><small>SIPFIS</small></td><td><code>TRCODE</code><small>LG_XXX_XX_ORFICHE</small></td><td>2 (out, sales) → 1 (sales order), 1 (in, purchase) → 2 (purchase order).</td></tr>
+<tr><td><code>SIPFISEVRAKNO1</code><small>SIPFIS</small></td><td><code>FICHENO</code><small>LG_XXX_XX_ORFICHE</small></td><td></td></tr>
+<tr><td><code>SIPFISTAR</code><small>SIPFIS</small></td><td><code>DATE_</code><small>LG_XXX_XX_ORFICHE</small></td><td></td></tr>
+<tr><td><code>SIPFISCARKOD</code><small>SIPFIS</small></td><td><code>CLIENTREF</code><small>LG_XXX_XX_ORFICHE</small></td><td></td></tr>
+<tr><td><code>SIPFISSATKOD</code><small>SIPFIS</small></td><td><code>SALESMANREF</code><small>LG_XXX_XX_ORFICHE</small></td><td></td></tr>
+<tr><td><code>SIPFISODEMEKOD</code><small>SIPFIS</small></td><td><code>PAYDEFREF</code><small>LG_XXX_XX_ORFICHE</small></td><td></td></tr>
+<tr><td><code>SIPHARREFNO</code><small>SIPHAR</small></td><td><code>ORDFICHEREF</code><small>LG_XXX_XX_ORFLINE</small></td><td></td></tr>
+<tr><td><code>SIPHARSTKKOD</code><small>SIPHAR</small></td><td><code>STOCKREF</code><small>LG_XXX_XX_ORFLINE</small></td><td></td></tr>
+<tr><td><code>SIPHARKALMIKTAR</code><small>SIPHAR</small></td><td><code>AMOUNT</code><small>LG_XXX_XX_ORFLINE</small></td><td></td></tr>
+<tr><td><code>SIPHARFIYAT</code><small>SIPHAR</small></td><td><code>PRICE</code><small>LG_XXX_XX_ORFLINE</small></td><td></td></tr>
+<tr><td><code>SIPHARISKYUZ1</code>, <code>SIPHARISKYUZ2</code><small>SIPHAR</small></td><td><code>LINETYPE</code><small>LG_XXX_XX_ORFLINE</small></td><td>In Tiger a discount is a separate row (LINETYPE = 2).</td></tr>
+<tr><td><code>SIPHARKDVYUZ</code><small>SIPHAR</small></td><td><code>VAT</code><small>LG_XXX_XX_ORFLINE</small></td><td></td></tr>
+<tr><td><code>SIPHARDEPOKOD</code><small>SIPHAR</small></td><td><code>SOURCEINDEX</code><small>LG_XXX_XX_ORFLINE</small></td><td></td></tr>
+<tr><td><code>SIPHARTERMINTAR</code><small>SIPHAR</small></td><td><code>DUEDATE</code><small>LG_XXX_XX_ORFLINE</small></td><td></td></tr>
+</tbody></table>
+<h2 id="opening-stock">Opening stock</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/eta.tablo.rehberi/en/tablo/DEPSTKKART.html"><code>DEPSTKKART</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_XX_STLINE.html"><code>LG_XXX_XX_STLINE</code></a></span></p>
+<p>In Tiger it is entered as an opening slip (TRCODE = 14).</p>
+<table><thead><tr><th scope="col">ETA</th><th scope="col">Logo Tiger</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>DEPSTKSTKKOD</code></td><td><code>STOCKREF</code></td><td></td></tr>
+<tr><td><code>DEPSTKDEPOKOD</code></td><td><code>SOURCEINDEX</code></td><td></td></tr>
+<tr><td><code>DEPSTKBAKIYE</code></td><td><code>AMOUNT</code></td><td>Compare it with the sum of the STKHAR movements.</td></tr>
+<tr><td><code>DEPSTKYAOFIYAT</code></td><td><code>PRICE</code></td><td>Compare the unit cost with your own costing report.</td></tr>
+</tbody></table>
+<h2 id="partner-opening-balances">Partner opening balances</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/eta.tablo.rehberi/en/tablo/CARHAR.html"><code>CARHAR</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_XX_CLFLINE.html"><code>LG_XXX_XX_CLFLINE</code></a></span></p>
+<p>Entered as an opening slip (TRCODE = 14). Move open documents with their due dates instead of one balance, so that aging works from the first day.</p>
+<table><thead><tr><th scope="col">ETA</th><th scope="col">Logo Tiger</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>CARHARCARKOD</code></td><td><code>CLIENTREF</code></td><td></td></tr>
+<tr><td><code>CARHARTAR</code></td><td><code>DATE_</code></td><td></td></tr>
+<tr><td><code>CARHARGCFLAG</code></td><td><code>SIGN</code></td><td>1 (debit) → 0, 2 (credit) → 1.</td></tr>
+<tr><td><code>CARHARTUTAR</code>, <code>CARHARKALAN</code></td><td><code>AMOUNT</code></td><td>Take the remaining amount if you use matching.</td></tr>
+<tr><td><code>CARHARVADETAR</code></td><td><code>DATE_</code><small>LG_XXX_XX_PAYTRANS</small></td><td></td></tr>
+<tr><td><code>CARHAREVRAKNO</code></td><td><code>DOCODE</code></td><td></td></tr>
+<tr><td><code>CARHARACIKLAMA</code></td><td><code>LINEEXP</code></td><td></td></tr>
+<tr><td><code>CARHARDOVKOD</code>, <code>CARHARDOVTUTAR</code></td><td><code>TRCURR</code>, <code>TRNET</code></td><td></td></tr>
+</tbody></table>
+<h2 id="checks-and-notes">Checks and notes</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/eta.tablo.rehberi/en/tablo/CSNKART.html"><code>CSNKART</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_XX_CSCARD.html"><code>LG_XXX_XX_CSCARD</code></a></span></p>
+<p>Move only open checks and notes; enter them as an opening batch.</p>
+<table><thead><tr><th scope="col">ETA</th><th scope="col">Logo Tiger</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>CSKCSTIP</code>, <code>CSKKENDI</code></td><td><code>DOC</code></td><td>In Tiger 1 is a customer check, 2 a customer note, 3 an own check and 4 an own note. In ETA the type and the ownership are in separate fields.</td></tr>
+<tr><td><code>CSKPORTFOYNO</code></td><td><code>PORTFOYNO</code></td><td></td></tr>
+<tr><td><code>CSKBANCEKNO</code></td><td><code>SERINO</code></td><td></td></tr>
+<tr><td><code>CSKVADETAR</code></td><td><code>DUEDATE</code></td><td></td></tr>
+<tr><td><code>CSKTUTAR</code></td><td><code>AMOUNT</code></td><td></td></tr>
+<tr><td><code>CSKASILBORCLU</code></td><td><code>OWING</code></td><td></td></tr>
+<tr><td><code>CSKBANCEKHESNO</code></td><td><code>BNACCOUNTNO</code></td><td></td></tr>
+<tr><td><code>CSKDOVKOD</code></td><td><code>TRCURR</code></td><td></td></tr>
+<tr><td><code>CSKSONHARPOZKOD</code></td><td><code>CURRSTAT</code></td><td>In Tiger 1 is in hand, 2 endorsed, 3 pledged, 4 at the bank. The meaning of the ETA position codes is in CSNPOZTIP.</td></tr>
+</tbody></table>
+<h2 id="chart-of-accounts-and-ledger-opening">Chart of accounts and ledger opening</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/eta.tablo.rehberi/en/tablo/MUHHESAP.html"><code>MUHHESAP</code></a>, <a href="https://denizcankelle.github.io/eta.tablo.rehberi/en/tablo/MUHHAR.html"><code>MUHHAR</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_EMUHACC.html"><code>LG_XXX_EMUHACC</code></a>, <a href="https://denizcankelle.github.io/tiger.tablo.rehberi/en/tablo/LG_XXX_XX_EMFLINE.html"><code>LG_XXX_XX_EMFLINE</code></a></span></p>
+<table><thead><tr><th scope="col">ETA</th><th scope="col">Logo Tiger</th><th scope="col">Conversion</th></tr></thead><tbody>
+<tr><td><code>MUHKOD</code><small>MUHHESAP</small></td><td><code>CODE</code><small>LG_XXX_EMUHACC</small></td><td></td></tr>
+<tr><td><code>MUHADI1</code><small>MUHHESAP</small></td><td><code>DEFINITION_</code><small>LG_XXX_EMUHACC</small></td><td></td></tr>
+<tr><td><code>MUHHARMUHKOD</code><small>MUHHAR</small></td><td><code>ACCOUNTCODE</code><small>LG_XXX_XX_EMFLINE</small></td><td></td></tr>
+<tr><td><code>MUHHARBATIPI</code>, <code>MUHHARTUTAR</code><small>MUHHAR</small></td><td><code>DEBIT</code>, <code>CREDIT</code><small>LG_XXX_XX_EMFLINE</small></td><td>1 is a debit, 2 a credit.</td></tr>
+<tr><td><code>MUHHARMASMER</code><small>MUHHAR</small></td><td><code>CENTERREF</code><small>LG_XXX_XX_EMFLINE</small></td><td></td></tr>
+<tr><td><code>MUHHARACIKLAMA</code><small>MUHHAR</small></td><td><code>LINEEXP</code><small>LG_XXX_XX_EMFLINE</small></td><td></td></tr>
+</tbody></table>
+<footer>
+<p><a href="../../gecis/eta-logo-tiger.html" hreflang="tr" lang="tr">Türkçe</a></p>
+<p>This is not official vendor documentation. Field names are checked against the guides; try the load on your own system first. Product names belong to their owners.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=fix-match.yml">Report a wrong or missing mapping</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+</body>
+</html>

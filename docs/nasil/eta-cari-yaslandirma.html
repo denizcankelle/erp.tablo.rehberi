@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ETA cari yaşlandırma SQL sorgusu</title>
+<meta name="description" content="Yaşlandırma CARHAR tablosundaki CARHARVADETAR alanına göre yapılır; boşsa CARHARTAR kullanılır. Bu sorgu tahsilatları faturalarla eşleştirmez, hareketleri vade aralıklarına dağıtır.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/eta-cari-yaslandirma.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/eta-cari-yaslandirma.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/eta-cari-yaslandirma.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#1a6b8f}@media(prefers-color-scheme:dark){:root{--a:#86cbe8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ETA cari yaşlandırma SQL sorgusu", "description": "Yaşlandırma CARHAR tablosundaki CARHARVADETAR alanına göre yapılır; boşsa CARHARTAR kullanılır. Bu sorgu tahsilatları faturalarla eşleştirmez, hareketleri vade aralıklarına dağıtır.", "inLanguage": "tr", "about": "ETA", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/nasil/eta-cari-yaslandirma.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">Nasıl yapılır?</a></p>
+<h1>ETA cari yaşlandırma SQL sorgusu</h1>
+<p class="c">Yaşlandırma <code>CARHAR</code> tablosundaki <code>CARHARVADETAR</code> alanına göre yapılır; boşsa <code>CARHARTAR</code> kullanılır. Bu sorgu tahsilatları faturalarla eşleştirmez, hareketleri vade aralıklarına dağıtır.</p>
+<h2>Hazır sorgu</h2>
+<div class="s"><button type="button">Sorguyu kopyala</button><pre tabindex="0"><code>-- Cari hareketlerin vadeye göre dağılımı. CARHARGCFLAG: 1 borç, 2 alacak
+-- Hareketler eşleştirilmez: tahsilat kendi vadesinin aralığında eksi görünür.
+SELECT k.CARKOD, k.CARUNVAN,
+       SUM(CASE WHEN h.CARHARGCFLAG = 1 THEN h.CARHARTUTAR ELSE -h.CARHARTUTAR END) AS BAKIYE,
+       SUM(CASE WHEN DATEDIFF(DAY, COALESCE(h.CARHARVADETAR, h.CARHARTAR), CAST(&#x27;2026-12-31&#x27; AS DATE)) &lt;= 0 THEN CASE WHEN h.CARHARGCFLAG = 1 THEN h.CARHARTUTAR ELSE -h.CARHARTUTAR END ELSE 0 END) AS VADESI_GELMEYEN,
+       SUM(CASE WHEN DATEDIFF(DAY, COALESCE(h.CARHARVADETAR, h.CARHARTAR), CAST(&#x27;2026-12-31&#x27; AS DATE)) BETWEEN 1 AND 30 THEN CASE WHEN h.CARHARGCFLAG = 1 THEN h.CARHARTUTAR ELSE -h.CARHARTUTAR END ELSE 0 END) AS GUN_1_30,
+       SUM(CASE WHEN DATEDIFF(DAY, COALESCE(h.CARHARVADETAR, h.CARHARTAR), CAST(&#x27;2026-12-31&#x27; AS DATE)) BETWEEN 31 AND 90 THEN CASE WHEN h.CARHARGCFLAG = 1 THEN h.CARHARTUTAR ELSE -h.CARHARTUTAR END ELSE 0 END) AS GUN_31_90,
+       SUM(CASE WHEN DATEDIFF(DAY, COALESCE(h.CARHARVADETAR, h.CARHARTAR), CAST(&#x27;2026-12-31&#x27; AS DATE)) &gt; 90 THEN CASE WHEN h.CARHARGCFLAG = 1 THEN h.CARHARTUTAR ELSE -h.CARHARTUTAR END ELSE 0 END) AS GUN_90_USTU
+FROM CARHAR h
+JOIN CARKART k ON k.CARKOD = h.CARHARCARKOD
+GROUP BY k.CARKOD, k.CARUNVAN
+HAVING SUM(CASE WHEN h.CARHARGCFLAG = 1 THEN h.CARHARTUTAR ELSE -h.CARHARTUTAR END) &gt; 0
+ORDER BY 3 DESC, 1;
+</code></pre></div>
+<h2>Dikkat edilecekler</h2><ul><li>ETA her şirket ve yıl için ayrı veritabanı kullanabilir. Doğru veritabanını seçtiğinizden emin olun.</li><li>ETA tablo yapısı açık belgelenmemiştir. Sonucu programın raporuyla karşılaştırın.</li></ul>
+<h2>Kullanılan tablo ve alanlar</h2>
+<h3><a href="https://denizcankelle.github.io/eta.tablo.rehberi/tablo/CARHAR.html"><code>CARHAR</code></a> <span>Cari hareketler (borç ve alacak)</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>CARHARCARKOD</code></td><td>Cari kodu</td></tr><tr><td><code>CARHARTUTAR</code></td><td>Tutar</td></tr><tr><td><code>CARHARGCFLAG</code></td><td>Borç veya alacak (1 borç, 2 alacak) *</td></tr><tr><td><code>CARHARVADETAR</code></td><td>Vade tarihi</td></tr><tr><td><code>CARHARTAR</code></td><td>Tarih</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/eta.tablo.rehberi/tablo/CARKART.html"><code>CARKART</code></a> <span>Cari kartlar (müşteri ve tedarikçi)</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>CARKOD</code></td><td>Kod</td></tr><tr><td><code>CARUNVAN</code></td><td>Unvan</td></tr></tbody></table>
+<h2>İlgili sayfalar</h2><ul><li><a href="eta-aylik-satis.html">ETA aylık satış SQL sorgusu</a></li><li><a href="eta-cari-bakiye.html">ETA cari bakiye SQL sorgusu</a></li><li><a href="eta-cari-ekstre.html">ETA cari ekstre SQL sorgusu</a></li><li><a href="eta-cek-senet-vadeleri.html">ETA çek ve senet vadeleri SQL sorgusu</a></li><li><a href="eta-en-cok-satan-urunler.html">ETA en çok satan ürünler SQL sorgusu</a></li><li><a href="eta-hareketsiz-stok.html">ETA hareketsiz stok SQL sorgusu</a></li><li><a href="eta-kdv-ozeti.html">ETA KDV özeti SQL sorgusu</a></li><li><a href="eta-mizan.html">ETA mizan SQL sorgusu</a></li><li><a href="eta-stok-miktari.html">ETA stok miktarı SQL sorgusu</a></li><li><a href="../sorgu.html?p=eta&amp;t=CARHAR%3BCARKART">Bu tablolarla yeni sorgu oluştur</a></li><li><a href="https://denizcankelle.github.io/eta.tablo.rehberi/?g=sorgular">ETA için diğer hazır sorgular</a></li><li><a href="https://denizcankelle.github.io/eta.tablo.rehberi/">ETA tablolarında ara</a></li><li><a href="../karsilastirma.html#vade-ve-borc-kapama">Aynı bilgi diğer programlarda nerede?</a></li></ul>
+<footer>
+<p><a href="../en/nasil/eta-cari-yaslandirma.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Sorgular uydurma veriyle denendi; kendi veritabanınızda sonucu programın raporuyla karşılaştırın. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Hata bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Kopyalandı";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

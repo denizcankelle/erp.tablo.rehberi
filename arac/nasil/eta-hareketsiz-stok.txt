@@ -1,0 +1,19 @@
+@program eta
+@kars Stok hareketi
+@soru ETA hareketsiz stok SQL sorgusu | ETA: slow-moving stock SQL query
+@cevap Hareketsiz stok, elde miktarı olup uzun süredir çıkışı olmayan üründür. Son çıkış tarihi `STKHAR` tablosunda `STKHARGCFLAG = 2` olan satırlardan bulunur. | Slow-moving stock is an item with quantity on hand and no issue for a long time. The last issue date comes from the rows with `STKHARGCFLAG = 2` in `STKHAR`.
+@alan STKKART: STKKOD, STKCINSI
+@alan STKHAR: STKHARSTKKOD, STKHARMIKTAR, STKHARTAR, STKHARGCFLAG
+@not ETA her şirket ve yıl için ayrı veritabanı kullanabilir. Doğru veritabanını seçtiğinizden emin olun. | ETA may use a separate database for each company and year. Make sure you have chosen the right one.
+@not ETA tablo yapısı açık belgelenmemiştir. Sonucu programın raporuyla karşılaştırın. | The ETA tables are not publicly documented. Compare the result with the report of the program.
+@sql
+-- {{180 gündür çıkışı olmayan stoklar|Items with no issues for 180 days}}
+SELECT s.STKKOD, s.STKCINSI,
+       SUM(CASE WHEN h.STKHARGCFLAG = 1 THEN h.STKHARMIKTAR ELSE -h.STKHARMIKTAR END) AS {{KALAN|ON_HAND}},
+       MAX(CASE WHEN h.STKHARGCFLAG = 2 THEN h.STKHARTAR END) AS {{SON_CIKIS|LAST_ISSUE}}
+FROM STKKART s
+JOIN STKHAR h ON h.STKHARSTKKOD = s.STKKOD
+GROUP BY s.STKKOD, s.STKCINSI
+HAVING SUM(CASE WHEN h.STKHARGCFLAG = 1 THEN h.STKHARMIKTAR ELSE -h.STKHARMIKTAR END) > 0
+   AND COALESCE(MAX(CASE WHEN h.STKHARGCFLAG = 2 THEN h.STKHARTAR END), '1900-01-01') < DATEADD(DAY, -180, CAST('2026-12-31' AS DATE))
+ORDER BY 3 DESC, 1;

@@ -1,0 +1,17 @@
+@program wolvox
+@kars Çek ve senet
+@soru Akınsoft Wolvox çek ve senet vadeleri SQL sorgusu | Akınsoft Wolvox: check and note due dates SQL query
+@cevap Çek ve senetler `CEK_SENET` tablosundadır; vade `VADESI`, türü `EVRAK_TURU` alanındadır (1 müşteri çeki, 2 müşteri senedi, 3 kendi çekimiz, 4 kendi senedimiz). | Checks and notes are in `CEK_SENET`; the due date is in `VADESI` and the type in `EVRAK_TURU` (1 customer check, 2 customer note, 3 own check, 4 own note).
+@alan CEK_SENET: EVRAK_TURU, VADESI, EVRAK_NO, EVRAK_BANKA, KPB_TUTARI, KALAN_TUTAR, BLCRKODU, SILINDI
+@alan CARI: TICARI_UNVANI, BLKODU
+@not Sorgu Firebird ve SQL Server kurulumlarında aynı yazımla çalışacak biçimde yazıldı. | The query is written so that the same text works on Firebird and SQL Server.
+@not Wolvox tablo yapısı açık belgelenmemiştir. Kod değerlerinin kendi verinizdeki dağılımına bakıp sonucu programın raporuyla karşılaştırın. | The Wolvox tables are not publicly documented. Check the code values in your own data and compare the result with the report of the program.
+@sql
+-- {{Kalan tutarı olan çek ve senetler. EVRAK_TURU: 1 müşteri çeki, 2 müşteri senedi, 3 kendi çekimiz, 4 kendi senedimiz|Cheques and notes with a remaining amount. EVRAK_TURU: 1 customer cheque, 2 customer note, 3 own cheque, 4 own note}}
+SELECT e.EVRAK_TURU, e.VADESI, e.EVRAK_NO, c.TICARI_UNVANI, e.EVRAK_BANKA, e.KPB_TUTARI, e.KALAN_TUTAR
+FROM CEK_SENET e
+LEFT JOIN CARI c ON c.BLKODU = e.BLCRKODU
+WHERE COALESCE(e.SILINDI, 0) = 0
+  AND COALESCE(e.KALAN_TUTAR, e.KPB_TUTARI) > 0
+  AND e.VADESI >= '2026-01-01'
+ORDER BY e.VADESI, e.EVRAK_NO;
