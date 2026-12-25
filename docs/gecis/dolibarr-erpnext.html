@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dolibarr → ERPNext geçişi: alan eşleştirme</title>
+<meta name="description" content="Dolibarr verisini ERPNext programına aktarırken hangi tablo ve alan nereye yazılır? 59 alan eşleşmesi, kod dönüşümleri ve aktarım sırası.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/gecis/dolibarr-erpnext.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/gecis/dolibarr-erpnext.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/gecis/dolibarr-erpnext.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;--b:#5b3a9c}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#7a4b12;--b:#1f5fa8}@media(prefers-color-scheme:dark){:root{--a:#e0b36a;--b:#8cbcf2}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0;text-wrap:balance}
+h2{font-size:1.2rem;margin:36px 0 4px;scroll-margin-top:12px}
+p{margin:.4rem 0;color:var(--mut);max-width:75ch}
+p.u{color:var(--fg);border:1px solid var(--line);background:var(--card);border-radius:6px;padding:10px 12px;margin:14px 0}
+p b{color:var(--fg)}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul{padding-left:1.2em;margin:.6rem 0}li{margin:6px 0}
+nav ul{columns:2;list-style:none;padding:0}nav li{break-inside:avoid;margin:0}nav a{display:block;padding:7px 0}
+table{width:100%;border-collapse:collapse;margin:10px 0;table-layout:fixed}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:nth-child(1){width:29%}th:nth-child(2){width:31%}
+th,td{border-top:1px solid var(--line);padding:8px 12px 8px 0;vertical-align:top}
+td:nth-child(1) code{color:var(--a)}td:nth-child(2) code{color:var(--b)}
+td small{display:block;color:var(--mut);font-size:.82rem;line-height:1.35}td:nth-child(3){font-size:.92rem}
+.t a:first-child{font-weight:600}.a{color:var(--a);font-weight:600}.b{color:var(--b);font-weight:600}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem}
+@media(max-width:640px){nav ul{columns:1}thead{position:absolute;clip-path:inset(50%)}tr{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;border-top:1px solid var(--line);padding:9px 0}td{border:0;padding:0}td:nth-child(3){grid-column:1/-1;margin-top:4px}td:empty{display:none}}
+</style>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">Geçiş sayfaları</a></p>
+<h1>Dolibarr → ERPNext geçişi: alan eşleştirme</h1>
+<p>Dolibarr&#x27;daki kart ve açık kayıtların ERPNext&#x27;te hangi alana yazılacağı. Tablo ön eki llx_ varsayılmıştır; ERPNext tablolarının adı tab ile başlar ve boşluk içerebilir.</p>
+<p class="u">ERPNext tablolarına doğrudan yazmayın; belge kontrolleri ve stok ile muhasebe kayıtları oluşmaz. Aktarımı Data Import ekranıyla veya REST API ile yapın.</p>
+<p><b>Aktarım sırası:</b> Hesap planı; depolar; müşteri, tedarikçi ve adresler; ürün grupları, ürünler ve fiyatlar; stok açılışı; açık faturalar; açık siparişler.</p>
+<p><b>Aktarımdan sonra kontrol:</b> Müşteri ve tedarikçi bakiyeleri, depo bazında stok miktarı, mizan ve açık sipariş kalanı iki programda aynı olmalı.</p>
+<nav aria-label="Bölümler"><ul><li><a href="#musteri">Müşteri</a></li><li><a href="#tedarikci">Tedarikçi</a></li><li><a href="#adres">Adres</a></li><li><a href="#urun">Ürün</a></li><li><a href="#fiyat">Fiyat</a></li><li><a href="#depo-ve-stok-acilisi">Depo ve stok açılışı</a></li><li><a href="#acik-fatura">Açık fatura</a></li><li><a href="#acik-siparis">Açık sipariş</a></li><li><a href="#hesap-plani-ve-acilis">Hesap planı ve açılış</a></li></ul></nav>
+<h2 id="musteri">Müşteri</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/tablo/llx_societe.html"><code>llx_societe</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/tablo/tabCustomer.html"><code>tabCustomer</code></a></span></p>
+<p>client alanı 1 veya 3 olanlar müşteridir.</p>
+<table><thead><tr><th scope="col">Dolibarr</th><th scope="col">ERPNext</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>nom</code></td><td><code>customer_name</code></td><td></td></tr>
+<tr><td><code>code_client</code></td><td><code>name</code></td><td>Kodla açılması için adlandırmayı Naming Series yapın.</td></tr>
+<tr><td><code>tva_intra</code></td><td><code>tax_id</code></td><td></td></tr>
+<tr><td><code>cond_reglement</code></td><td><code>payment_terms</code></td><td></td></tr>
+<tr><td><code>multicurrency_code</code></td><td><code>default_currency</code></td><td></td></tr>
+<tr><td><code>url</code></td><td><code>website</code></td><td></td></tr>
+<tr><td><code>note_private</code></td><td><code>customer_details</code></td><td></td></tr>
+</tbody></table>
+<h2 id="tedarikci">Tedarikçi</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/tablo/llx_societe.html"><code>llx_societe</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/tablo/tabSupplier.html"><code>tabSupplier</code></a></span></p>
+<p>fournisseur = 1 olanlar. Hem müşteri hem tedarikçi olan cari iki ayrı kayıt olur.</p>
+<table><thead><tr><th scope="col">Dolibarr</th><th scope="col">ERPNext</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>nom</code></td><td><code>supplier_name</code></td><td></td></tr>
+<tr><td><code>code_fournisseur</code></td><td><code>name</code></td><td></td></tr>
+<tr><td><code>tva_intra</code></td><td><code>tax_id</code></td><td></td></tr>
+<tr><td><code>cond_reglement_supplier</code></td><td><code>payment_terms</code></td><td></td></tr>
+<tr><td><code>fk_pays</code></td><td><code>country</code></td><td></td></tr>
+</tbody></table>
+<h2 id="adres">Adres</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/tablo/llx_societe.html"><code>llx_societe</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/tablo/tabAddress.html"><code>tabAddress</code></a>, <a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/tablo/tabDynamic_Link.html"><code>tabDynamic Link</code></a></span></p>
+<p>Adres ayrı belgedir; cariye tabDynamic Link satırıyla bağlanır.</p>
+<table><thead><tr><th scope="col">Dolibarr</th><th scope="col">ERPNext</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>nom</code></td><td><code>address_title</code><small>tabAddress</small></td><td></td></tr>
+<tr><td><code>address</code></td><td><code>address_line1</code>, <code>address_line2</code><small>tabAddress</small></td><td></td></tr>
+<tr><td><code>town</code></td><td><code>city</code><small>tabAddress</small></td><td></td></tr>
+<tr><td><code>zip</code></td><td><code>pincode</code><small>tabAddress</small></td><td></td></tr>
+<tr><td><code>fk_departement</code></td><td><code>state</code><small>tabAddress</small></td><td></td></tr>
+<tr><td><code>fk_pays</code></td><td><code>country</code><small>tabAddress</small></td><td></td></tr>
+<tr><td><code>phone</code></td><td><code>phone</code><small>tabAddress</small></td><td></td></tr>
+<tr><td><code>email</code></td><td><code>email_id</code><small>tabAddress</small></td><td></td></tr>
+<tr><td><code>rowid</code></td><td><code>link_name</code><small>tabDynamic Link</small></td><td>link_doctype Customer veya Supplier olur.</td></tr>
+</tbody></table>
+<h2 id="urun">Ürün</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/tablo/llx_product.html"><code>llx_product</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/tablo/tabItem.html"><code>tabItem</code></a>, <a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/tablo/tabItem_Barcode.html"><code>tabItem Barcode</code></a></span></p>
+<table><thead><tr><th scope="col">Dolibarr</th><th scope="col">ERPNext</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>ref</code></td><td><code>item_code</code><small>tabItem</small></td><td></td></tr>
+<tr><td><code>label</code></td><td><code>item_name</code><small>tabItem</small></td><td></td></tr>
+<tr><td><code>description</code></td><td><code>description</code><small>tabItem</small></td><td></td></tr>
+<tr><td><code>fk_product_type</code></td><td><code>is_stock_item</code><small>tabItem</small></td><td>0 ürün: 1, 1 hizmet: 0.</td></tr>
+<tr><td><code>fk_unit</code></td><td><code>stock_uom</code><small>tabItem</small></td><td></td></tr>
+<tr><td><code>barcode</code></td><td><code>barcode</code><small>tabItem Barcode</small></td><td></td></tr>
+<tr><td><code>tosell</code>, <code>tobuy</code></td><td><code>is_sales_item</code>, <code>is_purchase_item</code><small>tabItem</small></td><td></td></tr>
+<tr><td><code>tobatch</code></td><td><code>has_batch_no</code>, <code>has_serial_no</code><small>tabItem</small></td><td>1 parti, 2 seri numarası.</td></tr>
+<tr><td><code>customcode</code></td><td><code>customs_tariff_number</code><small>tabItem</small></td><td></td></tr>
+<tr><td><code>weight</code></td><td><code>weight_per_unit</code><small>tabItem</small></td><td></td></tr>
+<tr><td><code>seuil_stock_alerte</code></td><td><code>safety_stock</code><small>tabItem</small></td><td></td></tr>
+</tbody></table>
+<h2 id="fiyat">Fiyat</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/tablo/llx_product.html"><code>llx_product</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/tablo/tabItem_Price.html"><code>tabItem Price</code></a></span></p>
+<table><thead><tr><th scope="col">Dolibarr</th><th scope="col">ERPNext</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>ref</code></td><td><code>item_code</code></td><td></td></tr>
+<tr><td><code>price</code></td><td><code>price_list_rate</code></td><td>KDV hariç satış fiyatı; selling = 1 ve bir satış fiyat listesi seçin.</td></tr>
+</tbody></table>
+<h2 id="depo-ve-stok-acilisi">Depo ve stok açılışı</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/tablo/llx_entrepot.html"><code>llx_entrepot</code></a>, <a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/tablo/llx_product_stock.html"><code>llx_product_stock</code></a>, <a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/tablo/llx_product.html"><code>llx_product</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/tablo/tabWarehouse.html"><code>tabWarehouse</code></a>, <a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/tablo/tabStock_Reconciliation_Item.html"><code>tabStock Reconciliation Item</code></a></span></p>
+<p>Stock Reconciliation belgesiyle açılış girin (amaç: Opening Stock).</p>
+<table><thead><tr><th scope="col">Dolibarr</th><th scope="col">ERPNext</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>ref</code><small>llx_entrepot</small></td><td><code>warehouse_name</code><small>tabWarehouse</small></td><td></td></tr>
+<tr><td><code>fk_product</code><small>llx_product_stock</small></td><td><code>item_code</code><small>tabStock Reconciliation Item</small></td><td></td></tr>
+<tr><td><code>fk_entrepot</code><small>llx_product_stock</small></td><td><code>warehouse</code><small>tabStock Reconciliation Item</small></td><td></td></tr>
+<tr><td><code>reel</code><small>llx_product_stock</small></td><td><code>qty</code><small>tabStock Reconciliation Item</small></td><td></td></tr>
+<tr><td><code>pmp</code><small>llx_product</small></td><td><code>valuation_rate</code><small>tabStock Reconciliation Item</small></td><td></td></tr>
+</tbody></table>
+<h2 id="acik-fatura">Açık fatura</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/tablo/llx_facture.html"><code>llx_facture</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/tablo/tabOpening_Invoice_Creation_Tool_Item.html"><code>tabOpening Invoice Creation Tool Item</code></a></span></p>
+<p>Ödenmemiş faturaları açılış faturası aracıyla girin; yaşlandırma vade tarihiyle doğru çalışır.</p>
+<table><thead><tr><th scope="col">Dolibarr</th><th scope="col">ERPNext</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>ref</code></td><td><code>invoice_number</code></td><td></td></tr>
+<tr><td><code>fk_soc</code></td><td><code>party</code></td><td>party_type Customer olur.</td></tr>
+<tr><td><code>datef</code></td><td><code>posting_date</code></td><td></td></tr>
+<tr><td><code>date_lim_reglement</code></td><td><code>due_date</code></td><td></td></tr>
+<tr><td><code>total_ttc</code></td><td><code>outstanding_amount</code></td><td>Yapılan ödemeleri düşün.</td></tr>
+</tbody></table>
+<h2 id="acik-siparis">Açık sipariş</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/tablo/llx_commande.html"><code>llx_commande</code></a>, <a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/tablo/llx_commandedet.html"><code>llx_commandedet</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/tablo/tabSales_Order.html"><code>tabSales Order</code></a>, <a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/tablo/tabSales_Order_Item.html"><code>tabSales Order Item</code></a></span></p>
+<p>Onaylı ve kapanmamış siparişleri (fk_statut 1 ve 2) sevk edilmeyen miktarla aktarın.</p>
+<table><thead><tr><th scope="col">Dolibarr</th><th scope="col">ERPNext</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>ref</code><small>llx_commande</small></td><td><code>name</code><small>tabSales Order</small></td><td></td></tr>
+<tr><td><code>ref_client</code><small>llx_commande</small></td><td><code>po_no</code><small>tabSales Order</small></td><td></td></tr>
+<tr><td><code>fk_soc</code><small>llx_commande</small></td><td><code>customer</code><small>tabSales Order</small></td><td></td></tr>
+<tr><td><code>date_commande</code><small>llx_commande</small></td><td><code>transaction_date</code><small>tabSales Order</small></td><td></td></tr>
+<tr><td><code>date_livraison</code><small>llx_commande</small></td><td><code>delivery_date</code><small>tabSales Order</small></td><td></td></tr>
+<tr><td><code>fk_product</code><small>llx_commandedet</small></td><td><code>item_code</code><small>tabSales Order Item</small></td><td></td></tr>
+<tr><td><code>qty</code><small>llx_commandedet</small></td><td><code>qty</code><small>tabSales Order Item</small></td><td></td></tr>
+<tr><td><code>subprice</code><small>llx_commandedet</small></td><td><code>price_list_rate</code><small>tabSales Order Item</small></td><td></td></tr>
+<tr><td><code>remise_percent</code><small>llx_commandedet</small></td><td><code>discount_percentage</code><small>tabSales Order Item</small></td><td></td></tr>
+</tbody></table>
+<h2 id="hesap-plani-ve-acilis">Hesap planı ve açılış</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/tablo/llx_accounting_account.html"><code>llx_accounting_account</code></a>, <a href="https://denizcankelle.github.io/dolibarr.tablo.rehberi/tablo/llx_accounting_bookkeeping.html"><code>llx_accounting_bookkeeping</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/tablo/tabAccount.html"><code>tabAccount</code></a>, <a href="https://denizcankelle.github.io/erpnext.tablo.rehberi/tablo/tabJournal_Entry_Account.html"><code>tabJournal Entry Account</code></a></span></p>
+<table><thead><tr><th scope="col">Dolibarr</th><th scope="col">ERPNext</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>account_number</code><small>llx_accounting_account</small></td><td><code>account_number</code><small>tabAccount</small></td><td></td></tr>
+<tr><td><code>label</code><small>llx_accounting_account</small></td><td><code>account_name</code><small>tabAccount</small></td><td></td></tr>
+<tr><td><code>pcg_type</code><small>llx_accounting_account</small></td><td><code>root_type</code><small>tabAccount</small></td><td>Asset, Liability, Equity, Income veya Expense.</td></tr>
+<tr><td><code>numero_compte</code><small>llx_accounting_bookkeeping</small></td><td><code>account</code><small>tabJournal Entry Account</small></td><td></td></tr>
+<tr><td><code>debit</code><small>llx_accounting_bookkeeping</small></td><td><code>debit_in_account_currency</code><small>tabJournal Entry Account</small></td><td></td></tr>
+<tr><td><code>credit</code><small>llx_accounting_bookkeeping</small></td><td><code>credit_in_account_currency</code><small>tabJournal Entry Account</small></td><td></td></tr>
+</tbody></table>
+<footer>
+<p><a href="../en/gecis/dolibarr-erpnext.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Alanlar rehberlerdeki adlarla denetlenmiştir; aktarımdan önce kendi kurulumunuzda deneyin. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Yanlış veya eksik eşleşme bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+</body>
+</html>

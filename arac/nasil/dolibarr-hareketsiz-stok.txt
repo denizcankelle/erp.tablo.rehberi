@@ -1,0 +1,17 @@
+@program dolibarr
+@kars Stok hareketi
+@soru Dolibarr hareketsiz stok SQL sorgusu | Dolibarr: slow-moving stock SQL query
+@cevap Son çıkış tarihi `llx_stock_mouvement` tablosunda `value` alanı eksi olan satırlardan bulunur. Eldeki miktar `llx_product.stock` alanındadır. | The last issue date comes from the rows of `llx_stock_mouvement` with a negative `value`. The quantity on hand is in `llx_product.stock`.
+@alan llx_product: ref, label, stock, rowid, entity
+@alan llx_stock_mouvement: fk_product, datem, value
+@not Tablo ön ekiniz `llx_` değilse sorguda değiştirin. | If your table prefix is not `llx_`, change it in the query.
+@not `entity = 1` ilk şirkettir; çok şirketli kurulumda kendi numaranızı yazın. | `entity = 1` is the first company; use your own number in a multi-company installation.
+@sql
+-- {{180 gündür çıkışı olmayan, elde kalan ürünler|Products in stock with no issues for 180 days}}
+SELECT p.ref, p.label, p.stock, MAX(CASE WHEN m.value < 0 THEN m.datem END) AS {{son_cikis|last_issue}}
+FROM llx_product p
+LEFT JOIN llx_stock_mouvement m ON m.fk_product = p.rowid
+WHERE p.entity = 1 AND p.stock > 0
+GROUP BY p.rowid, p.ref, p.label, p.stock
+HAVING COALESCE(MAX(CASE WHEN m.value < 0 THEN m.datem END), '1900-01-01') < DATE_SUB('2026-12-31', INTERVAL 180 DAY)
+ORDER BY p.stock DESC, p.ref;

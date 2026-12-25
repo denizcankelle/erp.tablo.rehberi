@@ -1,0 +1,21 @@
+@program tiger
+@kars Banka hareketi
+@soru Logo Tiger banka bakiyesi SQL sorgusu | Logo Tiger: bank balances SQL query
+@cevap Banka hareketleri `BNFLINE`, hesaplar `BANKACC` tablosundadır. `SIGN` alanı 0 ise hesaba giriş, 1 ise çıkıştır. | Bank movements are in `BNFLINE` and accounts in `BANKACC`. `SIGN` is 0 for money in and 1 for money out.
+@alan LG_XXX_XX_BNFLINE: BNACCREF, CANCELLED, AMOUNT, SIGN
+@alan LG_XXX_BANKACC: CODE, DEFINITION_, LOGICALREF, BANKREF, CARDTYPE
+@alan LG_XXX_BNCARD: DEFINITION_, LOGICALREF
+@not `001` firma, `01` dönem numarasıdır; kendinize göre değiştirin. | `001` is the company and `01` the period number; change them to your own.
+@sql
+-- {{Banka hesaplarının bakiyesi|Balance of bank accounts}}
+-- {{Ticari hesap hareketleri alınır (CARDTYPE 1 ve 3); kredi hesapları için 2 ve 4 yazın. Dövizli hesaplarda tutar yerel para karşılığıdır.|Commercial accounts only (CARDTYPE 1 and 3); use 2 and 4 for credit accounts. For foreign currency accounts the amount is in local currency.}}
+SELECT b.DEFINITION_ AS {{BANKA|BANK}}, a.CODE AS {{HESAP_KODU|ACCOUNT_CODE}}, a.DEFINITION_ AS {{HESAP_ADI|ACCOUNT_NAME}},
+       SUM(CASE WHEN h.SIGN = 0 THEN h.AMOUNT ELSE 0 END) AS {{GIREN|MONEY_IN}},
+       SUM(CASE WHEN h.SIGN = 1 THEN h.AMOUNT ELSE 0 END) AS {{CIKAN|MONEY_OUT}},
+       SUM(CASE WHEN h.SIGN = 0 THEN h.AMOUNT ELSE -h.AMOUNT END) AS {{BAKIYE|BALANCE}}
+FROM LG_001_01_BNFLINE h
+JOIN LG_001_BANKACC a ON a.LOGICALREF = h.BNACCREF
+LEFT JOIN LG_001_BNCARD b ON b.LOGICALREF = a.BANKREF
+WHERE h.CANCELLED = 0 AND a.CARDTYPE IN (1, 3)
+GROUP BY b.DEFINITION_, a.CODE, a.DEFINITION_
+ORDER BY b.DEFINITION_, a.CODE;

@@ -1,0 +1,25 @@
+@program dolibarr
+@kars Sipariş satırı
+@soru Dolibarr açık siparişler SQL sorgusu | Dolibarr: open orders SQL query
+@cevap Sipariş satırları `llx_commandedet`, sevk edilen miktar `llx_expeditiondet` tablosundadır. Kalan miktar ikisinin farkıdır. | Order lines are in `llx_commandedet` and the shipped quantity in `llx_expeditiondet`. The remaining quantity is the difference.
+@alan llx_commande: date_commande, date_livraison, ref, rowid, fk_soc, entity, fk_statut
+@alan llx_commandedet: qty, rowid, fk_commande, fk_product, product_type
+@alan llx_societe: nom, rowid
+@alan llx_product: ref, rowid
+@alan llx_expeditiondet: qty, fk_elementdet, element_type
+@not Tablo ön ekiniz `llx_` değilse sorguda değiştirin. | If your table prefix is not `llx_`, change it in the query.
+@not `entity = 1` ilk şirkettir; çok şirketli kurulumda kendi numaranızı yazın. | `entity = 1` is the first company; use your own number in a multi-company installation.
+@sql
+-- {{Tamamı sevk edilmemiş müşteri siparişi satırları|Sales order lines not fully shipped}}
+SELECT c.ref AS {{siparis|order_ref}}, c.date_commande, c.date_livraison, s.nom AS {{musteri|customer}},
+       p.ref AS {{urun|product}}, d.qty AS {{siparis_miktari|ordered}}, COALESCE(SUM(ed.qty), 0) AS {{sevk_edilen|shipped}},
+       d.qty - COALESCE(SUM(ed.qty), 0) AS {{kalan|remaining}}
+FROM llx_commande c
+JOIN llx_commandedet d ON d.fk_commande = c.rowid
+JOIN llx_societe s ON s.rowid = c.fk_soc
+LEFT JOIN llx_product p ON p.rowid = d.fk_product
+LEFT JOIN llx_expeditiondet ed ON ed.fk_elementdet = d.rowid AND ed.element_type IN ('commande', 'order')
+WHERE c.entity = 1 AND c.fk_statut IN (1, 2) AND d.product_type = 0
+GROUP BY c.ref, c.date_commande, c.date_livraison, s.nom, p.ref, d.rowid, d.qty
+HAVING d.qty - COALESCE(SUM(ed.qty), 0) > 0
+ORDER BY c.date_livraison, c.ref;

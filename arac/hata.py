@@ -16,7 +16,7 @@ import re
 from pathlib import Path
 
 from gecis import ikili
-from nasil import SABLON, dilde
+from nasil import SABLON, dilde, kisalt
 
 e = html.escape
 KLASOR = Path(__file__).resolve().parent / "hata"
@@ -109,7 +109,7 @@ def uret(docs, dil, sayfalar, sorular, programlar, site, koken):
         ilgili += [f'<a href="{koken}{P[p]["depo"]}/{ek}">{e(m["tablo"].format(P[p]["ad"]))}</a>' for p in s["program"][:4]]
         g.append(f"<h2>{m['ilgili']}</h2>" + liste(ilgili))
         veri = '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "TechArticle", "headline": s["soru"][dil], "description": duz(s["cevap"][dil]), "inLanguage": dil, "url": f"{site}{ek}hata/{s['ad']}.html"}, ensure_ascii=False).replace("</", "<\\/") + "</script>"
-        yaz(s["ad"] + ".html", s["soru"][dil], duz(s["cevap"][dil]), "\n".join(g), f'<a href="../">{m["site"]}</a>, <a href="./">{m["liste"]}</a>', veri)
+        yaz(s["ad"] + ".html", s["soru"][dil], kisalt(duz(s["cevap"][dil])), "\n".join(g), f'<a href="../">{m["site"]}</a>, <a href="./">{m["liste"]}</a>', veri)
     g = [f"<h1>{m['liste']}</h1><p>{m['giris']}</p>"]
     for ad, a, b in GRUP:
         g.append(f"<h2>{ad[dil]}</h2>" + liste(f'<a href="{s["ad"]}.html">{e(s["soru"][dil])}</a>' + ("" if s["no"] == "-" else f' <code>{e(s["no"])}</code>') for s in sayfalar[a:b]))

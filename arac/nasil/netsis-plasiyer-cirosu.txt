@@ -1,0 +1,27 @@
+@program netsis
+@kars Fatura başlığı
+@soru Netsis plasiyer cirosu SQL sorgusu | Netsis: sales by salesperson SQL query
+@cevap Plasiyer fatura başlığındaki `PLA_KODU` alanındadır, adı `TBLCARIPLASIYER` tablosundan gelir. Satıştan iadeler iade tipli alış faturalarıdır ve düşülür. | The salesperson is in `PLA_KODU` of the invoice header and the name comes from `TBLCARIPLASIYER`. Sales returns are purchase invoices of return type and are deducted.
+@alan TBLCARIPLASIYER: PLASIYER_ACIKLAMA, PLASIYER_KODU
+@alan TBLFATUIRS: PLA_KODU, TARIH, KDV, GENELTOPLAM, FTIRSIP, TIPI
+@not Birden çok şubeniz varsa `SUBE_KODU` filtresi ekleyin. | Add a filter on `SUBE_KODU` if you have more than one branch.
+@sql
+-- {{Plasiyer bazında net satış, KDV hariç|Net sales by salesperson, excluding VAT}}
+-- {{Satıştan iadeler (iade tipli alış faturaları) düşülür. Plasiyer fatura başlığındaki PLA_KODU alanından alınır.|Sales returns (purchase invoices of return type) are deducted. The salesperson comes from PLA_KODU in the invoice header.}}
+WITH P AS (
+    SELECT CAST('2026-01-01' AS date) AS BAS, CAST('2026-12-31' AS date) AS BIT
+), C AS (
+    SELECT f.PLA_KODU, COUNT(*) AS FATURA,
+           SUM(CASE WHEN f.FTIRSIP = '1' THEN f.GENELTOPLAM - f.KDV ELSE f.KDV - f.GENELTOPLAM END) AS CIRO
+    FROM TBLFATUIRS f
+    JOIN P ON f.TARIH BETWEEN P.BAS AND P.BIT
+    WHERE (f.FTIRSIP = '1' AND ISNULL(f.TIPI, 0) NOT IN (4, 5))
+       OR (f.FTIRSIP = '2' AND f.TIPI IN (4, 5))
+    GROUP BY f.PLA_KODU
+)
+SELECT COALESCE(c.PLA_KODU, '-') AS {{PLASIYER_KODU|SALESPERSON_CODE}}, COALESCE(s.PLASIYER_ACIKLAMA, '{{Belirtilmemiş|Not set}}') AS {{PLASIYER_ADI|SALESPERSON_NAME}},
+       c.FATURA AS {{FATURA_SAYISI|INVOICE_COUNT}}, c.CIRO AS {{NET_SATIS|NET_SALES}},
+       ROUND(100.0 * c.CIRO / NULLIF(SUM(c.CIRO) OVER (), 0), 2) AS {{PAY_YUZDESI|SHARE_PERCENT}}
+FROM C c
+LEFT JOIN TBLCARIPLASIYER s ON s.PLASIYER_KODU = c.PLA_KODU
+ORDER BY c.CIRO DESC;

@@ -1,0 +1,16 @@
+@program dolibarr
+@kars Banka hareketi
+@soru Dolibarr banka ve kasa bakiyesi SQL sorgusu | Dolibarr: bank and cash balances SQL query
+@cevap Hesaplar `llx_bank_account`, hareketler `llx_bank` tablosundadır. Bakiye `amount` toplamıdır; kasa hesaplarında `courant = 2` olur. | Accounts are in `llx_bank_account` and movements in `llx_bank`. The balance is the sum of `amount`; cash accounts have `courant = 2`.
+@alan llx_bank_account: ref, label, currency_code, courant, rowid, entity, clos
+@alan llx_bank: fk_account, amount
+@not Tablo ön ekiniz `llx_` değilse sorguda değiştirin. | If your table prefix is not `llx_`, change it in the query.
+@not `entity = 1` ilk şirkettir; çok şirketli kurulumda kendi numaranızı yazın. | `entity = 1` is the first company; use your own number in a multi-company installation.
+@sql
+-- {{Banka ve kasa hesaplarının bakiyesi. courant: 0 vadeli, 1 vadesiz, 2 kasa|Balance of bank and cash accounts. courant: 0 savings, 1 current, 2 cash}}
+SELECT a.ref, a.label, a.courant AS {{hesap_turu|account_type}}, a.currency_code, COALESCE(SUM(b.amount), 0) AS {{bakiye|balance}}
+FROM llx_bank_account a
+LEFT JOIN llx_bank b ON b.fk_account = a.rowid
+WHERE a.entity = 1 AND a.clos = 0
+GROUP BY a.rowid, a.ref, a.label, a.courant, a.currency_code
+ORDER BY a.ref;

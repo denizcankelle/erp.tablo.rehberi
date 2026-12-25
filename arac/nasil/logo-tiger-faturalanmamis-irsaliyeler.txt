@@ -1,0 +1,18 @@
+@program tiger
+@kars Fatura başlığı
+@soru Logo Tiger faturalanmamış irsaliyeler SQL sorgusu | Logo Tiger: dispatch notes not invoiced SQL query
+@cevap İrsaliyeler `STFICHE` tablosundadır. Faturası kesilmemiş olanlarda `BILLED = 0` ve `INVOICEREF = 0` olur. | Dispatch notes are in `STFICHE`. Those without an invoice have `BILLED = 0` and `INVOICEREF = 0`.
+@alan LG_XXX_XX_STFICHE: FICHENO, DATE_, NETTOTAL, CLIENTREF, BILLED, INVOICEREF, TRCODE, CANCELLED
+@alan LG_XXX_CLCARD: CODE, DEFINITION_, LOGICALREF
+@not `001` firma, `01` dönem numarasıdır; kendinize göre değiştirin. | `001` is the company and `01` the period number; change them to your own.
+@sql
+-- {{Faturalanmamış satış irsaliyeleri|Sales dispatch notes that are not invoiced}}
+-- {{Perakende (7) ve toptan (8) satış irsaliyeleri. Alış irsaliyeleri için TRCODE = 1 yazın.|Retail (7) and wholesale (8) dispatch notes. Use TRCODE = 1 for purchase dispatch notes.}}
+SELECT f.FICHENO AS {{IRSALIYE_NO|DISPATCH_NO}}, f.DATE_ AS {{IRSALIYE_TARIHI|DISPATCH_DATE}},
+       c.CODE AS {{CARI_KODU|ACCOUNT_CODE}}, c.DEFINITION_ AS {{CARI_UNVANI|ACCOUNT_NAME}},
+       f.NETTOTAL AS {{TUTAR|TOTAL}},
+       DATEDIFF(DAY, f.DATE_, CAST(GETDATE() AS DATE)) AS {{BEKLEME_GUN|DAYS_WAITING}}
+FROM LG_001_01_STFICHE f
+JOIN LG_001_CLCARD c ON c.LOGICALREF = f.CLIENTREF
+WHERE f.TRCODE IN (7, 8) AND f.CANCELLED = 0 AND f.BILLED = 0 AND COALESCE(f.INVOICEREF, 0) = 0
+ORDER BY f.DATE_, f.FICHENO;

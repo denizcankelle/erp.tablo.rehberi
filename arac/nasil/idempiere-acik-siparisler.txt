@@ -1,0 +1,21 @@
+@program idempiere
+@kars Sipariş satırı
+@soru iDempiere açık satış siparişleri SQL sorgusu | iDempiere: open sales orders SQL query
+@cevap Sipariş satırları `C_OrderLine` tablosundadır. Kalan miktar `QtyOrdered` ile `QtyDelivered` farkıdır. | Order lines are in `C_OrderLine`. The remaining quantity is `QtyOrdered` minus `QtyDelivered`.
+@alan C_Order: DocumentNo, DateOrdered, C_Order_ID, C_BPartner_ID, DocStatus, IsSOTrx
+@alan C_OrderLine: DatePromised, QtyOrdered, QtyDelivered, C_Order_ID, M_Product_ID
+@alan C_BPartner: Name, C_BPartner_ID
+@alan M_Product: Value, M_Product_ID
+@not `AD_Client_ID = 1000000` yerine kendi şirket numaranızı yazın. | Replace `AD_Client_ID = 1000000` with your own client number.
+@not Tablolar bulunamazsa önce `SET search_path TO adempiere, public;` çalıştırın. | If the tables are not found, first run `SET search_path TO adempiere, public;`.
+@sql
+-- {{Teslim edilmemiş satış siparişi satırları|Undelivered sales order lines}}
+SELECT o.DocumentNo, o.DateOrdered, ol.DatePromised, bp.Name AS {{musteri|customer}}, p.Value AS {{urun_kodu|product_code}},
+       ol.QtyOrdered, ol.QtyDelivered, ol.QtyOrdered - ol.QtyDelivered AS {{kalan|remaining}}
+FROM C_Order o
+JOIN C_OrderLine ol ON ol.C_Order_ID = o.C_Order_ID
+JOIN C_BPartner bp ON bp.C_BPartner_ID = o.C_BPartner_ID
+JOIN M_Product p ON p.M_Product_ID = ol.M_Product_ID
+WHERE o.AD_Client_ID = 1000000 AND o.IsSOTrx = 'Y' AND o.DocStatus = 'CO'
+  AND ol.QtyOrdered > ol.QtyDelivered
+ORDER BY ol.DatePromised, o.DocumentNo;

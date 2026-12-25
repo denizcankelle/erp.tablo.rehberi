@@ -1,0 +1,18 @@
+@program idempiere
+@kars Stok hareketi
+@soru iDempiere hareketsiz stok SQL sorgusu | iDempiere: slow-moving stock SQL query
+@cevap Son sevkiyat tarihi `M_Transaction` tablosunda `MovementType = 'C-'` olan satırlardan bulunur. Eldeki miktar `M_StorageOnHand` tablosundadır. | The last shipment date comes from the rows of `M_Transaction` with `MovementType = 'C-'`. The quantity on hand is in `M_StorageOnHand`.
+@alan M_Product: Value, Name, M_Product_ID
+@alan M_StorageOnHand: M_Product_ID, QtyOnHand
+@alan M_Transaction: M_Product_ID, MovementDate, MovementType
+@not `AD_Client_ID = 1000000` yerine kendi şirket numaranızı yazın. | Replace `AD_Client_ID = 1000000` with your own client number.
+@not Tablolar bulunamazsa önce `SET search_path TO adempiere, public;` çalıştırın. | If the tables are not found, first run `SET search_path TO adempiere, public;`.
+@sql
+-- {{180 gündür müşteriye sevk edilmemiş, elde kalan ürünler. MovementType C- müşteriye sevkiyattır|Products in stock not shipped to customers for 180 days. MovementType C- is a customer shipment}}
+SELECT p.Value AS {{urun_kodu|product_code}}, p.Name AS {{urun|product}}, s.{{eldeki|on_hand}}, t.{{son_cikis|last_shipment}}
+FROM M_Product p
+JOIN (SELECT M_Product_ID, SUM(QtyOnHand) AS {{eldeki|on_hand}} FROM M_StorageOnHand GROUP BY M_Product_ID) s ON s.M_Product_ID = p.M_Product_ID
+LEFT JOIN (SELECT M_Product_ID, MAX(MovementDate) AS {{son_cikis|last_shipment}} FROM M_Transaction WHERE MovementType = 'C-' GROUP BY M_Product_ID) t ON t.M_Product_ID = p.M_Product_ID
+WHERE p.AD_Client_ID = 1000000 AND s.{{eldeki|on_hand}} > 0
+  AND (t.{{son_cikis|last_shipment}} IS NULL OR t.{{son_cikis|last_shipment}} < DATE '2026-12-31' - 180)
+ORDER BY 3 DESC, 1;

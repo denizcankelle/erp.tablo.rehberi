@@ -1,0 +1,20 @@
+@program dolibarr
+@kars Fatura satırı
+@soru Dolibarr en çok satan ürünler SQL sorgusu | Dolibarr: best-selling products SQL query
+@cevap Satılan miktar ve tutar `llx_facturedet` satırlarından toplanır. Satırdaki `buy_price_ht` alanı alış veya maliyet fiyatıdır, brüt kâr bundan bulunur. | The quantity and amount sold are added up from `llx_facturedet`. `buy_price_ht` on the line is the purchase or cost price, which gives the gross profit.
+@alan llx_facturedet: qty, total_ht, fk_facture, fk_product, buy_price_ht
+@alan llx_facture: rowid, datef, type, entity, fk_statut
+@alan llx_product: ref, label, rowid
+@not Tablo ön ekiniz `llx_` değilse sorguda değiştirin. | If your table prefix is not `llx_`, change it in the query.
+@not `entity = 1` ilk şirkettir; çok şirketli kurulumda kendi numaranızı yazın. | `entity = 1` is the first company; use your own number in a multi-company installation.
+@sql
+-- {{Ürün bazında satış ve brüt kâr (alış veya maliyet fiyatı satırda saklanır)|Sales and gross profit by product (the purchase or cost price is stored on the line)}}
+SELECT p.ref, p.label, SUM(d.qty) AS {{miktar|quantity}}, SUM(d.total_ht) AS {{tutar|amount}},
+       SUM(d.total_ht) - SUM(d.qty * COALESCE(d.buy_price_ht, 0)) AS {{brut_kar|gross_profit}}
+FROM llx_facturedet d
+JOIN llx_facture f ON f.rowid = d.fk_facture
+JOIN llx_product p ON p.rowid = d.fk_product
+WHERE f.entity = 1 AND f.fk_statut IN (1, 2) AND f.type IN (0, 1, 5)
+  AND f.datef >= '2026-01-01' AND f.datef < '2027-01-01'
+GROUP BY p.ref, p.label
+ORDER BY {{tutar|amount}} DESC, p.ref;

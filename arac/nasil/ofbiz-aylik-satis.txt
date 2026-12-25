@@ -1,0 +1,21 @@
+@program ofbiz
+@kars Fatura başlığı
+@soru Apache OFBiz aylık satış SQL sorgusu | Apache OFBiz: monthly sales SQL query
+@cevap Fatura toplamı `INVOICE_ITEM` satırlarından bulunur. Vergi satırlarını çıkarın, müşteri iadelerini (`CUST_RTN_INVOICE`) düşün. | The invoice total comes from the `INVOICE_ITEM` lines. Leave out tax lines and deduct customer returns (`CUST_RTN_INVOICE`).
+@alan INVOICE: CURRENCY_UOM_ID, INVOICE_DATE, INVOICE_ID, INVOICE_TYPE_ID, STATUS_ID, PARTY_ID_FROM, PARTY_ID
+@alan INVOICE_ITEM: INVOICE_ID, AMOUNT, INVOICE_ITEM_TYPE_ID, QUANTITY
+@not `Company` yerine kendi şirketinizin `PARTY_ID` değerini yazın. | Replace `Company` with the `PARTY_ID` of your own company.
+@not Sorgu PostgreSQL yazımıyladır; MySQL'de tarih işlemlerini uyarlayın. | The query is in PostgreSQL syntax; adapt the date arithmetic for MySQL.
+@sql
+-- {{Aylık satış, vergi satırları hariç. Müşteri iade faturaları düşülür|Monthly sales without tax lines. Customer return invoices are deducted}}
+SELECT TO_CHAR(i.INVOICE_DATE, 'YYYY-MM') AS {{ay|mth}}, i.CURRENCY_UOM_ID, COUNT(DISTINCT i.INVOICE_ID) AS {{fatura_sayisi|invoices}},
+       SUM(CASE WHEN i.INVOICE_TYPE_ID = 'CUST_RTN_INVOICE' THEN -1 ELSE 1 END * ROUND(COALESCE(ii.QUANTITY, 1) * ii.AMOUNT, 2)) AS {{net_satis|net_sales}}
+FROM INVOICE i
+JOIN INVOICE_ITEM ii ON ii.INVOICE_ID = i.INVOICE_ID
+WHERE ((i.INVOICE_TYPE_ID = 'SALES_INVOICE' AND i.PARTY_ID_FROM = 'Company')
+    OR (i.INVOICE_TYPE_ID = 'CUST_RTN_INVOICE' AND i.PARTY_ID = 'Company'))
+  AND i.STATUS_ID NOT IN ('INVOICE_IN_PROCESS', 'INVOICE_CANCELLED')
+  AND ii.INVOICE_ITEM_TYPE_ID NOT LIKE '%TAX%'
+  AND i.INVOICE_DATE >= DATE '2026-01-01' AND i.INVOICE_DATE < DATE '2027-01-01'
+GROUP BY TO_CHAR(i.INVOICE_DATE, 'YYYY-MM'), i.CURRENCY_UOM_ID
+ORDER BY 1, 2;

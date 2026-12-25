@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apache OFBiz kritik stok SQL sorgusu</title>
+<meta name="description" content="En az stok miktarı ürün ve tesis bazında PRODUCT_FACILITY.MINIMUM_STOCK alanındadır. Kullanılabilir miktar INVENTORY_ITEM tablosundan toplanır.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/ofbiz-kritik-stok.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/ofbiz-kritik-stok.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/ofbiz-kritik-stok.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#a3431a}@media(prefers-color-scheme:dark){:root{--a:#f2a37e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Apache OFBiz kritik stok SQL sorgusu", "description": "En az stok miktarı ürün ve tesis bazında PRODUCT_FACILITY.MINIMUM_STOCK alanındadır. Kullanılabilir miktar INVENTORY_ITEM tablosundan toplanır.", "inLanguage": "tr", "about": "Apache OFBiz", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/nasil/ofbiz-kritik-stok.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">Nasıl yapılır?</a></p>
+<h1>Apache OFBiz kritik stok SQL sorgusu</h1>
+<p class="c">En az stok miktarı ürün ve tesis bazında <code>PRODUCT_FACILITY.MINIMUM_STOCK</code> alanındadır. Kullanılabilir miktar <code>INVENTORY_ITEM</code> tablosundan toplanır.</p>
+<h2>Hazır sorgu</h2>
+<div class="s"><button type="button">Sorguyu kopyala</button><pre tabindex="0"><code>-- Tesiste tanımlı en az stokun altına inen ürünler
+SELECT pf.FACILITY_ID, p.PRODUCT_ID, p.INTERNAL_NAME, pf.MINIMUM_STOCK, pf.REORDER_QUANTITY,
+       COALESCE(s.kullanilabilir, 0) AS kullanilabilir
+FROM PRODUCT_FACILITY pf
+JOIN PRODUCT p ON p.PRODUCT_ID = pf.PRODUCT_ID
+LEFT JOIN (SELECT PRODUCT_ID, FACILITY_ID, SUM(AVAILABLE_TO_PROMISE_TOTAL) AS kullanilabilir
+           FROM INVENTORY_ITEM GROUP BY PRODUCT_ID, FACILITY_ID) s
+       ON s.PRODUCT_ID = pf.PRODUCT_ID AND s.FACILITY_ID = pf.FACILITY_ID
+WHERE pf.MINIMUM_STOCK &gt; 0 AND COALESCE(s.kullanilabilir, 0) &lt; pf.MINIMUM_STOCK
+ORDER BY 1, 2;
+</code></pre></div>
+<h2>Dikkat edilecekler</h2><ul><li><code>Company</code> yerine kendi şirketinizin <code>PARTY_ID</code> değerini yazın.</li><li>Sorgu PostgreSQL yazımıyladır; MySQL&#x27;de tarih işlemlerini uyarlayın.</li></ul>
+<h2>Kullanılan tablo ve alanlar</h2>
+<h3><a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/tablo/PRODUCT_FACILITY.html"><code>PRODUCT_FACILITY</code></a> <span>Ürünün tesisteki en az stok ve sipariş ayarı</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>FACILITY_ID</code></td><td>Tesis</td></tr><tr><td><code>MINIMUM_STOCK</code></td><td>En az stok</td></tr><tr><td><code>REORDER_QUANTITY</code></td><td>Yeniden sipariş miktarı</td></tr><tr><td><code>PRODUCT_ID</code></td><td>Ürün</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/tablo/PRODUCT.html"><code>PRODUCT</code></a> <span>Ürün ve hizmetler</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>PRODUCT_ID</code></td><td>Kaydın kodu (birincil anahtar)</td></tr><tr><td><code>INTERNAL_NAME</code></td><td>İç ad (ürünün yönetimde görünen adı)</td></tr><tr><td><code>FACILITY_ID</code></td><td>Tesis</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/tablo/INVENTORY_ITEM.html"><code>INVENTORY_ITEM</code></a> <span>Stok kayıtları: ürün, tesis, parti ve eldeki miktar</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>PRODUCT_ID</code></td><td>Ürün</td></tr><tr><td><code>FACILITY_ID</code></td><td>Tesis</td></tr><tr><td><code>AVAILABLE_TO_PROMISE_TOTAL</code></td><td>Söz verilebilir (kullanılabilir) miktar</td></tr></tbody></table>
+<h2>İlgili sayfalar</h2><ul><li><a href="ofbiz-acik-satinalma-siparisleri.html">Apache OFBiz açık satınalma siparişleri SQL sorgusu</a></li><li><a href="ofbiz-acik-siparisler.html">Apache OFBiz açık siparişler SQL sorgusu</a></li><li><a href="ofbiz-acik-uretim-emirleri.html">Apache OFBiz açık üretim emirleri SQL sorgusu</a></li><li><a href="ofbiz-aylik-satis.html">Apache OFBiz aylık satış SQL sorgusu</a></li><li><a href="ofbiz-en-cok-satan-urunler.html">Apache OFBiz en çok satan ürünler SQL sorgusu</a></li><li><a href="ofbiz-hareketsiz-stok.html">Apache OFBiz hareketsiz stok SQL sorgusu</a></li><li><a href="ofbiz-mizan.html">Apache OFBiz mizan SQL sorgusu</a></li><li><a href="ofbiz-musteri-acik-faturalari.html">Apache OFBiz ödenmemiş müşteri faturaları SQL sorgusu</a></li><li><a href="ofbiz-stok-miktari.html">Apache OFBiz stok miktarı SQL sorgusu</a></li><li><a href="ofbiz-tedarikci-borclari.html">Apache OFBiz tedarikçi borçları SQL sorgusu</a></li><li><a href="../sorgu.html?p=ofbiz&amp;t=PRODUCT_FACILITY%3BPRODUCT%3BINVENTORY_ITEM">Bu tablolarla yeni sorgu oluştur</a></li><li><a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/?g=sorgular">Apache OFBiz için diğer hazır sorgular</a></li><li><a href="https://denizcankelle.github.io/ofbiz.tablo.rehberi/">Apache OFBiz tablolarında ara</a></li><li><a href="../karsilastirma.html#depo-bakiyesi">Aynı bilgi diğer programlarda nerede?</a></li></ul>
+<footer>
+<p><a href="../en/nasil/ofbiz-kritik-stok.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Sorgular uydurma veriyle denendi; kendi veritabanınızda sonucu programın raporuyla karşılaştırın. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Hata bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Kopyalandı";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

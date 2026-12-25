@@ -1,0 +1,71 @@
+@kaynak ofbiz
+@hedef odoo
+@giris Apache OFBiz'deki kart ve açık kayıtların Odoo'da hangi alana yazılacağı. OFBiz bir bilgiyi birçok küçük tabloya böler; Odoo'da çoğu tek kayıtta toplanır. | Where the master data and open items of Apache OFBiz go in Odoo. OFBiz splits data over many small tables; most of it comes together in one record in Odoo.
+@uyari Odoo tablolarına doğrudan yazmayın; hesaplanan alanlar ve ilişkiler bozulur. Aktarımı Odoo'nun CSV/Excel içe aktarma ekranıyla veya API ile yapın. Tablo adları neyin nereye gittiğini göstermek içindir. | Do not write to the Odoo tables directly; computed fields and links break. Use the CSV/Excel import screen or the API. The table names show what goes where.
+@sira Hesap planı; depolar; cari ve adresler; ürün kategorileri, ürünler ve fiyatlar; stok açılışı; açık siparişler; cari ve muhasebe açılışı | Chart of accounts; warehouses; partners and addresses; product categories, products and prices; opening stock; open orders; opening balances of partners and ledger
+@kontrol Cari bakiyeleri, depo bazında stok miktarı, mizan ve açık sipariş kalanı iki programda aynı olmalı. | Partner balances, stock by warehouse, the trial balance and open order quantities must match in both programs.
+
+# Cari kart | Partners
+PARTY, PARTY_GROUP, PERSON, PARTY_ROLE => res_partner
+> Şirket adı PARTY_GROUP, kişi adı PERSON tablosundadır. | Company names are in PARTY_GROUP and personal names in PERSON.
+PARTY.PARTY_ID => ref
+PARTY_GROUP.GROUP_NAME => name :: is_company alanını işaretleyin. | Set is_company.
+PERSON.FIRST_NAME, PERSON.LAST_NAME => name
+PARTY_ROLE.ROLE_TYPE_ID => customer_rank, supplier_rank :: CUSTOMER veya BILL_TO_CUSTOMER müşteri, SUPPLIER tedarikçidir. | CUSTOMER or BILL_TO_CUSTOMER is a customer, SUPPLIER a vendor.
+PARTY.STATUS_ID => - :: PARTY_DISABLED olanları aktardıktan sonra arşivleyin. | Archive those with PARTY_DISABLED after the import.
+
+# Adres ve iletişim | Addresses and contact data
+PARTY_CONTACT_MECH, CONTACT_MECH, POSTAL_ADDRESS, TELECOM_NUMBER, PARTY_TAX_AUTH_INFO => res_partner
+> Süresi dolmuş kayıtları (THRU_DATE geçmişte) almayın. | Leave out expired rows (THRU_DATE in the past).
+POSTAL_ADDRESS.ADDRESS1 => street
+POSTAL_ADDRESS.ADDRESS2 => street2
+POSTAL_ADDRESS.CITY => city
+POSTAL_ADDRESS.POSTAL_CODE => zip
+POSTAL_ADDRESS.COUNTRY_GEO_ID => country_id :: OFBiz üç harfli ülke kodu kullanır (TUR gibi). | OFBiz uses three-letter country codes (such as TUR).
+POSTAL_ADDRESS.STATE_PROVINCE_GEO_ID => state_id
+TELECOM_NUMBER.COUNTRY_CODE, TELECOM_NUMBER.AREA_CODE, TELECOM_NUMBER.CONTACT_NUMBER => phone :: Üç parçayı birleştirin. | Join the three parts.
+CONTACT_MECH.INFO_STRING => email, website :: CONTACT_MECH_TYPE_ID değeri EMAIL_ADDRESS veya WEB_ADDRESS olur. | CONTACT_MECH_TYPE_ID is EMAIL_ADDRESS or WEB_ADDRESS.
+PARTY_TAX_AUTH_INFO.PARTY_TAX_ID => vat
+
+# Ürün | Products
+PRODUCT, GOOD_IDENTIFICATION, PRODUCT_PRICE => product_template, product_product
+PRODUCT.PRODUCT_ID => product_template.default_code
+PRODUCT.INTERNAL_NAME, PRODUCT.PRODUCT_NAME => product_template.name
+PRODUCT.DESCRIPTION => product_template.description_sale
+PRODUCT.PRODUCT_TYPE_ID => product_template.type :: FINISHED_GOOD ve RAW_MATERIAL: consu ve is_storable; SERVICE: service. | FINISHED_GOOD and RAW_MATERIAL: consu with is_storable; SERVICE: service.
+PRODUCT.PRIMARY_PRODUCT_CATEGORY_ID => product_template.categ_id
+PRODUCT.QUANTITY_UOM_ID => product_template.uom_id
+PRODUCT.PRODUCT_WEIGHT => product_template.weight
+PRODUCT.IS_VIRTUAL, PRODUCT.IS_VARIANT => - :: Sanal ürünü şablon, varyantlarını özellik değeri olarak açın. | Create the virtual product as the template and its variants as attribute values.
+GOOD_IDENTIFICATION.ID_VALUE => product_product.barcode :: Tür EAN veya UPCA olanlar. | Rows of type EAN or UPCA.
+PRODUCT_PRICE.PRICE => product_template.list_price :: PRODUCT_PRICE_TYPE_ID = DEFAULT_PRICE ve bugün geçerli olan satır. | The row with PRODUCT_PRICE_TYPE_ID = DEFAULT_PRICE that is valid today.
+
+# Tesis ve stok açılışı | Facilities and opening stock
+FACILITY, INVENTORY_ITEM => stock_warehouse, stock_quant
+FACILITY.FACILITY_NAME => stock_warehouse.name
+FACILITY.FACILITY_ID => stock_warehouse.code :: En çok 5 harf. | Up to 5 letters.
+INVENTORY_ITEM.PRODUCT_ID => stock_quant.product_id
+INVENTORY_ITEM.FACILITY_ID => stock_quant.location_id
+INVENTORY_ITEM.LOT_ID, INVENTORY_ITEM.SERIAL_NUMBER => stock_quant.lot_id
+INVENTORY_ITEM.QUANTITY_ON_HAND_TOTAL => stock_quant.inventory_quantity :: Ürün ve tesis bazında toplayın. | Add up by product and facility.
+INVENTORY_ITEM.UNIT_COST => product_product.standard_price
+
+# Açık satış siparişi | Open sales orders
+ORDER_HEADER, ORDER_ROLE, ORDER_ITEM => sale_order, sale_order_line
+> ORDER_TYPE_ID = SALES_ORDER ve durumu ORDER_APPROVED olanları alın. | Take those with ORDER_TYPE_ID = SALES_ORDER and status ORDER_APPROVED.
+ORDER_HEADER.ORDER_ID => sale_order.name
+ORDER_HEADER.ORDER_DATE => sale_order.date_order
+ORDER_ROLE.PARTY_ID => sale_order.partner_id :: Rolü BILL_TO_CUSTOMER olan satır. | The row with the role BILL_TO_CUSTOMER.
+ORDER_ITEM.PRODUCT_ID => sale_order_line.product_id
+ORDER_ITEM.ITEM_DESCRIPTION => sale_order_line.name
+ORDER_ITEM.QUANTITY, ORDER_ITEM.CANCEL_QUANTITY => sale_order_line.product_uom_qty :: İptal edilen ve sevk edilen miktarı düşün. | Deduct cancelled and shipped quantities.
+ORDER_ITEM.UNIT_PRICE => sale_order_line.price_unit
+ORDER_ITEM.ESTIMATED_DELIVERY_DATE => sale_order.commitment_date
+
+# Hesap planı ve açılış | Chart of accounts and opening entry
+GL_ACCOUNT, ACCTG_TRANS_ENTRY => account_account, account_move_line
+GL_ACCOUNT.ACCOUNT_CODE => account_account.code_store
+GL_ACCOUNT.ACCOUNT_NAME => account_account.name
+GL_ACCOUNT.GL_ACCOUNT_CLASS_ID => account_account.account_type
+ACCTG_TRANS_ENTRY.GL_ACCOUNT_ID => account_move_line.account_id
+ACCTG_TRANS_ENTRY.DEBIT_CREDIT_FLAG, ACCTG_TRANS_ENTRY.AMOUNT => account_move_line.debit, account_move_line.credit :: D borç, C alacak. | D is debit, C is credit.

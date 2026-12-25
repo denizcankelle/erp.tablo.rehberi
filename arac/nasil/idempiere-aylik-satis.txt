@@ -1,0 +1,21 @@
+@program idempiere
+@kars Fatura başlığı
+@soru iDempiere aylık satış SQL sorgusu | iDempiere: monthly sales SQL query
+@cevap Faturalar `C_Invoice` tablosundadır. İade faturasını `C_DocType.DocBaseType = 'ARC'` gösterir ve toplamdan düşülür. | Invoices are in `C_Invoice`. `C_DocType.DocBaseType = 'ARC'` marks a credit memo, which is deducted.
+@alan C_Invoice: DateInvoiced, C_DocType_ID, C_Currency_ID, TotalLines, GrandTotal, IsSOTrx, DocStatus
+@alan C_DocType: C_DocType_ID, DocBaseType
+@alan C_Currency: ISO_Code, C_Currency_ID
+@not `AD_Client_ID = 1000000` yerine kendi şirket numaranızı yazın. | Replace `AD_Client_ID = 1000000` with your own client number.
+@not Tablolar bulunamazsa önce `SET search_path TO adempiere, public;` çalıştırın. | If the tables are not found, first run `SET search_path TO adempiere, public;`.
+@sql
+-- {{Aylık satış; iade faturaları (ARC) düşülür|Monthly sales; credit memos (ARC) are deducted}}
+SELECT TO_CHAR(i.DateInvoiced, 'YYYY-MM') AS {{ay|mth}}, c.ISO_Code, COUNT(*) AS {{fatura_sayisi|invoices}},
+       SUM(CASE WHEN dt.DocBaseType = 'ARC' THEN -i.TotalLines ELSE i.TotalLines END) AS {{satir_toplami|lines_total}},
+       SUM(CASE WHEN dt.DocBaseType = 'ARC' THEN -i.GrandTotal ELSE i.GrandTotal END) AS {{genel_toplam|grand_total}}
+FROM C_Invoice i
+JOIN C_DocType dt ON dt.C_DocType_ID = i.C_DocType_ID
+JOIN C_Currency c ON c.C_Currency_ID = i.C_Currency_ID
+WHERE i.AD_Client_ID = 1000000 AND i.DocStatus IN ('CO', 'CL') AND i.IsSOTrx = 'Y'
+  AND i.DateInvoiced >= DATE '2026-01-01' AND i.DateInvoiced < DATE '2027-01-01'
+GROUP BY TO_CHAR(i.DateInvoiced, 'YYYY-MM'), c.ISO_Code
+ORDER BY 1, 2;

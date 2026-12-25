@@ -1,0 +1,22 @@
+@program ofbiz
+@kars Mizan
+@soru Apache OFBiz mizan SQL sorgusu | Apache OFBiz: trial balance SQL query
+@cevap Mizan `ACCTG_TRANS_ENTRY` satırlarından alınır; `DEBIT_CREDIT_FLAG` alanı `D` borç, `C` alacaktır. Yalnızca deftere işlenenleri (`IS_POSTED = 'Y'`) alın. | The trial balance comes from `ACCTG_TRANS_ENTRY`; `DEBIT_CREDIT_FLAG` is `D` for debit and `C` for credit. Take only posted entries (`IS_POSTED = 'Y'`).
+@alan ACCTG_TRANS: ACCTG_TRANS_ID, TRANSACTION_DATE, GL_FISCAL_TYPE_ID, IS_POSTED
+@alan ACCTG_TRANS_ENTRY: ACCTG_TRANS_ID, GL_ACCOUNT_ID, AMOUNT, DEBIT_CREDIT_FLAG, ORGANIZATION_PARTY_ID
+@alan GL_ACCOUNT: ACCOUNT_CODE, ACCOUNT_NAME, GL_ACCOUNT_ID
+@not `Company` yerine kendi şirketinizin `PARTY_ID` değerini yazın. | Replace `Company` with the `PARTY_ID` of your own company.
+@not Sorgu PostgreSQL yazımıyladır; MySQL'de tarih işlemlerini uyarlayın. | The query is in PostgreSQL syntax; adapt the date arithmetic for MySQL.
+@sql
+-- {{Deftere işlenmiş gerçekleşen kayıtlardan mizan. D borç, C alacaktır|Trial balance of posted actual entries. D is debit, C is credit}}
+SELECT ga.ACCOUNT_CODE, ga.ACCOUNT_NAME,
+       SUM(CASE WHEN e.DEBIT_CREDIT_FLAG = 'D' THEN e.AMOUNT ELSE 0 END) AS {{borc|debit}},
+       SUM(CASE WHEN e.DEBIT_CREDIT_FLAG = 'C' THEN e.AMOUNT ELSE 0 END) AS {{alacak|credit}},
+       SUM(CASE WHEN e.DEBIT_CREDIT_FLAG = 'D' THEN e.AMOUNT ELSE -e.AMOUNT END) AS {{bakiye|balance}}
+FROM ACCTG_TRANS t
+JOIN ACCTG_TRANS_ENTRY e ON e.ACCTG_TRANS_ID = t.ACCTG_TRANS_ID
+JOIN GL_ACCOUNT ga ON ga.GL_ACCOUNT_ID = e.GL_ACCOUNT_ID
+WHERE e.ORGANIZATION_PARTY_ID = 'Company' AND t.IS_POSTED = 'Y' AND t.GL_FISCAL_TYPE_ID = 'ACTUAL'
+  AND t.TRANSACTION_DATE >= DATE '2026-01-01' AND t.TRANSACTION_DATE < DATE '2027-01-01'
+GROUP BY ga.ACCOUNT_CODE, ga.ACCOUNT_NAME
+ORDER BY 1;

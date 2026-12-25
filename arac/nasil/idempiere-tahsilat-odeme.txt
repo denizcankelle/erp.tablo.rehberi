@@ -1,0 +1,22 @@
+@program idempiere
+@kars Banka hareketi
+@soru iDempiere tahsilat ve ödeme özeti SQL sorgusu | iDempiere: receipts and payments SQL query
+@cevap Tahsilat ve ödemeler `C_Payment` tablosundadır; `IsReceipt` alanı `Y` ise tahsilat, `N` ise ödemedir. | Receipts and payments are in `C_Payment`; `IsReceipt` is `Y` for a receipt and `N` for a payment.
+@alan C_Payment: C_BankAccount_ID, C_Currency_ID, DateTrx, PayAmt, IsReceipt, DocStatus
+@alan C_BankAccount: Name, C_BankAccount_ID
+@alan C_Currency: ISO_Code, C_Currency_ID
+@not `AD_Client_ID = 1000000` yerine kendi şirket numaranızı yazın. | Replace `AD_Client_ID = 1000000` with your own client number.
+@not Tablolar bulunamazsa önce `SET search_path TO adempiere, public;` çalıştırın. | If the tables are not found, first run `SET search_path TO adempiere, public;`.
+@sql
+-- {{Banka hesabı bazında tahsilat ve ödemeler. IsReceipt Y tahsilat, N ödemedir|Receipts and payments by bank account. IsReceipt Y is a receipt, N a payment}}
+SELECT ba.Name AS {{hesap|bank_account}}, c.ISO_Code,
+       SUM(CASE WHEN p.IsReceipt = 'Y' THEN p.PayAmt ELSE 0 END) AS {{tahsilat|receipts}},
+       SUM(CASE WHEN p.IsReceipt = 'N' THEN p.PayAmt ELSE 0 END) AS {{odeme|payments}},
+       SUM(CASE WHEN p.IsReceipt = 'Y' THEN p.PayAmt ELSE -p.PayAmt END) AS net
+FROM C_Payment p
+JOIN C_BankAccount ba ON ba.C_BankAccount_ID = p.C_BankAccount_ID
+JOIN C_Currency c ON c.C_Currency_ID = p.C_Currency_ID
+WHERE p.AD_Client_ID = 1000000 AND p.DocStatus IN ('CO', 'CL')
+  AND p.DateTrx >= DATE '2026-01-01' AND p.DateTrx < DATE '2027-01-01'
+GROUP BY ba.Name, c.ISO_Code
+ORDER BY 1, 2;

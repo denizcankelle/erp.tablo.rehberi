@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>iDempiere → Odoo geçişi: alan eşleştirme</title>
+<meta name="description" content="iDempiere verisini Odoo programına aktarırken hangi tablo ve alan nereye yazılır? 60 alan eşleşmesi, kod dönüşümleri ve aktarım sırası.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/gecis/idempiere-odoo.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/gecis/idempiere-odoo.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/gecis/idempiere-odoo.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;--b:#5b3a9c}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#8a2b4e;--b:#714067}@media(prefers-color-scheme:dark){:root{--a:#ef9ab8;--b:#d9a5cf}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0;text-wrap:balance}
+h2{font-size:1.2rem;margin:36px 0 4px;scroll-margin-top:12px}
+p{margin:.4rem 0;color:var(--mut);max-width:75ch}
+p.u{color:var(--fg);border:1px solid var(--line);background:var(--card);border-radius:6px;padding:10px 12px;margin:14px 0}
+p b{color:var(--fg)}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul{padding-left:1.2em;margin:.6rem 0}li{margin:6px 0}
+nav ul{columns:2;list-style:none;padding:0}nav li{break-inside:avoid;margin:0}nav a{display:block;padding:7px 0}
+table{width:100%;border-collapse:collapse;margin:10px 0;table-layout:fixed}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:nth-child(1){width:29%}th:nth-child(2){width:31%}
+th,td{border-top:1px solid var(--line);padding:8px 12px 8px 0;vertical-align:top}
+td:nth-child(1) code{color:var(--a)}td:nth-child(2) code{color:var(--b)}
+td small{display:block;color:var(--mut);font-size:.82rem;line-height:1.35}td:nth-child(3){font-size:.92rem}
+.t a:first-child{font-weight:600}.a{color:var(--a);font-weight:600}.b{color:var(--b);font-weight:600}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem}
+@media(max-width:640px){nav ul{columns:1}thead{position:absolute;clip-path:inset(50%)}tr{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;border-top:1px solid var(--line);padding:9px 0}td{border:0;padding:0}td:nth-child(3){grid-column:1/-1;margin-top:4px}td:empty{display:none}}
+</style>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">Geçiş sayfaları</a></p>
+<h1>iDempiere → Odoo geçişi: alan eşleştirme</h1>
+<p>iDempiere&#x27;deki kart ve açık kayıtların Odoo&#x27;da hangi alana yazılacağı. Yalnızca kendi AD_Client_ID değerinizin kayıtlarını alın.</p>
+<p class="u">Odoo tablolarına doğrudan yazmayın; hesaplanan alanlar ve ilişkiler bozulur. Aktarımı Odoo&#x27;nun CSV/Excel içe aktarma ekranıyla veya API ile yapın. Tablo adları neyin nereye gittiğini göstermek içindir.</p>
+<p><b>Aktarım sırası:</b> Hesap planı; depolar; cari ve adresler; ürün kategorileri, ürünler ve fiyatlar; stok açılışı; açık siparişler; cari ve muhasebe açılışı.</p>
+<p><b>Aktarımdan sonra kontrol:</b> Cari bakiyeleri, depo bazında stok miktarı, mizan ve açık sipariş kalanı iki programda aynı olmalı.</p>
+<nav aria-label="Bölümler"><ul><li><a href="#cari-kart">Cari kart</a></li><li><a href="#ilgili-kisiler">İlgili kişiler</a></li><li><a href="#banka-hesabi">Banka hesabı</a></li><li><a href="#urun-ve-fiyat">Ürün ve fiyat</a></li><li><a href="#depo-ve-stok-acilisi">Depo ve stok açılışı</a></li><li><a href="#acik-satis-siparisi">Açık satış siparişi</a></li><li><a href="#hesap-plani-ve-acilis">Hesap planı ve açılış</a></li></ul></nav>
+<h2 id="cari-kart">Cari kart</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/C_BPartner.html"><code>C_BPartner</code></a>, <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/C_BPartner_Location.html"><code>C_BPartner_Location</code></a>, <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/C_Location.html"><code>C_Location</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/tablo/res_partner.html"><code>res_partner</code></a></span></p>
+<p>Adres üç tabloya bölünmüştür: cari, cari adresi ve konum. Fatura adresini karta, diğerlerini alt adres olarak yazın.</p>
+<table><thead><tr><th scope="col">iDempiere</th><th scope="col">Odoo</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>Value</code><small>C_BPartner</small></td><td><code>ref</code></td><td></td></tr>
+<tr><td><code>Name</code><small>C_BPartner</small></td><td><code>name</code></td><td></td></tr>
+<tr><td><code>Name2</code><small>C_BPartner</small></td><td><code>comment</code></td><td></td></tr>
+<tr><td><code>TaxID</code><small>C_BPartner</small></td><td><code>vat</code></td><td></td></tr>
+<tr><td><code>IsCustomer</code>, <code>IsVendor</code><small>C_BPartner</small></td><td><code>customer_rank</code>, <code>supplier_rank</code></td><td>Y değerini 1, N değerini 0 yapın.</td></tr>
+<tr><td><code>C_PaymentTerm_ID</code><small>C_BPartner</small></td><td><code>property_payment_term_id</code></td><td></td></tr>
+<tr><td><code>PO_PaymentTerm_ID</code><small>C_BPartner</small></td><td><code>property_supplier_payment_term_id</code></td><td></td></tr>
+<tr><td><code>SO_CreditLimit</code><small>C_BPartner</small></td><td><code>credit_limit</code></td><td></td></tr>
+<tr><td><code>SalesRep_ID</code><small>C_BPartner</small></td><td><code>user_id</code></td><td></td></tr>
+<tr><td><code>URL</code><small>C_BPartner</small></td><td><code>website</code></td><td></td></tr>
+<tr><td><code>Description</code><small>C_BPartner</small></td><td><code>comment</code></td><td></td></tr>
+<tr><td><code>Address1</code><small>C_Location</small></td><td><code>street</code></td><td></td></tr>
+<tr><td><code>Address2</code><small>C_Location</small></td><td><code>street2</code></td><td></td></tr>
+<tr><td><code>City</code><small>C_Location</small></td><td><code>city</code></td><td></td></tr>
+<tr><td><code>Postal</code><small>C_Location</small></td><td><code>zip</code></td><td></td></tr>
+<tr><td><code>C_Country_ID</code><small>C_Location</small></td><td><code>country_id</code></td><td></td></tr>
+<tr><td><code>C_Region_ID</code><small>C_Location</small></td><td><code>state_id</code></td><td></td></tr>
+<tr><td><code>Phone</code><small>C_BPartner_Location</small></td><td><code>phone</code></td><td></td></tr>
+</tbody></table>
+<h2 id="ilgili-kisiler">İlgili kişiler</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/AD_User.html"><code>AD_User</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/tablo/res_partner.html"><code>res_partner</code></a></span></p>
+<p>Aynı tabloda program kullanıcıları da vardır; C_BPartner_ID dolu olanları alın.</p>
+<table><thead><tr><th scope="col">iDempiere</th><th scope="col">Odoo</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>Name</code></td><td><code>name</code></td><td></td></tr>
+<tr><td><code>C_BPartner_ID</code></td><td><code>parent_id</code></td><td></td></tr>
+<tr><td><code>Title</code></td><td><code>function</code></td><td></td></tr>
+<tr><td><code>EMail</code></td><td><code>email</code></td><td></td></tr>
+<tr><td><code>Phone</code></td><td><code>phone</code></td><td></td></tr>
+</tbody></table>
+<h2 id="banka-hesabi">Banka hesabı</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/C_BP_BankAccount.html"><code>C_BP_BankAccount</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/tablo/res_partner_bank.html"><code>res_partner_bank</code></a></span></p>
+<table><thead><tr><th scope="col">iDempiere</th><th scope="col">Odoo</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>C_BPartner_ID</code></td><td><code>partner_id</code></td><td></td></tr>
+<tr><td><code>IBAN</code>, <code>AccountNo</code></td><td><code>account_number</code></td><td>IBAN boşsa hesap numarasını yazın.</td></tr>
+<tr><td><code>A_Name</code></td><td><code>holder_name</code></td><td></td></tr>
+</tbody></table>
+<h2 id="urun-ve-fiyat">Ürün ve fiyat</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/M_Product.html"><code>M_Product</code></a>, <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/M_ProductPrice.html"><code>M_ProductPrice</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/tablo/product_template.html"><code>product_template</code></a>, <a href="https://denizcankelle.github.io/odoo.tablo.rehberi/tablo/product_product.html"><code>product_product</code></a>, <a href="https://denizcankelle.github.io/odoo.tablo.rehberi/tablo/product_pricelist_item.html"><code>product_pricelist_item</code></a></span></p>
+<p>Özet kayıtları (IsSummary = Y) aktarmayın.</p>
+<table><thead><tr><th scope="col">iDempiere</th><th scope="col">Odoo</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>Value</code><small>M_Product</small></td><td><code>default_code</code><small>product_template</small></td><td></td></tr>
+<tr><td><code>Name</code><small>M_Product</small></td><td><code>name</code><small>product_template</small></td><td></td></tr>
+<tr><td><code>Description</code><small>M_Product</small></td><td><code>description_sale</code><small>product_template</small></td><td></td></tr>
+<tr><td><code>ProductType</code><small>M_Product</small></td><td><code>type</code><small>product_template</small></td><td>I ürün: consu ve is_storable; S hizmet: service.</td></tr>
+<tr><td><code>UPC</code><small>M_Product</small></td><td><code>barcode</code><small>product_product</small></td><td></td></tr>
+<tr><td><code>M_Product_Category_ID</code><small>M_Product</small></td><td><code>categ_id</code><small>product_template</small></td><td></td></tr>
+<tr><td><code>C_UOM_ID</code><small>M_Product</small></td><td><code>uom_id</code><small>product_template</small></td><td></td></tr>
+<tr><td><code>Weight</code><small>M_Product</small></td><td><code>weight</code><small>product_template</small></td><td></td></tr>
+<tr><td><code>Volume</code><small>M_Product</small></td><td><code>volume</code><small>product_template</small></td><td></td></tr>
+<tr><td><code>IsSold</code>, <code>IsPurchased</code><small>M_Product</small></td><td><code>sale_ok</code>, <code>purchase_ok</code><small>product_template</small></td><td></td></tr>
+<tr><td><code>M_AttributeSet_ID</code><small>M_Product</small></td><td><code>tracking</code><small>product_template</small></td><td>Parti veya seri kullanan öznitelik setlerini lot veya serial olarak yazın.</td></tr>
+<tr><td><code>PriceStd</code><small>M_ProductPrice</small></td><td><code>fixed_price</code><small>product_pricelist_item</small></td><td>Asıl satış listesini list_price alanına, diğerlerini fiyat listesine yazın.</td></tr>
+<tr><td><code>M_PriceList_Version_ID</code><small>M_ProductPrice</small></td><td><code>pricelist_id</code><small>product_pricelist_item</small></td><td></td></tr>
+</tbody></table>
+<h2 id="depo-ve-stok-acilisi">Depo ve stok açılışı</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/M_Warehouse.html"><code>M_Warehouse</code></a>, <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/M_Locator.html"><code>M_Locator</code></a>, <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/M_StorageOnHand.html"><code>M_StorageOnHand</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/tablo/stock_warehouse.html"><code>stock_warehouse</code></a>, <a href="https://denizcankelle.github.io/odoo.tablo.rehberi/tablo/stock_location.html"><code>stock_location</code></a>, <a href="https://denizcankelle.github.io/odoo.tablo.rehberi/tablo/stock_quant.html"><code>stock_quant</code></a></span></p>
+<p>M_StorageOnHand raf, parti ve tarih bazında satır tutar; aynı ürün ve konum için toplayın.</p>
+<table><thead><tr><th scope="col">iDempiere</th><th scope="col">Odoo</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>Name</code><small>M_Warehouse</small></td><td><code>name</code><small>stock_warehouse</small></td><td></td></tr>
+<tr><td><code>Value</code><small>M_Warehouse</small></td><td><code>code</code><small>stock_warehouse</small></td><td>En çok 5 harf.</td></tr>
+<tr><td><code>Value</code><small>M_Locator</small></td><td><code>name</code><small>stock_location</small></td><td></td></tr>
+<tr><td><code>M_Product_ID</code><small>M_StorageOnHand</small></td><td><code>product_id</code><small>stock_quant</small></td><td></td></tr>
+<tr><td><code>M_Locator_ID</code><small>M_StorageOnHand</small></td><td><code>location_id</code><small>stock_quant</small></td><td></td></tr>
+<tr><td><code>QtyOnHand</code><small>M_StorageOnHand</small></td><td><code>inventory_quantity</code><small>stock_quant</small></td><td></td></tr>
+</tbody></table>
+<h2 id="acik-satis-siparisi">Açık satış siparişi</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/C_Order.html"><code>C_Order</code></a>, <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/C_OrderLine.html"><code>C_OrderLine</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/tablo/sale_order.html"><code>sale_order</code></a>, <a href="https://denizcankelle.github.io/odoo.tablo.rehberi/tablo/sale_order_line.html"><code>sale_order_line</code></a></span></p>
+<p>IsSOTrx = Y ve DocStatus = CO olanları alın. Satınalma siparişleri (IsSOTrx = N) purchase_order tablosuna gider.</p>
+<table><thead><tr><th scope="col">iDempiere</th><th scope="col">Odoo</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>DocumentNo</code><small>C_Order</small></td><td><code>name</code><small>sale_order</small></td><td></td></tr>
+<tr><td><code>POReference</code><small>C_Order</small></td><td><code>client_order_ref</code><small>sale_order</small></td><td></td></tr>
+<tr><td><code>C_BPartner_ID</code><small>C_Order</small></td><td><code>partner_id</code><small>sale_order</small></td><td></td></tr>
+<tr><td><code>DateOrdered</code><small>C_Order</small></td><td><code>date_order</code><small>sale_order</small></td><td></td></tr>
+<tr><td><code>DatePromised</code><small>C_Order</small></td><td><code>commitment_date</code><small>sale_order</small></td><td></td></tr>
+<tr><td><code>M_Product_ID</code><small>C_OrderLine</small></td><td><code>product_id</code><small>sale_order_line</small></td><td></td></tr>
+<tr><td><code>QtyOrdered</code>, <code>QtyDelivered</code><small>C_OrderLine</small></td><td><code>product_uom_qty</code><small>sale_order_line</small></td><td>Sipariş edilen eksi teslim edilen.</td></tr>
+<tr><td><code>PriceActual</code><small>C_OrderLine</small></td><td><code>price_unit</code><small>sale_order_line</small></td><td></td></tr>
+<tr><td><code>C_Tax_ID</code><small>C_OrderLine</small></td><td>karşılığı yok</td><td>Oranı Odoo&#x27;daki vergiye eşleyin.</td></tr>
+</tbody></table>
+<h2 id="hesap-plani-ve-acilis">Hesap planı ve açılış</h2>
+<p class="t"><span class="a"><a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/C_ElementValue.html"><code>C_ElementValue</code></a>, <a href="https://denizcankelle.github.io/idempiere.tablo.rehberi/tablo/Fact_Acct.html"><code>Fact_Acct</code></a></span> → <span class="b"><a href="https://denizcankelle.github.io/odoo.tablo.rehberi/tablo/account_account.html"><code>account_account</code></a>, <a href="https://denizcankelle.github.io/odoo.tablo.rehberi/tablo/account_move_line.html"><code>account_move_line</code></a></span></p>
+<p>Özet hesapları (IsSummary = Y) aktarmayın; Odoo&#x27;da üst hesap yerine gruplar vardır.</p>
+<table><thead><tr><th scope="col">iDempiere</th><th scope="col">Odoo</th><th scope="col">Dönüşüm</th></tr></thead><tbody>
+<tr><td><code>Value</code><small>C_ElementValue</small></td><td><code>code_store</code><small>account_account</small></td><td></td></tr>
+<tr><td><code>Name</code><small>C_ElementValue</small></td><td><code>name</code><small>account_account</small></td><td></td></tr>
+<tr><td><code>AccountType</code><small>C_ElementValue</small></td><td><code>account_type</code><small>account_account</small></td><td>A varlık, L borç, O özkaynak, R gelir, E gider.</td></tr>
+<tr><td><code>Account_ID</code><small>Fact_Acct</small></td><td><code>account_id</code><small>account_move_line</small></td><td></td></tr>
+<tr><td><code>AmtAcctDr</code><small>Fact_Acct</small></td><td><code>debit</code><small>account_move_line</small></td><td></td></tr>
+<tr><td><code>AmtAcctCr</code><small>Fact_Acct</small></td><td><code>credit</code><small>account_move_line</small></td><td></td></tr>
+</tbody></table>
+<footer>
+<p><a href="../en/gecis/idempiere-odoo.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Alanlar rehberlerdeki adlarla denetlenmiştir; aktarımdan önce kendi kurulumunuzda deneyin. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Yanlış veya eksik eşleşme bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+</body>
+</html>

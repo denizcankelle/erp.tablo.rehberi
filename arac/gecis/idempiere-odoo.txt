@@ -1,0 +1,93 @@
+@kaynak idempiere
+@hedef odoo
+@giris iDempiere'deki kart ve açık kayıtların Odoo'da hangi alana yazılacağı. Yalnızca kendi AD_Client_ID değerinizin kayıtlarını alın. | Where the master data and open items of iDempiere go in Odoo. Take only the records of your own AD_Client_ID.
+@uyari Odoo tablolarına doğrudan yazmayın; hesaplanan alanlar ve ilişkiler bozulur. Aktarımı Odoo'nun CSV/Excel içe aktarma ekranıyla veya API ile yapın. Tablo adları neyin nereye gittiğini göstermek içindir. | Do not write to the Odoo tables directly; computed fields and links break. Use the CSV/Excel import screen or the API. The table names show what goes where.
+@sira Hesap planı; depolar; cari ve adresler; ürün kategorileri, ürünler ve fiyatlar; stok açılışı; açık siparişler; cari ve muhasebe açılışı | Chart of accounts; warehouses; partners and addresses; product categories, products and prices; opening stock; open orders; opening balances of partners and ledger
+@kontrol Cari bakiyeleri, depo bazında stok miktarı, mizan ve açık sipariş kalanı iki programda aynı olmalı. | Partner balances, stock by warehouse, the trial balance and open order quantities must match in both programs.
+
+# Cari kart | Business partners
+C_BPartner, C_BPartner_Location, C_Location => res_partner
+> Adres üç tabloya bölünmüştür: cari, cari adresi ve konum. Fatura adresini karta, diğerlerini alt adres olarak yazın. | The address is split over three tables: partner, partner location and location. Write the billing address on the card and the others as child addresses.
+C_BPartner.Value => ref
+C_BPartner.Name => name
+C_BPartner.Name2 => comment
+C_BPartner.TaxID => vat
+C_BPartner.IsCustomer, C_BPartner.IsVendor => customer_rank, supplier_rank :: Y değerini 1, N değerini 0 yapın. | Write 1 for Y and 0 for N.
+C_BPartner.C_PaymentTerm_ID => property_payment_term_id
+C_BPartner.PO_PaymentTerm_ID => property_supplier_payment_term_id
+C_BPartner.SO_CreditLimit => credit_limit
+C_BPartner.SalesRep_ID => user_id
+C_BPartner.URL => website
+C_BPartner.Description => comment
+C_Location.Address1 => street
+C_Location.Address2 => street2
+C_Location.City => city
+C_Location.Postal => zip
+C_Location.C_Country_ID => country_id
+C_Location.C_Region_ID => state_id
+C_BPartner_Location.Phone => phone
+
+# İlgili kişiler | Contacts
+AD_User => res_partner
+> Aynı tabloda program kullanıcıları da vardır; C_BPartner_ID dolu olanları alın. | The table also holds program users; take those with a C_BPartner_ID.
+Name => name
+C_BPartner_ID => parent_id
+Title => function
+EMail => email
+Phone => phone
+
+# Banka hesabı | Bank accounts
+C_BP_BankAccount => res_partner_bank
+C_BPartner_ID => partner_id
+IBAN, AccountNo => account_number :: IBAN boşsa hesap numarasını yazın. | Write the account number if the IBAN is empty.
+A_Name => holder_name
+
+# Ürün ve fiyat | Products and prices
+M_Product, M_ProductPrice => product_template, product_product, product_pricelist_item
+> Özet kayıtları (IsSummary = Y) aktarmayın. | Leave out summary records (IsSummary = Y).
+M_Product.Value => product_template.default_code
+M_Product.Name => product_template.name
+M_Product.Description => product_template.description_sale
+M_Product.ProductType => product_template.type :: I ürün: consu ve is_storable; S hizmet: service. | I item: consu with is_storable; S service: service.
+M_Product.UPC => product_product.barcode
+M_Product.M_Product_Category_ID => product_template.categ_id
+M_Product.C_UOM_ID => product_template.uom_id
+M_Product.Weight => product_template.weight
+M_Product.Volume => product_template.volume
+M_Product.IsSold, M_Product.IsPurchased => product_template.sale_ok, product_template.purchase_ok
+M_Product.M_AttributeSet_ID => product_template.tracking :: Parti veya seri kullanan öznitelik setlerini lot veya serial olarak yazın. | Write attribute sets with lots or serials as lot or serial.
+M_ProductPrice.PriceStd => product_pricelist_item.fixed_price :: Asıl satış listesini list_price alanına, diğerlerini fiyat listesine yazın. | Put the main sales list in list_price and the others in price lists.
+M_ProductPrice.M_PriceList_Version_ID => product_pricelist_item.pricelist_id
+
+# Depo ve stok açılışı | Warehouses and opening stock
+M_Warehouse, M_Locator, M_StorageOnHand => stock_warehouse, stock_location, stock_quant
+> M_StorageOnHand raf, parti ve tarih bazında satır tutar; aynı ürün ve konum için toplayın. | M_StorageOnHand has a row per locator, lot and date; add them up by product and location.
+M_Warehouse.Name => stock_warehouse.name
+M_Warehouse.Value => stock_warehouse.code :: En çok 5 harf. | Up to 5 letters.
+M_Locator.Value => stock_location.name
+M_StorageOnHand.M_Product_ID => stock_quant.product_id
+M_StorageOnHand.M_Locator_ID => stock_quant.location_id
+M_StorageOnHand.QtyOnHand => stock_quant.inventory_quantity
+
+# Açık satış siparişi | Open sales orders
+C_Order, C_OrderLine => sale_order, sale_order_line
+> IsSOTrx = Y ve DocStatus = CO olanları alın. Satınalma siparişleri (IsSOTrx = N) purchase_order tablosuna gider. | Take those with IsSOTrx = Y and DocStatus = CO. Purchase orders (IsSOTrx = N) go to purchase_order.
+C_Order.DocumentNo => sale_order.name
+C_Order.POReference => sale_order.client_order_ref
+C_Order.C_BPartner_ID => sale_order.partner_id
+C_Order.DateOrdered => sale_order.date_order
+C_Order.DatePromised => sale_order.commitment_date
+C_OrderLine.M_Product_ID => sale_order_line.product_id
+C_OrderLine.QtyOrdered, C_OrderLine.QtyDelivered => sale_order_line.product_uom_qty :: Sipariş edilen eksi teslim edilen. | Ordered minus delivered.
+C_OrderLine.PriceActual => sale_order_line.price_unit
+C_OrderLine.C_Tax_ID => - :: Oranı Odoo'daki vergiye eşleyin. | Map the rate to a tax in Odoo.
+
+# Hesap planı ve açılış | Chart of accounts and opening entry
+C_ElementValue, Fact_Acct => account_account, account_move_line
+> Özet hesapları (IsSummary = Y) aktarmayın; Odoo'da üst hesap yerine gruplar vardır. | Leave out summary accounts (IsSummary = Y); Odoo uses groups instead.
+C_ElementValue.Value => account_account.code_store
+C_ElementValue.Name => account_account.name
+C_ElementValue.AccountType => account_account.account_type :: A varlık, L borç, O özkaynak, R gelir, E gider. | A asset, L liability, O equity, R revenue, E expense.
+Fact_Acct.Account_ID => account_move_line.account_id
+Fact_Acct.AmtAcctDr => account_move_line.debit
+Fact_Acct.AmtAcctCr => account_move_line.credit

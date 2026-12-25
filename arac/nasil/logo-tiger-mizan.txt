@@ -1,0 +1,23 @@
+@program tiger
+@kars Mizan
+@soru Logo Tiger mizan SQL sorgusu | Logo Tiger: trial balance SQL query
+@cevap Mizan `EMFLINE` tablosundaki muhasebe fişi satırlarından alınır; tutarlar `DEBIT` ve `CREDIT` alanındadır. Hesap kodu ve adı `EMUHACC` tablosundadır. | The trial balance comes from the journal lines in `EMFLINE`; the amounts are in `DEBIT` and `CREDIT`. The account code and name are in `EMUHACC`.
+@alan LG_XXX_XX_EMFLINE: DEBIT, CREDIT, DATE_, ACCOUNTREF, CANCELLED
+@alan LG_XXX_EMUHACC: CODE, DEFINITION_, LOGICALREF
+@not `001` firma, `01` dönem numarasıdır; kendinize göre değiştirin. | `001` is the company and `01` the period number; change them to your own.
+@sql
+-- {{Mizan: muhasebe hesaplarının borç, alacak ve bakiyesi|Trial balance: debit, credit and balance of ledger accounts}}
+-- {{Yalnızca hareket gören hesaplar gelir. Kapanış fişi kesilmiş dönemde BIT tarihini kapanıştan önce seçin.|Only accounts with movements are listed. In a closed period choose an end date before the closing entry.}}
+WITH P AS (
+    SELECT CAST('2026-01-01' AS date) AS BAS, CAST('2026-12-31' AS date) AS BIT
+)
+SELECT h.CODE AS {{HESAP_KODU|ACCOUNT_CODE}}, h.DEFINITION_ AS {{HESAP_ADI|ACCOUNT_NAME}},
+       SUM(s.DEBIT) AS {{BORC|TOTAL_DEBIT}}, SUM(s.CREDIT) AS {{ALACAK|TOTAL_CREDIT}},
+       CASE WHEN SUM(s.DEBIT) > SUM(s.CREDIT) THEN SUM(s.DEBIT) - SUM(s.CREDIT) ELSE 0 END AS {{BORC_BAKIYE|DEBIT_BALANCE}},
+       CASE WHEN SUM(s.CREDIT) > SUM(s.DEBIT) THEN SUM(s.CREDIT) - SUM(s.DEBIT) ELSE 0 END AS {{ALACAK_BAKIYE|CREDIT_BALANCE}}
+FROM LG_001_01_EMFLINE s
+JOIN P ON s.DATE_ BETWEEN P.BAS AND P.BIT
+JOIN LG_001_EMUHACC h ON h.LOGICALREF = s.ACCOUNTREF
+WHERE s.CANCELLED = 0
+GROUP BY h.CODE, h.DEFINITION_
+ORDER BY h.CODE;

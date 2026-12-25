@@ -36,6 +36,16 @@ M = {
 }
 
 
+def kisalt(s, sinir=158):
+    """Arama sonucunda kesilmeyecek özet: tam cümlede biter, sığmazsa son sözcükte kesilir."""
+    if len(s) <= sinir:
+        return s
+    son = max((m.end() for m in re.finditer(r"[.;](?= )", s) if m.end() <= sinir), default=0)
+    if son >= 70:
+        return s[:son].rstrip(";.") + "."
+    return s[:sinir - 3].rsplit(" ", 1)[0].rstrip(",;:(") + "..."
+
+
 def dilde(s, dil):
     return re.sub(r"\{\{(.*?)\|(.*?)\}\}", lambda x: x[1 if dil == "tr" else 2], s)
 
@@ -134,7 +144,7 @@ def uret(docs, dil, sayfalar, programlar, aciklama, site, koken, dosya_adi, kavr
         g.append(f"<h2>{m['ilgili']}</h2><ul>" + "".join(ilgili) + "</ul>")
         renk = ":root{--a:%s}@media(prefers-color-scheme:dark){:root{--a:%s}}" % tuple(p["renk"])
         veri = '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "TechArticle", "headline": s["soru"][dil], "description": duz(s["cevap"][dil]), "inLanguage": dil, "about": p["ad"], "url": f"{site}{ek}nasil/{s['ad']}.html"}, ensure_ascii=False).replace("</", "<\\/") + "</script>"
-        yaz(s["ad"] + ".html", s["soru"][dil], duz(s["cevap"][dil]), "\n".join(g), renk, f'<a href="../">{m["site"]}</a>, <a href="./">{m["liste"]}</a>', veri)
+        yaz(s["ad"] + ".html", s["soru"][dil], kisalt(duz(s["cevap"][dil])), "\n".join(g), renk, f'<a href="../">{m["site"]}</a>, <a href="./">{m["liste"]}</a>', veri)
     g = [f"<h1>{m['liste']}</h1><p>{m['giris']}</p>"]
     for pid in SIRA:
         l = [x for x in sayfalar if x["program"] == pid]
