@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 1.15.1 (2026-12-27)
+
+- MCP paketinin sürümü güncellendi; yeni Netsis ve Mikro tabloları pakete girdi
+
 ## 1.15.0 (2026-12-27)
 
 - 30 yeni "Nasıl yapılır?" sorusu: Nebim, Mikro ve ETA için 10'ar soru. Toplam 240

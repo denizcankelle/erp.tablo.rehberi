@@ -35,7 +35,7 @@ e = html.escape
 
 def indir(url, timeout=60):
     """GitHub ara sıra 503 veriyor; birkaç kez yeniden dener."""
-    for bekle in (3, 10, 30, 0):
+    for bekle in (3, 10, 30, 60, 90, 0):
         try:
             return urllib.request.urlopen(url, timeout=timeout)
         except urllib.error.HTTPError as h:
