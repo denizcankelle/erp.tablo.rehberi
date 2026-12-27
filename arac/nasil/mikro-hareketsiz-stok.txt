@@ -1,0 +1,32 @@
+@program mikro
+@kars Stok hareketi
+@soru Mikro ERP hareketsiz stok sorgusu | Mikro ERP: slow-moving stock query
+@cevap Son çıkış tarihi, `STOK_HAREKETLERI` tablosunda `sth_tip = 1` olan satırların en yeni `sth_tarih` değeridir. Eldeki miktar aynı tablodaki giriş ve çıkışların farkıdır. | The last issue is the newest `sth_tarih` of the `STOK_HAREKETLERI` rows with `sth_tip = 1`. The stock on hand is receipts minus issues in the same table.
+@alan STOKLAR: sto_isim, sto_birim1_ad, sto_kod
+@alan STOK_HAREKETLERI: sth_stok_kod, sth_iptal, sth_tarih, sth_miktar, sth_cins, sth_tip, sth_normal_iade
+@sql
+-- {{Hareketsiz stok: stokta olup belirli süredir satılmayan ya da kullanılmayan ürünler|Slow-moving stock: items on hand that have not been sold or used for a given period}}
+-- {{Çıkış sayılanlar: satış, sarf, üretim ve fason (0, 1, 2, 5, 7, 8, 12). Transfer, sayım, fire ve satıcıya iade sayılmaz.|Counted as issues: sales, consumption, production and subcontracting (0, 1, 2, 5, 7, 8, 12). Transfers, counts, scrap and vendor returns are not.}}
+-- {{8 (fason) ve 12 (ithalat ve ihracat) kodlarının anlamı açık kaynaklarda doğrulanamadı.|The meaning of codes 8 (subcontracting) and 12 (import and export) could not be verified in open sources.}}
+-- {{Hiç çıkışı yoksa ilk giriş tarihine bakılır; yeni gelen ürün listeye girmez.|If there has been no issue, the first receipt date is used, so newly received items are not listed.}}
+DECLARE @{{TARIH|TRX_DATE}} date = CAST(GETDATE() AS date), @{{GUN|DAYS}} int = 180;
+
+WITH {{OZET|SUMMARY}} AS (
+    SELECT sth_stok_kod AS {{STOK|ITEM}},
+           SUM(CASE WHEN sth_cins = 9 THEN 0 WHEN sth_tip = 0 THEN sth_miktar
+                    WHEN sth_tip = 1 THEN -sth_miktar ELSE 0 END) AS {{MIKTAR|QUANTITY}},
+           MAX(CASE WHEN sth_tip = 1 AND sth_normal_iade = 0 AND sth_cins IN (0, 1, 2, 5, 7, 8, 12)
+                    THEN sth_tarih END) AS {{SON_CIKIS|LAST_ISSUE}},
+           MIN(CASE WHEN sth_tip = 0 THEN sth_tarih END) AS {{ILK_GIRIS|FIRST_RECEIPT}}
+    FROM dbo.STOK_HAREKETLERI
+    WHERE sth_iptal = 0 AND sth_tarih <= @{{TARIH|TRX_DATE}}
+    GROUP BY sth_stok_kod
+)
+SELECT o.{{STOK|ITEM}} AS {{STOK_KODU|ITEM_CODE}}, s.sto_isim AS {{STOK_ADI|ITEM_NAME}}, o.{{MIKTAR|QUANTITY}}, s.sto_birim1_ad AS {{BIRIM|UNIT}},
+       o.{{SON_CIKIS|LAST_ISSUE}}, o.{{ILK_GIRIS|FIRST_RECEIPT}},
+       DATEDIFF(day, COALESCE(o.{{SON_CIKIS|LAST_ISSUE}}, o.{{ILK_GIRIS|FIRST_RECEIPT}}), @{{TARIH|TRX_DATE}}) AS {{HAREKETSIZ_GUN|DAYS_IDLE}}
+FROM {{OZET|SUMMARY}} o
+JOIN dbo.STOKLAR s ON s.sto_kod = o.{{STOK|ITEM}}
+WHERE o.{{MIKTAR|QUANTITY}} > 0.0001
+  AND DATEDIFF(day, COALESCE(o.{{SON_CIKIS|LAST_ISSUE}}, o.{{ILK_GIRIS|FIRST_RECEIPT}}), @{{TARIH|TRX_DATE}}) > @{{GUN|DAYS}}
+ORDER BY {{HAREKETSIZ_GUN|DAYS_IDLE}} DESC, o.{{STOK|ITEM}};

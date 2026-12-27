@@ -1,0 +1,24 @@
+@program mikro
+@kars Mizan
+@soru Mikro ERP mizan sorgusu | Mikro ERP: trial balance query
+@cevap Muhasebe satırları `MUHASEBE_FISLERI` tablosundadır. `fis_meblag0` artıysa borç, eksiyse alacaktır; hesap adı `MUHASEBE_HESAP_PLANI` tablosundan gelir. | Accounting lines are in `MUHASEBE_FISLERI`. A positive `fis_meblag0` is a debit and a negative one a credit; the account name comes from `MUHASEBE_HESAP_PLANI`.
+@alan MUHASEBE_FISLERI: fis_hesap_kod, fis_tarih, fis_meblag0, fis_iptal, fis_tur
+@alan MUHASEBE_HESAP_PLANI: muh_hesap_isim1, muh_hesap_kod
+@sql
+-- {{Mizan: hesap bazında borç, alacak ve bakiye (ana döviz)|Trial balance: debit, credit and balance by account (main currency)}}
+-- {{fis_meblag0 artıysa borç, eksiyse alacaktır. Kapanış fişleri (fis_tur = 4) alınmaz; alınırsa bakiyeler sıfırlanır.|fis_meblag0 is debit when positive and credit when negative. Closing slips (fis_tur = 4) are excluded; including them zeroes the balances.}}
+-- {{Üst hesapların toplamı için @SEVIYE'ye 3 yazın: 120.01.001 yerine 120 toplanır.|To total by main account set @LEVEL to 3: 120 is summed instead of 120.01.001.}}
+DECLARE @{{BAS|START}} date = '20260101', @{{BIT|END}} date = '20261231', @{{SEVIYE|LEVEL}} int = 40;
+
+SELECT LEFT(f.fis_hesap_kod, @{{SEVIYE|LEVEL}}) AS {{HESAP|GL_ACCOUNT}}, MAX(p.muh_hesap_isim1) AS {{HESAP_ADI|GL_ACCOUNT_NAME}},
+       SUM(CASE WHEN f.fis_meblag0 > 0 THEN f.fis_meblag0 ELSE 0 END) AS {{BORC|DEBIT}},
+       SUM(CASE WHEN f.fis_meblag0 < 0 THEN -f.fis_meblag0 ELSE 0 END) AS {{ALACAK|CREDIT}},
+       CASE WHEN SUM(f.fis_meblag0) > 0 THEN SUM(f.fis_meblag0) ELSE 0 END AS {{BORC_BAKIYE|DEBIT_BALANCE}},
+       CASE WHEN SUM(f.fis_meblag0) < 0 THEN -SUM(f.fis_meblag0) ELSE 0 END AS {{ALACAK_BAKIYE|CREDIT_BALANCE}}
+FROM dbo.MUHASEBE_FISLERI f
+LEFT JOIN dbo.MUHASEBE_HESAP_PLANI p ON p.muh_hesap_kod = LEFT(f.fis_hesap_kod, @{{SEVIYE|LEVEL}})
+WHERE f.fis_iptal = 0
+  AND f.fis_tur <> 4
+  AND f.fis_tarih >= @{{BAS|START}} AND f.fis_tarih < DATEADD(day, 1, @{{BIT|END}})
+GROUP BY LEFT(f.fis_hesap_kod, @{{SEVIYE|LEVEL}})
+ORDER BY {{HESAP|GL_ACCOUNT}};

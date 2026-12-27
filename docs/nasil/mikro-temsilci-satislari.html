@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mikro ERP satış temsilcisi cirosu sorgusu</title>
+<meta name="description" content="Satış temsilcisi, stok hareketinde sth_plasiyer_kodu alanındadır. Adı ve soyadı CARI_PERSONEL_TANIMLARI tablosundan gelir.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/mikro-temsilci-satislari.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/mikro-temsilci-satislari.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/mikro-temsilci-satislari.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#0f6674}@media(prefers-color-scheme:dark){:root{--a:#6fc7d4}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Mikro ERP satış temsilcisi cirosu sorgusu", "description": "Satış temsilcisi, stok hareketinde sth_plasiyer_kodu alanındadır. Adı ve soyadı CARI_PERSONEL_TANIMLARI tablosundan gelir.", "inLanguage": "tr", "about": "Mikro", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/nasil/mikro-temsilci-satislari.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">Nasıl yapılır?</a></p>
+<h1>Mikro ERP satış temsilcisi cirosu sorgusu</h1>
+<p class="c">Satış temsilcisi, stok hareketinde <code>sth_plasiyer_kodu</code> alanındadır. Adı ve soyadı <code>CARI_PERSONEL_TANIMLARI</code> tablosundan gelir.</p>
+<h2>Hazır sorgu</h2>
+<div class="s"><button type="button">Sorguyu kopyala</button><pre tabindex="0"><code>-- Satış temsilcisi bazında satış, iade, net satış ve müşteri sayısı
+-- Satış: çıkış irsaliyesi (1) ve çıkış faturası (4). Müşteri iadesi: mal geri girdiği için sth_tip = 0,
+-- sth_normal_iade = 1 ve giriş belgesidir (3, 13). Satıcıya yapılan iade (sth_tip = 1, iade = 1) satış sayılmaz.
+-- Tutarlar iskonto düşülmüş, KDV hariç TL karşılığıdır. Faturalanmamış irsaliyeler dahildir;
+-- yalnızca faturalananlar için koşula sth_fat_uid &lt;&gt; &#x27;00000000-0000-0000-0000-000000000000&#x27; ekleyin.
+DECLARE @BAS date = &#x27;20260101&#x27;, @BIT date = &#x27;20261231&#x27;;
+
+WITH SATIS AS (
+    SELECT h.sth_tarih AS TARIH, h.sth_plasiyer_kodu AS TEMSILCI, h.sth_cari_kodu AS CARI, h.sth_normal_iade AS IADE, h.sth_miktar AS MIKTAR,
+           (h.sth_tutar - h.sth_iskonto1 - h.sth_iskonto2 - h.sth_iskonto3 - h.sth_iskonto4 - h.sth_iskonto5 - h.sth_iskonto6) * h.sth_har_doviz_kuru AS NET
+    FROM dbo.STOK_HAREKETLERI h
+    WHERE h.sth_iptal = 0
+      AND h.sth_cins IN (0, 1, 2, 12)
+      AND ((h.sth_tip = 1 AND h.sth_normal_iade = 0 AND h.sth_evraktip IN (1, 4))
+       OR (h.sth_tip = 0 AND h.sth_normal_iade = 1 AND h.sth_evraktip IN (3, 13)))
+      AND h.sth_tarih &gt;= @BAS AND h.sth_tarih &lt; DATEADD(day, 1, @BIT)
+)
+SELECT x.TEMSILCI AS TEMSILCI_KODU, MAX(p.cari_per_adi) AS ADI, MAX(p.cari_per_soyadi) AS SOYADI,
+       SUM(CASE WHEN x.IADE = 0 THEN x.NET ELSE 0 END) AS SATIS,
+       SUM(CASE WHEN x.IADE = 1 THEN x.NET ELSE 0 END) AS IADE_TUTARI,
+       SUM(CASE WHEN x.IADE = 0 THEN x.NET ELSE -x.NET END) AS NET_SATIS,
+       COUNT(DISTINCT CASE WHEN x.IADE = 0 THEN x.CARI END) AS MUSTERI_SAYISI
+FROM SATIS x
+LEFT JOIN dbo.CARI_PERSONEL_TANIMLARI p ON p.cari_per_kod = x.TEMSILCI
+GROUP BY x.TEMSILCI
+ORDER BY NET_SATIS DESC, x.TEMSILCI;
+</code></pre></div>
+<h2>Dikkat edilecekler</h2><ul></ul>
+<h2>Kullanılan tablo ve alanlar</h2>
+<h3><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/CARI_PERSONEL_TANIMLARI.html"><code>CARI_PERSONEL_TANIMLARI</code></a> <span>Satış temsilcisi, satın almacı ve benzeri cari personel kartları</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>cari_per_adi</code></td><td>Adı</td></tr><tr><td><code>cari_per_soyadi</code></td><td>Soyadı</td></tr><tr><td><code>cari_per_kod</code></td><td>Personel kodu; satıcı ve temsilci alanları bu kodu gösterir</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/STOK_HAREKETLERI.html"><code>STOK_HAREKETLERI</code></a> <span>Bütün stok giriş, çıkış ve transfer satırları: irsaliye, fatura, üretim, sayım ve depo fişleri</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>sth_tarih</code></td><td>Hareket tarihi</td></tr><tr><td><code>sth_plasiyer_kodu</code></td><td>Satış temsilcisinin kodu</td></tr><tr><td><code>sth_cari_kodu</code></td><td>Cari kodu</td></tr><tr><td><code>sth_normal_iade</code></td><td>0 normal, 1 iade</td></tr><tr><td><code>sth_miktar</code></td><td>Birinci birim cinsinden miktar</td></tr><tr><td><code>sth_har_doviz_kuru</code></td><td>Hareket dövizinin kuru</td></tr><tr><td><code>sth_iskonto6</code></td><td>6. iskonto tutarı</td></tr><tr><td><code>sth_iskonto5</code></td><td>5. iskonto tutarı</td></tr><tr><td><code>sth_iskonto4</code></td><td>4. iskonto tutarı</td></tr></tbody></table>
+<h2>İlgili sayfalar</h2><ul><li><a href="mikro-acik-satinalma-siparisleri.html">Mikro ERP açık satınalma siparişleri sorgusu</a></li><li><a href="mikro-acik-siparisler.html">Mikro ERP açık siparişler sorgusu</a></li><li><a href="mikro-asgari-stok.html">Mikro ERP asgari stok altındaki ürünler sorgusu</a></li><li><a href="mikro-aylik-satis.html">Mikro ERP aylık satış raporu sorgusu</a></li><li><a href="mikro-barkod-ve-satis-fiyati.html">Mikro ERP barkoddan stok ve satış fiyatı bulma sorgusu</a></li><li><a href="mikro-cari-bakiye.html">Mikro cari bakiye sorgusu</a></li><li><a href="mikro-cari-ekstre.html">Mikro ERP cari ekstre sorgusu</a></li><li><a href="mikro-cek-senet-portfoyu.html">Mikro ERP portföydeki çek ve senetler sorgusu</a></li><li><a href="mikro-en-cok-satan-urunler.html">Mikro ERP en çok satan ürünler sorgusu</a></li><li><a href="mikro-faturalanmamis-irsaliyeler.html">Mikro ERP faturalanmamış irsaliyeler sorgusu</a></li><li><a href="mikro-hareketsiz-stok.html">Mikro ERP hareketsiz stok sorgusu</a></li><li><a href="mikro-is-emri-ilerlemesi.html">Mikro ERP iş emri ilerlemesi sorgusu</a></li><li><a href="mikro-kasa-banka-bakiyesi.html">Mikro ERP kasa ve banka bakiyesi sorgusu</a></li><li><a href="mikro-mizan.html">Mikro ERP mizan sorgusu</a></li><li><a href="mikro-satis-faturasi-satirlari.html">Mikro satış faturası satırları hangi tabloda?</a></li><li><a href="mikro-stok-miktari.html">Mikro stok miktarı nasıl hesaplanır?</a></li><li><a href="mikro-urun-karliligi.html">Mikro ERP ürün kârlılığı sorgusu</a></li><li><a href="mikro-vadesi-gecen-alacaklar.html">Mikro ERP vadesi geçen alacaklar sorgusu</a></li><li><a href="../sorgu.html?p=mikro&amp;t=CARI_PERSONEL_TANIMLARI%3BSTOK_HAREKETLERI">Bu tablolarla yeni sorgu oluştur</a></li><li><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/?g=sorgular">Mikro için diğer hazır sorgular</a></li><li><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/">Mikro tablolarında ara</a></li><li><a href="../karsilastirma.html#stok-hareketi">Aynı bilgi diğer programlarda nerede?</a></li></ul>
+<footer>
+<p><a href="../en/nasil/mikro-temsilci-satislari.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Sorgular uydurma veriyle denendi; kendi veritabanınızda sonucu programın raporuyla karşılaştırın. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Hata bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Kopyalandı";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

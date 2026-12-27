@@ -1,0 +1,33 @@
+@program nebim
+@kars Stok hareketi
+@soru Nebim V3 transfer farkları SQL sorgusu | Nebim V3: transfer differences SQL query
+@cevap Onay sırasında eksik veya fazla çıkan ürünler `rpTransferApproved` tablosuna yazılır: `MissingStock` eksik, `OverStock` fazla miktardır. | Items found missing or extra during approval are written to `rpTransferApproved`: `MissingStock` is short and `OverStock` is over.
+@alan rpTransferApproved: ItemCode, ColorCode, ItemDim1Code, MissingStock, OverStock, CreatedUserName, ApplicationID, ItemTypeCode, ApplicationCode
+@alan trShipmentHeader: ShippingNumber, TransferApprovedDate, WarehouseCode, ToWarehouseCode, ShipmentHeaderID
+@alan cdItemDesc: ItemDescription, LangCode, ItemTypeCode, ItemCode
+@sql
+-- {{Transferde eksik ve fazla gelen ürünler|Missing and surplus products in transfers}}
+-- {{Kaynak: rpTransferApproved. Alan mağaza transferi onaylarken oluşan farkları listeler.|Source: rpTransferApproved. Lists the differences found when the receiving store approved the transfer.}}
+WITH P AS (
+    SELECT CAST('2026-01-01' AS date) AS {{BASLANGIC|START_DATE}}, CAST('2026-12-31' AS date) AS {{BITIS|END_DATE}}
+)
+SELECT h.ShippingNumber AS {{FIS_NO|DOCUMENT_NO}},
+       h.TransferApprovedDate AS {{ONAY_TARIHI|APPROVED_ON}},
+       h.WarehouseCode AS {{CIKIS_DEPOSU|FROM_WAREHOUSE}},
+       h.ToWarehouseCode AS {{GIRIS_DEPOSU|TO_WAREHOUSE}},
+       r.ItemCode AS {{URUN_KODU|PRODUCT_CODE}},
+       u.ItemDescription AS {{URUN_ADI|PRODUCT_NAME}},
+       r.ColorCode AS {{RENK_KODU|COLOR_CODE}},
+       r.ItemDim1Code AS {{BEDEN|SIZE}},
+       r.MissingStock AS {{EKSIK|MISSING}},
+       r.OverStock AS {{FAZLA|SURPLUS}},
+       r.CreatedUserName AS {{ONAYLAYAN|APPROVED_BY}}
+FROM dbo.rpTransferApproved r
+JOIN dbo.trShipmentHeader h ON h.ShipmentHeaderID = r.ApplicationID
+CROSS JOIN P
+LEFT JOIN dbo.cdItemDesc u ON u.ItemTypeCode = r.ItemTypeCode AND u.ItemCode = r.ItemCode AND u.LangCode = 'TR'
+WHERE r.ApplicationCode = 'Shipm'
+  AND (r.MissingStock <> 0 OR r.OverStock <> 0)
+  AND h.TransferApprovedDate >= P.{{BASLANGIC|START_DATE}}
+  AND h.TransferApprovedDate < DATEADD(day, 1, P.{{BITIS|END_DATE}})
+ORDER BY {{ONAY_TARIHI|APPROVED_ON}} DESC, {{FIS_NO|DOCUMENT_NO}}, {{URUN_KODU|PRODUCT_CODE}}, {{RENK_KODU|COLOR_CODE}}, {{BEDEN|SIZE}};

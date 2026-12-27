@@ -1,0 +1,34 @@
+@program mikro
+@kars Depo bakiyesi
+@soru Mikro ERP asgari stok altındaki ürünler sorgusu | Mikro ERP: items below minimum stock query
+@cevap Asgari stok, stok kartındaki `sto_min_stok` alanıdır. Eldeki miktar `STOK_HAREKETLERI`, yoldaki miktar `SIPARISLER` tablosundan hesaplanır. | The minimum stock is `sto_min_stok` on the item card. The stock on hand comes from `STOK_HAREKETLERI` and the quantity on order from `SIPARISLER`.
+@alan STOKLAR: sto_kod, sto_isim, sto_min_stok, sto_iptal, sto_pasif_fl
+@alan STOK_HAREKETLERI: sth_stok_kod, sth_iptal, sth_cins, sth_miktar, sth_tip
+@alan SIPARISLER: sip_stok_kod, sip_miktar, sip_teslim_miktar, sip_kapat_fl, sip_cins, sip_iptal, sip_tip
+@sql
+-- {{En az stok düzeyinin altına düşen ürünler ve yoldaki satınalma siparişleri|Items below their minimum stock and purchase orders on the way}}
+-- {{Ölçü stok kartındaki sto_min_stok alanıdır; depo bazında ayar STOK_DEPO_DETAYLARI tablosundadır.|The measure is sto_min_stok on the stock card; warehouse-level settings are in STOK_DEPO_DETAYLARI.}}
+WITH {{STOK|ITEM}} AS (
+    SELECT sth_stok_kod AS {{KOD|CODE}},
+           SUM(CASE WHEN sth_tip = 0 THEN sth_miktar WHEN sth_tip = 1 THEN -sth_miktar ELSE 0 END) AS {{MIKTAR|QUANTITY}}
+    FROM dbo.STOK_HAREKETLERI
+    WHERE sth_iptal = 0 AND sth_cins <> 9
+    GROUP BY sth_stok_kod
+), {{YOLDA|ON_ORDER}} AS (
+    SELECT sip_stok_kod AS {{KOD|CODE}}, SUM(sip_miktar - sip_teslim_miktar) AS {{MIKTAR|QUANTITY}}
+    FROM dbo.SIPARISLER
+    WHERE sip_iptal = 0 AND sip_tip = 1 AND sip_cins = 0 AND sip_kapat_fl = 0
+      AND sip_miktar > sip_teslim_miktar
+    GROUP BY sip_stok_kod
+)
+SELECT s.sto_kod AS {{STOK_KODU|ITEM_CODE}}, s.sto_isim AS {{STOK_ADI|ITEM_NAME}}, s.sto_min_stok AS {{EN_AZ|MINIMUM}},
+       COALESCE(k.{{MIKTAR|QUANTITY}}, 0) AS {{ELDEKI|ON_HAND}}, COALESCE(y.{{MIKTAR|QUANTITY}}, 0) AS {{YOLDA|ON_ORDER}},
+       s.sto_min_stok - COALESCE(k.{{MIKTAR|QUANTITY}}, 0) AS {{EKSIK|SHORTAGE}}
+FROM dbo.STOKLAR s
+LEFT JOIN {{STOK|ITEM}} k ON k.{{KOD|CODE}} = s.sto_kod
+LEFT JOIN {{YOLDA|ON_ORDER}} y ON y.{{KOD|CODE}} = s.sto_kod
+WHERE s.sto_iptal = 0
+  AND s.sto_pasif_fl = 0
+  AND s.sto_min_stok > 0
+  AND COALESCE(k.{{MIKTAR|QUANTITY}}, 0) < s.sto_min_stok
+ORDER BY {{EKSIK|SHORTAGE}} DESC, s.sto_kod;

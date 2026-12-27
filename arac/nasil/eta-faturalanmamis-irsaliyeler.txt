@@ -1,0 +1,14 @@
+@program eta
+@kars İrsaliye
+@soru ETA faturalanmamış irsaliyeler SQL sorgusu | ETA: delivery notes not invoiced SQL query
+@cevap İrsaliye başlıkları `IRSFIS` tablosundadır. Faturalanan irsaliyede `IRSFISFATFLAG` işaretlenir; işareti olmayanlar faturalanmamıştır. | Delivery note headers are in `IRSFIS`. `IRSFISFATFLAG` is set when the note is invoiced; the ones without it are not invoiced.
+@alan IRSFIS: IRSFISTAR, IRSFISCARKOD, IRSFISCARUNVAN, IRSFISEVRAKNO1, IRSFISGENTOPLAM, IRSFISREFNO, IRSFISIADEFLAG, IRSFISGCFLAG, IRSFISIPTALFLAG
+@not ETA her şirket ve yıl için ayrı veritabanı kullanabilir. Doğru veritabanını seçtiğinizden emin olun. | ETA may use a separate database for each company and year. Make sure you have chosen the right one.
+@sql
+-- {{Faturalanmamış satış irsaliyeleri. Alış için IRSFISGCFLAG = 1 yazın|Sales dispatch notes not invoiced. Use IRSFISGCFLAG = 1 for purchases}}
+SELECT i.IRSFISEVRAKNO1 AS {{IRSALIYE_NO|DISPATCH_NO}}, i.IRSFISTAR, i.IRSFISCARKOD, i.IRSFISCARUNVAN,
+       i.IRSFISGENTOPLAM AS {{TUTAR|AMOUNT}}, DATEDIFF(DAY, i.IRSFISTAR, CAST('2026-12-31' AS DATE)) AS {{BEKLEYEN_GUN|DAYS_WAITING}}
+FROM IRSFIS i
+WHERE i.IRSFISGCFLAG = 2 AND COALESCE(i.IRSFISFATFLAG, 0) = 0
+  AND COALESCE(i.IRSFISIPTALFLAG, 0) = 0 AND COALESCE(i.IRSFISIADEFLAG, 0) = 0
+ORDER BY i.IRSFISTAR, i.IRSFISREFNO;

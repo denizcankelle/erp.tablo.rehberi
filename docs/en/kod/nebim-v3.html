@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Nebim V3 codes: document type, status and direction</title>
-<meta name="description" content="The 8 most used code fields in the Nebim V3 database and their meanings: ProcessCode, ItemTypeCode, IsReturn, CurrAccTypeCode, IsBlocked, nGirisCikis...">
+<meta name="description" content="The 8 most used code fields in the Nebim V3 database and their meanings: CurrAccTypeCode, ProcessCode, ItemTypeCode, IsReturn, IsBlocked, nGirisCikis...">
 <link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/kod/nebim-v3.html">
 <link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/kod/nebim-v3.html">
 <link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/kod/nebim-v3.html">
@@ -35,7 +35,7 @@ th:first-child{width:34%}
 th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
 footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
 </style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Nebim V3 codes: document type, status and direction", "description": "The 8 most used code fields in the Nebim V3 database and their meanings: ProcessCode, ItemTypeCode, IsReturn, CurrAccTypeCode, IsBlocked, nGirisCikis, InnerProcessCode.", "inLanguage": "en", "about": "Nebim V3", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/en/kod/nebim-v3.html"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Nebim V3 codes: document type, status and direction", "description": "The 8 most used code fields in the Nebim V3 database and their meanings: CurrAccTypeCode, ProcessCode, ItemTypeCode, IsReturn, IsBlocked, nGirisCikis, InnerProcessCode.", "inLanguage": "en", "about": "Nebim V3", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/en/kod/nebim-v3.html"}</script>
 </head>
 <body>
 <main>
@@ -43,27 +43,27 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-si
 <h1>Nebim V3 codes: document type, status and direction</h1>
 <p class="c">The 8 code fields that appear most in the ready queries, with their meanings.</p>
 <ul>
-<li><a href="#k0">Process code</a>: <code>ProcessCode</code> (trOrderHeader)</li>
-<li><a href="#k1">Item type</a>: <code>ItemTypeCode</code> (cdItem)</li>
-<li><a href="#k2">Is it a return?</a>: <code>IsReturn</code> (trShipmentHeader)</li>
-<li><a href="#k3">Account type</a>: <code>CurrAccTypeCode</code> (cdCurrAcc)</li>
+<li><a href="#k0">Account type</a>: <code>CurrAccTypeCode</code> (cdCurrAcc)</li>
+<li><a href="#k1">Process code</a>: <code>ProcessCode</code> (trOrderHeader)</li>
+<li><a href="#k2">Item type</a>: <code>ItemTypeCode</code> (cdItem)</li>
+<li><a href="#k3">Is it a return?</a>: <code>IsReturn</code> (trShipmentHeader)</li>
 <li><a href="#k4">Is it blocked?</a>: <code>IsBlocked</code> (cdCurrAcc)</li>
 <li><a href="#k5">Direction of the transaction</a>: <code>nGirisCikis</code> (tbStokFisiDetayi)</li>
 <li><a href="#k6">Internal process code</a>: <code>InnerProcessCode</code> (trStock)</li>
 <li><a href="#k7">Direction</a>: <code>TransTypeCode</code> (trStock)</li>
 </ul>
-<h2 id="k0"><code>ProcessCode</code> Process code</h2>
-<p>Table: <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/trOrderHeader.html"><code>trOrderHeader</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/trShipmentHeader.html"><code>trShipmentHeader</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/trInvoiceHeader.html"><code>trInvoiceHeader</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/AllInvoices.html"><code>AllInvoices</code></a></p>
-<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>BP</code></td><td>Wholesale purchase</td></tr><tr><td><code>CP</code></td><td>Consignment purchase</td></tr><tr><td><code>CS</code></td><td>Consignment sale</td></tr><tr><td><code>DS</code></td><td>Dealer sale</td></tr><tr><td><code>EP</code></td><td>Expense purchase</td></tr><tr><td><code>ES</code></td><td>Export sale</td></tr><tr><td><code>EXS</code></td><td>Expense sale</td></tr><tr><td><code>IP</code></td><td>Import</td></tr><tr><td><code>R</code></td><td>Retail (cash) sale</td></tr><tr><td><code>RI</code></td><td>Installment sale</td></tr><tr><td><code>RSD</code></td><td>Cash sale, delivered later</td></tr><tr><td><code>S</code></td><td>Transfer to a store</td></tr><tr><td><code>SS</code></td><td>Service sale</td></tr><tr><td><code>WS</code></td><td>Wholesale</td></tr></tbody></table>
-<h2 id="k1"><code>ItemTypeCode</code> Item type</h2>
-<p>Table: <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/cdItem.html"><code>cdItem</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/cdItemDesc.html"><code>cdItemDesc</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/prItemVariant.html"><code>prItemVariant</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/prItemBarcode.html"><code>prItemBarcode</code></a></p>
-<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>1</code></td><td>Product</td></tr><tr><td><code>4</code></td><td>Expense</td></tr><tr><td><code>5</code></td><td>Service</td></tr></tbody></table>
-<h2 id="k2"><code>IsReturn</code> Is it a return?</h2>
-<p>Table: <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/trShipmentHeader.html"><code>trShipmentHeader</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/trInvoiceHeader.html"><code>trInvoiceHeader</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/AllInvoices.html"><code>AllInvoices</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/trStock.html"><code>trStock</code></a></p>
-<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>no</td></tr><tr><td><code>1</code></td><td>yes</td></tr></tbody></table>
-<h2 id="k3"><code>CurrAccTypeCode</code> Account type</h2>
+<h2 id="k0"><code>CurrAccTypeCode</code> Account type</h2>
 <p>Table: <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/cdCurrAcc.html"><code>cdCurrAcc</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/cdCurrAccDesc.html"><code>cdCurrAccDesc</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/prCurrAccPostalAddress.html"><code>prCurrAccPostalAddress</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/trOrderHeader.html"><code>trOrderHeader</code></a></p>
 <table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>1</code></td><td>Vendor</td></tr><tr><td><code>3</code></td><td>Wholesale customer</td></tr><tr><td><code>4</code></td><td>Retail customer</td></tr><tr><td><code>5</code></td><td>Store</td></tr></tbody></table>
+<h2 id="k1"><code>ProcessCode</code> Process code</h2>
+<p>Table: <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/trOrderHeader.html"><code>trOrderHeader</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/trShipmentHeader.html"><code>trShipmentHeader</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/trInvoiceHeader.html"><code>trInvoiceHeader</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/AllInvoices.html"><code>AllInvoices</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>BP</code></td><td>Wholesale purchase</td></tr><tr><td><code>CP</code></td><td>Consignment purchase</td></tr><tr><td><code>CS</code></td><td>Consignment sale</td></tr><tr><td><code>DS</code></td><td>Dealer sale</td></tr><tr><td><code>EP</code></td><td>Expense purchase</td></tr><tr><td><code>ES</code></td><td>Export sale</td></tr><tr><td><code>EXS</code></td><td>Expense sale</td></tr><tr><td><code>IP</code></td><td>Import</td></tr><tr><td><code>R</code></td><td>Retail (cash) sale</td></tr><tr><td><code>RI</code></td><td>Installment sale</td></tr><tr><td><code>RSD</code></td><td>Cash sale, delivered later</td></tr><tr><td><code>S</code></td><td>Transfer to a store</td></tr><tr><td><code>SS</code></td><td>Service sale</td></tr><tr><td><code>WS</code></td><td>Wholesale</td></tr></tbody></table>
+<h2 id="k2"><code>ItemTypeCode</code> Item type</h2>
+<p>Table: <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/cdItem.html"><code>cdItem</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/cdItemDesc.html"><code>cdItemDesc</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/prItemVariant.html"><code>prItemVariant</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/prItemBarcode.html"><code>prItemBarcode</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>1</code></td><td>Product</td></tr><tr><td><code>4</code></td><td>Expense</td></tr><tr><td><code>5</code></td><td>Service</td></tr></tbody></table>
+<h2 id="k3"><code>IsReturn</code> Is it a return?</h2>
+<p>Table: <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/trShipmentHeader.html"><code>trShipmentHeader</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/trInvoiceHeader.html"><code>trInvoiceHeader</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/AllInvoices.html"><code>AllInvoices</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/trStock.html"><code>trStock</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>no</td></tr><tr><td><code>1</code></td><td>yes</td></tr></tbody></table>
 <h2 id="k4"><code>IsBlocked</code> Is it blocked?</h2>
 <p>Table: <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/cdCurrAcc.html"><code>cdCurrAcc</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/cdItem.html"><code>cdItem</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/prItemVariant.html"><code>prItemVariant</code></a>, <a href="https://denizcankelle.github.io/nebim.tablo.rehberi/en/tablo/cdWarehouse.html"><code>cdWarehouse</code></a></p>
 <table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>active</td></tr><tr><td><code>1</code></td><td>blocked</td></tr></tbody></table>

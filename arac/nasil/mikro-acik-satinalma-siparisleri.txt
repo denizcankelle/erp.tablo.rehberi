@@ -1,0 +1,34 @@
+@program mikro
+@kars Sipariş satırı
+@soru Mikro ERP açık satınalma siparişleri sorgusu | Mikro ERP: open purchase orders query
+@cevap Satıcıya verilen siparişler de `SIPARISLER` tablosundadır; `sip_tip = 1` ile ayrılır. Gelmemiş miktar `sip_miktar` ile `sip_teslim_miktar` farkıdır. | Orders to vendors are in `SIPARISLER` too; `sip_tip = 1` separates them. The quantity not received is `sip_miktar` minus `sip_teslim_miktar`.
+@alan SIPARISLER: sip_evrakno_seri, sip_evrakno_sira, sip_satirno, sip_tarih, sip_teslim_tarih, sip_musteri_kod, sip_stok_kod, sip_miktar, sip_teslim_miktar
+@alan CARI_HESAPLAR: cari_unvan1, cari_kod
+@alan STOKLAR: sto_isim, sto_kod
+@sql
+-- {{Açık satınalma siparişleri: gelmemiş miktar, gecikme ve kalan tutar|Open purchase orders: quantity not received, delay and remaining amount}}
+-- {{sip_tip = 1: temin, yani satıcıya verilen sipariş|sip_tip = 1: supply, i.e. an order placed with a vendor}}
+-- {{sip_tutar iskontosuz satır tutarıdır; kalan tutar iskontolar düşülerek miktar oranında hesaplanır, KDV hariçtir.|sip_tutar is the line amount before discounts; the remaining amount is calculated after discounts in proportion to quantity, excluding VAT.}}
+DECLARE @{{TARIH|TRX_DATE}} date = CAST(GETDATE() AS date);
+
+SELECT p.sip_evrakno_seri AS {{SERI|SERIES}}, p.sip_evrakno_sira AS {{SIRA|SEQ}}, p.sip_satirno AS {{SATIR|LINE}},
+       p.sip_tarih AS {{SIPARIS_TARIHI|ORDER_DATE}}, p.sip_teslim_tarih AS {{TESLIM_TARIHI|DELIVERY_DATE}},
+       CASE WHEN CAST(p.sip_teslim_tarih AS date) < @{{TARIH|TRX_DATE}}
+            THEN DATEDIFF(day, p.sip_teslim_tarih, @{{TARIH|TRX_DATE}}) ELSE 0 END AS {{GECIKME_GUN|DAYS_LATE}},
+       p.sip_musteri_kod AS {{SATICI_KODU|VENDOR_CODE}}, c.cari_unvan1 AS {{SATICI|VENDOR}},
+       p.sip_stok_kod AS {{STOK_KODU|ITEM_CODE}}, s.sto_isim AS {{STOK_ADI|ITEM_NAME}},
+       p.sip_miktar AS {{SIPARIS|ORDERED}}, p.sip_teslim_miktar AS {{TESLIM|DELIVERED}},
+       p.sip_miktar - p.sip_teslim_miktar AS {{KALAN|REMAINING}},
+       ROUND((p.sip_tutar - p.sip_iskonto_1 - p.sip_iskonto_2 - p.sip_iskonto_3
+              - p.sip_iskonto_4 - p.sip_iskonto_5 - p.sip_iskonto_6)
+             * (p.sip_miktar - p.sip_teslim_miktar) / p.sip_miktar, 2) AS {{KALAN_TUTAR|REMAINING_AMOUNT}},
+       p.sip_doviz_cinsi AS {{DOVIZ|CURRENCY}}
+FROM dbo.SIPARISLER p
+LEFT JOIN dbo.CARI_HESAPLAR c ON c.cari_kod = p.sip_musteri_kod
+LEFT JOIN dbo.STOKLAR s ON s.sto_kod = p.sip_stok_kod
+WHERE p.sip_iptal = 0
+  AND p.sip_tip = 1
+  AND p.sip_cins = 0
+  AND p.sip_kapat_fl = 0
+  AND p.sip_miktar > p.sip_teslim_miktar
+ORDER BY p.sip_teslim_tarih, p.sip_evrakno_seri, p.sip_evrakno_sira, p.sip_satirno;

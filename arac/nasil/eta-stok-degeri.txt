@@ -1,0 +1,13 @@
+@program eta
+@kars Depo bakiyesi
+@soru ETA stok değeri SQL sorgusu | ETA: stock value SQL query
+@cevap Stok değeri, `STKKART` tablosundaki bakiye `STKBAKIYE` ile ortalama fiyat `STKYAOFIYAT` çarpımıdır. | The stock value is the balance `STKBAKIYE` times the average price `STKYAOFIYAT` in `STKKART`.
+@alan STKKART: STKKOD, STKCINSI, STKBIRIM, STKBAKIYE, STKYAOFIYAT
+@not ETA her şirket ve yıl için ayrı veritabanı kullanabilir. Doğru veritabanını seçtiğinizden emin olun. | ETA may use a separate database for each company and year. Make sure you have chosen the right one.
+@sql
+-- {{Eldeki stokun ortalama fiyatla değeri. STKYAOFIYAT boşsa stok listeye girmez|Value of stock on hand at average price. Items without STKYAOFIYAT are left out}}
+SELECT s.STKKOD, s.STKCINSI, s.STKBAKIYE AS {{BAKIYE|ON_HAND}}, s.STKBIRIM,
+       s.STKYAOFIYAT AS {{ORTALAMA_FIYAT|AVERAGE_PRICE}}, s.STKBAKIYE * s.STKYAOFIYAT AS {{DEGER|STOCK_VALUE}}
+FROM STKKART s
+WHERE s.STKBAKIYE > 0 AND s.STKYAOFIYAT > 0
+ORDER BY 6 DESC, 1;

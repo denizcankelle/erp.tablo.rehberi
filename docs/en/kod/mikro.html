@@ -50,9 +50,9 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-si
 <li><a href="#k4">Kind of the offset account; same codes as cha_cari_cins</a>: <code>cha_kasa_hizmet</code> (CARI_HESAP_HAREKETLERI)</li>
 <li><a href="#k5">Direction of the order</a>: <code>sip_tip</code> (SIPARISLER)</li>
 <li><a href="#k6"><code>cha_tpoz</code></a> (CARI_HESAP_HAREKETLERI)</li>
-<li><a href="#k7"><code>sth_normal_iade</code></a> (STOK_HAREKETLERI)</li>
-<li><a href="#k8"><code>cha_tip</code></a> (CARI_HESAP_HAREKETLERI)</li>
-<li><a href="#k9">Order kind</a>: <code>sip_cins</code> (SIPARISLER)</li>
+<li><a href="#k7"><code>cha_tip</code></a> (CARI_HESAP_HAREKETLERI)</li>
+<li><a href="#k8">Order kind</a>: <code>sip_cins</code> (SIPARISLER)</li>
+<li><a href="#k9"><code>sth_normal_iade</code></a> (STOK_HAREKETLERI)</li>
 <li><a href="#k10">Type of instrument</a>: <code>sck_tip</code> (ODEME_EMIRLERI)</li>
 <li><a href="#k11">Latest status</a>: <code>sck_sonpoz</code> (ODEME_EMIRLERI)</li>
 <li><a href="#k12"><code>fis_tur</code></a> (MUHASEBE_FISLERI)</li>
@@ -85,15 +85,15 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-si
 <h2 id="k6"><code>cha_tpoz</code></h2>
 <p>Table: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/tablo/CARI_HESAP_HAREKETLERI.html"><code>CARI_HESAP_HAREKETLERI</code></a></p>
 <table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>open (posted to the customer/vendor account)</td></tr><tr><td><code>1</code></td><td>closed (paid at once, posted to the offset account)</td></tr></tbody></table>
-<h2 id="k7"><code>sth_normal_iade</code></h2>
-<p>Table: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/tablo/STOK_HAREKETLERI.html"><code>STOK_HAREKETLERI</code></a></p>
-<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>normal</td></tr><tr><td><code>1</code></td><td>return</td></tr></tbody></table>
-<h2 id="k8"><code>cha_tip</code></h2>
+<h2 id="k7"><code>cha_tip</code></h2>
 <p>Table: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/tablo/CARI_HESAP_HAREKETLERI.html"><code>CARI_HESAP_HAREKETLERI</code></a></p>
 <table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>debit</td></tr><tr><td><code>1</code></td><td>credit</td></tr></tbody></table>
-<h2 id="k9"><code>sip_cins</code> Order kind</h2>
+<h2 id="k8"><code>sip_cins</code> Order kind</h2>
 <p>Table: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/tablo/SIPARISLER.html"><code>SIPARISLER</code></a></p>
 <table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>Normal</td></tr><tr><td><code>1</code></td><td>Consignment</td></tr><tr><td><code>2</code></td><td>Proforma</td></tr><tr><td><code>3</code></td><td>Foreign trade</td></tr><tr><td><code>4</code></td><td>Subcontracting</td></tr><tr><td><code>5</code></td><td>Internal consumption</td></tr></tbody></table>
+<h2 id="k9"><code>sth_normal_iade</code></h2>
+<p>Table: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/tablo/STOK_HAREKETLERI.html"><code>STOK_HAREKETLERI</code></a></p>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>normal</td></tr><tr><td><code>1</code></td><td>return</td></tr></tbody></table>
 <h2 id="k10"><code>sck_tip</code> Type of instrument</h2>
 <p>Table: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/tablo/ODEME_EMIRLERI.html"><code>ODEME_EMIRLERI</code></a></p>
 <table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>Customer check</td></tr><tr><td><code>1</code></td><td>Customer promissory note</td></tr><tr><td><code>2</code></td><td>Company check</td></tr><tr><td><code>3</code></td><td>Company promissory note</td></tr><tr><td><code>4</code></td><td>Customer bank transfer</td></tr><tr><td><code>6</code></td><td>Customer credit card</td></tr><tr><td><code>7</code></td><td>Company bank transfer</td></tr><tr><td><code>9</code></td><td>Company credit card</td></tr><tr><td><code>11</code></td><td>Company letter of guarantee</td></tr></tbody></table>

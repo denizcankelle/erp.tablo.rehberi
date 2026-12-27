@@ -1,0 +1,16 @@
+@program eta
+@kars Fatura başlığı
+@soru ETA satış elemanı cirosu SQL sorgusu | ETA: sales by salesperson SQL query
+@cevap Satış elemanı, fatura başlığında `FATFISSATKOD` alanındadır. KDV hariç tutar `FATFISKDVMATRAHI` alanından toplanır, iadeler düşülür. | The salesperson is in `FATFISSATKOD` of the invoice header. The amount without VAT is added up from `FATFISKDVMATRAHI` and returns are deducted.
+@alan FATFIS: FATFISSATKOD, FATFISKDVMATRAHI, FATFISTAR, FATFISIADEFLAG, FATFISIPTALFLAG, FATFISGCFLAG
+@not ETA her şirket ve yıl için ayrı veritabanı kullanabilir. Doğru veritabanını seçtiğinizden emin olun. | ETA may use a separate database for each company and year. Make sure you have chosen the right one.
+@sql
+-- {{Satış elemanı koduna göre satış, iadeler düşülmüş|Sales by salesperson code, returns deducted}}
+SELECT COALESCE(f.FATFISSATKOD, '-') AS {{SATIS_ELEMANI|SALESPERSON}}, COUNT(*) AS {{FATURA_SAYISI|INVOICE_COUNT}},
+       SUM(CASE WHEN f.FATFISIADEFLAG = 1 THEN -f.FATFISKDVMATRAHI ELSE f.FATFISKDVMATRAHI END) AS {{KDV_HARIC|EXCL_VAT}}
+FROM FATFIS f
+WHERE ((f.FATFISGCFLAG = 2 AND f.FATFISIADEFLAG = 0) OR (f.FATFISGCFLAG = 1 AND f.FATFISIADEFLAG = 1))
+  AND f.FATFISIPTALFLAG = 0
+  AND f.FATFISTAR >= '2026-01-01' AND f.FATFISTAR < '2027-01-01'
+GROUP BY COALESCE(f.FATFISSATKOD, '-')
+ORDER BY 3 DESC;

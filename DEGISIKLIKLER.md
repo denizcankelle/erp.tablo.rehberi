@@ -1,5 +1,10 @@
 # Değişiklikler
 
+## 1.15.0 (2026-12-27)
+
+- 30 yeni "Nasıl yapılır?" sorusu: Nebim, Mikro ve ETA için 10'ar soru. Toplam 240
+- Netsis bordro ve insan kaynakları tabloları ile Mikro'nun 293 tablosunun alanları aramaya eklendi
+
 ## 1.14.0 (2026-12-25)
 
 - Yeni sayfalar: her program için en çok kullanılan belge türü ve durum kodları, Türkçe ve İngilizce

@@ -1,0 +1,27 @@
+@program mikro
+@kars İrsaliye
+@soru Mikro ERP faturalanmamış irsaliyeler sorgusu | Mikro ERP: delivery notes not invoiced query
+@cevap İrsaliye satırları `STOK_HAREKETLERI` tablosundadır. Faturaya bağlanan satırda `sth_fat_uid` doludur; faturalanmamışta sıfırlardan oluşur. | Delivery note lines are in `STOK_HAREKETLERI`. `sth_fat_uid` is filled when a line is invoiced and all zeros when it is not.
+@alan STOK_HAREKETLERI: sth_evrakno_seri, sth_evrakno_sira, sth_cari_kodu, sth_evraktip, sth_normal_iade, sth_tarih, sth_har_doviz_kuru, sth_fat_uid, sth_iskonto6
+@alan CARI_HESAPLAR: cari_unvan1, cari_kod
+@sql
+-- {{Faturalanmamış çıkış ve giriş irsaliyeleri (v16 ve sonrası)|Outgoing and incoming delivery notes not yet invoiced (v16 and later)}}
+-- {{Faturaya bağlanmamış satırda sth_fat_uid sıfırlardan oluşur. v15'te yerine sth_fat_recid_recno = 0 kullanılır.|sth_fat_uid is all zeros on a line not linked to an invoice. In v15 use sth_fat_recid_recno = 0 instead.}}
+DECLARE @{{TARIH|TRX_DATE}} date = CAST(GETDATE() AS date);
+
+SELECT CASE h.sth_evraktip WHEN 1 THEN {{'Çıkış irsaliyesi'|'Outgoing delivery note'}} ELSE {{'Giriş irsaliyesi'|'Incoming delivery note'}} END AS {{TUR|TYPE}},
+       CASE h.sth_normal_iade WHEN 1 THEN {{'İade'|'Return'}} ELSE 'Normal' END AS {{DURUM|STATUS}},
+       h.sth_evrakno_seri AS {{SERI|SERIES}}, h.sth_evrakno_sira AS {{SIRA|SEQ}}, MIN(h.sth_tarih) AS {{TARIH|TRX_DATE}},
+       DATEDIFF(day, MIN(h.sth_tarih), @{{TARIH|TRX_DATE}}) AS {{BEKLEYEN_GUN|DAYS_WAITING}},
+       h.sth_cari_kodu AS {{CARI_KODU|ACCOUNT_CODE}}, MAX(c.cari_unvan1) AS {{UNVAN|ACCOUNT_NAME}}, COUNT(*) AS {{SATIR_SAYISI|LINE_COUNT}},
+       SUM((h.sth_tutar - h.sth_iskonto1 - h.sth_iskonto2 - h.sth_iskonto3
+            - h.sth_iskonto4 - h.sth_iskonto5 - h.sth_iskonto6) * h.sth_har_doviz_kuru) AS {{NET_TUTAR|NET_AMOUNT}}
+FROM dbo.STOK_HAREKETLERI h
+LEFT JOIN dbo.CARI_HESAPLAR c ON c.cari_kod = h.sth_cari_kodu
+WHERE h.sth_iptal = 0
+  AND h.sth_evraktip IN (1, 13)
+  AND h.sth_cari_cinsi = 0
+  AND h.sth_tarih <= @{{TARIH|TRX_DATE}}
+  AND h.sth_fat_uid = '00000000-0000-0000-0000-000000000000'
+GROUP BY h.sth_evraktip, h.sth_normal_iade, h.sth_evrakno_seri, h.sth_evrakno_sira, h.sth_cari_kodu
+ORDER BY {{BEKLEYEN_GUN|DAYS_WAITING}} DESC, {{SERI|SERIES}}, {{SIRA|SEQ}};

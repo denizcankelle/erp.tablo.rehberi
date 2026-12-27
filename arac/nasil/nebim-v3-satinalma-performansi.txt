@@ -1,0 +1,46 @@
+@program nebim
+@kars Sipariş satırı
+@soru Nebim V3 satınalma performansı SQL sorgusu | Nebim V3: purchasing performance SQL query
+@cevap Satıcının teslim tarihi `trOrderLine.DeliveryDate`, malın gerçekten geldiği tarih `trShipmentHeader.OperationDate` alanındadır. İkisi `OrderLineID` ile karşılaştırılır. | The promised date is `trOrderLine.DeliveryDate` and the actual receipt date `trShipmentHeader.OperationDate`. `OrderLineID` links the two.
+@alan cdCurrAccDesc: CurrAccDescription, LangCode, CurrAccTypeCode, CurrAccCode
+@alan trOrderHeader: CurrAccCode, OrderHeaderID, ProcessCode
+@alan trOrderLine: OrderLineID, DeliveryDate, Qty1, CancelQty1, OrderHeaderID
+@alan trShipmentHeader: CurrAccCode, OperationDate, ShipmentHeaderID, ProcessCode, IsReturn
+@alan trShipmentLine: OrderLineID, Qty1, ShipmentHeaderID
+@sql
+-- {{Satınalma performansı: satıcı bazında zamanında teslim ve karşılama oranı|Purchasing performance: on-time delivery and fill rate by vendor}}
+-- {{Teslim tarihi seçilen aralıkta olan sipariş satırları alınır. Miktarın tamamı tarihinde veya önce geldiyse satır zamanında sayılır.|Uses order lines whose due date is in the selected range. A line is on time if the full quantity arrived on or before the due date.}}
+-- {{Toptan alış siparişleri (BP); iptal edilen miktar düşülür. Teslim, siparişe bağlı irsaliye satırlarıdır, iade irsaliyeleri alınmaz.|Wholesale purchase orders (BP), minus cancelled quantities. Receipts are the shipment lines linked to the order; return shipments are left out.}}
+WITH P AS (
+    SELECT CAST('2026-01-01' AS date) AS {{BAS|PERIOD_START}}, CAST(GETDATE() AS date) AS {{BIT|PERIOD_END}}
+), {{SIPARIS|ORDER_LINE}} AS (
+    SELECT h.CurrAccCode AS {{SATICI|VENDOR}}, l.OrderLineID AS ID, l.DeliveryDate AS {{VADE|DUE}}, l.Qty1 - l.CancelQty1 AS {{MIKTAR|QTY}}
+    FROM dbo.trOrderHeader h
+    JOIN dbo.trOrderLine l ON l.OrderHeaderID = h.OrderHeaderID
+    JOIN P ON l.DeliveryDate BETWEEN P.{{BAS|PERIOD_START}} AND P.{{BIT|PERIOD_END}}
+    WHERE h.ProcessCode = 'BP' AND l.Qty1 > l.CancelQty1
+), {{GIRIS|RECEIPTS}} AS (
+    SELECT l.OrderLineID AS ID, h.OperationDate AS {{TARIH|DOC_DATE}}, l.Qty1 AS {{MIKTAR|QTY}}
+    FROM dbo.trShipmentHeader h
+    JOIN dbo.trShipmentLine l ON l.ShipmentHeaderID = h.ShipmentHeaderID
+    WHERE h.ProcessCode = 'BP' AND h.IsReturn = 0
+), {{OZET|SUMMARY}} AS (
+    SELECT s.{{SATICI|VENDOR}}, s.ID, s.{{VADE|DUE}}, s.{{MIKTAR|QTY}},
+           COALESCE(SUM(t.{{MIKTAR|QTY}}), 0) AS {{TESLIM|RECEIVED_QTY}},
+           COALESCE(SUM(CASE WHEN t.{{TARIH|DOC_DATE}} <= s.{{VADE|DUE}} THEN t.{{MIKTAR|QTY}} END), 0) AS {{ZAMANINDA|ON_TIME}},
+           MAX(t.{{TARIH|DOC_DATE}}) AS {{SON|LAST_RECEIPT}}
+    FROM {{SIPARIS|ORDER_LINE}} s
+    LEFT JOIN {{GIRIS|RECEIPTS}} t ON t.ID = s.ID
+    GROUP BY s.{{SATICI|VENDOR}}, s.ID, s.{{VADE|DUE}}, s.{{MIKTAR|QTY}}
+)
+SELECT o.{{SATICI|VENDOR}} AS {{SATICI_KODU|VENDOR_CODE}}, c.CurrAccDescription AS {{SATICI_ADI|VENDOR_NAME}},
+       COUNT(*) AS {{SIPARIS_SATIRI|ORDER_LINES}},
+       ROUND(100.0 * SUM(CASE WHEN o.{{ZAMANINDA|ON_TIME}} >= o.{{MIKTAR|QTY}} THEN 1 ELSE 0 END) / COUNT(*), 1) AS {{ZAMANINDA_YUZDE|ON_TIME_PCT}},
+       SUM(CASE WHEN o.{{ZAMANINDA|ON_TIME}} < o.{{MIKTAR|QTY}} THEN 1 ELSE 0 END) AS {{GECIKEN_SATIR|LATE_LINES}},
+       ROUND(AVG(CASE WHEN o.{{ZAMANINDA|ON_TIME}} < o.{{MIKTAR|QTY}} AND o.{{SON|LAST_RECEIPT}} > o.{{VADE|DUE}} THEN 1.0 * DATEDIFF(day, o.{{VADE|DUE}}, o.{{SON|LAST_RECEIPT}}) END), 1) AS {{ORT_GECIKME_GUN|AVG_DELAY_DAYS}},
+       SUM(o.{{MIKTAR|QTY}}) AS {{SIPARIS_MIKTARI|ORDERED}}, SUM(o.{{TESLIM|RECEIVED_QTY}}) AS {{TESLIM_MIKTARI|RECEIVED}},
+       ROUND(100.0 * SUM(o.{{TESLIM|RECEIVED_QTY}}) / NULLIF(SUM(o.{{MIKTAR|QTY}}), 0), 1) AS {{KARSILAMA_YUZDE|FILL_RATE_PCT}}
+FROM {{OZET|SUMMARY}} o
+LEFT JOIN dbo.cdCurrAccDesc c ON c.CurrAccTypeCode = 1 AND c.CurrAccCode = o.{{SATICI|VENDOR}} AND c.LangCode = 'TR'
+GROUP BY o.{{SATICI|VENDOR}}, c.CurrAccDescription
+ORDER BY {{ZAMANINDA_YUZDE|ON_TIME_PCT}}, {{SATICI_KODU|VENDOR_CODE}};

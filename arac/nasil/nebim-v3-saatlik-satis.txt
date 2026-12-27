@@ -1,0 +1,22 @@
+@program nebim
+@kars Fatura başlığı
+@soru Nebim V3 saatlik satış yoğunluğu SQL sorgusu | Nebim V3: sales by hour SQL query
+@cevap Fişin kesildiği saat `trInvoiceHeader.InvoiceTime` alanındadır. Saate göre toplanınca mağazanın yoğun saatleri görülür. | The time of the receipt is `trInvoiceHeader.InvoiceTime`. Adding up by hour shows when the stores are busy.
+@alan trInvoiceHeader: StoreCode, InvoiceTime, InvoiceHeaderID, InvoiceDate, ProcessCode, IsReturn
+@alan trInvoiceLine: Qty1, InvoiceHeaderID, Price
+@sql
+-- {{Mağaza ve saat bazında perakende satış yoğunluğu|Retail sales by store and hour}}
+-- {{Saat, faturanın InvoiceTime alanından alınır. İadeler sayılmaz.|The hour comes from InvoiceTime of the invoice. Returns are not counted.}}
+WITH P AS (
+    SELECT CAST('2026-01-01' AS date) AS {{BASLANGIC|START_DATE}}, CAST('2026-12-31' AS date) AS {{BITIS|END_DATE}}
+)
+SELECT h.StoreCode AS {{MAGAZA_KODU|STORE_CODE}}, DATEPART(hour, h.InvoiceTime) AS {{SAAT|HOUR_OF_DAY}},
+       COUNT(DISTINCT h.InvoiceHeaderID) AS {{FIS_SAYISI|RECEIPT_COUNT}},
+       SUM(l.Qty1) AS {{MIKTAR|QTY}}, SUM(l.Qty1 * l.Price) AS {{TUTAR|AMOUNT}}
+FROM dbo.trInvoiceHeader h
+JOIN dbo.trInvoiceLine l ON l.InvoiceHeaderID = h.InvoiceHeaderID
+CROSS JOIN P
+WHERE h.ProcessCode = 'R' AND h.IsReturn = 0
+  AND h.InvoiceDate >= P.{{BASLANGIC|START_DATE}} AND h.InvoiceDate < DATEADD(day, 1, P.{{BITIS|END_DATE}})
+GROUP BY h.StoreCode, DATEPART(hour, h.InvoiceTime)
+ORDER BY {{MAGAZA_KODU|STORE_CODE}}, {{SAAT|HOUR_OF_DAY}};

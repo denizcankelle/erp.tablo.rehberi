@@ -1,0 +1,31 @@
+@program nebim
+@kars Fatura satırı
+@soru Nebim V3 net ciro SQL sorgusu (AllInvoices) | Nebim V3: net revenue SQL query (AllInvoices)
+@cevap İskontolar düşülmüş net tutar `AllInvoices` görünümünde `Doc_NetAmount` alanındadır. Fatura başlığıyla `InvoiceHeaderID` üzerinden bağlanır. | The net amount after discounts is `Doc_NetAmount` in the `AllInvoices` view. `InvoiceHeaderID` links it to the invoice header.
+@alan AllInvoices: InvoiceHeaderID, Doc_NetAmount
+@alan trInvoiceHeader: InvoiceHeaderID, DocCurrencyCode, IsReturn, InvoiceDate, ProcessCode
+@sql
+-- {{Aylık net ciro (iskontolar düşülmüş, para birimi bazında)|Monthly net revenue (after discounts, by currency)}}
+-- {{Kaynak: AllInvoices görünümü. Doc_NetAmount belge para birimiyle net tutardır; para birimleri birbiriyle toplanmaz.|Source: the AllInvoices view. Doc_NetAmount is the net amount in the document currency; currencies are not added together.}}
+-- {{İadenin işareti kuruluma göre değişebilir. ABS işareti atar, yönü IsReturn belirler.|The sign of returns can vary by installation. ABS drops the sign, IsReturn sets the direction.}}
+WITH P AS (
+    SELECT CAST('2026-01-01' AS date) AS {{BASLANGIC|START_DATE}}, CAST('2026-12-31' AS date) AS {{BITIS|END_DATE}}
+), {{FATURA|INVOICES}} AS (
+    SELECT h.InvoiceHeaderID, YEAR(h.InvoiceDate) AS {{YIL|SALES_YEAR}}, MONTH(h.InvoiceDate) AS {{AY|SALES_MONTH}},
+           h.DocCurrencyCode, h.IsReturn
+    FROM dbo.trInvoiceHeader h
+    CROSS JOIN P
+    WHERE h.ProcessCode IN ('R', 'WS')
+      AND h.InvoiceDate >= P.{{BASLANGIC|START_DATE}}
+      AND h.InvoiceDate < DATEADD(day, 1, P.{{BITIS|END_DATE}})
+)
+SELECT f.{{YIL|SALES_YEAR}}, f.{{AY|SALES_MONTH}},
+       f.DocCurrencyCode AS {{PARA_BIRIMI|CURRENCY}},
+       COUNT(DISTINCT CASE WHEN f.IsReturn = 0 THEN f.InvoiceHeaderID END) AS {{SATIS_FATURASI|SALES_INVOICES}},
+       SUM(CASE WHEN f.IsReturn = 0 THEN ABS(a.Doc_NetAmount) ELSE 0 END) AS {{SATIS|SALES}},
+       SUM(CASE WHEN f.IsReturn = 1 THEN ABS(a.Doc_NetAmount) ELSE 0 END) AS {{IADE|RETURNS}},
+       SUM(CASE WHEN f.IsReturn = 1 THEN -ABS(a.Doc_NetAmount) ELSE ABS(a.Doc_NetAmount) END) AS {{NET_CIRO|NET_REVENUE}}
+FROM {{FATURA|INVOICES}} f
+JOIN dbo.AllInvoices a ON a.InvoiceHeaderID = f.InvoiceHeaderID
+GROUP BY f.{{YIL|SALES_YEAR}}, f.{{AY|SALES_MONTH}}, f.DocCurrencyCode
+ORDER BY f.{{YIL|SALES_YEAR}}, f.{{AY|SALES_MONTH}}, {{PARA_BIRIMI|CURRENCY}};

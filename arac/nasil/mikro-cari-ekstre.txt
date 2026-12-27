@@ -1,0 +1,38 @@
+@program mikro
+@kars Cari hareket
+@soru Mikro ERP cari ekstre sorgusu | Mikro ERP: account statement query
+@cevap Ekstre `CARI_HESAP_HAREKETLERI` tablosundan alınır; `cha_tip` 0 borç, 1 alacaktır. Yürüyen bakiye için dönem öncesi hareketler devir olarak toplanır. | The statement comes from `CARI_HESAP_HAREKETLERI`; `cha_tip` is 0 for debit and 1 for credit. For a running balance the earlier movements are added up as the opening balance.
+@alan CARI_HESAP_HAREKETLERI: cha_tarihi, cha_evrak_tip, cha_evrakno_seri, cha_evrakno_sira, cha_satir_no, cha_belge_no, cha_aciklama, cha_d_kur, cha_meblag
+@sql
+-- {{Cari ekstre: bir carinin devir bakiyesi, dönem hareketleri ve yürüyen bakiyesi (TL karşılığı)|Account statement: opening balance, transactions of the period and running balance of one account (in TRY)}}
+-- {{@CARI alanına cari kodunu yazın. Devir, başlangıç tarihinden önceki bütün hareketlerin toplamıdır.|Enter the account code in @ACCOUNT. The opening balance is the total of all transactions before the start date.}}
+DECLARE @{{CARI|ACCOUNT}} nvarchar(25) = N'120.001', @{{BAS|START}} date = '20260101', @{{BIT|END}} date = '20261231';
+
+WITH {{HAREKET|TRANSACTIONS}} AS (
+    SELECT cha_tarihi AS {{TARIH|TRX_DATE}}, cha_evrak_tip AS {{EVRAK_TIP|DOCUMENT_TYPE}}, cha_evrakno_seri AS {{SERI|SERIES}}, cha_evrakno_sira AS {{SIRA|SEQ}},
+           cha_satir_no AS {{SATIR|LINE}}, cha_belge_no AS {{BELGE_NO|DOCUMENT_NO}}, cha_aciklama AS {{ACIKLAMA|DESCRIPTION}},
+           CASE WHEN cha_tip = 0 THEN 1 ELSE -1 END * cha_meblag * cha_d_kur AS {{TUTAR|AMOUNT}}
+    FROM dbo.CARI_HESAP_HAREKETLERI
+    WHERE cha_iptal = 0 AND cha_cari_cins = 0 AND cha_tpoz = 0 AND cha_kod = @{{CARI|ACCOUNT}}
+    UNION ALL
+    -- {{Carinin|Transactions}} {{karşı|where}} {{hesap|the}} {{olduğu|customer/vendor}} {{hareketler|is the offset account}} ({{yönü|opposite}} {{terstir|direction}})
+    SELECT cha_tarihi, cha_evrak_tip, cha_evrakno_seri, cha_evrakno_sira, cha_satir_no, cha_belge_no, cha_aciklama,
+           CASE WHEN cha_tip = 1 THEN 1 ELSE -1 END * cha_meblag * cha_d_kur
+    FROM dbo.CARI_HESAP_HAREKETLERI
+    WHERE cha_iptal = 0 AND cha_kasa_hizmet = 0 AND cha_kasa_hizkod = @{{CARI|ACCOUNT}}
+), {{SATIR|LINE}} AS (
+    SELECT 0 AS {{GRUP|GROUP_NO}}, CAST(@{{BAS|START}} AS datetime) AS {{TARIH|TRX_DATE}}, NULL AS {{EVRAK_TIP|DOCUMENT_TYPE}}, '' AS {{SERI|SERIES}}, 0 AS {{SIRA|SEQ}}, 0 AS {{SATIR|LINE}},
+           '' AS {{BELGE_NO|DOCUMENT_NO}}, {{'Devir'|'Opening balance'}} AS {{ACIKLAMA|DESCRIPTION}}, COALESCE(SUM({{TUTAR|AMOUNT}}), 0) AS {{TUTAR|AMOUNT}}
+    FROM {{HAREKET|TRANSACTIONS}}
+    WHERE {{TARIH|TRX_DATE}} < @{{BAS|START}}
+    UNION ALL
+    SELECT 1, {{TARIH|TRX_DATE}}, {{EVRAK_TIP|DOCUMENT_TYPE}}, {{SERI|SERIES}}, {{SIRA|SEQ}}, {{SATIR|LINE}}, {{BELGE_NO|DOCUMENT_NO}}, {{ACIKLAMA|DESCRIPTION}}, {{TUTAR|AMOUNT}}
+    FROM {{HAREKET|TRANSACTIONS}}
+    WHERE {{TARIH|TRX_DATE}} >= @{{BAS|START}} AND {{TARIH|TRX_DATE}} < DATEADD(day, 1, @{{BIT|END}})
+)
+SELECT {{TARIH|TRX_DATE}}, {{EVRAK_TIP|DOCUMENT_TYPE}}, {{SERI|SERIES}}, {{SIRA|SEQ}}, {{BELGE_NO|DOCUMENT_NO}}, {{ACIKLAMA|DESCRIPTION}},
+       CASE WHEN {{TUTAR|AMOUNT}} > 0 THEN {{TUTAR|AMOUNT}} ELSE 0 END AS {{BORC|DEBIT}},
+       CASE WHEN {{TUTAR|AMOUNT}} < 0 THEN -{{TUTAR|AMOUNT}} ELSE 0 END AS {{ALACAK|CREDIT}},
+       SUM({{TUTAR|AMOUNT}}) OVER (ORDER BY {{GRUP|GROUP_NO}}, {{TARIH|TRX_DATE}}, {{EVRAK_TIP|DOCUMENT_TYPE}}, {{SERI|SERIES}}, {{SIRA|SEQ}}, {{SATIR|LINE}} ROWS UNBOUNDED PRECEDING) AS {{BAKIYE|BALANCE}}
+FROM {{SATIR|LINE}}
+ORDER BY {{GRUP|GROUP_NO}}, {{TARIH|TRX_DATE}}, {{EVRAK_TIP|DOCUMENT_TYPE}}, {{SERI|SERIES}}, {{SIRA|SEQ}}, {{SATIR|LINE}};

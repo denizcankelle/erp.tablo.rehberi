@@ -1,0 +1,14 @@
+@program eta
+@kars Depo bakiyesi
+@soru ETA depo bazında stok SQL sorgusu | ETA: stock by warehouse SQL query
+@cevap Depo stokları `DEPSTKKART` tablosundadır: depo `DEPSTKDEPOKOD`, miktar `DEPSTKBAKIYE` alanındadır. Stok adı `STKKART` tablosundan gelir. | Warehouse stock is in `DEPSTKKART`: the warehouse is `DEPSTKDEPOKOD` and the quantity `DEPSTKBAKIYE`. The item name comes from `STKKART`.
+@alan DEPSTKKART: DEPSTKDEPOKOD, DEPSTKBAKIYE, DEPSTKSTKKOD
+@alan STKKART: STKKOD, STKCINSI, STKBIRIM
+@not ETA her şirket ve yıl için ayrı veritabanı kullanabilir. Doğru veritabanını seçtiğinizden emin olun. | ETA may use a separate database for each company and year. Make sure you have chosen the right one.
+@sql
+-- {{Depo bazında stok bakiyesi|Stock balance by warehouse}}
+SELECT d.DEPSTKDEPOKOD AS {{DEPO|WAREHOUSE}}, s.STKKOD, s.STKCINSI, d.DEPSTKBAKIYE AS {{BAKIYE|ON_HAND}}, s.STKBIRIM
+FROM DEPSTKKART d
+JOIN STKKART s ON s.STKKOD = d.DEPSTKSTKKOD
+WHERE d.DEPSTKBAKIYE <> 0
+ORDER BY 1, 2;

@@ -1,0 +1,26 @@
+@program nebim
+@kars Sipariş satırı
+@soru Nebim V3 açık satınalma siparişleri SQL sorgusu | Nebim V3: open purchase orders SQL query
+@cevap Satıcı siparişleri müşteri siparişleriyle aynı tablolardadır; `ProcessCode` BP ile ayrılır. Gelmemiş miktar `stOrder` tablosunda hazır durur. | Vendor orders are in the same tables as customer orders; `ProcessCode` BP separates them. The quantity not received is ready in `stOrder`.
+@alan stOrder: Qty1, OrderLineID
+@alan trOrderLine: DeliveryDate, ItemCode, ColorCode, ItemDim1Code, Qty1, OrderLineID, OrderHeaderID
+@alan trOrderHeader: OrderNumber, OrderDate, CurrAccCode, OrderHeaderID, ProcessCode, CurrAccTypeCode
+@alan cdCurrAccDesc: CurrAccDescription, LangCode, CurrAccTypeCode, CurrAccCode
+@sql
+-- {{Açık satınalma siparişleri: satıcıdan gelmemiş miktar ve gecikme|Open purchase orders: quantity not received and delay}}
+-- {{Kaynak: stOrder, trOrderLine, trOrderHeader. ProcessCode BP toptan alış siparişidir.|Source: stOrder, trOrderLine, trOrderHeader. ProcessCode BP is a wholesale purchase order.}}
+WITH P AS (
+    SELECT CAST(GETDATE() AS date) AS {{TARIH|TODAY}}
+)
+SELECT h.OrderNumber AS {{SIPARIS_NO|ORDER_NO}}, h.OrderDate AS {{SIPARIS_TARIHI|ORDER_DATE}}, l.DeliveryDate AS {{TESLIM_TARIHI|DELIVERY_DATE}},
+       CASE WHEN l.DeliveryDate < P.{{TARIH|TODAY}} THEN DATEDIFF(day, l.DeliveryDate, P.{{TARIH|TODAY}}) ELSE 0 END AS {{GECIKME_GUN|DAYS_LATE}},
+       h.CurrAccCode AS {{SATICI_KODU|VENDOR_CODE}}, c.CurrAccDescription AS {{SATICI_ADI|VENDOR_NAME}},
+       l.ItemCode AS {{URUN_KODU|PRODUCT_CODE}}, l.ColorCode AS {{RENK_KODU|COLOR_CODE}}, l.ItemDim1Code AS {{BEDEN|SIZE_CODE}},
+       l.Qty1 AS {{SIPARIS|ORDERED}}, o.Qty1 AS {{KALAN|OPEN_QTY}}
+FROM dbo.stOrder o
+JOIN dbo.trOrderLine l ON l.OrderLineID = o.OrderLineID
+JOIN dbo.trOrderHeader h ON h.OrderHeaderID = l.OrderHeaderID
+CROSS JOIN P
+LEFT JOIN dbo.cdCurrAccDesc c ON c.CurrAccTypeCode = h.CurrAccTypeCode AND c.CurrAccCode = h.CurrAccCode AND c.LangCode = 'TR'
+WHERE h.ProcessCode = 'BP' AND o.Qty1 > 0
+ORDER BY l.DeliveryDate, h.OrderNumber, l.ItemCode, l.ColorCode, l.ItemDim1Code;

@@ -1,0 +1,15 @@
+@program eta
+@kars Sipariş satırı
+@soru ETA açık siparişler SQL sorgusu | ETA: open orders SQL query
+@cevap Sipariş satırları `SIPHAR`, başlıkları `SIPFIS` tablosundadır. Teslim edilmemiş miktar `SIPHARKALMIKTAR` alanında hazır durur; satış siparişinde `SIPHARGCFLAG` 2 olur. | Order lines are in `SIPHAR` and their headers in `SIPFIS`. The undelivered quantity is ready in `SIPHARKALMIKTAR`; `SIPHARGCFLAG` is 2 for a sales order.
+@alan SIPHAR: SIPHARTAR, SIPHARCARKOD, SIPHARSTKKOD, SIPHARSTKCINS, SIPHARMIKTAR, SIPHARKALMIKTAR, SIPHARREFNO, SIPHARSIRANO, SIPHARGCFLAG
+@alan SIPFIS: SIPFISCARUNVAN, SIPFISEVRAKNO1, SIPFISREFNO
+@not ETA her şirket ve yıl için ayrı veritabanı kullanabilir. Doğru veritabanını seçtiğinizden emin olun. | ETA may use a separate database for each company and year. Make sure you have chosen the right one.
+@sql
+-- {{Kalan miktarı olan satış (çıkış) siparişi satırları|Sales (out) order lines with a remaining quantity}}
+SELECT f.SIPFISEVRAKNO1 AS {{SIPARIS_NO|ORDER_NO}}, h.SIPHARTAR, h.SIPHARCARKOD, f.SIPFISCARUNVAN,
+       h.SIPHARSTKKOD, h.SIPHARSTKCINS, h.SIPHARMIKTAR, h.SIPHARKALMIKTAR
+FROM SIPHAR h
+JOIN SIPFIS f ON f.SIPFISREFNO = h.SIPHARREFNO
+WHERE h.SIPHARGCFLAG = 2 AND h.SIPHARKALMIKTAR > 0
+ORDER BY h.SIPHARTAR, h.SIPHARREFNO, h.SIPHARSIRANO;

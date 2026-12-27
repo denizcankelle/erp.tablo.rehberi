@@ -1,0 +1,35 @@
+@program nebim
+@kars Fatura satırı
+@soru Nebim V3 mağaza satışı ve iade oranı SQL sorgusu | Nebim V3: store sales and return rate SQL query
+@cevap Mağaza kodu fatura başlığında `StoreCode` alanındadır. İade oranı, `IsReturn` 1 olan miktarın satış miktarına bölünmesiyle bulunur. | The store code is in `StoreCode` of the invoice header. The return rate is the quantity with `IsReturn` 1 divided by the quantity sold.
+@alan cdCurrAccDesc: CurrAccDescription, LangCode, CurrAccTypeCode, CurrAccCode
+@alan trInvoiceHeader: StoreCode, IsReturn, InvoiceHeaderID, InvoiceDate, ProcessCode
+@alan trInvoiceLine: Qty1, InvoiceHeaderID, Price
+@sql
+-- {{Mağaza bazında satış ve iade oranı|Sales and return rate by store}}
+-- {{Kaynak: trInvoiceHeader, trInvoiceLine. Mağaza dışından kesilen faturalar (StoreCode boş) gelmez.|Source: trInvoiceHeader, trInvoiceLine. Invoices not issued in a store (empty StoreCode) are left out.}}
+-- {{Tutar = miktar x birim fiyat. İskonto düşülmez, döviz çevrilmez.|Amount = quantity x unit price. Discounts are not deducted and currencies are not converted.}}
+WITH P AS (
+    SELECT CAST('2026-01-01' AS date) AS {{BASLANGIC|START_DATE}}, CAST('2026-12-31' AS date) AS {{BITIS|END_DATE}}
+), {{SATIR|LINES}} AS (
+    SELECT h.StoreCode, h.IsReturn, h.InvoiceHeaderID, ABS(l.Qty1) AS {{MIKTAR|QTY}}, ABS(l.Qty1 * l.Price) AS {{TUTAR|AMOUNT}}
+    FROM dbo.trInvoiceHeader h
+    JOIN dbo.trInvoiceLine l ON l.InvoiceHeaderID = h.InvoiceHeaderID
+    CROSS JOIN P
+    WHERE h.ProcessCode IN ('R', 'WS')
+      AND h.StoreCode <> ''
+      AND h.InvoiceDate >= P.{{BASLANGIC|START_DATE}}
+      AND h.InvoiceDate < DATEADD(day, 1, P.{{BITIS|END_DATE}})
+)
+SELECT s.StoreCode AS {{MAGAZA_KODU|STORE_CODE}},
+       MAX(m.CurrAccDescription) AS {{MAGAZA_ADI|STORE_NAME}},
+       COUNT(DISTINCT CASE WHEN s.IsReturn = 0 THEN s.InvoiceHeaderID END) AS {{SATIS_FATURASI|SALES_INVOICES}},
+       SUM(CASE WHEN s.IsReturn = 0 THEN s.{{MIKTAR|QTY}} ELSE 0 END) AS {{SATIS_MIKTARI|SOLD_QTY}},
+       SUM(CASE WHEN s.IsReturn = 1 THEN s.{{MIKTAR|QTY}} ELSE 0 END) AS {{IADE_MIKTARI|RETURNED_QTY}},
+       ROUND(100.0 * SUM(CASE WHEN s.IsReturn = 1 THEN s.{{MIKTAR|QTY}} ELSE 0 END)
+             / NULLIF(SUM(CASE WHEN s.IsReturn = 0 THEN s.{{MIKTAR|QTY}} ELSE 0 END), 0), 1) AS {{IADE_YUZDESI|RETURN_PCT}},
+       SUM(CASE WHEN s.IsReturn = 1 THEN -s.{{TUTAR|AMOUNT}} ELSE s.{{TUTAR|AMOUNT}} END) AS {{NET_TUTAR|NET_AMOUNT}}
+FROM {{SATIR|LINES}} s
+LEFT JOIN dbo.cdCurrAccDesc m ON m.CurrAccTypeCode = 5 AND m.CurrAccCode = s.StoreCode AND m.LangCode = 'TR'
+GROUP BY s.StoreCode
+ORDER BY {{NET_TUTAR|NET_AMOUNT}} DESC;

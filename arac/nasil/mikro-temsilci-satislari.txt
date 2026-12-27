@@ -1,0 +1,33 @@
+@program mikro
+@kars Stok hareketi
+@soru Mikro ERP satış temsilcisi cirosu sorgusu | Mikro ERP: sales by representative query
+@cevap Satış temsilcisi, stok hareketinde `sth_plasiyer_kodu` alanındadır. Adı ve soyadı `CARI_PERSONEL_TANIMLARI` tablosundan gelir. | The sales representative is in `sth_plasiyer_kodu` of the stock movement. The name comes from `CARI_PERSONEL_TANIMLARI`.
+@alan CARI_PERSONEL_TANIMLARI: cari_per_adi, cari_per_soyadi, cari_per_kod
+@alan STOK_HAREKETLERI: sth_tarih, sth_plasiyer_kodu, sth_cari_kodu, sth_normal_iade, sth_miktar, sth_har_doviz_kuru, sth_iskonto6, sth_iskonto5, sth_iskonto4
+@sql
+-- {{Satış temsilcisi bazında satış, iade, net satış ve müşteri sayısı|Sales, returns, net sales and number of customers by sales representative}}
+-- {{Satış: çıkış irsaliyesi (1) ve çıkış faturası (4). Müşteri iadesi: mal geri girdiği için sth_tip = 0,|Sales: outgoing delivery note (1) and outgoing invoice (4). Customer return: goods come back, so sth_tip = 0,}}
+-- {{sth_normal_iade = 1 ve giriş belgesidir (3, 13). Satıcıya yapılan iade (sth_tip = 1, iade = 1) satış sayılmaz.|sth_normal_iade = 1 and it is an incoming document (3, 13). A return to a vendor (sth_tip = 1, return = 1) is not a sale.}}
+-- {{Tutarlar iskonto düşülmüş, KDV hariç TL karşılığıdır. Faturalanmamış irsaliyeler dahildir;|Amounts are in TRY, after discounts and excluding VAT. Delivery notes not yet invoiced are included;}}
+-- {{yalnızca faturalananlar için koşula sth_fat_uid <> '00000000-0000-0000-0000-000000000000' ekleyin.|for invoiced lines only, add sth_fat_uid <> '00000000-0000-0000-0000-000000000000' to the condition.}}
+DECLARE @{{BAS|START}} date = '20260101', @{{BIT|END}} date = '20261231';
+
+WITH {{SATIS|SALES}} AS (
+    SELECT h.sth_tarih AS {{TARIH|TRX_DATE}}, h.sth_plasiyer_kodu AS {{TEMSILCI|SALESPERSON}}, h.sth_cari_kodu AS {{CARI|ACCOUNT}}, h.sth_normal_iade AS {{IADE|IS_RETURN}}, h.sth_miktar AS {{MIKTAR|QUANTITY}},
+           (h.sth_tutar - h.sth_iskonto1 - h.sth_iskonto2 - h.sth_iskonto3 - h.sth_iskonto4 - h.sth_iskonto5 - h.sth_iskonto6) * h.sth_har_doviz_kuru AS NET
+    FROM dbo.STOK_HAREKETLERI h
+    WHERE h.sth_iptal = 0
+      AND h.sth_cins IN (0, 1, 2, 12)
+      AND ((h.sth_tip = 1 AND h.sth_normal_iade = 0 AND h.sth_evraktip IN (1, 4))
+       OR (h.sth_tip = 0 AND h.sth_normal_iade = 1 AND h.sth_evraktip IN (3, 13)))
+      AND h.sth_tarih >= @{{BAS|START}} AND h.sth_tarih < DATEADD(day, 1, @{{BIT|END}})
+)
+SELECT x.{{TEMSILCI|SALESPERSON}} AS {{TEMSILCI_KODU|SALESPERSON_CODE}}, MAX(p.cari_per_adi) AS {{ADI|NAME}}, MAX(p.cari_per_soyadi) AS {{SOYADI|LAST_NAME}},
+       SUM(CASE WHEN x.{{IADE|IS_RETURN}} = 0 THEN x.NET ELSE 0 END) AS {{SATIS|SALES}},
+       SUM(CASE WHEN x.{{IADE|IS_RETURN}} = 1 THEN x.NET ELSE 0 END) AS {{IADE_TUTARI|RETURNS}},
+       SUM(CASE WHEN x.{{IADE|IS_RETURN}} = 0 THEN x.NET ELSE -x.NET END) AS {{NET_SATIS|NET_SALES}},
+       COUNT(DISTINCT CASE WHEN x.{{IADE|IS_RETURN}} = 0 THEN x.{{CARI|ACCOUNT}} END) AS {{MUSTERI_SAYISI|CUSTOMER_COUNT}}
+FROM {{SATIS|SALES}} x
+LEFT JOIN dbo.CARI_PERSONEL_TANIMLARI p ON p.cari_per_kod = x.{{TEMSILCI|SALESPERSON}}
+GROUP BY x.{{TEMSILCI|SALESPERSON}}
+ORDER BY {{NET_SATIS|NET_SALES}} DESC, x.{{TEMSILCI|SALESPERSON}};

@@ -1,0 +1,26 @@
+@program nebim
+@kars Fatura satırı
+@soru Nebim V3 satış elemanı cirosu SQL sorgusu | Nebim V3: sales by salesperson SQL query
+@cevap Satış elemanı fatura satırında `SalespersonCode` alanındadır; aynı fişte birden çok eleman olabilir. Adı `cdSalesperson` tablosundan gelir. | The salesperson is in `SalespersonCode` of the invoice line; one receipt can have more than one. The name comes from `cdSalesperson`.
+@alan trInvoiceHeader: InvoiceHeaderID, InvoiceDate, IsReturn, ProcessCode
+@alan trInvoiceLine: SalespersonCode, DocCurrencyCode, InvoiceHeaderID, Qty1, Price
+@alan cdSalesperson: FirstLastName, SalespersonCode
+@sql
+-- {{Satış elemanı bazında satış, iade ve net tutar|Sales, returns and net amount by salesperson}}
+-- {{Tutar = miktar x birim fiyat. İskonto düşülmez; para birimleri ayrı satırlarda gösterilir.|Amount = quantity x unit price. Discounts are not deducted; currencies are shown on separate rows.}}
+WITH P AS (
+    SELECT CAST('2026-01-01' AS date) AS {{BASLANGIC|START_DATE}}, CAST('2026-12-31' AS date) AS {{BITIS|END_DATE}}
+)
+SELECT l.SalespersonCode AS {{ELEMAN_KODU|SALESPERSON_CODE}}, MAX(e.FirstLastName) AS {{ELEMAN_ADI|SALESPERSON_NAME}}, l.DocCurrencyCode AS {{PARA_BIRIMI|CURRENCY}},
+       COUNT(DISTINCT CASE WHEN h.IsReturn = 0 THEN h.InvoiceHeaderID END) AS {{FIS_SAYISI|RECEIPT_COUNT}},
+       SUM(CASE WHEN h.IsReturn = 0 THEN ABS(l.Qty1 * l.Price) ELSE 0 END) AS {{SATIS|SALES}},
+       SUM(CASE WHEN h.IsReturn = 1 THEN ABS(l.Qty1 * l.Price) ELSE 0 END) AS {{IADE|RETURNS}},
+       SUM(CASE WHEN h.IsReturn = 1 THEN -ABS(l.Qty1 * l.Price) ELSE ABS(l.Qty1 * l.Price) END) AS {{NET_TUTAR|NET_AMOUNT}}
+FROM dbo.trInvoiceHeader h
+JOIN dbo.trInvoiceLine l ON l.InvoiceHeaderID = h.InvoiceHeaderID
+CROSS JOIN P
+LEFT JOIN dbo.cdSalesperson e ON e.SalespersonCode = l.SalespersonCode
+WHERE h.ProcessCode IN ('R', 'WS') AND l.SalespersonCode <> ''
+  AND h.InvoiceDate >= P.{{BASLANGIC|START_DATE}} AND h.InvoiceDate < DATEADD(day, 1, P.{{BITIS|END_DATE}})
+GROUP BY l.SalespersonCode, l.DocCurrencyCode
+ORDER BY {{NET_TUTAR|NET_AMOUNT}} DESC;

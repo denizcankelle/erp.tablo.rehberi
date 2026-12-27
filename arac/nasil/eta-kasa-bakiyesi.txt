@@ -1,0 +1,17 @@
+@program eta
+@kars Kasa
+@soru ETA kasa bakiyesi SQL sorgusu | ETA: cash balance SQL query
+@cevap Kasa hareketleri `KASAHAR`, kasa kartları `KASAKART` tablosundadır. `KASHARGCFLAG` 1 giriş, 2 çıkıştır; bakiye ikisinin farkıdır. | Cash movements are in `KASAHAR` and cash cards in `KASAKART`. `KASHARGCFLAG` is 1 for money in and 2 for money out; the balance is the difference.
+@alan KASAHAR: KASHARKASKOD, KASHARTUTAR, KASHARGCFLAG
+@alan KASAKART: KASKOD, KASADI
+@not ETA her şirket ve yıl için ayrı veritabanı kullanabilir. Doğru veritabanını seçtiğinizden emin olun. | ETA may use a separate database for each company and year. Make sure you have chosen the right one.
+@sql
+-- {{Kasa bakiyeleri. KASHARGCFLAG: 1 giriş, 2 çıkış|Cash balances. KASHARGCFLAG: 1 in, 2 out}}
+SELECT k.KASKOD, k.KASADI,
+       SUM(CASE WHEN h.KASHARGCFLAG = 1 THEN h.KASHARTUTAR ELSE 0 END) AS {{GIREN|CASH_IN}},
+       SUM(CASE WHEN h.KASHARGCFLAG = 2 THEN h.KASHARTUTAR ELSE 0 END) AS {{CIKAN|CASH_OUT}},
+       SUM(CASE WHEN h.KASHARGCFLAG = 1 THEN h.KASHARTUTAR ELSE -h.KASHARTUTAR END) AS {{BAKIYE|BALANCE}}
+FROM KASAHAR h
+JOIN KASAKART k ON k.KASKOD = h.KASHARKASKOD
+GROUP BY k.KASKOD, k.KASADI
+ORDER BY 1;

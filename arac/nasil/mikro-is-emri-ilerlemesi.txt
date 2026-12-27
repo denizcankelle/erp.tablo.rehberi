@@ -1,0 +1,24 @@
+@program mikro
+@kars Üretim emri
+@soru Mikro ERP iş emri ilerlemesi sorgusu | Mikro ERP: work order progress query
+@cevap İş emirleri `ISEMIRLERI`, operasyonların planlanan ve tamamlanan miktarı `URETIM_ROTA_PLANLARI` tablosundadır. İkisi iş emri koduyla bağlanır. | Work orders are in `ISEMIRLERI`, and the planned and completed quantity of the operations in `URETIM_ROTA_PLANLARI`. The work order code links them.
+@alan ISEMIRLERI: is_Kod, is_Ismi, is_Emri_PlanBitisTarihi, is_EmriDurumu
+@alan URETIM_ROTA_PLANLARI: RtP_UrunKodu, RtP_OperasyonSafhaNo, RtP_OperasyonKodu, RtP_PlanlananMiktar, RtP_TamamlananMiktar, RtP_IsEmriKodu
+@alan STOKLAR: sto_isim, sto_kod
+@alan URETIM_OPERASYONLARI: Op_Aciklama, Op_Kodu
+@sql
+-- {{İş emri ilerlemesi: aktif iş emirlerinde operasyon bazında planlanan ve tamamlanan miktar|Work order progress: planned and completed quantity by operation on active work orders}}
+-- {{is_EmriDurumu = 1 aktif iş emirleridir. Kurulumunuzda iptal alanı varsa iptal edilenleri de ayrıca süzün.|is_EmriDurumu = 1 means active work orders. If your installation has a canceled flag, filter canceled ones too.}}
+SELECT i.is_Kod AS {{IS_EMRI|WORK_ORDER}}, i.is_Ismi AS {{ADI|NAME}}, r.RtP_UrunKodu AS {{URUN_KODU|PRODUCT_CODE}}, s.sto_isim AS {{URUN|PRODUCT}},
+       r.RtP_OperasyonSafhaNo AS {{SAFHA|PHASE}}, r.RtP_OperasyonKodu AS {{OPERASYON_KODU|OPERATION_CODE}}, o.Op_Aciklama AS {{OPERASYON|OPERATION}},
+       r.RtP_PlanlananMiktar AS {{PLANLANAN|PLANNED}}, r.RtP_TamamlananMiktar AS {{TAMAMLANAN|COMPLETED}},
+       r.RtP_PlanlananMiktar - r.RtP_TamamlananMiktar AS {{KALAN|REMAINING}},
+       CASE WHEN r.RtP_PlanlananMiktar > 0
+            THEN ROUND(r.RtP_TamamlananMiktar * 100 / r.RtP_PlanlananMiktar, 1) END AS {{YUZDE|PERCENTAGE}},
+       i.is_Emri_PlanBitisTarihi AS {{PLAN_BITIS|PLANNED_END}}
+FROM dbo.ISEMIRLERI i
+JOIN dbo.URETIM_ROTA_PLANLARI r ON r.RtP_IsEmriKodu = i.is_Kod
+LEFT JOIN dbo.STOKLAR s ON s.sto_kod = r.RtP_UrunKodu
+LEFT JOIN dbo.URETIM_OPERASYONLARI o ON o.Op_Kodu = r.RtP_OperasyonKodu
+WHERE i.is_EmriDurumu = 1
+ORDER BY {{PLAN_BITIS|PLANNED_END}}, {{IS_EMRI|WORK_ORDER}}, {{SAFHA|PHASE}};

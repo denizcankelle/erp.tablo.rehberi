@@ -1,0 +1,23 @@
+@program nebim
+@kars Barkod
+@soru Nebim V3 barkoddan ürün ve stok bulma sorgusu | Nebim V3: find the product and stock by barcode
+@cevap Barkod `prItemBarcode` tablosunda ürün, renk ve bedene bağlıdır. Aynı alanlarla `trStock` tablosundan depo bazında eldeki miktar bulunur. | In `prItemBarcode` a barcode belongs to a product, color and size. The same fields give the stock by warehouse from `trStock`.
+@alan prItemBarcode: Barcode, ItemCode, ColorCode, ItemDim1Code, ItemDim3Code, ItemTypeCode, ItemDim2Code
+@alan cdItemDesc: ItemDescription, LangCode, ItemTypeCode, ItemCode
+@alan trStock: WarehouseCode, ItemDim3Code, In_Qty1, Out_Qty1, ItemDim2Code, ItemDim1Code, ColorCode, ItemTypeCode, ItemCode
+@sql
+-- {{Barkoddan ürün, renk, beden ve depo bazında eldeki miktar|Product, color, size and stock by warehouse from a barcode}}
+-- {{Barkodu ilk satırda değiştirin. Stok hareketi olmayan ürün de listelenir.|Change the barcode in the first line. Products without stock movements are listed too.}}
+WITH P AS (
+    SELECT '8690000000001' AS {{BARKOD|BARCODE_NO}}
+)
+SELECT b.Barcode AS {{BARKOD|BARCODE_NO}}, b.ItemCode AS {{URUN_KODU|PRODUCT_CODE}}, MAX(u.ItemDescription) AS {{URUN_ADI|PRODUCT_NAME}},
+       b.ColorCode AS {{RENK_KODU|COLOR_CODE}}, b.ItemDim1Code AS {{BEDEN|SIZE_CODE}}, s.WarehouseCode AS {{DEPO|WAREHOUSE}},
+       COALESCE(SUM(s.In_Qty1 - s.Out_Qty1), 0) AS {{STOK|STOCK}}
+FROM dbo.prItemBarcode b
+JOIN P ON P.{{BARKOD|BARCODE_NO}} = b.Barcode
+LEFT JOIN dbo.cdItemDesc u ON u.ItemTypeCode = b.ItemTypeCode AND u.ItemCode = b.ItemCode AND u.LangCode = 'TR'
+LEFT JOIN dbo.trStock s ON s.ItemTypeCode = b.ItemTypeCode AND s.ItemCode = b.ItemCode AND s.ColorCode = b.ColorCode
+     AND s.ItemDim1Code = b.ItemDim1Code AND s.ItemDim2Code = b.ItemDim2Code AND s.ItemDim3Code = b.ItemDim3Code
+GROUP BY b.Barcode, b.ItemCode, b.ColorCode, b.ItemDim1Code, s.WarehouseCode
+ORDER BY {{DEPO|WAREHOUSE}};

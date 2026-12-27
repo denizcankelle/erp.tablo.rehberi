@@ -1,0 +1,14 @@
+@program eta
+@kars Fatura başlığı
+@soru ETA aylık alış SQL sorgusu | ETA: monthly purchases SQL query
+@cevap Alış faturaları da `FATFIS` tablosundadır; `FATFISGCFLAG` 1 ile ayrılır. İptaller ve iadeler alınmaz. | Purchase invoices are in `FATFIS` too; `FATFISGCFLAG` 1 separates them. Cancelled invoices and returns are left out.
+@alan FATFIS: FATFISKDVMATRAHI, FATFISKDVTUTARI, FATFISGENTOPLAM, FATFISTAR, FATFISIPTALFLAG, FATFISGCFLAG, FATFISIADEFLAG
+@not ETA her şirket ve yıl için ayrı veritabanı kullanabilir. Doğru veritabanını seçtiğinizden emin olun. | ETA may use a separate database for each company and year. Make sure you have chosen the right one.
+@sql
+-- {{Alış faturalarının aylık toplamı, iadeler hariç|Monthly total of purchase invoices, returns excluded}}
+SELECT YEAR(f.FATFISTAR) AS {{YIL|YEAR_NO}}, MONTH(f.FATFISTAR) AS {{AY|MONTH_NO}}, COUNT(*) AS {{FATURA_SAYISI|INVOICE_COUNT}},
+       SUM(f.FATFISKDVMATRAHI) AS {{KDV_HARIC|EXCL_VAT}}, SUM(f.FATFISKDVTUTARI) AS {{KDV|VAT}}, SUM(f.FATFISGENTOPLAM) AS {{GENEL_TOPLAM|GRAND_TOTAL}}
+FROM FATFIS f
+WHERE f.FATFISGCFLAG = 1 AND f.FATFISIADEFLAG = 0 AND f.FATFISIPTALFLAG = 0
+GROUP BY YEAR(f.FATFISTAR), MONTH(f.FATFISTAR)
+ORDER BY 1, 2;

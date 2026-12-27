@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mikro ERP: account statement query</title>
+<meta name="description" content="The statement comes from CARI_HESAP_HAREKETLERI; cha_tip is 0 for debit and 1 for credit.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/mikro-cari-ekstre.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/mikro-cari-ekstre.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/mikro-cari-ekstre.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#0f6674}@media(prefers-color-scheme:dark){:root{--a:#6fc7d4}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Mikro ERP: account statement query", "description": "The statement comes from CARI_HESAP_HAREKETLERI; cha_tip is 0 for debit and 1 for credit. For a running balance the earlier movements are added up as the opening balance.", "inLanguage": "en", "about": "Mikro", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/mikro-cari-ekstre.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Table Guide</a>, <a href="./">How to</a></p>
+<h1>Mikro ERP: account statement query</h1>
+<p class="c">The statement comes from <code>CARI_HESAP_HAREKETLERI</code>; <code>cha_tip</code> is 0 for debit and 1 for credit. For a running balance the earlier movements are added up as the opening balance.</p>
+<h2>Ready query</h2>
+<div class="s"><button type="button">Copy the query</button><pre tabindex="0"><code>-- Account statement: opening balance, transactions of the period and running balance of one account (in TRY)
+-- Enter the account code in @ACCOUNT. The opening balance is the total of all transactions before the start date.
+DECLARE @ACCOUNT nvarchar(25) = N&#x27;120.001&#x27;, @START date = &#x27;20260101&#x27;, @END date = &#x27;20261231&#x27;;
+
+WITH TRANSACTIONS AS (
+    SELECT cha_tarihi AS TRX_DATE, cha_evrak_tip AS DOCUMENT_TYPE, cha_evrakno_seri AS SERIES, cha_evrakno_sira AS SEQ,
+           cha_satir_no AS LINE, cha_belge_no AS DOCUMENT_NO, cha_aciklama AS DESCRIPTION,
+           CASE WHEN cha_tip = 0 THEN 1 ELSE -1 END * cha_meblag * cha_d_kur AS AMOUNT
+    FROM dbo.CARI_HESAP_HAREKETLERI
+    WHERE cha_iptal = 0 AND cha_cari_cins = 0 AND cha_tpoz = 0 AND cha_kod = @ACCOUNT
+    UNION ALL
+    -- Transactions where the customer/vendor is the offset account (opposite direction)
+    SELECT cha_tarihi, cha_evrak_tip, cha_evrakno_seri, cha_evrakno_sira, cha_satir_no, cha_belge_no, cha_aciklama,
+           CASE WHEN cha_tip = 1 THEN 1 ELSE -1 END * cha_meblag * cha_d_kur
+    FROM dbo.CARI_HESAP_HAREKETLERI
+    WHERE cha_iptal = 0 AND cha_kasa_hizmet = 0 AND cha_kasa_hizkod = @ACCOUNT
+), LINE AS (
+    SELECT 0 AS GROUP_NO, CAST(@START AS datetime) AS TRX_DATE, NULL AS DOCUMENT_TYPE, &#x27;&#x27; AS SERIES, 0 AS SEQ, 0 AS LINE,
+           &#x27;&#x27; AS DOCUMENT_NO, &#x27;Opening balance&#x27; AS DESCRIPTION, COALESCE(SUM(AMOUNT), 0) AS AMOUNT
+    FROM TRANSACTIONS
+    WHERE TRX_DATE &lt; @START
+    UNION ALL
+    SELECT 1, TRX_DATE, DOCUMENT_TYPE, SERIES, SEQ, LINE, DOCUMENT_NO, DESCRIPTION, AMOUNT
+    FROM TRANSACTIONS
+    WHERE TRX_DATE &gt;= @START AND TRX_DATE &lt; DATEADD(day, 1, @END)
+)
+SELECT TRX_DATE, DOCUMENT_TYPE, SERIES, SEQ, DOCUMENT_NO, DESCRIPTION,
+       CASE WHEN AMOUNT &gt; 0 THEN AMOUNT ELSE 0 END AS DEBIT,
+       CASE WHEN AMOUNT &lt; 0 THEN -AMOUNT ELSE 0 END AS CREDIT,
+       SUM(AMOUNT) OVER (ORDER BY GROUP_NO, TRX_DATE, DOCUMENT_TYPE, SERIES, SEQ, LINE ROWS UNBOUNDED PRECEDING) AS BALANCE
+FROM LINE
+ORDER BY GROUP_NO, TRX_DATE, DOCUMENT_TYPE, SERIES, SEQ, LINE;
+</code></pre></div>
+<h2>Things to watch</h2><ul></ul>
+<h2>Tables and fields used</h2>
+<h3><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/tablo/CARI_HESAP_HAREKETLERI.html"><code>CARI_HESAP_HAREKETLERI</code></a> <span>All transactions of customer/vendor, cash, bank, service and expense accounts: invoice headers, receipts, payments, debit/credit memos, checks and promissory notes</span></h3>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>cha_tarihi</code></td><td>Transaction date</td></tr><tr><td><code>cha_evrak_tip</code></td><td>Document type: 0 purchase invoice, 1 collection receipt, 63 sales invoice, 64 payment receipt, etc.</td></tr><tr><td><code>cha_evrakno_seri</code></td><td>Document series</td></tr><tr><td><code>cha_evrakno_sira</code></td><td>Document sequence number</td></tr><tr><td><code>cha_satir_no</code></td><td>Line number within the document; starts at 0</td></tr><tr><td><code>cha_belge_no</code></td><td>Number of the paper document or e-document</td></tr><tr><td><code>cha_aciklama</code></td><td>Description</td></tr><tr><td><code>cha_d_kur</code></td><td>Exchange rate from the transaction currency to the main currency</td></tr><tr><td><code>cha_meblag</code></td><td>Total amount of the transaction, in the transaction currency</td></tr></tbody></table>
+<h2>Related pages</h2><ul><li><a href="mikro-acik-satinalma-siparisleri.html">Mikro ERP: open purchase orders query</a></li><li><a href="mikro-acik-siparisler.html">Mikro ERP: open orders query</a></li><li><a href="mikro-asgari-stok.html">Mikro ERP: items below minimum stock query</a></li><li><a href="mikro-aylik-satis.html">Mikro ERP: monthly sales query</a></li><li><a href="mikro-barkod-ve-satis-fiyati.html">Mikro ERP: find the item and sales price by barcode</a></li><li><a href="mikro-cari-bakiye.html">Mikro: customer and vendor balance query</a></li><li><a href="mikro-cek-senet-portfoyu.html">Mikro ERP: checks and notes in the portfolio</a></li><li><a href="mikro-en-cok-satan-urunler.html">Mikro ERP: best-selling items query</a></li><li><a href="mikro-faturalanmamis-irsaliyeler.html">Mikro ERP: delivery notes not invoiced query</a></li><li><a href="mikro-hareketsiz-stok.html">Mikro ERP: slow-moving stock query</a></li><li><a href="mikro-is-emri-ilerlemesi.html">Mikro ERP: work order progress query</a></li><li><a href="mikro-kasa-banka-bakiyesi.html">Mikro ERP: cash and bank balance query</a></li><li><a href="mikro-mizan.html">Mikro ERP: trial balance query</a></li><li><a href="mikro-satis-faturasi-satirlari.html">Mikro: which table holds sales invoice lines?</a></li><li><a href="mikro-stok-miktari.html">Mikro: how is the stock quantity calculated?</a></li><li><a href="mikro-temsilci-satislari.html">Mikro ERP: sales by representative query</a></li><li><a href="mikro-urun-karliligi.html">Mikro ERP: item profitability query</a></li><li><a href="mikro-vadesi-gecen-alacaklar.html">Mikro ERP: overdue receivables query</a></li><li><a href="../sorgu.html?p=mikro&amp;t=CARI_HESAP_HAREKETLERI">Build a new query with these tables</a></li><li><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/?g=sorgular">Other ready queries for Mikro</a></li><li><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/en/">Search Mikro tables</a></li><li><a href="../karsilastirma.html#customer-and-vendor-transactions">Where is this in other programs?</a></li></ul>
+<footer>
+<p><a href="../../nasil/mikro-cari-ekstre.html" hreflang="tr" lang="tr">Türkçe</a></p>
+<p>This is not official vendor documentation. The queries were tested with made-up data; compare the result with the program's own report on your database. Product names belong to their owners.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=fix-match.yml">Report an error</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Copied";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

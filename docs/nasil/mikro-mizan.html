@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mikro ERP mizan sorgusu</title>
+<meta name="description" content="Muhasebe satırları MUHASEBE_FISLERI tablosundadır. fis_meblag0 artıysa borç, eksiyse alacaktır; hesap adı MUHASEBE_HESAP_PLANI tablosundan gelir.">
+<link rel="canonical" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/mikro-mizan.html">
+<link rel="alternate" hreflang="tr" href="https://denizcankelle.github.io/erp.tablo.rehberi/nasil/mikro-mizan.html">
+<link rel="alternate" hreflang="en" href="https://denizcankelle.github.io/erp.tablo.rehberi/en/nasil/mikro-mizan.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f5f3;--fg:#1c2126;--mut:#5a636c;--line:#d6d8d6;--card:#fff;--a:#1f4fa3;}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--fg:#e8eaec;--mut:#9ea6ae;--line:#30353a;--card:#1b1e21}}
+:root{--a:#0f6674}@media(prefers-color-scheme:dark){:root{--a:#6fc7d4}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 6px}
+h3{font-size:1rem;margin:20px 0 2px;font-weight:600}h3 a{color:var(--a)}h3 span{color:var(--mut);font-weight:400}
+p{margin:.5rem 0;max-width:72ch}
+p.c{font-size:1.08rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;margin:.5rem 0}li{margin:7px 0;max-width:72ch}
+.s{border:1px solid var(--line);background:var(--card);border-radius:6px}
+.s button{display:block;margin:10px 10px 0;font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--a);border-radius:5px;background:none;color:var(--a);cursor:pointer}
+.m{border-left:3px solid var(--a);background:var(--card);padding:10px 12px;margin:14px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
+pre{margin:0;padding:12px;overflow-x:auto;line-height:1.45}pre code{overflow-wrap:normal;font-size:.86rem}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{text-align:left;font-size:.85rem;font-weight:600;color:var(--mut)}
+th:first-child{width:34%}
+th,td{border-top:1px solid var(--line);padding:7px 12px 7px 0;vertical-align:top}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Mikro ERP mizan sorgusu", "description": "Muhasebe satırları MUHASEBE_FISLERI tablosundadır. fis_meblag0 artıysa borç, eksiyse alacaktır; hesap adı MUHASEBE_HESAP_PLANI tablosundan gelir.", "inLanguage": "tr", "about": "Mikro", "url": "https://denizcankelle.github.io/erp.tablo.rehberi/nasil/mikro-mizan.html"}</script>
+</head>
+<body>
+<main>
+<p><a href="../">ERP Tablo Rehberi</a>, <a href="./">Nasıl yapılır?</a></p>
+<h1>Mikro ERP mizan sorgusu</h1>
+<p class="c">Muhasebe satırları <code>MUHASEBE_FISLERI</code> tablosundadır. <code>fis_meblag0</code> artıysa borç, eksiyse alacaktır; hesap adı <code>MUHASEBE_HESAP_PLANI</code> tablosundan gelir.</p>
+<h2>Hazır sorgu</h2>
+<div class="s"><button type="button">Sorguyu kopyala</button><pre tabindex="0"><code>-- Mizan: hesap bazında borç, alacak ve bakiye (ana döviz)
+-- fis_meblag0 artıysa borç, eksiyse alacaktır. Kapanış fişleri (fis_tur = 4) alınmaz; alınırsa bakiyeler sıfırlanır.
+-- Üst hesapların toplamı için @SEVIYE&#x27;ye 3 yazın: 120.01.001 yerine 120 toplanır.
+DECLARE @BAS date = &#x27;20260101&#x27;, @BIT date = &#x27;20261231&#x27;, @SEVIYE int = 40;
+
+SELECT LEFT(f.fis_hesap_kod, @SEVIYE) AS HESAP, MAX(p.muh_hesap_isim1) AS HESAP_ADI,
+       SUM(CASE WHEN f.fis_meblag0 &gt; 0 THEN f.fis_meblag0 ELSE 0 END) AS BORC,
+       SUM(CASE WHEN f.fis_meblag0 &lt; 0 THEN -f.fis_meblag0 ELSE 0 END) AS ALACAK,
+       CASE WHEN SUM(f.fis_meblag0) &gt; 0 THEN SUM(f.fis_meblag0) ELSE 0 END AS BORC_BAKIYE,
+       CASE WHEN SUM(f.fis_meblag0) &lt; 0 THEN -SUM(f.fis_meblag0) ELSE 0 END AS ALACAK_BAKIYE
+FROM dbo.MUHASEBE_FISLERI f
+LEFT JOIN dbo.MUHASEBE_HESAP_PLANI p ON p.muh_hesap_kod = LEFT(f.fis_hesap_kod, @SEVIYE)
+WHERE f.fis_iptal = 0
+  AND f.fis_tur &lt;&gt; 4
+  AND f.fis_tarih &gt;= @BAS AND f.fis_tarih &lt; DATEADD(day, 1, @BIT)
+GROUP BY LEFT(f.fis_hesap_kod, @SEVIYE)
+ORDER BY HESAP;
+</code></pre></div>
+<h2>Dikkat edilecekler</h2><ul></ul>
+<h2>Kullanılan tablo ve alanlar</h2>
+<h3><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/MUHASEBE_FISLERI.html"><code>MUHASEBE_FISLERI</code></a> <span>Muhasebe fişlerinin satırları; ayrı bir başlık tablosu yoktur</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>fis_hesap_kod</code></td><td>Hesap kodu</td></tr><tr><td><code>fis_tarih</code></td><td>Fiş tarihi</td></tr><tr><td><code>fis_meblag0</code></td><td>Ana döviz (TL) tutarı; artı değer borç, eksi değer alacaktır</td></tr><tr><td><code>fis_iptal</code></td><td>Kayıt iptal edildiyse 1</td></tr><tr><td><code>fis_tur</code></td><td>0 mahsup, 1 tahsil, 2 tediye, 3 açılış, 4 kapanış *</td></tr></tbody></table>
+<h3><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/MUHASEBE_HESAP_PLANI.html"><code>MUHASEBE_HESAP_PLANI</code></a> <span>Hesap planı</span></h3>
+<table><thead><tr><th scope="col">Alan</th><th scope="col">Açıklama</th></tr></thead><tbody><tr><td><code>muh_hesap_isim1</code></td><td>Hesap adı</td></tr><tr><td><code>muh_hesap_kod</code></td><td>Hesap kodu; seviyeler nokta ile ayrılır (120.01.001 gibi)</td></tr></tbody></table>
+<h2>İlgili sayfalar</h2><ul><li><a href="mikro-acik-satinalma-siparisleri.html">Mikro ERP açık satınalma siparişleri sorgusu</a></li><li><a href="mikro-acik-siparisler.html">Mikro ERP açık siparişler sorgusu</a></li><li><a href="mikro-asgari-stok.html">Mikro ERP asgari stok altındaki ürünler sorgusu</a></li><li><a href="mikro-aylik-satis.html">Mikro ERP aylık satış raporu sorgusu</a></li><li><a href="mikro-barkod-ve-satis-fiyati.html">Mikro ERP barkoddan stok ve satış fiyatı bulma sorgusu</a></li><li><a href="mikro-cari-bakiye.html">Mikro cari bakiye sorgusu</a></li><li><a href="mikro-cari-ekstre.html">Mikro ERP cari ekstre sorgusu</a></li><li><a href="mikro-cek-senet-portfoyu.html">Mikro ERP portföydeki çek ve senetler sorgusu</a></li><li><a href="mikro-en-cok-satan-urunler.html">Mikro ERP en çok satan ürünler sorgusu</a></li><li><a href="mikro-faturalanmamis-irsaliyeler.html">Mikro ERP faturalanmamış irsaliyeler sorgusu</a></li><li><a href="mikro-hareketsiz-stok.html">Mikro ERP hareketsiz stok sorgusu</a></li><li><a href="mikro-is-emri-ilerlemesi.html">Mikro ERP iş emri ilerlemesi sorgusu</a></li><li><a href="mikro-kasa-banka-bakiyesi.html">Mikro ERP kasa ve banka bakiyesi sorgusu</a></li><li><a href="mikro-satis-faturasi-satirlari.html">Mikro satış faturası satırları hangi tabloda?</a></li><li><a href="mikro-stok-miktari.html">Mikro stok miktarı nasıl hesaplanır?</a></li><li><a href="mikro-temsilci-satislari.html">Mikro ERP satış temsilcisi cirosu sorgusu</a></li><li><a href="mikro-urun-karliligi.html">Mikro ERP ürün kârlılığı sorgusu</a></li><li><a href="mikro-vadesi-gecen-alacaklar.html">Mikro ERP vadesi geçen alacaklar sorgusu</a></li><li><a href="../sorgu.html?p=mikro&amp;t=MUHASEBE_FISLERI%3BMUHASEBE_HESAP_PLANI">Bu tablolarla yeni sorgu oluştur</a></li><li><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/?g=sorgular">Mikro için diğer hazır sorgular</a></li><li><a href="https://denizcankelle.github.io/mikro.tablo.rehberi/">Mikro tablolarında ara</a></li><li><a href="../karsilastirma.html#mizan">Aynı bilgi diğer programlarda nerede?</a></li></ul>
+<footer>
+<p><a href="../en/nasil/mikro-mizan.html" hreflang="en" lang="en">English</a></p>
+<p>Üretici firmaların resmî dokümanı değildir. Sorgular uydurma veriyle denendi; kendi veritabanınızda sonucu programın raporuyla karşılaştırın. Marka adları ilgili sahiplerine aittir.</p>
+<p><a href="https://github.com/denizcankelle/erp.tablo.rehberi/issues/new?template=karsilik-duzeltme.yml">Hata bildir</a>, <a href="https://github.com/denizcankelle/erp.tablo.rehberi">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll(".s button").forEach(k=>k.onclick=async()=>{const q=k.nextElementSibling,y=k.dataset.y||(k.dataset.y=k.textContent);try{await navigator.clipboard.writeText(q.textContent)}catch{const r=document.createRange();r.selectNodeContents(q);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}k.textContent="Kopyalandı";setTimeout(()=>k.textContent=y,1500)});
+</script>
+</body>
+</html>

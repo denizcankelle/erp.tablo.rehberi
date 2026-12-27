@@ -1,0 +1,15 @@
+@program eta
+@kars Depo bakiyesi
+@soru ETA kritik stok SQL sorgusu | ETA: items below the critical level SQL query
+@cevap Kritik seviye depo bazında `DEPSTKKART` tablosunda `DEPSTKKRITIKSEVIYE` alanındadır. Bakiyesi bunun altında kalan stoklar listelenir. | The critical level is kept by warehouse in `DEPSTKKRITIKSEVIYE` of `DEPSTKKART`. Items with a balance below it are listed.
+@alan DEPSTKKART: DEPSTKDEPOKOD, DEPSTKBAKIYE, DEPSTKKRITIKSEVIYE, DEPSTKSTKKOD
+@alan STKKART: STKKOD, STKCINSI
+@not ETA her şirket ve yıl için ayrı veritabanı kullanabilir. Doğru veritabanını seçtiğinizden emin olun. | ETA may use a separate database for each company and year. Make sure you have chosen the right one.
+@sql
+-- {{Depo bazında kritik seviyenin altına düşen stoklar|Items below the critical stock level by warehouse}}
+SELECT d.DEPSTKDEPOKOD AS {{DEPO|WAREHOUSE}}, s.STKKOD, s.STKCINSI, d.DEPSTKBAKIYE AS {{BAKIYE|ON_HAND}},
+       d.DEPSTKKRITIKSEVIYE AS {{KRITIK_SEVIYE|CRITICAL_LEVEL}}, d.DEPSTKKRITIKSEVIYE - COALESCE(d.DEPSTKBAKIYE, 0) AS {{EKSIK|SHORTAGE}}
+FROM DEPSTKKART d
+JOIN STKKART s ON s.STKKOD = d.DEPSTKSTKKOD
+WHERE d.DEPSTKKRITIKSEVIYE > 0 AND COALESCE(d.DEPSTKBAKIYE, 0) < d.DEPSTKKRITIKSEVIYE
+ORDER BY 6 DESC, 2;

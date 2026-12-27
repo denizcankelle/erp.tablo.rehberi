@@ -1,0 +1,40 @@
+@program mikro
+@kars Stok hareketi
+@soru Mikro ERP ürün kârlılığı sorgusu | Mikro ERP: item profitability query
+@cevap Satış tutarı ve ortalama alış fiyatı `STOK_HAREKETLERI` tablosundan hesaplanır. Kâr, net satıştan satılan miktarın ortalama maliyeti düşülerek bulunur. | The sales amount and the average purchase price are calculated from `STOK_HAREKETLERI`. The profit is net sales minus the average cost of the quantity sold.
+@alan STOKLAR: sto_isim, sto_kod
+@alan STOK_HAREKETLERI: sth_stok_kod, sth_tarih, sth_evraktip, sth_miktar, sth_har_doviz_kuru, sth_cins, sth_iptal, sth_normal_iade, sth_iskonto6
+@sql
+-- {{Ürün kârlılığı: net satış, maliyet, kâr ve kâr yüzdesi|Item profitability: net sales, cost, profit and margin}}
+-- {{Maliyet, dönem sonuna kadarki alışların ağırlıklı ortalama net fiyatıdır; programın maliyet raporunun yerini tutmaz.|Cost is the weighted average net price of purchases up to the end of the period; it does not replace the program's cost report.}}
+-- {{Satışlardan müşteri iadeleri düşülür. Tutarlar iskontolu, KDV hariç TL karşılığıdır.|Customer returns are deducted. Amounts are after discounts, excluding VAT, in local currency.}}
+WITH P AS (
+    SELECT CAST('2026-01-01' AS date) AS {{BAS|PERIOD_START}}, CAST('2026-12-31' AS date) AS {{BIT|PERIOD_END}}
+), {{ALIS|PURCHASES}} AS (
+    SELECT h.sth_stok_kod AS {{STOK|ITEM}}, SUM((h.sth_tutar - h.sth_iskonto1 - h.sth_iskonto2 - h.sth_iskonto3 - h.sth_iskonto4 - h.sth_iskonto5 - h.sth_iskonto6) * h.sth_har_doviz_kuru) / NULLIF(SUM(h.sth_miktar), 0) AS {{BIRIM_MALIYET|UNIT_COST}}
+    FROM dbo.STOK_HAREKETLERI h
+    JOIN P ON h.sth_tarih < DATEADD(day, 1, P.{{BIT|PERIOD_END}})
+    WHERE h.sth_iptal = 0 AND h.sth_tip = 0 AND h.sth_normal_iade = 0 AND h.sth_cins IN (0, 1, 2, 12) AND h.sth_evraktip IN (3, 13)
+    GROUP BY h.sth_stok_kod
+), {{SATIS|SALES}} AS (
+    SELECT h.sth_stok_kod AS {{STOK|ITEM}},
+           SUM(CASE WHEN h.sth_tip = 1 THEN 1 ELSE -1 END * h.sth_miktar) AS {{MIKTAR|QTY}},
+           SUM(CASE WHEN h.sth_tip = 1 THEN 1 ELSE -1 END * (h.sth_tutar - h.sth_iskonto1 - h.sth_iskonto2 - h.sth_iskonto3 - h.sth_iskonto4 - h.sth_iskonto5 - h.sth_iskonto6) * h.sth_har_doviz_kuru) AS {{TUTAR|AMOUNT}}
+    FROM dbo.STOK_HAREKETLERI h
+    JOIN P ON h.sth_tarih >= P.{{BAS|PERIOD_START}} AND h.sth_tarih < DATEADD(day, 1, P.{{BIT|PERIOD_END}})
+    WHERE h.sth_iptal = 0 AND h.sth_cins IN (0, 1, 2, 12)
+      AND ((h.sth_tip = 1 AND h.sth_normal_iade = 0 AND h.sth_evraktip IN (1, 4))
+        OR (h.sth_tip = 0 AND h.sth_normal_iade = 1 AND h.sth_evraktip IN (3, 13)))
+    GROUP BY h.sth_stok_kod
+), {{KARLILIK|PROFITABILITY}} AS (
+    SELECT s.{{STOK|ITEM}}, s.{{MIKTAR|QTY}}, s.{{TUTAR|AMOUNT}} AS {{SATIS|SALES}}, s.{{MIKTAR|QTY}} * a.{{BIRIM_MALIYET|UNIT_COST}} AS {{MALIYET|COST}}
+    FROM {{SATIS|SALES}} s
+    LEFT JOIN {{ALIS|PURCHASES}} a ON a.{{STOK|ITEM}} = s.{{STOK|ITEM}}
+)
+SELECT k.{{STOK|ITEM}} AS {{STOK_KODU|ITEM_CODE}}, i.sto_isim AS {{STOK_ADI|ITEM_NAME}},
+       k.{{MIKTAR|QTY}} AS {{NET_MIKTAR|NET_QUANTITY}}, k.{{SATIS|SALES}} AS {{NET_SATIS|NET_SALES}}, k.{{MALIYET|COST}} AS {{MALIYET|COST}},
+       k.{{SATIS|SALES}} - k.{{MALIYET|COST}} AS {{KAR|PROFIT}},
+       ROUND(100.0 * (k.{{SATIS|SALES}} - k.{{MALIYET|COST}}) / NULLIF(k.{{SATIS|SALES}}, 0), 1) AS {{KAR_YUZDESI|MARGIN_PCT}}
+FROM {{KARLILIK|PROFITABILITY}} k
+JOIN dbo.STOKLAR i ON i.sto_kod = k.{{STOK|ITEM}}
+ORDER BY {{KAR|PROFIT}} DESC, {{STOK_KODU|ITEM_CODE}};

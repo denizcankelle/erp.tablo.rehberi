@@ -1,0 +1,35 @@
+@program nebim
+@kars İrsaliye
+@soru Nebim V3 onay bekleyen mağaza transferleri sorgusu | Nebim V3: store transfers waiting for approval query
+@cevap Mağaza transferleri `trShipmentHeader` tablosunda `ProcessCode` S olan fişlerdir. Alan mağaza onaylayana kadar `IsTransferApproved` 0 kalır. | Store transfers are the documents in `trShipmentHeader` with `ProcessCode` S. `IsTransferApproved` stays 0 until the receiving store approves.
+@alan trShipmentHeader: ShippingNumber, OperationDate, StoreCode, WarehouseCode, CurrAccCode, ToWarehouseCode, ShipmentHeaderID, IsTransferApproved, CurrAccTypeCode
+@alan trShipmentLine: Qty1, ShipmentHeaderID
+@alan cdCurrAccDesc: CurrAccDescription, LangCode, CurrAccTypeCode, CurrAccCode
+@sql
+-- {{Alan mağazanın onayını bekleyen transferler (yoldaki mal)|Transfers waiting for approval by the receiving store (goods in transit)}}
+-- {{Kaynak: trShipmentHeader, trShipmentLine. ProcessCode S mağazaya transfer sürecidir.|Source: trShipmentHeader, trShipmentLine. ProcessCode S is the transfer to a store.}}
+-- {{StoreCode gönderen mağaza, CurrAccCode alan mağazadır. Merkez depodan gönderimde gönderen mağaza boştur.|StoreCode is the sending store, CurrAccCode the receiving store. The sending store is empty for shipments from the central warehouse.}}
+WITH P AS (
+    SELECT CAST(GETDATE() AS date) AS {{TARIH|AS_OF}}
+)
+SELECT h.ShippingNumber AS {{FIS_NO|DOCUMENT_NO}},
+       h.OperationDate AS {{TARIH|AS_OF}},
+       DATEDIFF(day, h.OperationDate, P.{{TARIH|AS_OF}}) AS {{BEKLEME_GUN|DAYS_WAITING}},
+       h.StoreCode AS {{GONDEREN_MAGAZA|SENDING_STORE}},
+       MAX(g.CurrAccDescription) AS {{GONDEREN_ADI|SENDING_NAME}},
+       h.WarehouseCode AS {{CIKIS_DEPOSU|FROM_WAREHOUSE}},
+       h.CurrAccCode AS {{ALAN_MAGAZA|RECEIVING_STORE}},
+       MAX(a.CurrAccDescription) AS {{ALAN_ADI|RECEIVING_NAME}},
+       h.ToWarehouseCode AS {{GIRIS_DEPOSU|TO_WAREHOUSE}},
+       SUM(l.Qty1) AS {{MIKTAR|QTY}}
+FROM dbo.trShipmentHeader h
+JOIN dbo.trShipmentLine l ON l.ShipmentHeaderID = h.ShipmentHeaderID
+CROSS JOIN P
+LEFT JOIN dbo.cdCurrAccDesc g ON g.CurrAccTypeCode = 5 AND g.CurrAccCode = h.StoreCode AND g.LangCode = 'TR'
+LEFT JOIN dbo.cdCurrAccDesc a ON a.CurrAccTypeCode = h.CurrAccTypeCode AND a.CurrAccCode = h.CurrAccCode AND a.LangCode = 'TR'
+WHERE h.ProcessCode = 'S'
+  AND h.IsReturn = 0
+  AND h.IsCompleted = 1
+  AND h.IsTransferApproved = 0
+GROUP BY h.ShippingNumber, h.OperationDate, h.StoreCode, h.WarehouseCode, h.CurrAccCode, h.ToWarehouseCode, P.{{TARIH|AS_OF}}
+ORDER BY {{BEKLEME_GUN|DAYS_WAITING}} DESC, {{FIS_NO|DOCUMENT_NO}};

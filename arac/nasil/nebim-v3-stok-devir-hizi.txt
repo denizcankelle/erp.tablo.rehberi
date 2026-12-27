@@ -1,0 +1,31 @@
+@program nebim
+@kars Stok hareketi
+@soru Nebim V3 stok devir hızı SQL sorgusu | Nebim V3: stock turnover SQL query
+@cevap Devir hızı, dönemdeki satış çıkışının ortalama stoka oranıdır. İkisi de `trStock` tablosundaki `In_Qty1` ve `Out_Qty1` alanlarından hesaplanır. | Turnover is the quantity sold in the period divided by the average stock. Both come from `In_Qty1` and `Out_Qty1` in `trStock`.
+@alan cdItemDesc: ItemDescription, LangCode, ItemTypeCode, ItemCode
+@alan trStock: ItemCode, In_Qty1, Out_Qty1, ItemTypeCode, OperationDate, ProcessCode
+@sql
+-- {{Stok devir hızı: dönem çıkışının ortalama stoka oranı ve stokta kalma günü|Inventory turnover: issues divided by average stock, and days on hand}}
+-- {{Ortalama stok = (dönem başı + dönem sonu) / 2. Miktar bazındadır. GUN, seçilen dönemin gün sayısıdır.|Average stock = (opening + closing) / 2, in quantity. DAYS is the number of days in the period.}}
+-- {{Çıkış: perakende ve toptan satışlar (R, WS) eksi iadeleri. Bütün depoların toplamıdır; mağazalar arası transfer devri etkilemez.|Issues: retail and wholesale sales (R, WS) minus returns, for all warehouses together; transfers between stores do not affect it.}}
+WITH P AS (
+    SELECT CAST('2026-01-01' AS date) AS {{BAS|PERIOD_START}}, CAST('2026-12-31' AS date) AS {{BIT|PERIOD_END}}, 365 AS {{GUN|DAYS}}
+), {{STOK_OZET|STOCK_SUMMARY}} AS (
+    SELECT s.ItemCode AS {{STOK|ITEM}},
+           SUM(CASE WHEN s.OperationDate < P.{{BAS|PERIOD_START}} THEN s.In_Qty1 - s.Out_Qty1 ELSE 0 END) AS {{DONEM_BASI|OPENING_QTY}},
+           SUM(s.In_Qty1 - s.Out_Qty1) AS {{DONEM_SONU|CLOSING_QTY}},
+           SUM(CASE WHEN s.OperationDate >= P.{{BAS|PERIOD_START}} AND s.ProcessCode IN ('R', 'WS') THEN s.Out_Qty1 - s.In_Qty1 ELSE 0 END) AS {{CIKIS|ISSUED_QTY}}
+    FROM dbo.trStock s
+    CROSS JOIN P
+    WHERE s.ItemTypeCode = 1 AND s.OperationDate < DATEADD(day, 1, P.{{BIT|PERIOD_END}})
+    GROUP BY s.ItemCode
+)
+SELECT k.{{STOK|ITEM}} AS {{STOK_KODU|ITEM_CODE}}, u.ItemDescription AS {{STOK_ADI|ITEM_NAME}},
+       k.{{DONEM_BASI|OPENING_QTY}} AS {{DONEM_BASI|OPENING}}, k.{{DONEM_SONU|CLOSING_QTY}} AS {{DONEM_SONU|CLOSING}}, k.{{CIKIS|ISSUED_QTY}} AS {{CIKIS|ISSUED}},
+       ROUND(k.{{CIKIS|ISSUED_QTY}} / NULLIF((k.{{DONEM_BASI|OPENING_QTY}} + k.{{DONEM_SONU|CLOSING_QTY}}) / 2.0, 0), 2) AS {{DEVIR_HIZI|TURNOVER}},
+       ROUND(P.{{GUN|DAYS}} * (k.{{DONEM_BASI|OPENING_QTY}} + k.{{DONEM_SONU|CLOSING_QTY}}) / 2.0 / NULLIF(k.{{CIKIS|ISSUED_QTY}}, 0), 0) AS {{STOKTA_KALMA_GUNU|DAYS_ON_HAND}}
+FROM {{STOK_OZET|STOCK_SUMMARY}} k
+CROSS JOIN P
+LEFT JOIN dbo.cdItemDesc u ON u.ItemTypeCode = 1 AND u.ItemCode = k.{{STOK|ITEM}} AND u.LangCode = 'TR'
+WHERE k.{{CIKIS|ISSUED_QTY}} <> 0 OR k.{{DONEM_BASI|OPENING_QTY}} <> 0 OR k.{{DONEM_SONU|CLOSING_QTY}} <> 0
+ORDER BY {{DEVIR_HIZI|TURNOVER}} DESC, {{STOK_KODU|ITEM_CODE}};

@@ -1,0 +1,31 @@
+@program mikro
+@kars Stok hareketi
+@soru Mikro ERP en çok satan ürünler sorgusu | Mikro ERP: best-selling items query
+@cevap Satışlar `STOK_HAREKETLERI` tablosunda `sth_tip = 1` satırlarıdır; stok koduna göre toplanır. Müşteri iadeleri `sth_normal_iade = 1` ile ayrılıp düşülür. | Sales are the `STOK_HAREKETLERI` rows with `sth_tip = 1`, added up by item code. Customer returns are separated with `sth_normal_iade = 1` and deducted.
+@alan STOKLAR: sto_isim, sto_marka_kodu, sto_kod
+@alan STOK_HAREKETLERI: sth_tarih, sth_stok_kod, sth_normal_iade, sth_miktar, sth_har_doviz_kuru, sth_iskonto6, sth_iskonto5, sth_iskonto4, sth_iptal
+@sql
+-- {{En çok satan ürünler: iadeler düşülmüş miktar ve tutar|Best-selling items: quantity and amount net of returns}}
+-- {{Satış: çıkış irsaliyesi (1) ve çıkış faturası (4). Müşteri iadesi: mal geri girdiği için sth_tip = 0,|Sales: outgoing delivery note (1) and outgoing invoice (4). Customer return: goods come back, so sth_tip = 0,}}
+-- {{sth_normal_iade = 1 ve giriş belgesidir (3, 13). Satıcıya yapılan iade (sth_tip = 1, iade = 1) satış sayılmaz.|sth_normal_iade = 1 and it is an incoming document (3, 13). A return to a vendor (sth_tip = 1, return = 1) is not a sale.}}
+-- {{Tutarlar iskonto düşülmüş, KDV hariç TL karşılığıdır. Faturalanmamış irsaliyeler dahildir;|Amounts are in TRY, after discounts and excluding VAT. Delivery notes not yet invoiced are included;}}
+-- {{yalnızca faturalananlar için koşula sth_fat_uid <> '00000000-0000-0000-0000-000000000000' ekleyin.|for invoiced lines only, add sth_fat_uid <> '00000000-0000-0000-0000-000000000000' to the condition.}}
+DECLARE @{{BAS|START}} date = '20260101', @{{BIT|END}} date = '20261231';
+
+WITH {{SATIS|SALES}} AS (
+    SELECT h.sth_tarih AS {{TARIH|TRX_DATE}}, h.sth_stok_kod AS {{STOK|ITEM}}, h.sth_normal_iade AS {{IADE|IS_RETURN}}, h.sth_miktar AS {{MIKTAR|QUANTITY}},
+           (h.sth_tutar - h.sth_iskonto1 - h.sth_iskonto2 - h.sth_iskonto3 - h.sth_iskonto4 - h.sth_iskonto5 - h.sth_iskonto6) * h.sth_har_doviz_kuru AS NET
+    FROM dbo.STOK_HAREKETLERI h
+    WHERE h.sth_iptal = 0
+      AND h.sth_cins IN (0, 1, 2, 12)
+      AND ((h.sth_tip = 1 AND h.sth_normal_iade = 0 AND h.sth_evraktip IN (1, 4))
+       OR (h.sth_tip = 0 AND h.sth_normal_iade = 1 AND h.sth_evraktip IN (3, 13)))
+      AND h.sth_tarih >= @{{BAS|START}} AND h.sth_tarih < DATEADD(day, 1, @{{BIT|END}})
+)
+SELECT TOP 50 x.{{STOK|ITEM}} AS {{STOK_KODU|ITEM_CODE}}, s.sto_isim AS {{STOK_ADI|ITEM_NAME}}, s.sto_marka_kodu AS {{MARKA|BRAND}},
+       SUM(CASE WHEN x.{{IADE|IS_RETURN}} = 0 THEN x.{{MIKTAR|QUANTITY}} ELSE -x.{{MIKTAR|QUANTITY}} END) AS {{NET_MIKTAR|NET_QUANTITY}},
+       SUM(CASE WHEN x.{{IADE|IS_RETURN}} = 0 THEN x.NET ELSE -x.NET END) AS {{NET_TUTAR|NET_AMOUNT}}
+FROM {{SATIS|SALES}} x
+JOIN dbo.STOKLAR s ON s.sto_kod = x.{{STOK|ITEM}}
+GROUP BY x.{{STOK|ITEM}}, s.sto_isim, s.sto_marka_kodu
+ORDER BY {{NET_TUTAR|NET_AMOUNT}} DESC, x.{{STOK|ITEM}};

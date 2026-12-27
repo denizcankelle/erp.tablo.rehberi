@@ -1,0 +1,18 @@
+@program eta
+@kars Banka hareketi
+@soru ETA banka bakiyeleri SQL sorgusu | ETA: bank balances SQL query
+@cevap Banka hareketleri `BANKAHAR`, hesaplar `BANKHESAP` tablosundadır. `BANHARGCFLAG` 1 giriş, 2 çıkıştır. | Bank movements are in `BANKAHAR` and accounts in `BANKHESAP`. `BANHARGCFLAG` is 1 for money in and 2 for money out.
+@alan BANKAHAR: BANHARHESKOD, BANHARTUTAR, BANHARGCFLAG
+@alan BANKHESAP: BANHESKOD, BANHESADI, BANHESDOVKOD
+@not Döviz hesaplarında dövizi `BANHESDOVKOD` alanından okuyun; farklı dövizleri birbiriyle toplamayın. | For foreign currency accounts read the currency from `BANHESDOVKOD`; do not add different currencies together.
+@not ETA her şirket ve yıl için ayrı veritabanı kullanabilir. Doğru veritabanını seçtiğinizden emin olun. | ETA may use a separate database for each company and year. Make sure you have chosen the right one.
+@sql
+-- {{Banka hesaplarının bakiyesi. BANHARGCFLAG: 1 giriş, 2 çıkış|Balance of bank accounts. BANHARGCFLAG: 1 in, 2 out}}
+SELECT b.BANHESKOD, b.BANHESADI, b.BANHESDOVKOD,
+       SUM(CASE WHEN h.BANHARGCFLAG = 1 THEN h.BANHARTUTAR ELSE 0 END) AS {{GIREN|MONEY_IN}},
+       SUM(CASE WHEN h.BANHARGCFLAG = 2 THEN h.BANHARTUTAR ELSE 0 END) AS {{CIKAN|MONEY_OUT}},
+       SUM(CASE WHEN h.BANHARGCFLAG = 1 THEN h.BANHARTUTAR ELSE -h.BANHARTUTAR END) AS {{BAKIYE|BALANCE}}
+FROM BANKAHAR h
+JOIN BANKHESAP b ON b.BANHESKOD = h.BANHARHESKOD
+GROUP BY b.BANHESKOD, b.BANHESADI, b.BANHESDOVKOD
+ORDER BY 1;

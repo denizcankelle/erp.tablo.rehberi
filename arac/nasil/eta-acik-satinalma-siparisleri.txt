@@ -1,0 +1,15 @@
+@program eta
+@kars Sipariş satırı
+@soru ETA açık satınalma siparişleri SQL sorgusu | ETA: open purchase orders SQL query
+@cevap Alış siparişleri satışlarla aynı tablolardadır: `SIPHAR` ve `SIPFIS`. Alışta `SIPHARGCFLAG` 1 olur; termin tarihi `SIPFISTERMINTAR` alanındadır. | Purchase orders are in the same tables as sales orders: `SIPHAR` and `SIPFIS`. `SIPHARGCFLAG` is 1 for a purchase; the due date is `SIPFISTERMINTAR`.
+@alan SIPHAR: SIPHARTAR, SIPHARCARKOD, SIPHARSTKKOD, SIPHARSTKCINS, SIPHARMIKTAR, SIPHARKALMIKTAR, SIPHARREFNO, SIPHARSIRANO, SIPHARGCFLAG
+@alan SIPFIS: SIPFISTERMINTAR, SIPFISCARUNVAN, SIPFISEVRAKNO1, SIPFISREFNO
+@not ETA her şirket ve yıl için ayrı veritabanı kullanabilir. Doğru veritabanını seçtiğinizden emin olun. | ETA may use a separate database for each company and year. Make sure you have chosen the right one.
+@sql
+-- {{Kalan miktarı olan alış (giriş) siparişi satırları|Purchase (incoming) order lines with a remaining quantity}}
+SELECT f.SIPFISEVRAKNO1 AS {{SIPARIS_NO|ORDER_NO}}, h.SIPHARTAR, f.SIPFISTERMINTAR, h.SIPHARCARKOD, f.SIPFISCARUNVAN,
+       h.SIPHARSTKKOD, h.SIPHARSTKCINS, h.SIPHARMIKTAR, h.SIPHARKALMIKTAR
+FROM SIPHAR h
+JOIN SIPFIS f ON f.SIPFISREFNO = h.SIPHARREFNO
+WHERE h.SIPHARGCFLAG = 1 AND h.SIPHARKALMIKTAR > 0
+ORDER BY f.SIPFISTERMINTAR, h.SIPHARREFNO, h.SIPHARSIRANO;

@@ -50,9 +50,9 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-si
 <li><a href="#k4">Karşı hesabın cinsi; kodları cha_cari_cins ile aynıdır</a>: <code>cha_kasa_hizmet</code> (CARI_HESAP_HAREKETLERI)</li>
 <li><a href="#k5">Siparişin yönü</a>: <code>sip_tip</code> (SIPARISLER)</li>
 <li><a href="#k6"><code>cha_tpoz</code></a> (CARI_HESAP_HAREKETLERI)</li>
-<li><a href="#k7"><code>sth_normal_iade</code></a> (STOK_HAREKETLERI)</li>
-<li><a href="#k8"><code>cha_tip</code></a> (CARI_HESAP_HAREKETLERI)</li>
-<li><a href="#k9">Siparişin cinsi</a>: <code>sip_cins</code> (SIPARISLER)</li>
+<li><a href="#k7"><code>cha_tip</code></a> (CARI_HESAP_HAREKETLERI)</li>
+<li><a href="#k8">Siparişin cinsi</a>: <code>sip_cins</code> (SIPARISLER)</li>
+<li><a href="#k9"><code>sth_normal_iade</code></a> (STOK_HAREKETLERI)</li>
 <li><a href="#k10">Kıymetin türü</a>: <code>sck_tip</code> (ODEME_EMIRLERI)</li>
 <li><a href="#k11">Son pozisyon</a>: <code>sck_sonpoz</code> (ODEME_EMIRLERI)</li>
 <li><a href="#k12"><code>fis_tur</code></a> (MUHASEBE_FISLERI)</li>
@@ -85,15 +85,15 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-si
 <h2 id="k6"><code>cha_tpoz</code></h2>
 <p>Tablo: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/CARI_HESAP_HAREKETLERI.html"><code>CARI_HESAP_HAREKETLERI</code></a></p>
 <table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>açık (carinin hesabına işlenen)</td></tr><tr><td><code>1</code></td><td>kapalı (peşin, karşı hesaba işlenen)</td></tr></tbody></table>
-<h2 id="k7"><code>sth_normal_iade</code></h2>
-<p>Tablo: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/STOK_HAREKETLERI.html"><code>STOK_HAREKETLERI</code></a></p>
-<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>normal</td></tr><tr><td><code>1</code></td><td>iade</td></tr></tbody></table>
-<h2 id="k8"><code>cha_tip</code></h2>
+<h2 id="k7"><code>cha_tip</code></h2>
 <p>Tablo: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/CARI_HESAP_HAREKETLERI.html"><code>CARI_HESAP_HAREKETLERI</code></a></p>
 <table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>borç</td></tr><tr><td><code>1</code></td><td>alacak</td></tr></tbody></table>
-<h2 id="k9"><code>sip_cins</code> Siparişin cinsi</h2>
+<h2 id="k8"><code>sip_cins</code> Siparişin cinsi</h2>
 <p>Tablo: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/SIPARISLER.html"><code>SIPARISLER</code></a></p>
 <table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>Normal</td></tr><tr><td><code>1</code></td><td>Konsinye</td></tr><tr><td><code>2</code></td><td>Proforma</td></tr><tr><td><code>3</code></td><td>Dış ticaret</td></tr><tr><td><code>4</code></td><td>Fason</td></tr><tr><td><code>5</code></td><td>Dahili sarf</td></tr></tbody></table>
+<h2 id="k9"><code>sth_normal_iade</code></h2>
+<p>Tablo: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/STOK_HAREKETLERI.html"><code>STOK_HAREKETLERI</code></a></p>
+<table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>normal</td></tr><tr><td><code>1</code></td><td>iade</td></tr></tbody></table>
 <h2 id="k10"><code>sck_tip</code> Kıymetin türü</h2>
 <p>Tablo: <a href="https://denizcankelle.github.io/mikro.tablo.rehberi/tablo/ODEME_EMIRLERI.html"><code>ODEME_EMIRLERI</code></a></p>
 <table><thead><tr><th scope="col">Kod</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>0</code></td><td>Müşteri çeki</td></tr><tr><td><code>1</code></td><td>Müşteri senedi</td></tr><tr><td><code>2</code></td><td>Firma çeki</td></tr><tr><td><code>3</code></td><td>Firma senedi</td></tr><tr><td><code>4</code></td><td>Müşteri havalesi</td></tr><tr><td><code>6</code></td><td>Müşteri kredi kartı</td></tr><tr><td><code>7</code></td><td>Firma havalesi</td></tr><tr><td><code>9</code></td><td>Firma kredi kartı</td></tr><tr><td><code>11</code></td><td>Firma teminat mektubu</td></tr></tbody></table>
